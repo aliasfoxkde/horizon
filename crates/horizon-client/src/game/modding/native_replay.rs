@@ -4,7 +4,9 @@
 //! packets, so they too run at the end of the frame, outside every hook, as `disconnect` does.
 //! Pause, resume and speed only set the clock and apply at once.
 use super::{ClientQuit, Game, PendingWorldEntry};
+#[cfg(not(target_arch = "wasm32"))]
 use cap_fs_ext::{DirExt, FollowSymlinks, OpenOptionsFollowExt};
+#[cfg(not(target_arch = "wasm32"))]
 use cap_std::fs::{Dir, OpenOptions};
 use horizon_client::file_id::{FileIdentity, reparse_point, valid_id};
 use horizon_client::studio::{
@@ -126,6 +128,7 @@ pub(super) fn recording_path(dir: &Path, id: &str) -> Result<PathBuf, ReplayErro
 /// The recordings folder `dir`, opened as a folder handle: `dir`'s parent is opened as the game
 /// names it, and `dir` in it without following a link. Every recording is opened through this
 /// handle, so a folder renamed or replaced by a link afterwards can't redirect the open.
+#[cfg(not(target_arch = "wasm32"))]
 pub(super) fn recordings_folder(dir: &Path) -> Result<Dir, ReplayError> {
     let (Some(parent), Some(name)) = (dir.parent(), dir.file_name()) else {
         return Err(ReplayError::NotFound);
@@ -152,6 +155,7 @@ pub(super) fn recordings_folder(dir: &Path) -> Result<Dir, ReplayError> {
 /// handle without following a link, and checked again once open: a regular file, not a reparse
 /// point, starting as a zip archive does (else `Unreadable`). It comes back rewound with its
 /// identity. Nothing later opens it by name.
+#[cfg(not(target_arch = "wasm32"))]
 pub(super) fn open_in_folder(folder: &Dir, id: &str) -> Result<(File, FileIdentity), ReplayError> {
     if !valid_id(id) {
         return Err(ReplayError::InvalidId);
@@ -186,6 +190,18 @@ pub(super) fn open_in_folder(folder: &Dir, id: &str) -> Result<(File, FileIdenti
 
 /// The recording `id` names in `dir`, opened once through the folder's handle
 /// (`recordings_folder`, `open_in_folder`); its path only names it to the editor and the log.
+#[cfg(target_arch = "wasm32")]
+pub(super) fn open_recording(
+    _dir: &Path,
+    id: &str,
+) -> Result<(PathBuf, File, FileIdentity), ReplayError> {
+    if !valid_id(id) {
+        return Err(ReplayError::InvalidId);
+    }
+    Err(ReplayError::NotFound)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub(super) fn open_recording(
     dir: &Path,
     id: &str,

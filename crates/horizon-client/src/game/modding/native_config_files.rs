@@ -1,4 +1,5 @@
 //! One checked implementation for config, game bulk data and world bulk data.
+#![cfg(not(target_arch = "wasm32"))]
 use super::Game;
 use cap_fs_ext::{DirExt, FollowSymlinks, OpenOptionsFollowExt};
 use cap_std::fs::{Dir, Metadata, OpenOptions, ReadDir};

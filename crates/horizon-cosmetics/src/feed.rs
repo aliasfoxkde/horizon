@@ -8,10 +8,11 @@
 //! `{"playing": {"<uuid hex>": {"id", "hash", "ms"}}}`: the emote each plays and how long ago it
 //! started. The item files come from `GET /v1/items/<id>?hash=`, kept in memory.
 
+use web_time::Instant;
 use crate::{BATCH, Item, Slot, Transport};
 use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::{Duration};
 
 /// The shortest time between two requests.
 pub const POLL: Duration = Duration::from_secs(1);

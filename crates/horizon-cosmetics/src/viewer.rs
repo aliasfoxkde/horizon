@@ -11,10 +11,11 @@
 //! - **Emotes** (`BodyMotion`): poses of the player model played once on the same clock; the
 //!   items follow their bones as posed (`preview::Draw::item_posed`).
 
+use web_time::Instant;
 use crate::Pose;
 use crate::preview::Camera;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration};
 
 /// The game's ticks, which item animations count in.
 pub const TICKS_PER_SECOND: f32 = 20.0;

@@ -107,7 +107,6 @@ pub mod end_gateway;
 pub mod entities;
 pub mod entity_nbt;
 pub mod entity_rules;
-#[cfg(not(target_arch = "wasm32"))]
 pub mod export;
 pub mod extras_hud;
 pub mod falling_block;

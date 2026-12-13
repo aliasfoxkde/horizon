@@ -15,11 +15,12 @@
 //! - `GET /v1/items/<id>?hash=<hash>` answers the item file, which never
 //!   changes for a hash.
 
+use web_time::Instant;
 use crate::Item;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::{Duration};
 
 /// Players per request.
 pub const BATCH: usize = 64;

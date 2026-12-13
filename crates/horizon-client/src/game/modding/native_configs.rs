@@ -13,12 +13,96 @@
 //! symbolic link on the path, at most `CONFIG_FILE_MAX` bytes.
 use crate::Instant;
 use super::Game;
+#[cfg(not(target_arch = "wasm32"))]
 use super::native_config_files::{read_config, write_config};
 pub use mod_api::game::ConfigFile;
 use mod_api::{ConfigFileError, ConfigPath};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
+
+/// The browser's file service: no files, and no writes, until its storage layer exists.
+#[cfg(target_arch = "wasm32")]
+struct UnsupportedFiles;
+
+#[cfg(target_arch = "wasm32")]
+impl mod_api::ConfigFiles for UnsupportedFiles {
+    fn read(&self, _: &ConfigPath) -> Result<Vec<u8>, ConfigFileError> {
+        Err(unavailable())
+    }
+
+    fn write(&self, _: &ConfigPath, _: &[u8]) -> Result<(), ConfigFileError> {
+        Err(unavailable())
+    }
+
+    fn list(
+        &self,
+        _: &ConfigPath,
+        _: Option<&str>,
+        _: u32,
+    ) -> Result<Vec<mod_api::ConfigEntry>, ConfigFileError> {
+        Ok(Vec::new())
+    }
+
+    fn stat(&self, _: &ConfigPath) -> Result<Option<mod_api::ConfigStat>, ConfigFileError> {
+        Ok(None)
+    }
+
+    fn delete(&self, _: &ConfigPath) -> Result<(), ConfigFileError> {
+        Err(unavailable())
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Game<'_> {
+    pub(super) fn config_files() -> &'static dyn mod_api::ConfigFiles {
+        &UnsupportedFiles
+    }
+
+    pub(super) fn data_files() -> &'static dyn mod_api::ConfigFiles {
+        &UnsupportedFiles
+    }
+
+    pub(super) fn world_data_files(&self) -> &dyn mod_api::ConfigFiles {
+        &UnsupportedFiles
+    }
+
+    /// Native mod files do not exist in the browser.
+    pub(super) fn is_loaded(_id: &str) -> bool {
+        false
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn unavailable() -> ConfigFileError {
+    ConfigFileError::Io("files are not available in the browser".into())
+}
+
+/// The browser has no checked native config file service yet.
+#[cfg(target_arch = "wasm32")]
+fn read_config(
+    _dir: &Path,
+    _in_world: bool,
+    _mod_id: &str,
+    _file: &ConfigPath,
+) -> Result<Vec<u8>, ConfigFileError> {
+    Err(ConfigFileError::Io(
+        "config files are not available in the browser".into(),
+    ))
+}
+
+/// The browser has no checked native config file service yet.
+#[cfg(target_arch = "wasm32")]
+fn write_config(
+    _dir: &Path,
+    _mod_id: &str,
+    _file: &ConfigPath,
+    _bytes: &[u8],
+) -> Result<(), ConfigFileError> {
+    Err(ConfigFileError::Io(
+        "config files are not available in the browser".into(),
+    ))
+}
 
 /// How often the files' modification times are read.
 const CHECK_EVERY: Duration = Duration::from_secs(1);

@@ -1,5 +1,9 @@
 use super::{ExportSpec, Reservation};
 use crate::file_id::valid_export_name;
+#[cfg(target_arch = "wasm32")]
+mod wasm_cap;
+#[cfg(target_arch = "wasm32")]
+use wasm_cap::{cap_fs_ext, cap_std};
 #[cfg(not(windows))]
 use cap_fs_ext::DirExt;
 use cap_fs_ext::{FollowSymlinks, OpenOptionsFollowExt};
