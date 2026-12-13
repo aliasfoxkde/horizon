@@ -38,7 +38,8 @@ use horizon_protocol::{
     buf::{Reader, Writer},
 };
 use horizon_world::registry::BlockStateId;
-use std::{collections::HashMap, time::Instant};
+use crate::Instant;
+use std::collections::HashMap;
 
 mod cache;
 mod client;
