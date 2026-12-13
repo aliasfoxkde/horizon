@@ -1,6 +1,7 @@
 //! 2D overlay: one atlas holding GUI sprites, the bitmap font, item and block
 //! textures, and a batch of textured quads in GUI pixels (vanilla's automatic
 //! GUI scale is applied when drawing).
+use crate::Instant;
 use crate::{Result, resource_source::ResourceSource};
 use horizon_assets::animation::AnimationMetadata;
 use smallvec::SmallVec;
@@ -4982,7 +4983,6 @@ mod tests {
 
     #[test]
     fn clipping_in_place_is_faster_than_taking_every_quad_out() {
-        use std::time::Instant;
         const QUADS: usize = 4000;
         const RUNS: usize = 11;
         let vertex = |x: f32, y: f32| HudVertex {
