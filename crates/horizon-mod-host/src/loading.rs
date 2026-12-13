@@ -9,6 +9,7 @@ pub fn main_with(
     built: &'static [mod_api::__private::native::BuiltMod],
     startup: horizon_client::entry::Startup,
 ) {
+    #[cfg(not(target_arch = "wasm32"))]
     install_native_profile_spans();
     // Platform instrumentation must precede registration and the first mod guard.
     if let Err(error) = mod_api::__private::initialize() {
@@ -46,21 +47,31 @@ pub fn main_with(
             std::process::exit(1);
         }
     };
+    #[cfg(not(target_arch = "wasm32"))]
     mod_render::render::install();
     horizon_antidupe::install();
     horizon_client::entry::start(
         native,
         |native, launch| {
+            #[cfg(not(target_arch = "wasm32"))]
             let (mut wasm, packages) =
                 horizon_mod_wasm::load_installed(launch, &horizon_client::logging::player_dir());
+            // The browser cannot run nested wasm mods yet: no code packages load.
+            #[cfg(target_arch = "wasm32")]
+            let packages = horizon_mod_package::selection::StartupPackages::read(&[]);
+            #[cfg(not(target_arch = "wasm32"))]
             let mut mods = mods;
+            #[cfg(target_arch = "wasm32")]
+            let mods = mods;
+            #[cfg(not(target_arch = "wasm32"))]
             mods.extend(std::mem::take(&mut wasm.mods));
             // One installed dispatch order for both targets; ties retain bundle order.
-            let code_manifests: Vec<_> = native
-                .packages()
-                .iter()
-                .map(|p| &p.manifest)
-                .chain(wasm.manifests.iter())
+            let native_manifests = native.packages().iter().map(|p| &p.manifest);
+            #[cfg(not(target_arch = "wasm32"))]
+            let manifests = native_manifests.chain(wasm.manifests.iter());
+            #[cfg(target_arch = "wasm32")]
+            let manifests = native_manifests;
+            let code_manifests: Vec<_> = manifests
                 .filter(|m| mods.iter().any(|entry| entry.fields().id == m.id))
                 .collect();
             assert_eq!(
@@ -154,8 +165,18 @@ pub fn main_with(
                 .map(|i| entries.remove(manifests[i].id.as_str()).unwrap())
                 .collect();
             mod_api::__private::install(mods.into());
-            (packages, wasm)
+            #[cfg(not(target_arch = "wasm32"))]
+            { (packages, wasm) }
+            #[cfg(target_arch = "wasm32")]
+            { (packages, ()) }
         },
+        #[cfg(target_arch = "wasm32")]
+        horizon_client::entry::CodeRuntime {
+            initialize: |_| {},
+            refusal: |_| None,
+            startup_refused: |_| false,
+        },
+        #[cfg(not(target_arch = "wasm32"))]
         horizon_client::entry::CodeRuntime {
             initialize: horizon_mod_wasm::initialize,
             refusal: |id| {
@@ -212,6 +233,7 @@ pub fn main_with(
 
 /// A mod's profiler scope is the game's span, boxed only while something would see it: with
 /// spans off and no sampler it costs one check and no allocation.
+#[cfg(not(target_arch = "wasm32"))]
 fn install_native_profile_spans() {
     mod_api::__private::install_profile_spans(|name| {
         use horizon_client::spans;

@@ -69,6 +69,7 @@ fn verify(folder: &Path, libraries: &[Library]) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn load(folder: &Path) -> Result<Vec<&'static mod_api::__private::native::NativeMod>, String> {
     let path = folder.join("native-mods.json");
     let record = match std::fs::read(&path) {
@@ -140,9 +141,21 @@ pub fn main() {
     horizon_guest_stack::run_main(|| {
         crate::exit_if_compile_child();
         let startup = horizon_client::entry::prepare();
+        // The browser cannot load native libraries; it starts with no native mods.
+        #[cfg(target_arch = "wasm32")]
+        {
+            let entries: Vec<mod_api::ModEntry> = Vec::new();
+            let slots: Vec<crate::SlotListener> = Vec::new();
+            let built: &'static [mod_api::__private::native::BuiltMod] = &[];
+            crate::main_with(entries, &slots, built, startup);
+            return;
+        }
+        #[cfg(not(target_arch = "wasm32"))]
         let result = std::env::current_exe()
             .map_err(|e| e.to_string())
             .and_then(|exe| load(exe.parent().expect("executable parent")));
+        #[cfg(not(target_arch = "wasm32"))]
+        {
         let libraries = result.unwrap_or_else(|error| {
             eprintln!("Horizon: refusing native startup: {error}");
             std::process::exit(1);
@@ -169,6 +182,7 @@ pub fn main() {
             Box::leak(built.into_boxed_slice()),
             startup,
         );
+        }
     });
 }
 
