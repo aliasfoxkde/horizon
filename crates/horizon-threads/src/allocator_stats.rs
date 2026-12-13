@@ -35,6 +35,7 @@ fn in_use(json: &str) -> Option<usize> {
     Some(total)
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn stats_json() -> Option<String> {
     // SAFETY: a null buffer asks mimalloc for one of its own, freed below with its `mi_free`.
     let raw = unsafe { libmimalloc_sys::mi_stats_get_json(0, std::ptr::null_mut()) };
@@ -48,6 +49,12 @@ fn stats_json() -> Option<String> {
     // SAFETY: `raw` came from `mi_stats_get_json` with no buffer given.
     unsafe { libmimalloc_sys::mi_free(raw.cast()) };
     Some(text)
+}
+
+/// The browser owns the heap and has no mimalloc statistics.
+#[cfg(target_arch = "wasm32")]
+fn stats_json() -> Option<String> {
+    None
 }
 
 /// The unsigned number that follows `text`, ignoring leading spaces. mimalloc prints its counters

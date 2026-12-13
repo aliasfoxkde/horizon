@@ -2,6 +2,13 @@
 //! bindings between the validated simulation pieces and the game loop.
 #![forbid(unsafe_code)]
 extern crate self as horizon_client;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub use std::time::Instant;
+/// The frame timers' instant: `web_time` on wasm (winit's `ControlFlow::WaitUntil`
+/// carries `web_time::Instant` there), `std` elsewhere.
+#[cfg(target_arch = "wasm32")]
+pub use web_time::Instant;
 #[cfg(test)]
 #[global_allocator]
 static TEST_ALLOCATOR: horizon_threads::allocation_probe::Allocator =

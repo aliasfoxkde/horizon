@@ -875,9 +875,19 @@ pub fn catch_stop_signals() {}
 /// every worker at once; the system heaps serialise them (Windows' heap was
 /// 16% of a chunk's generation time), mimalloc keeps a heap per thread.
 /// On Linux it samples allocations while a capture runs (`heap_sample`).
-#[cfg(all(target_os = "linux", not(feature = "test-allocation-count")))]
+#[cfg(target_arch = "wasm32")]
+pub type Allocator = std::alloc::System;
+#[cfg(all(
+    target_os = "linux",
+    not(target_arch = "wasm32"),
+    not(feature = "test-allocation-count")
+))]
 pub type Allocator = heap_sample::SamplingAllocator;
-#[cfg(all(not(target_os = "linux"), not(feature = "test-allocation-count")))]
+#[cfg(all(
+    not(target_os = "linux"),
+    not(target_arch = "wasm32"),
+    not(feature = "test-allocation-count")
+))]
 pub type Allocator = mimalloc::MiMalloc;
 /// The game's mimalloc allocator.
 #[cfg(not(feature = "test-allocation-count"))]
@@ -912,9 +922,11 @@ pub fn heap_tag(name: &'static str) -> Option<heap_census::Tag> {
 
 /// `mi_option_purge_delay` in mimalloc.h (index 15 in v2 and v3); the bindings
 /// don't name it.
+#[cfg(not(target_arch = "wasm32"))]
 const PURGE_DELAY: libmimalloc_sys::mi_option_t = 15;
 /// `mi_option_page_commit_on_demand` in mimalloc.h (index 40 in v3): commit a page's memory as its
 /// blocks are touched instead of all of it when the page is made.
+#[cfg(not(target_arch = "wasm32"))]
 const PAGE_COMMIT_ON_DEMAND: libmimalloc_sys::mi_option_t = 40;
 /// `mi_option_allow_thp` in mimalloc.h (index 43 in v3); unnamed in the bindings too.
 #[cfg(target_os = "linux")]
@@ -940,6 +952,8 @@ const ALLOW_THP: libmimalloc_sys::mi_option_t = 43;
 /// 64 KiB mimalloc page in it is used: in a world at render distance 12 the
 /// game held 200 MiB more that way, at the same load time and frame rate.
 pub fn configure_allocator() {
+    // The browser owns the heap on wasm; there is no mimalloc to configure.
+    #[cfg(not(target_arch = "wasm32"))]
     // SAFETY: sets integer options, which mimalloc reads at each purge and each new page.
     unsafe {
         libmimalloc_sys::mi_option_set(PURGE_DELAY, 0);
@@ -957,6 +971,13 @@ pub fn configure_allocator() {
 
 /// The bytes the allocator has committed now and at its peak (mimalloc's
 /// process info), for `horizon-ctl memory`.
+#[cfg(target_arch = "wasm32")]
+pub fn allocator_commit() -> (usize, usize) {
+    // The browser owns the heap and exposes no commit counters.
+    (0, 0)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub fn allocator_commit() -> (usize, usize) {
     let mut info = [0usize; 8];
     let [
@@ -1172,6 +1193,7 @@ pub fn release_free_memory() {
         .unwrap_or_else(|e| e.into_inner())
         .push(std::thread::current().name().unwrap_or_default().to_owned());
     // SAFETY: frees only pages no allocation uses (this thread's heap, shared arenas).
+    #[cfg(not(target_arch = "wasm32"))]
     unsafe {
         libmimalloc_sys::mi_collect(true);
     }
