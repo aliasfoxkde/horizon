@@ -402,13 +402,13 @@ pub fn raw_key_code(physical: winit::keyboard::PhysicalKey) -> u32 {
             NativeKeyCode::MacOS(c) | NativeKeyCode::Windows(c) => c.into(),
             NativeKeyCode::Unidentified => 0,
         },
-        #[cfg(not(target_os = "android"))]
+        #[cfg(not(any(target_os = "android", target_arch = "wasm32")))]
         PhysicalKey::Code(_) => {
             use winit::platform::scancode::PhysicalKeyExtScancode;
             physical.to_scancode().unwrap_or(0)
         }
-        // Android does not expose winit's platform scancode extension.
-        #[cfg(target_os = "android")]
+        // Android and the web do not expose winit's platform scancode extension.
+        #[cfg(any(target_os = "android", target_arch = "wasm32"))]
         PhysicalKey::Code(_) => 0,
     }
 }

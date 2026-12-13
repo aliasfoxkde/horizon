@@ -8,7 +8,10 @@ pub(crate) mod runtime_environment;
 pub struct Startup {
     launch: LaunchArguments,
     options: game::Options,
+    #[cfg(not(target_arch = "wasm32"))]
     _capture: Option<horizon_mod_package::output::Capture>,
+    #[cfg(target_arch = "wasm32")]
+    _capture: Option<()>,
 }
 
 impl Startup {

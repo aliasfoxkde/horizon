@@ -58,11 +58,6 @@ horizon-shaders = { path = "../horizon-shaders" }
 horizon-shader-api = { path = "../horizon-shader-api" }
 # The narrator (GameNarrator): text-to-speech of chat, system messages and screens.
 horizon-narrator = { path = "../horizon-narrator" }
-# Horizon mods: sandboxed WebAssembly components, off unless installed and turned on (docs/modding/src/how-to/content-mods.md).
-# Their runtime is the `mods` feature.
-# Keep `horizon-mod-package` features aligned with `horizon-client` so alternating client and
-# client-lib builds/tests unify the same dependency set and reuse compiled artifacts.
-horizon-mod-package = { path = "../horizon-mod-package", default-features = false, features = ["index", "junction", "runtime-process"] }
 wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "metal", "wgsl", "naga-ir"] }
 winit = "0.30.13"
 # Same wasm Instant alias as horizon-client (it compiles the same sources).
@@ -71,8 +66,6 @@ pollster = "0.4"
 bytemuck = { version = "1.24", features = ["derive"] }
 glam = "0.30"
 png = "0.18"
-cap-std = "3"
-cap-fs-ext = "3"
 smallvec = "1"
 shlex = "2"
 sha2 = "0.10.9"
@@ -105,7 +98,18 @@ unicode-bidi = "0.3.18"
 # `LevelStorageAccess.estimateDiskSpace`: usable disk space, without unsafe code on
 # Windows. No statfs in the browser, so wasm gets the u64::MAX fallback instead.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Horizon mods: sandboxed WebAssembly components, off unless installed and turned on (docs/modding/src/how-to/content-mods.md).
+# Their runtime is the `mods` feature; the browser build has no host process to run them in.
+# Keep `horizon-mod-package` features aligned with `horizon-client` so alternating client and
+# client-lib builds/tests unify the same dependency set and reuse compiled artifacts.
+horizon-mod-package = { path = "../horizon-mod-package", default-features = false, features = ["index", "junction", "runtime-process"] }
+# Mod file roots are descriptor-bound: no symlink race can leave a mod's area.
+cap-std = "3"
+cap-fs-ext = "3"
 fs4 = { version = "1.1.0", default-features = false, features = ["sync"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+horizon-mod-package = { path = "../horizon-mod-package", default-features = false }
 
 [target.'cfg(unix)'.dependencies]
 # The server thread's CPU time per tick (`HORIZON_SPIKES`, spans.rs).
