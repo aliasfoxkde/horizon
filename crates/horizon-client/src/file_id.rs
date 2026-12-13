@@ -47,6 +47,7 @@ pub struct FileIdentity {
 
 impl FileIdentity {
     /// Read the identity from the already-open file.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn of(file: &std::fs::File) -> std::io::Result<Self> {
         use cap_fs_ext::MetadataExt;
         let metadata = cap_std::fs::File::from_std(file.try_clone()?).metadata()?;
@@ -54,6 +55,15 @@ impl FileIdentity {
             device: metadata.dev(),
             index: metadata.ino(),
         })
+    }
+
+    /// The browser has no file identity (device and inode).
+    #[cfg(target_arch = "wasm32")]
+    pub fn of(_file: &std::fs::File) -> std::io::Result<Self> {
+        Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            "file identity is not available in the browser",
+        ))
     }
 }
 

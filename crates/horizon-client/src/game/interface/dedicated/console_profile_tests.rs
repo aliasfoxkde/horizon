@@ -2,10 +2,10 @@
 //! through `Commands.performPrefixedCommand`, so `op`, `deop`, `ban`, `pardon` and `whitelist` take a
 //! `GameProfileArgument` (a selector's players, not a player named `@a`), and Brigadier refuses a line
 //! with input left over (`command.unknown.argument`) instead of running its first words.
+use crate::Instant;
 use super::{Lists, SLOW_TICK_MS, ServerState, capture_log};
 use horizon_client::server::user_lists::NameAndId;
 use std::sync::{Arc, Mutex, mpsc};
-use std::time::Instant;
 
 /// The loop's state around `lists`, as `run_dedicated_inner` builds it.
 fn state(lists: Arc<Mutex<Lists>>) -> ServerState {

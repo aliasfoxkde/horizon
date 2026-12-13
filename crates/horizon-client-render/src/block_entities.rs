@@ -23,6 +23,7 @@
 //! Which states tick is a table by state id, built by the game from the block
 //! registry; whether a slot is made is decided when the slot is promoted at
 //! the start of the next tick, from the block state then.
+use crate::Instant;
 use crate::chunk::block_entity::{BlockEntity, ModContainer, ModEnergyBuffer, ModFluidTanks};
 use crate::fast_hash::{FxHashMap, FxHashSet};
 use horizon_mod_runtime::attachments::{Attachments, observer::AttachmentObserver};
@@ -2286,7 +2287,6 @@ mod tests {
     /// Same machine, one process. The scan walks every block entity; the index walks the kind or chunk.
     #[test]
     fn measure_block_entity_indexes_against_a_full_scan() {
-        use std::time::Instant;
         if !std::env::var("HORIZON_MEASURE_BLOCK_ENTITIES").is_ok_and(|value| value == "1") {
             return;
         }
@@ -2361,7 +2361,6 @@ mod tests {
     /// faster than walking every block entity. Scene: 8000 chests and 3 test blocks.
     #[test]
     fn test_instance_markers_come_from_the_box_list() {
-        use std::time::Instant;
         const CHESTS: i32 = 8000;
         const RUNS: usize = 11;
         let mut entities = level();

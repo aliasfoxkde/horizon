@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::*;
 
 const A: u128 = 0xA;

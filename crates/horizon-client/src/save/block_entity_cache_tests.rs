@@ -1,5 +1,6 @@
 //! Repeated saves reuse a block entity's saved tag only while every input to
 //! it is unchanged, and write the same bytes as an uncached save.
+use crate::Instant;
 use super::block_entity_cache::{BlockEntityCache, DEFAULT_BYTES, Inputs, eligible};
 use super::section_nbt::tests::{test_biomes, test_registry};
 use super::*;
@@ -513,7 +514,6 @@ fn a_save_dir_fills_on_save_not_on_load() {
 #[test]
 #[ignore = "a measurement, not a check"]
 fn bench_repeated_block_entity_saves() {
-    use std::time::Instant;
     let registry: &'static BlockRegistry = Box::leak(Box::new(test_registry(&NAMES, false)));
     let biomes = test_biomes(&["plains"]);
     let mut store = BlockEntities::default();

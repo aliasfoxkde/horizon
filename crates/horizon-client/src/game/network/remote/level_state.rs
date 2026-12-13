@@ -294,7 +294,7 @@ impl Game<'_> {
         // `ForgetLevelChunk`): a render distance shrink's release waits for these unloads and a
         // quiet spell after them (`update_world`, #19332).
         if self.release_when_settled && !freed_at.is_empty() {
-            self.release_last_unload = Some(std::time::Instant::now());
+            self.release_last_unload = Some(crate::Instant::now());
         }
         let freed =
             horizon_client::streaming::Streaming::take_remote_columns(&mut self.world, gone);

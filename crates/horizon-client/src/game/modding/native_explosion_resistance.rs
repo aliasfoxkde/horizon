@@ -53,7 +53,7 @@ impl Game<'_> {
             interaction,
         };
         let mut answers = PartAnswers::default();
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         let out = match cells {
             ResistanceCells::Box { min, max } => {
                 let positions = (min[1]..=max[1]).flat_map(move |y| {

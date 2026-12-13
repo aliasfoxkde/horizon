@@ -1,12 +1,13 @@
 //! Negotiated server boundary: capability, replay state and response budget
 //! belong to one actual player connection, never to a brand or global owner.
+use crate::Instant;
 #[path = "settings_placement.rs"]
 mod placement;
 use super::{
     BookFlags, CustomBooks, settings_codec,
     settings_sync::{Authority, Message, RequestBudget},
 };
-use std::{collections::BTreeSet, time::Instant};
+use std::{collections::BTreeSet};
 
 #[derive(Default)]
 pub struct Connection {

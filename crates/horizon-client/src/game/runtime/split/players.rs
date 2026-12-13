@@ -1,5 +1,6 @@
 //! Players coming and going: joining (P1's world through memory, or P1's server) as a profile
 //! it picks (`split_profiles`), dropping out.
+use crate::Instant;
 use super::*;
 use horizon_client::{
     controller_notice::{Notice, NoticeId, Priority},

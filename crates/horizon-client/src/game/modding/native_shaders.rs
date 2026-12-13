@@ -8,10 +8,11 @@
 //! instead: the manifest decides the frame, the one that ran was built for another, and the
 //! pick asks for its frame as no pack does (`picked_pack_shape`).
 
+use crate::Instant;
 use std::{
     hash::{Hash, Hasher},
     path::{Path, PathBuf},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 use horizon_client::gfx::native_entity::{EntityKind, EntityRuns};
@@ -863,7 +864,7 @@ mod tests {
         let manifest_path = pack.join(horizon_shader_api::MANIFEST);
         let manifest = std::fs::read_to_string(&manifest_path).unwrap();
         std::fs::write(&manifest_path, "temporarily invalid").unwrap();
-        state.resolved_at = Some(std::time::Instant::now() - super::LOOK_EVERY);
+        state.resolved_at = Some(crate::Instant::now() - super::LOOK_EVERY);
         assert_eq!(state.resolve_path(&dir, "horizon:p", false), pack);
         assert_ne!(fingerprint(&pack).unwrap(), first);
         std::fs::write(&manifest_path, manifest).unwrap();
@@ -884,7 +885,7 @@ mod tests {
             .unwrap()
             .replace("id = \"p\"", "id = \"other\"");
         std::fs::write(manifest_path, text).unwrap();
-        state.resolved_at = Some(std::time::Instant::now() - super::LOOK_EVERY);
+        state.resolved_at = Some(crate::Instant::now() - super::LOOK_EVERY);
         assert_eq!(
             state.resolve_path(&dir, "horizon:p", false),
             dir.join("horizon:p"),
@@ -985,7 +986,7 @@ mod tests {
             let mut state = NativeShaders {
                 resolved: root.clone(),
                 stamp: Some(5),
-                looked: Some(std::time::Instant::now()),
+                looked: Some(crate::Instant::now()),
                 ..NativeShaders::default()
             };
             state.retag();
@@ -1000,7 +1001,7 @@ mod tests {
         use super::{NativeShaders, ScanAction, remember};
         let path =
             std::env::temp_dir().join(format!("horizon-cached-refusal-{}", std::process::id()));
-        let now = std::time::Instant::now();
+        let now = crate::Instant::now();
         let stamp_a = Some(1_u64);
         let stamp_b = Some(2_u64);
         // Revision B was previously refused.
@@ -1095,7 +1096,7 @@ mod tests {
             "a new outcome reads it again"
         );
         assert_eq!(reads.get(), 2);
-        state.resolved_at = Some(std::time::Instant::now() - super::LOOK_EVERY);
+        state.resolved_at = Some(crate::Instant::now() - super::LOOK_EVERY);
         state.resolve_path(&dir, "pack", true);
         assert!(
             traced(state.shape(Some(true), read)),

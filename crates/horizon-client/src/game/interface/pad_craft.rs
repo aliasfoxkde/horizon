@@ -33,11 +33,12 @@
 //! However a craft ends while the server can still answer (a button let go, another press but
 //! LT + A on its recipe, which asks for one more, the pad gone, focus lost), it ends one way: no new craft starts, the step in flight finishes, and
 //! what's in the grid goes back ([`DirectCraft::stop`]).
+use crate::Instant;
 use super::Game;
 use horizon_client::{gamepad, items::ItemStack};
 use std::{
     sync::Arc,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// How long a request waits for the server's answer before the craft ends.

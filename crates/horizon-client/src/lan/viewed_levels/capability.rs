@@ -5,6 +5,7 @@
 //! client is never asked. A client that does not answer before it acknowledges
 //! `FinishConfiguration`, or answers a revision the server does not serve, views none. An answer
 //! the server did not ask for, or a second one, closes the connection.
+use crate::Instant;
 use horizon_protocol::{
     packets::configuration as cfg,
     viewed_levels::{self, Answer, ViewedLevelsError},
@@ -60,7 +61,7 @@ mod tests {
     };
     use std::{
         sync::Arc,
-        time::{Duration, Instant},
+        time::{Duration},
     };
 
     /// What a client saw and what the server kept.

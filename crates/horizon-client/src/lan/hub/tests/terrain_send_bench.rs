@@ -1,7 +1,8 @@
 //! Synthetic shared-spawn workload. The ordinary case can also be run on the parent revision.
+use crate::Instant;
 use super::*;
 use horizon_world::registry::BlockStateId;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 pub(super) fn burst(hub: &mut Hub) -> (f64, f64) {
     const PLAYERS: u32 = 8;

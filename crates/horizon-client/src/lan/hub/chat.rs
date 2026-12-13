@@ -2,6 +2,7 @@
 //! handle it: chat sessions validated against the services' keys, signed
 //! messages checked link by link, the acknowledged window, and messages
 //! relayed with each connection's numbering and signature cache.
+use crate::Instant;
 use super::{HostEvent, Hub, string};
 use crate::text::Text;
 use horizon_core::nbt::{JavaString, Tag};

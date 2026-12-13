@@ -3,6 +3,7 @@
 //! `WaitingForResponseScreen`): the screen over whatever is open (the
 //! connecting screen in configuration), its inputs, and the actions its
 //! buttons send back.
+use crate::Instant;
 use super::Game;
 use super::remote_chat::Behind;
 use horizon_client::{
@@ -19,7 +20,6 @@ use horizon_client::{
     widgets::{self, ScreenInfo},
 };
 use horizon_core::nbt::Tag;
-use std::time::Instant;
 use winit::keyboard::KeyCode;
 
 /// An open `DialogScreen`.

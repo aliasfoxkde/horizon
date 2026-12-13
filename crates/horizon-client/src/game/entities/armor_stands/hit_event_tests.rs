@@ -21,7 +21,7 @@ fn entity_event_32_wobbles_the_windows_stand_and_plays_its_hit() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         ExecutionRole::IntegratedServer,
         &Progress::new(),

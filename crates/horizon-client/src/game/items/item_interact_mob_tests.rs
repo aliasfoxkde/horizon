@@ -1,4 +1,5 @@
 //! Run alone with private prepared resources: installs process-wide trait mods.
+use crate::Instant;
 use super::*;
 use horizon_client::{
     chunk::Chunk,

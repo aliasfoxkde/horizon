@@ -106,7 +106,7 @@ pub(super) struct ModsState {
     pub(super) applied: Option<std::collections::BTreeSet<String>>,
     /// A live switch's resource reload is running: when it applied, the server
     /// reloads its data from the new root. Its start, for the log.
-    pub(super) live: Option<std::time::Instant>,
+    pub(super) live: Option<crate::Instant>,
     /// The content mods installed, and those of them with only assets and
     /// data (`mod_content::live_switch`): they switch with a world open.
     pub(super) content_ids: std::collections::BTreeSet<String>,
@@ -1830,7 +1830,7 @@ impl Game<'_> {
             next
         );
         self.mods.applied = Some(next);
-        self.mods.live = Some(std::time::Instant::now());
+        self.mods.live = Some(crate::Instant::now());
         self.reload_packs();
     }
     /// A live switch's resources applied: the server reloads its data packs
@@ -1853,7 +1853,7 @@ impl Game<'_> {
         let selected = self.mods.selected.clone();
         let refused = self.mods.refused.clone();
         let reload = move |g: &mut Game<'_>| {
-            let at = std::time::Instant::now();
+            let at = crate::Instant::now();
             g.options.resources = root;
             g.mods.root_feature_flags = root_feature_flags;
             g.pack.data_source = data_source;

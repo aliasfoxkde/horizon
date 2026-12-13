@@ -28,7 +28,7 @@ fn an_own_rockets_spark_is_live_the_tick_it_spawns_at_the_moved_hand() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         ExecutionRole::Client,
         &Progress::new(),

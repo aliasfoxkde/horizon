@@ -6,8 +6,9 @@
 //! driver until an HDR mode is chosen or the driver changes. A loss with HDR output off only says
 //! so in the log. Offscreen renderers, split-screen guests, dedicated servers and scripted starts
 //! never write the marker or take it.
+use crate::Instant;
 use crate::graphics::{FILE, Graphics, GraphicsApi};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// Written beside [`FILE`] when the window's graphics device is lost.
 pub const MARKER: &str = "horizon-device-lost";

@@ -7,8 +7,9 @@
 //! Every tuning value of how the menu behaves and feels is here, at the top: tilts, timings and
 //! the haptic pulses. How it looks (sizes, colours, motion) is `radial_overlay`'s, in its own
 //! block of constants.
+use web_time::Instant;
 use crate::gamepad::Pulse;
-use std::time::{Duration, Instant};
+use std::time::{Duration};
 
 /// The tick as the stick reaches a slot: the light motor alone, briefly, felt rather than heard,
 /// but firm enough to feel through a flick.

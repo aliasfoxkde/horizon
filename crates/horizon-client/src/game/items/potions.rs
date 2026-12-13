@@ -2,6 +2,7 @@
 //! `Consumable`), throwing splash/lingering potions (`ThrownSplashPotion`),
 //! filling glass bottles (`BottleItem`), the per-tick effect application,
 //! effect attribute modifiers and the HUD effect icons (`Hud.extractEffects`).
+use crate::Instant;
 #[path = "potions/cloud_particle.rs"]
 mod cloud_particle;
 use super::{
@@ -4156,7 +4157,7 @@ mod mob_absorption_max_tests {
             None,
             &root,
             &settings,
-            std::time::Instant::now(),
+            crate::Instant::now(),
             false,
             crate::game::execution_role::ExecutionRole::IntegratedServer,
             &Progress::new(),
@@ -4330,7 +4331,7 @@ mod mob_health_boost_tests {
             None,
             &root,
             &settings,
-            std::time::Instant::now(),
+            crate::Instant::now(),
             false,
             crate::game::execution_role::ExecutionRole::IntegratedServer,
             &Progress::new(),
@@ -4584,7 +4585,7 @@ mod depleted_absorption_tests {
             None,
             &root,
             &settings,
-            std::time::Instant::now(),
+            crate::Instant::now(),
             false,
             crate::game::execution_role::ExecutionRole::IntegratedServer,
             &Progress::new(),
@@ -4838,7 +4839,7 @@ mod arrow_contents {
     use crate::game::{Audio, Options, Progress, Settings, execution_role, load_resources};
     use horizon_client::chunk::Chunk;
     use serde_json::{Value, json};
-    use std::{path::PathBuf, sync::Arc, time::Instant};
+    use std::{path::PathBuf, sync::Arc};
 
     fn stack(row: &Value) -> ItemStack {
         let mut stack = ItemStack::new("minecraft:tipped_arrow", 1);

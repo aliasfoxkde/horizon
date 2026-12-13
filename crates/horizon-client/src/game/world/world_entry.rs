@@ -1,5 +1,6 @@
 //! Entering a world without blocking the window: the deferred entry, world creation, the world
 //! resources' background load, and the world's own content tables.
+use crate::Instant;
 use super::*;
 
 fn same_component_damage_registry(

@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::budget::{BudgetedWrite, Reservation};
 use super::dir::{ExportDestination, StagedFile, Staging};
 use super::process::EncoderChild;
@@ -523,7 +524,6 @@ mod tests {
     use std::path::Path;
     use std::sync::mpsc::{RecvTimeoutError, channel};
     use std::thread;
-    use std::time::Instant;
 
     const SUPPORTS_FD: &str = "printf 'Input:\n  file\nOutput:\n  fd\n'";
 

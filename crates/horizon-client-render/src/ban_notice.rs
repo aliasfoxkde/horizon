@@ -3,6 +3,7 @@
 //! attributes call), the forced name change and the banned skin
 //! (`ProfileResult.actions()`), and the text `BanNoticeScreens` shows for each.
 //! The network calls are in `auth.rs`; this file parses what they return.
+use crate::Instant;
 use crate::text::Text;
 
 /// `CommonLinks.SUSPENSION_HELP`.

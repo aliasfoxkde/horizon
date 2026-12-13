@@ -2,12 +2,12 @@
 //! on a first launch (`Gui.addInitialScreens` while `onboardAccessibility`
 //! is set), with the Narrator toggle, the Sound, Accessibility and Language
 //! pages and Continue. It fades in over two seconds and out over one.
+use crate::Instant;
 use super::{Button, Mode, Title, translate};
 use crate::{
     hud::{HudAtlas, HudBatch, rgba},
     lang,
 };
-use crate::Instant;
 use std::cell::Cell;
 
 /// `AccessibilityOnboardingScreen.TEXT_WIDGET_WIDTH`.

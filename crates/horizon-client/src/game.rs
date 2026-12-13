@@ -1,5 +1,6 @@
 //! The playable game loop: streaming world, player simulation at 20 ticks/s,
 //! block interaction, inventory and HUD.
+use crate::Instant;
 use key_codes::{
     container_key_clones, drop_held_behind_dialog, follow_named_keymap, gameplay_has_keyboard,
     glfw_button, glfw_modifiers, keyboard_button,
@@ -171,7 +172,7 @@ use std::{
         mpsc::{Receiver, TryRecvError},
     },
     thread::JoinHandle,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 use winit::{
     application::ApplicationHandler,
@@ -981,7 +982,7 @@ struct Game<'a> {
     /// When `resourcepacks/` was last looked at for the open pack screen, and what it held
     /// (`watch_pack_folder`).
     pack_folder: Option<(
-        std::time::Instant,
+        crate::Instant,
         Vec<(String, u64, Option<std::time::SystemTime>)>,
     )>,
     /// A pack reload staged on a worker (`LoadingOverlay`): the frame draws
@@ -1090,7 +1091,7 @@ struct Game<'a> {
     /// The wheel and hovered slot of `BundleMouseActions`.
     bundle_mouse: bundles::BundleMouse,
     /// The last inventory click, for the double click that gathers a stack.
-    last_inv_click: Option<(std::time::Instant, Option<usize>, bool)>,
+    last_inv_click: Option<(crate::Instant, Option<usize>, bool)>,
     /// The pending double click (`doubleclick`): its release gathers or
     /// quick-moves (`mouseReleased`).
     inv_double_click: bool,
@@ -1354,7 +1355,7 @@ struct Game<'a> {
     /// An open book, book and quill or lectern screen.
     book: Option<books::BookScreen>,
     /// The last click on the book screen, for double clicks.
-    book_last_click: Option<std::time::Instant>,
+    book_last_click: Option<crate::Instant>,
     /// Lecterns whose page-turn pulse is running (ticks left).
     lectern_pulses: Vec<((i32, i32, i32), i32)>,
     /// LevelLoadingScreen.smoothedProgress while the player is not placed yet.
@@ -1363,7 +1364,7 @@ struct Game<'a> {
     /// while the title says `createWorld.preparing`.
     creation_job: Option<std::thread::JoinHandle<std::result::Result<(), String>>>,
     /// When `loading_progress` last eased (the server thread's load, 50 ms a step).
-    loading_progress_at: Option<std::time::Instant>,
+    loading_progress_at: Option<crate::Instant>,
     /// A received packet started or ended a piston's move: `poll_remote`
     /// syncs the moving pistons once its packets are handled, not once per packet.
     moving_pistons_stale: bool,
@@ -1907,7 +1908,7 @@ struct Game<'a> {
     /// (`snapshot_test_defs`), so a miss is final.
     test_defs_snapshot: bool,
     /// `GameTestBlockHighlightRenderer.markers`: block, text, removal time.
-    test_highlights: HashMap<(i32, i32, i32), (String, std::time::Instant)>,
+    test_highlights: HashMap<(i32, i32, i32), (String, crate::Instant)>,
     /// `GameTestTicker.SINGLETON`: the game tests running on this server.
     game_tests: game_tests::GameTests,
     /// KeyboardHandler's debug key state (game/interface/debug_keys.rs), the physical

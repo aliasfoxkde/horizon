@@ -9,6 +9,7 @@
 //! and `room` to stay below the boss bars. [`Layout`] sizes it from the view (the scaling rule in
 //! its docs), and [`Look`] keeps the moments its motion runs from. Motion never selects: the
 //! stick does.
+use crate::Instant;
 use crate::{
     hud::{HudAtlas, HudBatch},
     hud_kit::{
@@ -26,7 +27,7 @@ use crate::{
     radial::{Page, PageName, Pages, RadialAction, SLOTS, Slot},
 };
 use std::f32::consts::{FRAC_1_SQRT_2, FRAC_PI_4, FRAC_PI_8, TAU};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// A page's name: the default pages' and a new page's are language keys, a player's own is
 /// itself.

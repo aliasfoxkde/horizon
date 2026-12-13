@@ -1,5 +1,6 @@
 //! The integrated server's tick credits while a live export owns its clock.
 
+use crate::Instant;
 use super::{Flags, Game, Integrated, Task};
 use horizon_client::{Result, net::EXPORT_FENCE};
 use horizon_protocol::buf::Writer;
@@ -9,7 +10,6 @@ use std::{
         atomic::{AtomicBool, AtomicU64, Ordering},
         mpsc::Sender,
     },
-    time::Instant,
 };
 
 #[derive(Default)]

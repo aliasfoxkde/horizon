@@ -10,6 +10,7 @@
 //! the chunk back from that file. Not covered: LAN guests, a dedicated server process, wasm
 //! mods, and `close_world`'s closing save, which finishes over event-loop stages a test can't
 //! run.
+use crate::Instant;
 use super::{BlockEntity, Game};
 use crate::game::native_entity_refs::tests::{run_fresh_cases, with_game_at};
 use crate::game::world_loading::WorldRequest;
@@ -18,7 +19,7 @@ use mod_api::{
     ModFluidTanks, Mods, Registrar, RegistrationContext,
 };
 use std::path::Path;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const TANK: &str = "tank_reopen:tank";
 const BRINE: &str = "tank_reopen:brine";

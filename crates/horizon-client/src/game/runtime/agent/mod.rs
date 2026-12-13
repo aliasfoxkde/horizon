@@ -3,6 +3,7 @@
 //! like a player (walk, look, break, place, use, click buttons). Actions that
 //! take time run as a task advanced every frame and reply when they finish or
 //! time out, so `horizon-ctl break 10 64 3` returns what the block dropped.
+use crate::Instant;
 #[path = "agent_navigation.rs"]
 mod navigation;
 
@@ -24,7 +25,7 @@ use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     sync::mpsc::Sender,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 use winit::{
     dpi::PhysicalPosition,

@@ -14,6 +14,7 @@
 //! most 15 blocks, so the 48-wide region determines the centre exactly.
 //! `relight_block` applies vanilla's incremental decrease/increase passes
 //! directly to resident chunks after a block change.
+use crate::Instant;
 use crate::fast_hash::{FxHashMap, FxHashSet};
 use crate::{
     blocks::BlockFacts,
@@ -2857,7 +2858,7 @@ pub(crate) mod tests {
     #[test]
     #[ignore = "microbenchmark; run with --ignored --nocapture"]
     fn benchmark_worker_light_results() {
-        use std::{hint::black_box, time::Instant};
+        use std::{hint::black_box};
         let mut fixture = Chunk::empty(0, 0);
         for (si, s) in fixture.sections.iter_mut().enumerate() {
             let section = Arc::make_mut(s);
@@ -2983,7 +2984,7 @@ pub(crate) mod tests {
             rng ^= rng << 5;
             (rng % n as u32) as i32
         };
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         let mut changed = LightChanges::default();
         for round in 0..2000 {
             let state = [TORCH, SLAB, AIR][round % 3];
@@ -3005,7 +3006,6 @@ pub(crate) mod tests {
     #[test]
     #[ignore = "benchmark"]
     fn benchmark_light_chunk() {
-        use crate::Instant;
         let t = tables();
         let layout = ColumnLayout::VANILLA;
         let mut chunks = Vec::new();

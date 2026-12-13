@@ -457,7 +457,7 @@ pub struct Title {
     additional_data_packs: std::sync::Arc<[std::sync::Arc<crate::datapack::DataPack>]>,
     /// Game supplies this when screen hooks are available, even with no mod data.
     preset_data: Option<std::sync::Arc<crate::datapack::DataPack>>,
-    pub started: std::time::Instant,
+    pub started: crate::Instant,
     search: String,
     search_focused: bool,
     /// The focused text field's cursor, selection and scroll.
@@ -516,7 +516,7 @@ pub struct Title {
     /// `SplashManager.getSplash` rolled the player's own name instead of a list entry.
     splash_you: bool,
     /// The saves listed for Home, re-read every couple of seconds.
-    recent: std::cell::RefCell<Option<(std::time::Instant, Vec<WorldEntry>)>>,
+    recent: std::cell::RefCell<Option<(crate::Instant, Vec<WorldEntry>)>>,
     /// WorldCreationGameRulesScreen, over Create New World while it is open.
     rules: RefCell<Option<RulesScreen>>,
     /// The onboarding screen has run out: the owner saves `onboardAccessibility` as false.
@@ -969,7 +969,7 @@ impl Title {
             .filter(|&size| size > 0)
             .map_or(0, |size| random.next_int_bound(size).unwrap_or(0) as usize);
         let mode = Mode::Main;
-        let now = std::time::Instant::now();
+        let now = crate::Instant::now();
         Self {
             rule_registry: crate::gamerules::rule_registry(),
             mode,
@@ -1991,7 +1991,7 @@ impl Title {
             Some((at, worlds)) if at.elapsed().as_secs() < 2 => worlds.clone(),
             _ => {
                 let worlds = list_worlds(&self.saves);
-                *recent = Some((std::time::Instant::now(), worlds.clone()));
+                *recent = Some((crate::Instant::now(), worlds.clone()));
                 worlds
             }
         }

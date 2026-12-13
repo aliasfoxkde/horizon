@@ -6,13 +6,13 @@
 //! Tiles are filled nearest first within a time budget and rescanned after
 //! block changes; the image is recomposed only when the view moved or a tile
 //! changed.
+use crate::Instant;
 use crate::{
     blocks::{BlockFacts, Fluid, MAP_COLORS},
     chunk::Chunk,
     fast_hash::FxHashMap,
     world::World,
 };
-use crate::Instant;
 use std::time::Duration;
 
 /// The image's side in texels.

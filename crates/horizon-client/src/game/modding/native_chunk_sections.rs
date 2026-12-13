@@ -1,6 +1,7 @@
 //! Chunk sections, saved chunks and chunk erasure for native mods: a column's blocks, biomes and
 //! light as text palettes (`chunk_sections`), the same read from the region files off the tick
 //! (`level_read_saved_chunk`), and the saved chunks erased while the server runs (`level_delete_chunks`).
+use crate::Instant;
 use super::Game;
 use horizon_client::blocks::BlockFacts;
 use horizon_client::{chunk::Chunk, save::SaveDir};
@@ -9,7 +10,7 @@ use mod_api::{ChunkRef, LevelRef, SavedChunkState, SectionData};
 use horizon_client::fast_hash::FxHashMap;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock, mpsc};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// Reads that wait for their mod at once.
 const MAX_READS: usize = 256;

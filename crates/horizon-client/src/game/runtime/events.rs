@@ -1,13 +1,14 @@
 //! What happened in the game, for agents (`events`, `wait-for`; docs/agent-control.md): the
 //! state is compared once per event loop turn, after the game ran, so watching never changes
 //! what the game does.
+use crate::Instant;
 use super::Game;
 use horizon_client::Result;
 use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, VecDeque},
     sync::mpsc::Sender,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 pub(super) const HELP: &[&str] = &[

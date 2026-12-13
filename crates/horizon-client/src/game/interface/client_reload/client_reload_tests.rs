@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::*;
 use mod_api::{
     ClientReloadContext, ClientReloadListener, ClientReloadListeners, FileToIdConverter,
@@ -263,7 +264,7 @@ fn initial_load_stages_and_applies_client_reload_listeners() {
                 None,
                 &game.options.resources,
                 &game.settings,
-                std::time::Instant::now(),
+                crate::Instant::now(),
                 false,
                 crate::game::execution_role::ExecutionRole::Client,
                 &Progress::new(),
@@ -909,7 +910,7 @@ fn client_startup_finishes_configs_before_the_first_runtime_callback() {
                 ClientHost, ClientSetupEvent, ClientTickPreEvent, ConfigLoadingEvent, Hooks,
                 HostSide, ModEntry, RegisterConfigsEvent, ScreenOpening, ScreenOpeningEvent,
             };
-            use std::{sync::Mutex, time::Instant};
+            use std::{sync::Mutex};
 
             struct Probe(Arc<Mutex<Vec<String>>>);
             #[mod_api::__subscriptions]

@@ -16,7 +16,7 @@ fn a_carried_block_is_not_placed_into_an_entity() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         crate::game::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

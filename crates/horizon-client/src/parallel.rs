@@ -11,6 +11,7 @@
 //! A window's frames share the same helpers for their long loops ([`hand_to_frames`]) while the
 //! server tick doesn't, and only then do the helpers run at the render thread's priority;
 //! `HORIZON_SERIAL_FRAME=1` keeps those loops on the render thread and the helpers as they were.
+use crate::Instant;
 use crate::graphics::ParallelTickMode;
 use std::cell::Cell;
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
@@ -732,7 +733,7 @@ mod tests {
     /// hanging) until another has started, and each item is still handled exactly once.
     #[test]
     fn chunks_overlap_and_run_once() {
-        use std::time::{Duration, Instant};
+        use std::time::Duration;
         let active = AtomicUsize::new(0);
         let overlapped = AtomicBool::new(false);
         let deadline = Instant::now() + Duration::from_secs(10);
@@ -761,7 +762,7 @@ mod tests {
     /// part waits, bounded, until another has started), and in order on the caller with one lane.
     #[test]
     fn frame_parts_run_once_each() {
-        use std::time::{Duration, Instant};
+        use std::time::Duration;
         let runs: Vec<AtomicUsize> = (0..64).map(|_| AtomicUsize::new(0)).collect();
         let (active, overlapped) = (AtomicUsize::new(0), AtomicBool::new(false));
         let deadline = Instant::now() + Duration::from_secs(10);

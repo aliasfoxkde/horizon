@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::*;
 
 /// The content mods' data files over the prepared root (`ResourceRoot::data_changes`), as the

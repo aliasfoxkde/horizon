@@ -20,11 +20,12 @@
 //! `PROTECT` (longer than an autosave interval), the oldest it finds in a few
 //! steps of a ring; finding none, it keeps what it has and skips the new tag
 //! before serializing it. So a working set larger than the cap does not churn.
+use crate::Instant;
 use crate::containers::BlockEntity;
 use horizon_core::nbt::{self, Limits, NamedTag, Tag};
 use std::{
     sync::{Arc, Mutex},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 type Pos = (i32, i32, i32);

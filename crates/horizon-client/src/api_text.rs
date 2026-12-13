@@ -946,7 +946,7 @@ const PAYLOAD_SLOT: &str = "\0payload:";
 /// A random number for one conversion: a mod cannot know it, so it cannot write a slot of its own.
 fn payload_nonce() -> u64 {
     use std::hash::BuildHasher;
-    std::collections::hash_map::RandomState::new().hash_one(std::time::Instant::now())
+    std::collections::hash_map::RandomState::new().hash_one(crate::Instant::now())
 }
 struct Payloads<'a> {
     nonce: u64,

@@ -1,5 +1,6 @@
 //! The window's first renderer and frames: the renderer built from the prepared textures, the
 //! boot screen's frame, and `start_game`, which turns the loaded resources into a `Game`.
+use crate::Instant;
 use super::*;
 
 /// CPU mip chains for the block sprites and world border.

@@ -1,6 +1,7 @@
 //! More of step 4a's acceptance list over LAN TCP, from a server in the dedicated role: a
 //! negotiated peer that does not see the holder is sent nothing, and a message keeps its
 //! place among the player's held gameplay packets.
+use crate::Instant;
 use super::transport_tests::{
     Route, VALUE, peer, set_level, store, sync_packets_within, values_until, wait_server_ticks,
 };
@@ -12,7 +13,7 @@ use horizon_protocol::{
     connection::Connection,
     packets::play,
 };
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const NAME: &str = "game::attachment_sync::route_cases_tests::a_dedicated_server_sends_only_trackers_in_packet_order";
 

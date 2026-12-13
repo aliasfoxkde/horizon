@@ -1,6 +1,7 @@
 //! The player's advancements in the game: criteria triggered from game
 //! events (`CriteriaTriggers`), awarding with rewards, the toast and the
 //! chat announcement, and `players/advancements/<uuid>.json`.
+use crate::Instant;
 use super::{Dim, Game};
 mod icons;
 
@@ -23,7 +24,6 @@ use serde_json::Value;
 use std::{
     collections::{BTreeMap, BTreeSet, VecDeque},
     sync::Arc,
-    time::Instant,
 };
 
 mod location_memo;
@@ -3728,7 +3728,7 @@ mod structure_tag_tests {
             None,
             &root,
             &settings,
-            std::time::Instant::now(),
+            crate::Instant::now(),
             false,
             crate::game::execution_role::ExecutionRole::IntegratedServer,
             &Progress::new(),
@@ -3826,7 +3826,6 @@ mod random_chance_command_tests {
     #[ignore = "daily"]
     fn registered_named_random_chance_uses_real_source_and_world_draws() {
         use crate::game::{Audio, Options, Settings, load_resources};
-        use std::time::Instant;
         let root = std::path::PathBuf::from(std::env::var_os("HORIZON_TEST_RESOURCES").unwrap());
         let settings = Settings::default();
         let loaded = load_resources(

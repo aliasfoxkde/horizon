@@ -62,6 +62,19 @@ pub struct Display {
     pub refresh_hz: Option<u32>,
 }
 
+#[cfg(target_arch = "wasm32")]
+impl Hardware {
+    /// The browser exposes no machine probes; everything stays at its default.
+    pub fn detect() -> Hardware {
+        Hardware::default()
+    }
+
+    /// [`Hardware::detect`] with the kind of drive `game_dir` is on.
+    pub fn detect_in(_game_dir: &std::path::Path) -> Hardware {
+        Hardware::default()
+    }
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 impl Hardware {
     pub fn detect() -> Hardware {

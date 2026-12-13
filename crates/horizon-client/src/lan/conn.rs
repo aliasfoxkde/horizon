@@ -6,6 +6,7 @@
 //! network threads ([`io_pool`]): they forward decoded packets to the game
 //! thread, frame, compress and encrypt what the game queues, and keep the
 //! keep-alive schedule on their own so a long tick never times a client out.
+use crate::Instant;
 mod cauldron_wire;
 mod payloads;
 use super::config_payloads::ConfigIo;
@@ -38,7 +39,7 @@ use std::{
         atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicU32, AtomicUsize, Ordering},
         mpsc::{RecvTimeoutError, Sender, channel},
     },
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 /// ServerCommonPacketListenerImpl.keepConnectionAlive: a keep-alive every 15 s,
@@ -1939,7 +1940,7 @@ fn serve_login(
         table
             .lock()
             .unwrap_or_else(|e| e.into_inner())
-            .take_until(uuid, std::time::Instant::now())
+            .take_until(uuid, crate::Instant::now())
     });
     // A login that does not reach play (it failed in configuration) gives the
     // expectation back, so the proxy's next attempt is still expected.
@@ -1948,7 +1949,7 @@ fn serve_login(
             table.lock().unwrap_or_else(|e| e.into_inner()).put_back(
                 uuid,
                 deadline,
-                std::time::Instant::now(),
+                crate::Instant::now(),
             );
         }
     };
@@ -2522,7 +2523,7 @@ fn recv_acknowledgment(c: &mut Connection, left: &mut Duration) -> Result<(i32, 
     }
     let start = Instant::now();
     c.reader
-        .set_deadline(Some(start + *left), LOGIN_TIMEOUT)
+        .set_deadline(Some(std::time::Instant::now() + *left), LOGIN_TIMEOUT)
         .map_err(e)?;
     let packet = c.recv();
     *left = left.saturating_sub(start.elapsed());
@@ -2547,7 +2548,7 @@ fn recv_within(c: &mut ConfigIo<'_>, left: &mut Duration) -> Result<(i32, Vec<u8
     }
     let start = Instant::now();
     c.reader
-        .set_deadline(Some(start + *left), READ_TIMEOUT)
+        .set_deadline(Some(std::time::Instant::now() + *left), READ_TIMEOUT)
         .map_err(e)?;
     let packet = c.recv();
     *left = left.saturating_sub(start.elapsed());
@@ -2873,7 +2874,7 @@ fn wait_alive<T>(
         return wait_alive_unbounded(c, transport, negotiation, answer);
     }
     c.reader
-        .set_deadline(Some(Instant::now() + limit), READ_TIMEOUT)
+        .set_deadline(Some(std::time::Instant::now() + limit), READ_TIMEOUT)
         .map_err(e)?;
     let result = wait_alive_unbounded(c, transport, negotiation, answer);
     let cleared = c.reader.set_deadline(None, READ_TIMEOUT).map_err(e);
@@ -4976,7 +4977,7 @@ mod tests {
         }
         c.send(&cfg::Serverbound::FinishConfiguration(horizon_protocol::packets::Empty).encode())
             .unwrap();
-        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        let deadline = crate::Instant::now() + Duration::from_secs(10);
         let brand = loop {
             let joined = lan
                 .poll()
@@ -4988,7 +4989,7 @@ mod tests {
             if let Some(brand) = joined {
                 break brand;
             }
-            assert!(std::time::Instant::now() < deadline, "no join");
+            assert!(crate::Instant::now() < deadline, "no join");
             std::thread::sleep(Duration::from_millis(5));
         };
         assert_eq!(brand, "");

@@ -1,4 +1,5 @@
 //! A side's .hzperf capture (docs/perf-platform.md §3, §4.1), the dedicated server's or the client's, and the always-on health history and slow ring behind it.
+use crate::Instant;
 use crate::gfx::pack_timing::{GpuReadout, TimedFrames};
 use crate::spans::Span;
 use horizon_client_render::perf_gpu;
@@ -14,7 +15,7 @@ use horizon_perf_format::{
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::thread::{self, JoinHandle};
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 #[cfg(test)]
 mod tests;

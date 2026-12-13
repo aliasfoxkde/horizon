@@ -1,6 +1,7 @@
 //! The startup's resource load: the stages the loading screen shows, the
 //! scoped threads each step runs on, and the core, gameplay and pack tables
 //! read from the prepared resources.
+use crate::Instant;
 use super::*;
 
 #[cfg(test)]

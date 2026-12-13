@@ -786,7 +786,7 @@ pub struct PackPost {
     pub timing: Option<super::pack_timing::PassTiming>,
     /// `depthtex0` at the screen's centre, read back for `centerDepthSmooth`.
     center_depth: Option<super::pack_center_depth::CenterDepth>,
-    export_depth_since: Option<std::time::Instant>,
+    export_depth_since: Option<crate::Instant>,
     /// `shaders.properties`' custom uniforms, after the frame's in `uniforms.values`.
     custom: horizon_shaders::Custom,
     atlas: Option<wgpu::TextureView>,
@@ -4639,7 +4639,7 @@ impl PackPost {
     }
 
     pub(super) fn await_export_center_depth(&mut self) {
-        self.export_depth_since = Some(std::time::Instant::now());
+        self.export_depth_since = Some(crate::Instant::now());
     }
 
     pub(super) fn poll_export_center_depth(

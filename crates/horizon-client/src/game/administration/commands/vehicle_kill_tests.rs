@@ -15,7 +15,7 @@ fn kill_spills_explicit_vehicle_contents_after_menu_writeback() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         crate::game::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

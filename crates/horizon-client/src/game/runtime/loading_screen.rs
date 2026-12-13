@@ -1,6 +1,7 @@
 //! The loading screen while the resources load (`Loading`), the window's app before the game
 //! takes over (`App`), and the checks a start makes first: missing or damaged prepared files,
 //! an unclean last exit, a fullscreen the window system could not show.
+use crate::Instant;
 use super::*;
 #[path = "loading_screen/app_hook.rs"]
 pub(in crate::game) mod app_hook;

@@ -1573,7 +1573,7 @@ impl Hub {
         let Some(transfers) = &self.transfers else {
             return;
         };
-        for uuid in transfers.table().expire(std::time::Instant::now()) {
+        for uuid in transfers.table().expire(crate::Instant::now()) {
             events.push(HostEvent::Warn(format!(
                 "player {} was expected from another server and never came",
                 horizon_protocol::crypto::uuid_string(uuid)
@@ -4915,7 +4915,7 @@ impl Hub {
                         g.pings
                             .lock()
                             .unwrap_or_else(std::sync::PoisonError::into_inner)
-                            .answered(p.id, std::time::Instant::now())
+                            .answered(p.id, crate::Instant::now())
                     });
                     if self.pong_listened && answers_a_ping {
                         events.push(HostEvent::Pong { conn, id: p.id });
@@ -7023,7 +7023,7 @@ mod guest_lookup_and_sync_hidden_tests {
 
         // 1. client_tick_end + flush_progress (512 players x 20 ticks): indexed vs linear scan
         let ticks = 20;
-        let t0 = std::time::Instant::now();
+        let t0 = crate::Instant::now();
         let mut acc_lin = 0usize;
         for _ in 0..ticks {
             for c in 1..=n {
@@ -7037,7 +7037,7 @@ mod guest_lookup_and_sync_hidden_tests {
         }
         let dt_conn_lin = t0.elapsed();
 
-        let t1 = std::time::Instant::now();
+        let t1 = crate::Instant::now();
         let mut acc_idx = 0usize;
         for _ in 0..ticks {
             for c in 1..=n {
@@ -7053,7 +7053,7 @@ mod guest_lookup_and_sync_hidden_tests {
         assert_eq!(acc_lin, acc_idx);
 
         // 2. holder_guest (512 players x 20 passes): indexed vs linear scan
-        let t2 = std::time::Instant::now();
+        let t2 = crate::Instant::now();
         let mut h_lin = 0u32;
         for _ in 0..ticks {
             for c in 1..=n {
@@ -7077,7 +7077,7 @@ mod guest_lookup_and_sync_hidden_tests {
         }
         let dt_holder_lin = t2.elapsed();
 
-        let t3 = std::time::Instant::now();
+        let t3 = crate::Instant::now();
         let mut h_idx = 0u32;
         for _ in 0..ticks {
             for c in 1..=n {
@@ -7097,7 +7097,7 @@ mod guest_lookup_and_sync_hidden_tests {
         hub.sync_hidden();
 
         let sync_iters = 5;
-        let t4 = std::time::Instant::now();
+        let t4 = crate::Instant::now();
         let mut c_old = 0usize;
         for _ in 0..sync_iters {
             let candidates: Vec<usize> = (0..hub.guests.len())
@@ -7114,7 +7114,7 @@ mod guest_lookup_and_sync_hidden_tests {
         }
         let dt_sync_old = t4.elapsed();
 
-        let t5 = std::time::Instant::now();
+        let t5 = crate::Instant::now();
         let mut c_new = 0usize;
         for _ in 0..sync_iters {
             hub.tab_hidden_scratch.clear();

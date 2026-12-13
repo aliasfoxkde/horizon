@@ -12,6 +12,7 @@
 //! own passes, the tone curve, the HUD's layer and `Hdr::present`, as the real frame's
 //! does (`Renderer::draw_generated`).
 
+use crate::Instant;
 #[cfg(test)]
 mod hdr_tests;
 mod interpolation;
@@ -29,7 +30,7 @@ use std::{
         mpsc,
     },
     thread,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// Frames to draw into: a pair being drawn, a pair waiting and a pair being shown.
@@ -725,6 +726,7 @@ impl Presenter {
             send: None,
             free: mpsc::channel().1,
             failed: Arc::new(AtomicBool::new(true)),
+            shown: Arc::new(AtomicBool::new(false)),
             thread: None,
         }
     }

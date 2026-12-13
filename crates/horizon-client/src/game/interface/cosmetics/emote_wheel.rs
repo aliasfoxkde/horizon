@@ -3,9 +3,10 @@
 //! number; Escape or the key again closes it. The game doesn't pause and nothing is sent to the
 //! game server.
 
+use crate::Instant;
 use crate::game::{Game, Screen};
 use horizon_client::{hud::HudBatch, text::Text};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use winit::event::{ElementState, MouseButton, WindowEvent};
 use winit::keyboard::{KeyCode, PhysicalKey};
 

@@ -120,16 +120,16 @@ const FIRST_LOAD_MAX: std::time::Duration = std::time::Duration::from_secs(300);
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum FirstLoad {
     /// Far terrain was made at this instant; the near terrain is not loading yet.
-    Waiting(std::time::Instant),
+    Waiting(crate::Instant),
     /// Loading since `since`; `quiet`: not loading since then.
     Loading {
-        since: std::time::Instant,
-        quiet: Option<std::time::Instant>,
+        since: crate::Instant,
+        quiet: Option<crate::Instant>,
     },
     Over,
 }
 impl FirstLoad {
-    fn step(self, loading: bool, now: std::time::Instant) -> Self {
+    fn step(self, loading: bool, now: crate::Instant) -> Self {
         match self {
             Self::Waiting(made) if now.saturating_duration_since(made) >= FIRST_LOAD_START => {
                 Self::Over
@@ -2874,7 +2874,7 @@ pub struct Lod {
     /// ones, each with its number.
     refreshes: u64,
     refreshed: VecDeque<(u64, [i32; 4])>,
-    detail_request_at: std::time::Instant,
+    detail_request_at: crate::Instant,
     /// Four threads or fewer: far work waits for the near terrain (`hold`).
     small: bool,
     /// Sample jobs that may be queued or running at once.
@@ -2886,9 +2886,9 @@ pub struct Lod {
     /// While `limited`: a sample went last, so a dirty tile is meshed next.
     mesh_turn: bool,
     /// When `request_samples` last started a job while held.
-    held_sample_at: std::time::Instant,
+    held_sample_at: crate::Instant,
     /// Tiles whose sampling failed, and when they may be asked again.
-    retry: FxHashMap<TileKey, std::time::Instant>,
+    retry: FxHashMap<TileKey, crate::Instant>,
     /// Each tile's samples, shared with mesh jobs in flight.
     ready: FxHashMap<TileKey, Arc<TileColumns>>,
     /// Fully covered subtrees, by tile.
@@ -2964,7 +2964,7 @@ pub struct Lod {
     /// Kept tiles the plan wants again, not taken back yet (`bring_back`).
     returning: Vec<TileKey>,
     /// When the plan last asked kept tiles back (`RETURN_SEAM_WAIT`).
-    returned_at: std::time::Instant,
+    returned_at: crate::Instant,
     /// `LodSource::keeps_observed`: tiles sampled without an observed chunk
     /// are sampled again (`resample_over`).
     keeps_observed: bool,
@@ -3254,7 +3254,7 @@ impl Lod {
             detail_backlog: std::collections::VecDeque::new(),
             refreshes: 0,
             refreshed: VecDeque::new(),
-            detail_request_at: std::time::Instant::now(),
+            detail_request_at: crate::Instant::now(),
             small: cores <= 4,
             sample_jobs: queued_samples(cores, waiting),
             near_loading: false,
@@ -3263,7 +3263,7 @@ impl Lod {
             // already-loaded world never start a new first-load hold.
             first_load: FirstLoad::Over,
             mesh_turn: false,
-            held_sample_at: std::time::Instant::now(),
+            held_sample_at: crate::Instant::now(),
             retry: FxHashMap::default(),
             ready: FxHashMap::default(),
             complete: FxHashMap::default(),
@@ -3302,7 +3302,7 @@ impl Lod {
                 kept::kept_bytes_for_ram(horizon_system::ram_bytes()),
             ),
             returning: Vec::new(),
-            returned_at: std::time::Instant::now(),
+            returned_at: crate::Instant::now(),
             keeps_observed,
         }
     }
@@ -4000,7 +4000,7 @@ impl Lod {
     fn finish_tile(&mut self, key: TileKey, tile: Option<TileColumns>) {
         self.pending.remove(&key);
         let Some(tile) = tile.filter(|t| t.len() == CELLS * CELLS) else {
-            let now = std::time::Instant::now();
+            let now = crate::Instant::now();
             if self.retry.len() > 4096 {
                 self.retry.retain(|_, at| *at > now);
             }
@@ -4063,13 +4063,13 @@ impl Lod {
     /// world (shader pack changes, resource reloads, toggling far terrain on)
     /// leave it unarmed.
     pub fn arm_first_load(&mut self) {
-        self.first_load = FirstLoad::Waiting(std::time::Instant::now());
+        self.first_load = FirstLoad::Waiting(crate::Instant::now());
     }
     /// Whether the near terrain is still loading: far terrain then queues
     /// `SAMPLE_JOBS` at most, and on small machines holds back
     /// (`HELD_SAMPLE_STEP`).
     pub fn set_near_loading(&mut self, loading: bool) {
-        self.first_load = self.first_load.step(loading, std::time::Instant::now());
+        self.first_load = self.first_load.step(loading, crate::Instant::now());
         if loading && !self.near_loading {
             // The queue filled while nothing loaded nearby; the near chunks
             // must not wait behind it. Larger machines keep its first
@@ -4111,7 +4111,7 @@ impl Lod {
                 })
             }));
             // A sample may still be running: the held pace starts from now.
-            self.held_sample_at = std::time::Instant::now();
+            self.held_sample_at = crate::Instant::now();
         }
         self.near_loading = loading;
         self.shared.near_loading.store(loading, Ordering::Relaxed);
@@ -4203,7 +4203,7 @@ impl Lod {
         });
         chunks.truncate(DETAIL_REQUEST);
         if chunks.is_empty() {
-            self.detail_request_at = std::time::Instant::now();
+            self.detail_request_at = crate::Instant::now();
             return;
         }
         // As in `request_samples`: the far terrain threads take this lock too
@@ -4220,7 +4220,7 @@ impl Lod {
             refreshes: self.refreshes,
         });
         drop(jobs);
-        self.detail_request_at = std::time::Instant::now();
+        self.detail_request_at = crate::Instant::now();
         self.detail_request_pending = true;
         self.shared.wake.notify_all();
     }
@@ -4340,7 +4340,7 @@ impl Lod {
             self.kept.take(&key);
         }
         self.returning = returning;
-        self.returned_at = std::time::Instant::now();
+        self.returned_at = crate::Instant::now();
         let nodes = &self.plan.nodes;
         self.mesh_samples.retain(|key| nodes.contains(key));
         // Queued tiles the view left are not sampled; a running one is dropped (`finish_sample`).
@@ -4501,7 +4501,7 @@ impl Lod {
         self.wanted_stale = true;
     }
     fn receive(&mut self, meshes: &mut Vec<(TileKey, SectionMesh)>) {
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         // What an earlier frame left, before anything new: a chunk's detail
         // must not overtake the detail of a chunk that arrived before it.
         while started.elapsed() < DETAIL_BUDGET {
@@ -4936,7 +4936,7 @@ impl Lod {
         if free == 0 {
             return;
         }
-        let now = std::time::Instant::now();
+        let now = crate::Instant::now();
         if self.held() {
             self.held_sample_at = now;
         }
@@ -6283,7 +6283,7 @@ mod tests {
         // `request_detail` records once it is past its guards: a test
         // scheduler has no active tile wanting detail, so `pending` would
         // stay false either way and prove nothing.
-        let long_ago = std::time::Instant::now() - std::time::Duration::from_secs(10);
+        let long_ago = crate::Instant::now() - std::time::Duration::from_secs(10);
         lod.detail_request_at = long_ago;
         lod.detail_request_pending = false;
         lod.request_detail([0, 0]);
@@ -7062,7 +7062,7 @@ mod tests {
         // As a replan does (`update` only selects after a change).
         lod.reselect = true;
         let await_meshes = |lod: &mut Lod, count: usize| {
-            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+            let deadline = crate::Instant::now() + std::time::Duration::from_secs(5);
             let mut uploaded = Vec::new();
             loop {
                 uploaded.extend(lod.update(camera, 2, 64, None, None));
@@ -7073,7 +7073,7 @@ mod tests {
                     lod.removed().is_empty(),
                     "retired before replacement meshes"
                 );
-                assert!(std::time::Instant::now() < deadline, "mesh worker stalled");
+                assert!(crate::Instant::now() < deadline, "mesh worker stalled");
                 std::thread::sleep(std::time::Duration::from_millis(1));
             }
         };
@@ -7107,14 +7107,14 @@ mod tests {
         lod.ready.insert(covered_fine, TileColumns::empty());
         Arc::make_mut(&mut lod.covered).insert((-1, -2));
         lod.reselect = true;
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(5);
         loop {
             lod.update(camera, 2, 64, None, None);
             if lod.outstanding_meshes == 0 && lod.active.is_empty() {
                 break;
             }
             assert!(
-                std::time::Instant::now() < deadline,
+                crate::Instant::now() < deadline,
                 "covered normal chunk remained an active LOD mask"
             );
             std::thread::sleep(std::time::Duration::from_millis(1));
@@ -7217,7 +7217,7 @@ mod tests {
         lod.covered = Arc::new([(0, 0)].into_iter().collect());
         lod.full = (*lod.covered).clone();
         lod.detail_request_pending = false;
-        lod.detail_request_at = std::time::Instant::now() - std::time::Duration::from_secs(1);
+        lod.detail_request_at = crate::Instant::now() - std::time::Duration::from_secs(1);
         lod.request_detail([0, 0]);
         let Some(Job::RequestDetail { chunks, .. }) = lod.shared.jobs.lock().unwrap().pop_front()
         else {
@@ -7467,7 +7467,7 @@ mod tests {
     /// that starts long after far terrain was made.
     #[test]
     fn the_first_near_load_lasts_until_it_settles() {
-        let t0 = std::time::Instant::now();
+        let t0 = crate::Instant::now();
         let at = |ms: u64| t0 + std::time::Duration::from_millis(ms);
         let steps = |states: &[(bool, u64)]| {
             states
@@ -7510,7 +7510,7 @@ mod tests {
     /// regardless of which frame crosses `FIRST_LOAD_START`.
     #[test]
     fn waiting_deadline_expires_before_activating_on_late_loading() {
-        let t0 = std::time::Instant::now();
+        let t0 = crate::Instant::now();
         let at = |ms: u64| t0 + std::time::Duration::from_millis(ms);
         let run = |states: &[(bool, u64)]| {
             states
@@ -7578,7 +7578,7 @@ mod tests {
             lod.mark_mesh(key);
         }
         lod.small = false;
-        lod.first_load = FirstLoad::Waiting(std::time::Instant::now());
+        lod.first_load = FirstLoad::Waiting(crate::Instant::now());
         lod.set_near_loading(true);
         assert!(lod.limited() && !lod.held());
         let take = |lod: &mut Lod| -> Vec<TileKey> {
@@ -7612,7 +7612,7 @@ mod tests {
         let mut lod = Lod::scheduler_for_test();
         let keys = [0, 1].map(|x| TileKey { x, z: 0, level: 0 });
         lod.small = true;
-        lod.first_load = FirstLoad::Waiting(std::time::Instant::now());
+        lod.first_load = FirstLoad::Waiting(crate::Instant::now());
         for key in keys {
             lod.active.insert(key);
             lod.ready.insert(key, TileColumns::empty());
@@ -8218,7 +8218,7 @@ mod tests {
             settle: bool,
         ) {
             let lod = &mut self.lod;
-            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
+            let deadline = crate::Instant::now() + std::time::Duration::from_secs(120);
             let mut covered = Some(covered.clone());
             let mut quiet = 0;
             while quiet < if settle { 50 } else { 3 } {
@@ -8244,7 +8244,7 @@ mod tests {
                     && !unsampled;
                 quiet = if idle { quiet + 1 } else { 0 };
                 assert!(
-                    std::time::Instant::now() < deadline,
+                    crate::Instant::now() < deadline,
                     "far terrain never settled: {} pending, {} meshing, {} observing, {} jobs, {} unsampled, {} waiting",
                     lod.pending.len(),
                     lod.outstanding_meshes,
@@ -8883,7 +8883,7 @@ mod tests {
             level: 0,
         };
         lod.active.insert(key);
-        let old_at = std::time::Instant::now() - std::time::Duration::from_secs(1);
+        let old_at = crate::Instant::now() - std::time::Duration::from_secs(1);
         lod.detail_request_at = old_at;
 
         // While the worker holds `shared.jobs`, `request_detail` must not block,

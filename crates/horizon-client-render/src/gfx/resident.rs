@@ -2,6 +2,7 @@
 //! per-frame culling walk: a column whose box misses the frustum or lies past
 //! the render distance rejects all of its sections with one test, and the
 //! sections that remain are reached by index rather than by hashing keys.
+use crate::Instant;
 #[cfg(test)]
 use super::Frustum;
 use super::{Cull, SectionKey};
@@ -1246,7 +1247,6 @@ mod tests {
     #[test]
     #[ignore = "timing, not a check"]
     fn column_walk_speed() {
-        use crate::Instant;
 use std::time::{Duration};
         let mut r = Resident::default();
         let mut map = HashMap::new();
@@ -1334,7 +1334,6 @@ use std::time::{Duration};
     #[test]
     #[ignore = "benchmark"]
     fn tight_bounds_benchmark() {
-        use crate::Instant;
 
         let mut r_fallback = Resident::default();
         let mut r_tight = Resident::default();

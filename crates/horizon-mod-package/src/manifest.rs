@@ -1000,7 +1000,6 @@ impl Package {
     }
 
     /// [`Self::read_zip`] under `rules`.
-    #[cfg(not(target_arch = "wasm32"))]
     pub fn read_zip_with<R: Read + std::io::Seek>(
         zip: &mut zip::ZipArchive<R>,
         rules: Rules,

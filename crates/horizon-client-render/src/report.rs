@@ -9,6 +9,7 @@
 //! `ByteBuffer`s base64 (`ByteBufferTypeAdapter`). The screens that collect
 //! the evidence and call `send_report` are a later part, as in vanilla where
 //! they live outside authlib.
+use crate::Instant;
 use crate::auth;
 use serde::Serialize;
 use std::time::Duration;
@@ -366,7 +367,6 @@ mod tests {
         use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
         use std::net::TcpListener;
         use std::thread;
-        use std::time::Instant;
 
         const BODY: &str = "{}";
         const TIMEOUT: Duration = Duration::from_secs(5);

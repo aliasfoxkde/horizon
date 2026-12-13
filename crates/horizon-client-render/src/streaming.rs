@@ -2,6 +2,7 @@
 //! around the player, closest first. The game thread owns the world and only
 //! hands immutable `Arc` snapshots to workers; results carry a sequence number
 //! so stale work is dropped.
+use crate::Instant;
 use crate::fast_hash::{FxHashMap, FxHashSet};
 use crate::mod_chunk_tickets::{ModTicket, ModTickets};
 use crate::section_mask::SectionMask;
@@ -910,7 +911,7 @@ pub struct Streaming {
     /// When the last update scheduled jobs: the next one keeps as many
     /// update periods' worth in flight as passed since (`in_flight_scale`).
     /// `None` before the first update and while paused.
-    scheduled_at: Option<std::time::Instant>,
+    scheduled_at: Option<crate::Instant>,
     order: u64,
     /// Ticks since the columns and protos that fell out of range were swept.
     scan_age: u8,
@@ -2622,7 +2623,7 @@ impl Streaming {
         // updates come once a period or faster. A tick over 50 ms leaves
         // `pump_chunks` no slack, so the next update is a whole tick away:
         // as many periods' worth keep the workers busy until then (#11755).
-        let now = std::time::Instant::now();
+        let now = crate::Instant::now();
         let scale = self.scheduled_at.map_or(1, |at| {
             in_flight_scale(now.saturating_duration_since(at), UPDATE_PERIOD)
         });
@@ -3177,7 +3178,7 @@ impl Streaming {
     /// the IOWorker too), and those out in jobs are saved later, as they
     /// unload or at the next save.
     pub fn save(&mut self, world: &mut World, wait: bool) {
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(30);
         loop {
             match self.prepare_save(world, wait, deadline) {
                 SaveStep::Full(chunk) => self.save_finished(chunk),
@@ -3225,7 +3226,7 @@ impl Streaming {
         &mut self,
         world: &mut World,
         wait: bool,
-        deadline: std::time::Instant,
+        deadline: crate::Instant,
     ) -> SaveStep {
         if !wait {
             let written: Vec<(i32, i32)> = self.written.drain().collect();
@@ -3237,7 +3238,7 @@ impl Streaming {
             if self.crash_stopping() {
                 break;
             }
-            let now = std::time::Instant::now();
+            let now = crate::Instant::now();
             if now >= deadline {
                 log::warn!("Horizon: chunk generation did not finish before saving");
                 break;
@@ -3288,16 +3289,16 @@ impl Streaming {
     pub fn prepare_poll_save(
         &mut self,
         world: &mut World,
-        deadline: std::time::Instant,
+        deadline: crate::Instant,
     ) -> SaveStep {
-        self.prepare_poll_save_with_clock(world, deadline, std::time::Instant::now)
+        self.prepare_poll_save_with_clock(world, deadline, crate::Instant::now)
     }
 
     fn prepare_poll_save_with_clock(
         &mut self,
         world: &mut World,
-        deadline: std::time::Instant,
-        mut now: impl FnMut() -> std::time::Instant,
+        deadline: crate::Instant,
+        mut now: impl FnMut() -> crate::Instant,
     ) -> SaveStep {
         while now() < deadline {
             let Some(done) = self.shared.done.try_recv() else {
@@ -3680,7 +3681,7 @@ const VIEW_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
 #[derive(Default)]
 pub struct ViewArrival {
     view: ((i32, i32), i32),
-    since: Option<std::time::Instant>,
+    since: Option<crate::Instant>,
     arrived: bool,
 }
 impl ViewArrival {
@@ -3691,7 +3692,7 @@ impl ViewArrival {
     pub fn arriving(
         &mut self,
         view: ((i32, i32), i32),
-        now: std::time::Instant,
+        now: crate::Instant,
         has: impl Fn((i32, i32)) -> bool,
     ) -> bool {
         if self.since.is_none() || view != self.view {
@@ -3727,7 +3728,7 @@ impl ViewArrival {
     }
     /// Whether the view `arriving` was last given changed less than `VIEW_WAIT`
     /// ago: until then sections meshed are its terrain coming in, later an edit's.
-    pub fn recent(&self, now: std::time::Instant) -> bool {
+    pub fn recent(&self, now: crate::Instant) -> bool {
         self.since
             .is_some_and(|since| now.saturating_duration_since(since) < VIEW_WAIT)
     }
@@ -4125,9 +4126,9 @@ impl Drop for Streaming {
     fn drop(&mut self) {
         self.abort_generation();
         // Saves in flight hold proto chunks nothing else would save.
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(30);
         while self.saving > 0 && !self.crash_stopping() {
-            let now = std::time::Instant::now();
+            let now = crate::Instant::now();
             if now >= deadline {
                 break;
             }
@@ -4883,7 +4884,7 @@ mod tests {
         streaming.finishing.extend([(102, 0), (104, 0)]);
         streaming.shared.done.send(late(102));
         streaming.shared.done.send(late(104));
-        let before = std::time::Instant::now();
+        let before = crate::Instant::now();
         let poll_deadline = before + std::time::Duration::from_millis(2);
         let SaveStep::Full(chunk) =
             streaming.prepare_poll_save_with_clock(&mut world, poll_deadline, || before)
@@ -4906,7 +4907,7 @@ mod tests {
         streaming.save_finished(chunk);
         streaming.finishing.insert((103, 0));
         streaming.shared.done.send(late(103));
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(1);
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(1);
         let SaveStep::Full(chunk) = streaming.prepare_save(&mut world, true, deadline) else {
             panic!("blocking yield")
         };
@@ -5499,7 +5500,7 @@ mod tests {
             .collect();
         assert_eq!(seqs, [1, 2]);
         assert!(mailbox.take().is_empty());
-        let waiting = std::time::Instant::now();
+        let waiting = crate::Instant::now();
         assert!(
             mailbox
                 .recv_timeout(std::time::Duration::from_millis(10))
@@ -6015,7 +6016,7 @@ mod tests {
     /// `VIEW_WAIT` at most, and one of no radius not at all.
     #[test]
     fn a_view_has_arrived_once_its_outermost_columns_are_in() {
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         let center = (3, -4);
         for r in 0..=16 {
             let view: FxHashSet<(i32, i32)> = (-r - 1..=r + 1)
@@ -6517,7 +6518,7 @@ mod tests {
     #[test]
     #[ignore = "reproducible actual generation scheduler benchmark; run with --ignored --nocapture"]
     fn generation_scan_benchmark() {
-        use std::{hint::black_box, time::Instant};
+        use std::{hint::black_box};
         let mut f = GenerationFixture::new(32, true);
         f.fill_steady();
         let mut gate = GenerationScan::default();
@@ -7065,7 +7066,7 @@ mod cover_tests {
                 .collect();
             let rounds = 100;
             let time = |r: &Ranges| {
-                let t = std::time::Instant::now();
+                let t = crate::Instant::now();
                 let mut n = 0usize;
                 for _ in 0..rounds {
                     for &(x, z) in &columns {
@@ -7077,7 +7078,7 @@ mod cover_tests {
                 std::hint::black_box(n);
                 t.elapsed().as_secs_f64() * 1e3 / f64::from(rounds)
             };
-            let t = std::time::Instant::now();
+            let t = crate::Instant::now();
             for _ in 0..rounds {
                 std::hint::black_box(ExtraCover::new(std::hint::black_box(&extra)));
             }

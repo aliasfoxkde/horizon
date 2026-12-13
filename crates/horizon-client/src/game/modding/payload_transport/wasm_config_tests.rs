@@ -1,7 +1,8 @@
 //! A compiled CONFIGURATION handler entered inline by the real LAN connection thread.
+use crate::Instant;
 use horizon_protocol::packets::configuration as cfg;
 use std::sync::mpsc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const TEST: &str = "game::payload_transport::wasm_config_tests::compiled_guest_runs_on_configuration_connection_thread";
 const CHANNEL: &str = "wasm_fixture:configuration";

@@ -14,7 +14,7 @@ fn saved_orb_uuid_comes_from_registered_identity_without_or_despite_raw() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         crate::game::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

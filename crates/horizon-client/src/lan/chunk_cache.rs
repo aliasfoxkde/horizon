@@ -10,9 +10,9 @@
 //! The counters here are the whole of the instrumentation: relaxed atomics, a few per section
 //! or frame, nothing per block.
 
+use crate::Instant;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering::Relaxed};
-use std::time::Instant;
 
 /// Milliseconds since the first call: the clock entries are aged by (wraps after 49 days, compared
 /// with `wrapping_sub`).

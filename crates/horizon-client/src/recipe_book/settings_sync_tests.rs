@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::*;
 use crate::recipe_book::settings_codec::{decode, encode};
 fn flags(open: bool, filtering: bool) -> BookFlags {

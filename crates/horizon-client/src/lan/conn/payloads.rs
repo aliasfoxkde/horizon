@@ -1,4 +1,5 @@
 //! Retry the head payload from the physical receiver's existing maintenance turn.
+use crate::Instant;
 use super::*;
 
 impl PlayConn {

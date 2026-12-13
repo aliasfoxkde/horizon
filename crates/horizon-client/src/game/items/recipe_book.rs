@@ -4,6 +4,7 @@
 //! alternatives overlay, ghost recipes, and placing a recipe in the grid
 //! (`ServerPlaceRecipe`). Which recipes are known comes from the advancement
 //! rewards; the open and filter settings are saved with the player.
+use crate::Instant;
 #[path = "recipe_book/mod_screen.rs"]
 mod mod_screen;
 
@@ -30,7 +31,7 @@ use mod_api::{RecipeTransferCheck, RecipeTransferResult};
 use std::{
     collections::BTreeSet,
     hash::{Hash, Hasher},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 const WIDTH: f32 = 147.0;

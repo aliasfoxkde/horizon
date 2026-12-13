@@ -1,4 +1,5 @@
 //! Actual entity removal, commands and chunk-save assembly, with no intervening tick.
+use crate::Instant;
 use super::*;
 use horizon_client::{chunk::Chunk, mobs::Mob};
 use horizon_core::nbt::Tag;

@@ -145,7 +145,7 @@ fn tree(spans: &[Span], strings: &mut Interner) -> Vec<SpanCost> {
 /// timed so that the capture's top-level spans add up to the tick ([`complete_tick`]).
 #[derive(Clone, Copy)]
 pub struct Stretch {
-    started: std::time::Instant,
+    started: crate::Instant,
     cpu: Option<std::time::Duration>,
 }
 
@@ -153,7 +153,7 @@ impl Stretch {
     /// Starts timing now: one clock and one thread-CPU clock read.
     pub fn start() -> Self {
         Self {
-            started: std::time::Instant::now(),
+            started: crate::Instant::now(),
             cpu: crate::spans::thread_cpu(),
         }
     }

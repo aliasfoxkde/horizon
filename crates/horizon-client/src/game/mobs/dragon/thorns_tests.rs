@@ -1,4 +1,5 @@
 //! Exercise the server's attack entry points with real enchantment data.
+use crate::Instant;
 use super::*;
 use crate::game::*;
 use horizon_client::{

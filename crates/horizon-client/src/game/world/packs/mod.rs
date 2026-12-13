@@ -1,5 +1,6 @@
 //! Resource pack selection bound to the game: the pack screen lists, and a
 //! full resource reload after a change, while playing.
+use crate::Instant;
 use super::{
     Game, PackResources, Resources, UiResources, build_renderer, prepare_renderer_textures,
 };
@@ -19,7 +20,7 @@ use mod_api::{__private::reload::ReloadFiles, FileToIdConverter, Identifier};
 use std::{
     path::{Path, PathBuf},
     sync::Arc,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// Where overlay roots are built (beside options.txt).

@@ -1,5 +1,6 @@
 //! What splitscreen draws over a player's view: its badge, questions answered with the pad and
 //! notices.
+use crate::Instant;
 use super::*;
 use horizon_client::controller_notice::NoticeSlot;
 use horizon_client::gamepad::{GlyphStyle, MenuJob};

@@ -50,7 +50,7 @@ fn leave_block_goal_uses_real_neighbor_shapes_and_keeps_air_placement() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         super::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

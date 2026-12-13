@@ -2,9 +2,10 @@
 //! Mods' bars and lines on the startup loading screen (`RegistrationContext::progress` and
 //! `message`, NeoForge's `StartupNotificationManager`): kept here, drawn under the stage bar by
 //! the startup menu, or logged on a dedicated server, which has no screen.
+use crate::Instant;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// How long a mod's line stays on the screen.
 const LINE_TIME: Duration = Duration::from_secs(5);

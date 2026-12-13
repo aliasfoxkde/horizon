@@ -10,9 +10,10 @@
 //! the shared atlas (112 MiB at 4096x7168) stood twice in memory while the
 //! title artwork loaded, and the world renderer staged it again beside the
 //! block sprites (#15608). Phones share that memory with the game.
+use crate::Instant;
 use std::num::NonZeroU64;
 use std::sync::{Mutex, mpsc};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// Large enough for a tick of animated sprites at 16x16 with every mip level.
 const CHUNK: u64 = 1 << 20;

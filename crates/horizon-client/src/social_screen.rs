@@ -3,13 +3,14 @@
 //! Blocked tab lists the players the account has blocked outside the game (`UserApiService`
 //! 's block list). Each row's report button is the disabled button vanilla shows when
 //! reporting is off; the reporting screens are a later part.
+use crate::Instant;
 use crate::{
     hud::{HudAtlas, HudBatch, rgba},
     hud_layout, tab_list,
     text::Text,
     ui,
 };
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 pub const TITLE: &str = "gui.socialInteractions.title";
 /// `SocialInteractionsScreen`'s page.

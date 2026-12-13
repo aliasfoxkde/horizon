@@ -14,6 +14,7 @@
 //! or an empty answer keeps the cached lists, `Retry-After` sets the poll interval, and
 //! `getFriendData` waits out a ten-second cooldown between reads. The presence statuses
 //! are `PresenceHandler.getPresenceStatus`'s, supplied by the client each tick.
+use crate::Instant;
 mod blocklist;
 mod list_updates;
 mod model;
@@ -37,7 +38,7 @@ use serde_json::{Value, json};
 use std::{
     collections::HashSet,
     sync::{Arc, Mutex, OnceLock},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// `PlayerSocialManager`'s flags.

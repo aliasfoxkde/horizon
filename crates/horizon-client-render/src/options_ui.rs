@@ -2,11 +2,11 @@
 //! Controls, Key Binds, Mouse Settings, Chat Settings, Accessibility,
 //! Language and Resource Packs, laid out like vanilla's HeaderAndFooter /
 //! OptionsList screens and drawn with the shared widgets.
+use crate::Instant;
 mod draw;
 mod pack_drop;
 
 use horizon_optifine::better_grass::Mode as BetterGrassMode;
-use std::time::Instant;
 
 pub use crate::settings::Opt;
 

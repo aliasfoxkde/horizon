@@ -161,10 +161,10 @@ fn a_client_mod_records_the_session_into_the_recordings_folder() {
             assert_eq!(status.recording, id);
             assert_eq!(game.recording_start(None), Err(RecordingError::Finalizing));
         }
-        let deadline = std::time::Instant::now() + Duration::from_secs(30);
+        let deadline = crate::Instant::now() + Duration::from_secs(30);
         while game.recording_status().finalizing {
             assert!(
-                std::time::Instant::now() < deadline,
+                crate::Instant::now() < deadline,
                 "the archive never finished"
             );
             std::thread::sleep(Duration::from_millis(10));

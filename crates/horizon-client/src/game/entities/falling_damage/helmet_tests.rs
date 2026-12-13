@@ -13,7 +13,7 @@ fn falling_impacts_wear_the_helmet_before_normal_armor_and_reduction() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         crate::game::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

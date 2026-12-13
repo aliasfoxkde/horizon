@@ -3,6 +3,7 @@
 //! line continuation), function tags and predicates.
 use crate::resource_source::ResourceSource;
 mod slot_sources;
+#[cfg(not(target_arch = "wasm32"))]
 use crate::zip::Zip;
 use std::{
     collections::BTreeMap,
@@ -158,15 +159,20 @@ pub(crate) fn discover_folder_with(
         let id = format!("file/{name}");
         let source = if path.is_dir() && folder_metadata_present(&path) {
             ResourceSource::directory(path)
-        } else if path
-            .file_name()
-            .is_some_and(|n| n.to_string_lossy().ends_with(".zip"))
-            && let Ok(z) = Zip::open(&path)
-            && z.contains("pack.mcmeta")
-        {
-            ResourceSource::opened_archive(z)
         } else {
+            #[cfg(target_arch = "wasm32")]
             continue;
+            #[cfg(not(target_arch = "wasm32"))]
+            if path
+                .file_name()
+                .is_some_and(|n| n.to_string_lossy().ends_with(".zip"))
+                && let Ok(z) = Zip::open(&path)
+                && z.contains("pack.mcmeta")
+            {
+                ResourceSource::opened_archive(z)
+            } else {
+                continue;
+            }
         };
         if let Some(source) = with_overlays(&id, source) {
             packs.push(DataPack {
@@ -2631,7 +2637,7 @@ mod tests {
             "d:24".into(),
             vec![("t:leaf".into(), true, false), ("t:a".into(), true, false)],
         );
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         assert_eq!(store.tag_functions("d:0"), ["t:leaf", "t:a"]);
         assert!(start.elapsed() < std::time::Duration::from_secs(2));
         // A shared tag keeps working for a later removal of its members.

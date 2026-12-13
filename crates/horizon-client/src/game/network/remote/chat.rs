@@ -1,5 +1,6 @@
 //! Chat from the server: signed and system lines, trust, deletion.
 
+use crate::Instant;
 use super::*;
 
 impl Game<'_> {

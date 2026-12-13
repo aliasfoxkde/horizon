@@ -2850,7 +2850,7 @@ fn a_refresh_hides_the_player_from_the_entity_tracker_and_gives_back_the_mods_le
 fn the_owner_is_listed_with_the_accounts_skin_once_fetched() {
     let (answer, fetched) = std::sync::mpsc::channel();
     let profile = super::super::OwnerProfile::new(move || fetched.recv().unwrap_or_default());
-    let start = std::time::Instant::now();
+    let start = crate::Instant::now();
     assert!(listed_properties(&[], &[], true, Some(&profile)).is_empty());
     assert!(start.elapsed() < std::time::Duration::from_millis(500));
     // A property a mod set before the fetch answered is listed alone, and gives way to nothing later.
@@ -2864,10 +2864,10 @@ fn the_owner_is_listed_with_the_accounts_skin_once_fetched() {
         vec![badge.clone()]
     );
     answer.send(vec![textures("owner")]).unwrap();
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(5);
     while listed_properties(&[], &[], true, Some(&profile)).is_empty() {
         assert!(
-            std::time::Instant::now() < deadline,
+            crate::Instant::now() < deadline,
             "the fetch never landed"
         );
         std::thread::yield_now();
@@ -2894,10 +2894,10 @@ fn the_owner_is_listed_with_the_accounts_skin_once_fetched() {
     // No signed-in account (no fetch): as before.
     assert!(listed_properties(&[], &[], true, None).is_empty());
     let failed = super::super::OwnerProfile::new(Vec::new);
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(5);
     while failed.properties.get().is_none() {
         let _ = failed.properties();
-        assert!(std::time::Instant::now() < deadline);
+        assert!(crate::Instant::now() < deadline);
         std::thread::yield_now();
     }
     assert!(listed_properties(&[], &[], true, Some(&failed)).is_empty());
@@ -2916,10 +2916,10 @@ fn fetched(
     properties: Vec<horizon_protocol::packets::login::Property>,
 ) -> super::super::OwnerProfile {
     let profile = super::super::OwnerProfile::new(move || properties.clone());
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = crate::Instant::now() + std::time::Duration::from_secs(5);
     while profile.properties().is_empty() {
         assert!(
-            std::time::Instant::now() < deadline,
+            crate::Instant::now() < deadline,
             "the fetch never landed"
         );
         std::thread::yield_now();
@@ -3186,7 +3186,7 @@ fn requeue_cost() {
         ] {
             let sent = FxHashSet::default();
             let mut queue = Vec::new();
-            let start = std::time::Instant::now();
+            let start = crate::Instant::now();
             let moves = 200;
             for step in 0..moves {
                 // Nothing sent yet (an explorer waiting on generation).

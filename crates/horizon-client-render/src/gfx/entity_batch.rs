@@ -1,4 +1,5 @@
 //! Stable entity material grouping with renderer-owned, reusable CPU scratch.
+use crate::Instant;
 use super::Vertex;
 use super::native_entity::{EntityRuns, with_ray_layer};
 use super::rt::scene::GEOMETRIES;
@@ -424,7 +425,7 @@ fn ordinary_vertices_before(vertices: &[Vertex], cut: u32, oit: bool) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::{hint::black_box, time::Instant};
+    use std::{hint::black_box};
 
     #[test]
     fn ordinary_cuts_skip_shadows_and_text() {

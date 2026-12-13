@@ -49,7 +49,7 @@ struct Channel {
     /// Its world (`Mixer::world_id`; 0 none).
     world: u32,
     /// The sound file it started and when, to tell another player's copy of it.
-    started: Option<(String, std::time::Instant)>,
+    started: Option<(String, crate::Instant)>,
     /// Its sound event plays clearly through a mod's muffle (`Audio::muffle`).
     unmuffled: bool,
     /// Where the mixer left it at the end of its last buffer, gliding to `gain` and `pitch`;
@@ -214,7 +214,7 @@ enum Lost {
 impl Mixer {
     /// An error from the stream at `now`; `gone` when it said its device is
     /// (`DeviceNotAvailable`), otherwise a backend error such as ALSA's POLLERR.
-    fn stream_error(&mut self, gone: bool, now: std::time::Instant) {
+    fn stream_error(&mut self, gone: bool, now: crate::Instant) {
         let lost = if gone {
             Some(Lost::Device)
         } else {
@@ -271,7 +271,7 @@ fn buffer_frames(steps: u32) -> u32 {
 #[derive(Default)]
 struct StreamErrors {
     /// When the current run of errors began, and how many it holds.
-    since: Option<std::time::Instant>,
+    since: Option<crate::Instant>,
     count: u32,
 }
 #[cfg(any(feature = "audio", test))]
@@ -285,7 +285,7 @@ impl StreamErrors {
     /// stands for it. One alone is a hiccup the stream recovers from.
     const DEAD_AFTER: u32 = 3;
     /// One more backend error at `now`: whether the stream counts as dead.
-    fn dead(&mut self, now: std::time::Instant) -> bool {
+    fn dead(&mut self, now: crate::Instant) -> bool {
         match self.since {
             Some(since) if now.duration_since(since) <= Self::WINDOW => self.count += 1,
             _ => {
@@ -853,7 +853,7 @@ impl MixerBackend {
             if twin {
                 c.state = State::Stopped;
             } else {
-                c.started = Some((key.to_owned(), std::time::Instant::now()));
+                c.started = Some((key.to_owned(), crate::Instant::now()));
             }
         }
         twin
@@ -1090,7 +1090,7 @@ impl Backend for MixerBackend {
             }
             // Heard from now on: another player's copy started just after is its twin.
             if let Some((_, at)) = c.started.as_mut() {
-                *at = std::time::Instant::now();
+                *at = crate::Instant::now();
             }
         });
     }
@@ -1981,7 +1981,7 @@ fn build_stream<T: cpal::SizedSample + cpal::FromSample<f32>>(
             log::warn!("Horizon: audio stream error: {e}");
             if let Ok(mut m) = on_error.lock() {
                 let gone = matches!(e, cpal::StreamError::DeviceNotAvailable);
-                m.stream_error(gone, std::time::Instant::now());
+                m.stream_error(gone, crate::Instant::now());
             }
         },
         None,

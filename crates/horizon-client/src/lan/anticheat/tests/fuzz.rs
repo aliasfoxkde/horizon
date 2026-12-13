@@ -2,6 +2,7 @@
 //! any bytes where the strikes are kept. Seeded: `ANTICHEAT_FUZZ_SEEDS` and `ANTICHEAT_FUZZ_STEPS`
 //! choose other and longer runs.
 
+use crate::Instant;
 use super::*;
 use crate::lan::fuzz_rng::{Rng, seeds, steps};
 

@@ -1,4 +1,5 @@
 //! `horizon:perf`: a client asks a Horizon server to capture its side (docs/perf-platform.md §4.2).
+use crate::Instant;
 use crate::client_perf::request::{HZ_RANGE, StartOptions, Threads};
 use crate::server_perf::MAX_WINDOW_S;
 use horizon_perf_format::MAX_PART_BYTES;
@@ -6,7 +7,7 @@ use horizon_protocol::{
     Error, Result,
     buf::{Reader, Writer},
 };
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 pub const CHANNEL: &str = "horizon:perf";
 /// The server brand of every Horizon server and LAN host.

@@ -16,6 +16,7 @@
 //! those whose faced leaf has another leaf or an opaque cube behind it
 //! ([`backed`]), so the layer seen through the canopy's outer holes stays.
 
+use crate::Instant;
 use super::{B, P, Padded, StateFlags, pi};
 use crate::{blocks::RenderShape, chunk::Chunk, graphics::LeafCullingMode};
 
@@ -419,7 +420,6 @@ mod tests {
     use crate::{blocks::RenderShape, graphics::LeafCullingMode};
     use horizon_core::geometry::Direction;
     use horizon_world::fluid::FluidState;
-    use crate::Instant;
 
     fn info(leaves: bool, opaque: bool) -> Info {
         Info {

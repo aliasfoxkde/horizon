@@ -63,17 +63,23 @@ impl PackFinders for Registry {
         let source = if package.is_dir() {
             ResourceSource::directory(package.clone())
         } else {
+            #[cfg(target_arch = "wasm32")]
+            return Err(PackFinderError::MissingPackage);
             // One snapshot, checked as the package's own checks check it and mounted from the same
             // bytes: the path may hold a package written since discovery, and the lenient view a
             // second open would check and this exact one can list different entries.
+            #[cfg(not(target_arch = "wasm32"))]
             let zip = horizon_assets::zip::Zip::open_exact(package)
                 .map_err(|_| PackFinderError::MissingPackage)?;
+            #[cfg(not(target_arch = "wasm32"))]
             let validated = horizon_mod_package::Package::read_stream(zip.reader())
                 .map_err(|_| PackFinderError::MissingPackage)?;
             // A file put in the package's place must not front another mod's namespace.
+            #[cfg(not(target_arch = "wasm32"))]
             if validated.manifest.id != location.namespace() {
                 return Err(PackFinderError::MissingPackage);
             }
+            #[cfg(not(target_arch = "wasm32"))]
             ResourceSource::opened_archive(zip)
         };
         let source = source

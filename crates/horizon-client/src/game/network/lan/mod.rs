@@ -2,6 +2,7 @@
 //! server threads and the play-state hub, feeds it the world's entities each
 //! tick and turns what the guests do into gameplay. A world that is not open
 //! costs one `Option` check per tick.
+use crate::Instant;
 mod control;
 mod event_timings;
 #[cfg(test)]
@@ -49,7 +50,7 @@ use horizon_protocol::{
     packets::play::{self, Clientbound as C},
 };
 use horizon_world::block_collision::BlockCollisionRegistry;
-use std::{collections::HashMap, sync::Arc, time::Instant};
+use std::{collections::HashMap, sync::Arc};
 
 /// The settings of the open world (WorldOptionsScreen's multiplayer section).
 #[derive(Clone, Copy, Debug)]
@@ -97,7 +98,7 @@ pub(super) struct LanHost {
     pub far: Option<horizon_client::lod_net::Service>,
     /// When the far ring's and far terrain's brakes were last fed the average tick
     /// (`brake_far_work`).
-    pub braked: std::time::Instant,
+    pub braked: crate::Instant,
     /// Native mods' commands and the level each needs, once asked (game/modding/native_server.rs).
     /// The generation of the session's mod commands the hub was given.
     pub(super) native_commands_sent: Option<u64>,
@@ -1358,7 +1359,7 @@ impl Game<'_> {
         self.world.light_log = Some(Default::default());
         self.lan = Some(LanHost {
             players_told_left: false,
-            braked: std::time::Instant::now(),
+            braked: crate::Instant::now(),
             hub,
             settings: LanSettings { port, ..settings },
             play: HashMap::new(),
@@ -4114,7 +4115,7 @@ mod tests {
             None,
             &root,
             &settings,
-            std::time::Instant::now(),
+            crate::Instant::now(),
             false,
             crate::game::execution_role::ExecutionRole::IntegratedServer,
             &Progress::new(),
@@ -4205,7 +4206,7 @@ mod tests {
         game.lan = Some(super::LanHost {
             hub,
             players_told_left: false,
-            braked: std::time::Instant::now(),
+            braked: crate::Instant::now(),
             settings: super::LanSettings {
                 port: 0,
                 guest_commands: false,
@@ -6930,7 +6931,7 @@ mod merchant_packet_tests {
             game.lan = Some(super::LanHost {
                 hub,
                 players_told_left: false,
-                braked: std::time::Instant::now(),
+                braked: crate::Instant::now(),
                 settings: super::LanSettings {
                     port: 0,
                     guest_commands: false,

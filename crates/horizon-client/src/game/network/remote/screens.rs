@@ -1,5 +1,6 @@
 //! Screens and HUD while connected: menu titles, respawn, loading, the connect screen, status.
 
+use crate::Instant;
 use super::*;
 
 impl Game<'_> {

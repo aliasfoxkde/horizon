@@ -1,4 +1,5 @@
 //! Commands from the control socket (`horizon-ctl`), run on the game thread.
+use crate::Instant;
 use super::event_loop::EventLoopCtl;
 use super::{Game, Screen, editor_overlay::EditorOverlay};
 use horizon_client::gfx::pack_timing;
@@ -12,7 +13,7 @@ use std::{
         atomic::{AtomicBool, Ordering},
         mpsc::Sender,
     },
-    time::{Duration, Instant},
+    time::{Duration},
 };
 use winit::{event::MouseButton, keyboard::KeyCode};
 

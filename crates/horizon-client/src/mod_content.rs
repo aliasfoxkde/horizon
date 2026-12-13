@@ -3524,7 +3524,13 @@ fn load_layers<'a>(jar_store: &Path, mods: &'a [ContentMod]) -> Result<Vec<ModLa
                 if source.is_dir() {
                     crate::packs::Source::Dir(source)
                 } else {
+                    #[cfg(target_arch = "wasm32")]
+                    {
+                        let _ = &source;
+                        continue;
+                    }
                     // Exactly the entries the package's checks read.
+                    #[cfg(not(target_arch = "wasm32"))]
                     crate::packs::Source::Opened(
                         horizon_assets::resource_source::ResourceSource::opened_archive(
                             horizon_assets::zip::Zip::open_exact(&source)?,

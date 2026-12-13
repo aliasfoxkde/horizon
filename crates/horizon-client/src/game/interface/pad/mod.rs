@@ -3,6 +3,7 @@
 //! the vanilla key mappings they are bound to, the left stick as an analog
 //! move vector and the right stick turning the view. `horizon-ctl pad`
 //! injects a virtual pad on top of the real one.
+use crate::Instant;
 use super::event_loop::EventLoopCtl;
 use super::{Game, Screen};
 use horizon_client::actions::Action;
@@ -19,7 +20,7 @@ use horizon_client::{
 };
 use horizon_client_input::radial;
 use serde_json::{Value, json};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use winit::event::MouseButton;
 use winit::keyboard::KeyCode;
 
@@ -428,7 +429,7 @@ impl Game<'_> {
             // The radial menu closed with the pad: its overlay fades out, as for a cancel.
             self.pad
                 .radial_look
-                .observe(None, std::time::Instant::now());
+                .observe(None, crate::Instant::now());
             self.pad.state = PadState::default();
             self.pad.in_use = false;
             // The keyboard's menu focus follows its widget all the same.

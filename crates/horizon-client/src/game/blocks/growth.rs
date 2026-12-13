@@ -189,7 +189,7 @@ pub(super) fn install_live_features(
     options: &super::Options,
     overrides: &horizon_world::worldgen::overrides::WorldgenOverrides,
 ) {
-    let started = std::time::Instant::now();
+    let started = crate::Instant::now();
     match live_features_for(options, pack, overrides) {
         Ok(Some(features)) => {
             res.behaviours().set_live_features(features);

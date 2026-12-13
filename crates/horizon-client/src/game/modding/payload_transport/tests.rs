@@ -1,3 +1,4 @@
+use crate::Instant;
 use mod_api::{
     HandlerThread, Hooks, IPayloadContext, IPayloadHandler, ModEntry, PayloadBytes,
     PayloadContextError, PayloadDirection, PayloadId, PayloadProtocol, PayloadWork,
@@ -7,7 +8,7 @@ use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
 };
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const NAME: &str =
     "game::payload_transport::tests::integrated_memory_delivers_registered_raw_payload_and_reply";

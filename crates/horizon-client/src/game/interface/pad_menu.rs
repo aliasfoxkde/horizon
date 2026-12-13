@@ -15,6 +15,7 @@
 //! sits on the focused widget, hidden), so every screen keeps its mouse
 //! behaviour (drags, sliders, scrollbars, hover highlights) with no pad code
 //! of its own.
+use crate::Instant;
 #[path = "pad_menu/keys.rs"]
 mod keys;
 #[cfg(test)]
@@ -35,7 +36,6 @@ use horizon_client::{
     widgets::{self, Kind, Target},
 };
 use horizon_client_input::snap;
-use std::time::Instant;
 use winit::{
     dpi::PhysicalPosition,
     event::{DeviceId, ElementState, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent},

@@ -2197,7 +2197,7 @@ mod tests {
             // Same content and emitter on each side; this times CPU work only.
             let mut scratch = Vec::with_capacity(expected.len());
             let rounds = 20_000;
-            let start = std::time::Instant::now();
+            let start = crate::Instant::now();
             for _ in 0..rounds {
                 scratch.clear();
                 game.baked_model_vertices(
@@ -2211,7 +2211,7 @@ mod tests {
                 std::hint::black_box(&scratch);
             }
             let before_time = start.elapsed();
-            let start = std::time::Instant::now();
+            let start = crate::Instant::now();
             for _ in 0..rounds {
                 surface.vertices.clear();
                 game.native_draw_model(&mut surface, model, 0xFF12_3456)
@@ -2996,7 +2996,7 @@ mod tests {
                 assert!(game.bake_layer("minecraft:zombie#main").is_some());
                 game.spawn_pack_reload(crate::game::packs::ReloadKind::Selection)
                     .unwrap();
-                let started = std::time::Instant::now();
+                let started = crate::Instant::now();
                 while game.pack_reload.is_some() {
                     assert!(
                         started.elapsed().as_secs() < 300,

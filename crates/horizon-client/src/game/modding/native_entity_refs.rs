@@ -8,6 +8,7 @@
 //! copy: the local player and the entities the server told it of, in the level
 //! it shows. The entities are those of the level in place (the one a hook runs
 //! in) and the server's players, whatever their level.
+use crate::Instant;
 #[cfg(test)]
 #[path = "native_entity_refs/display_query_tests.rs"]
 mod display_query_tests;
@@ -1345,12 +1346,12 @@ pub(super) mod tests {
             let _ = stderr.read_to_end(&mut bytes);
             bytes
         });
-        let deadline = std::time::Instant::now() + FRESH_CASE_LIMIT;
+        let deadline = crate::Instant::now() + FRESH_CASE_LIMIT;
         let status = loop {
             if let Some(status) = child.try_wait().unwrap() {
                 break status;
             }
-            if std::time::Instant::now() >= deadline {
+            if crate::Instant::now() >= deadline {
                 let _ = child.kill();
                 let _ = child.wait();
                 panic!("{name}: {case}: the child did not finish within {FRESH_CASE_LIMIT:?}");
@@ -1584,7 +1585,7 @@ pub(super) mod tests {
             None,
             &root,
             &settings,
-            std::time::Instant::now(),
+            crate::Instant::now(),
             false,
             role,
             &Progress::new(),
@@ -4448,7 +4449,7 @@ pub(super) mod tests {
         use super::super::{Audio, Game, Options, Progress, Settings, load_resources};
         use horizon_client::chunk::Chunk;
         use mod_api::{Authority, BlockShapeKind};
-        use std::{sync::Arc, time::Instant};
+        use std::{sync::Arc};
 
         let root = std::path::PathBuf::from(std::env::var_os("HORIZON_TEST_RESOURCES").unwrap());
         let settings = Settings::default();
@@ -4590,7 +4591,7 @@ pub(super) mod tests {
         use super::super::{Audio, Game, Options, Progress, Settings, load_resources};
         use horizon_client::{chunk::Chunk, items::ItemStack};
         use mod_api::{Authority, BlockUpdateFlags, HostTransaction};
-        use std::{sync::Arc, time::Instant};
+        use std::{sync::Arc};
 
         let root = std::path::PathBuf::from(std::env::var_os("HORIZON_TEST_RESOURCES").unwrap());
         let settings = Settings::default();

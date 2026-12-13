@@ -1,4 +1,5 @@
 //! The loader's worker must retain the owning test installation, not an empty TLS context.
+use crate::Instant;
 use super::*;
 use std::sync::Arc;
 

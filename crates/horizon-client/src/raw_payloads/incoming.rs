@@ -1,4 +1,5 @@
 //! Owned application messages and work retain ingress credit through root completion.
+use crate::Instant;
 use super::{
     Transport,
     connection::{Epoch, IngressLease, MainTask},
@@ -9,7 +10,6 @@ use mod_api::{
     PayloadSendError, PayloadWork,
 };
 use std::sync::Arc;
-use std::time::Instant;
 
 pub enum Body {
     Payload(PayloadBytes),

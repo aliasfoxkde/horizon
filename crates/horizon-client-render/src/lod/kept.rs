@@ -7,11 +7,12 @@
 //! the finest go first, so the coarse shape of every place nearby stays
 //! longest. Nothing is written to disk: the tiles leave with the `Lod`, that
 //! is with the world.
+use crate::Instant;
 use super::{TileColumns, TileKey};
 use crate::fast_hash::FxHashMap;
 use std::{
     sync::Arc,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// How long a tile is kept after the plan let it go.

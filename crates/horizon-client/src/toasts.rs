@@ -1,8 +1,8 @@
 //! `ToastManager`'s slide, shared by the game's toasts and the title
 //! screens' system toasts.
+use crate::Instant;
 use crate::hud::{HudAtlas, HudBatch};
 use crate::text::Text;
-use std::time::Instant;
 
 /// `SystemToast.LINE_SPACING` and `MARGIN`, in GUI px.
 const LINE_SPACING: f32 = 12.0;

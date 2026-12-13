@@ -15,7 +15,7 @@ fn admitted_raid_loses_removed_loaded_bed_without_erasing_memory() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         super::super::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

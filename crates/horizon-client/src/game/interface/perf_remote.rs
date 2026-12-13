@@ -1,4 +1,5 @@
 //! A guest's `horizon:perf` requests (docs/perf-platform.md §4.2): who may profile this server, the one capture at a time, and the log lines about it.
+use crate::Instant;
 use super::Game;
 use super::integrated::capture::{Live, Target};
 use super::profile_capture::{reports_dir, shown};
@@ -11,7 +12,6 @@ use std::fs::File;
 use std::io::Read;
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
-use std::time::Instant;
 
 /// The guest whose capture runs on this server.
 pub(in crate::game) struct Requester {

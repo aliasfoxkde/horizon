@@ -25,7 +25,7 @@ impl Game<'_> {
 
     fn lan_recorder_windows(&mut self, stopping: bool) {
         // The stop's time runs from here: hearing the levels' blocks is part of it.
-        let began = std::time::Instant::now();
+        let began = crate::Instant::now();
         let Some(host) = self.lan.as_mut() else {
             return;
         };

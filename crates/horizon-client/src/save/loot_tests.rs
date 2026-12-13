@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::*;
 
 pub(super) fn fixture() -> (BlockRegistry, Biomes) {
@@ -251,7 +252,7 @@ fn opened_loot_parity_fixture() {
 #[test]
 fn eager_save_edits_reach_disk_during_ticks_and_again_after_cooldown() {
     use crate::world::ModifiedChunks;
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
     let (registry, biomes) = fixture();
     let registry = Box::leak(Box::new(registry));
     let biomes = Arc::new(biomes);

@@ -2521,7 +2521,7 @@ mod tests {
         let format = wgpu::TextureFormat::Rgba8Unorm;
         effects.preload(&device, &queue, &source, ["minecraft:preloaded"], format);
         assert!(effects.pending.contains("minecraft:preloaded"));
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         while !effects.pending.is_empty() {
             assert!(started.elapsed().as_secs() < 60, "the chain never arrived");
             std::thread::sleep(std::time::Duration::from_millis(1));

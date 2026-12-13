@@ -3,6 +3,7 @@
 //! sent. Each mod's areas are kept apart by the id of the mod whose call this is. Also a mod's
 //! view centre for a player (`PlayerRef::set_view_center`, horizon-rust/horizon#19219), on
 //! `Hub::set_view_center`.
+use crate::Instant;
 use super::Game;
 use horizon_client::lan::viewed_levels::areas as engine;
 use mod_api::{
@@ -145,7 +146,7 @@ mod tests {
     };
     use std::{
         sync::mpsc::Receiver,
-        time::{Duration, Instant},
+        time::{Duration},
     };
 
     fn in_mod(id: &'static str) -> ModGuard {

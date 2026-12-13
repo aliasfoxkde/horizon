@@ -44,11 +44,11 @@ impl Game<'_> {
             Err(e) => {
                 // At most one a second: a client sending refused payloads by the hundred a tick
                 // must not fill the log.
-                static LAST: std::sync::Mutex<Option<std::time::Instant>> =
+                static LAST: std::sync::Mutex<Option<crate::Instant>> =
                     std::sync::Mutex::new(None);
                 let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
                 if last.is_none_or(|t| t.elapsed() >= std::time::Duration::from_secs(1)) {
-                    *last = Some(std::time::Instant::now());
+                    *last = Some(crate::Instant::now());
                     super::dedicated::log(
                         "WARN",
                         &format!("{name} sent quiet commands that were refused: {e}"),
@@ -115,7 +115,7 @@ impl Game<'_> {
                         .guest(conn)
                         .map_or(String::new(), |g| g.name.clone());
                     let log = &mut host.play.entry(conn).or_default().quiet_log;
-                    if let Some(line) = log.finish(std::time::Instant::now(), &name, &batch) {
+                    if let Some(line) = log.finish(crate::Instant::now(), &name, &batch) {
                         super::dedicated::log("INFO", &line);
                     }
                 }
@@ -178,7 +178,7 @@ impl Game<'_> {
 /// A player's finished batches, folded into the log lines the server writes.
 #[derive(Default)]
 pub(super) struct QuietLog {
-    last: Option<std::time::Instant>,
+    last: Option<crate::Instant>,
     batches: usize,
     /// The folded batches' counts, under the first one's mod.
     folded: QuietBatch,
@@ -193,7 +193,7 @@ impl QuietLog {
 
     /// Adds a finished batch; the line to log when the last one is a second old, else None
     /// (the batch is counted in the next line).
-    fn finish(&mut self, now: std::time::Instant, name: &str, b: &QuietBatch) -> Option<String> {
+    fn finish(&mut self, now: crate::Instant, name: &str, b: &QuietBatch) -> Option<String> {
         let f = &mut self.folded;
         if self.batches == 0 {
             f.mod_id.clone_from(&b.mod_id);
@@ -270,7 +270,7 @@ mod tests {
 
     #[test]
     fn the_log_line_counts_the_batch() {
-        let now = std::time::Instant::now();
+        let now = crate::Instant::now();
         assert_eq!(
             QuietLog::default()
                 .finish(now, "Alex", &batch(12, 3, 0))
@@ -287,7 +287,7 @@ mod tests {
     /// carries what the quiet ones counted.
     #[test]
     fn batches_in_one_second_make_one_log_line() {
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         let mut log = QuietLog::default();
         let mut lines = Vec::new();
         for tick in 0..50u32 {
@@ -306,7 +306,7 @@ mod tests {
     /// A line folded from two mods' batches credits neither alone.
     #[test]
     fn batches_of_two_mods_make_a_line_from_several_mods() {
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         let mut log = QuietLog::default();
         assert!(log.finish(start, "Alex", &batch(1, 0, 0)).is_some());
         let other = QuietBatch {

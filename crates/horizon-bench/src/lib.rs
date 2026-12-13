@@ -22,6 +22,30 @@ pub use hardware::{Display, Gpu, Hardware};
 #[cfg(not(target_arch = "wasm32"))]
 pub use horizon_system::{cpu_seconds, load_average, rss_bytes};
 
+/// The browser exposes no battery or power-source API here.
+#[cfg(target_arch = "wasm32")]
+pub fn power_source() -> Option<&'static str> {
+    None
+}
+
+/// The browser exposes no load average.
+#[cfg(target_arch = "wasm32")]
+pub fn load_average() -> Option<f64> {
+    None
+}
+
+/// The browser exposes no process resident set.
+#[cfg(target_arch = "wasm32")]
+pub fn rss_bytes(_pid: u32) -> Option<u64> {
+    None
+}
+
+/// The browser exposes no process CPU time.
+#[cfg(target_arch = "wasm32")]
+pub fn cpu_seconds(_pid: u32) -> Option<f64> {
+    None
+}
+
 pub const FORMAT: &str = "horizon-benchmark-report";
 pub const VERSION: u32 = 1;
 
@@ -261,6 +285,12 @@ impl Report {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn new(kind: Kind, app: App) -> Report {
         Self::with_hardware(kind, app, Hardware::detect())
+    }
+
+    /// An empty report in the browser, which exposes no machine probes.
+    #[cfg(target_arch = "wasm32")]
+    pub fn new(kind: Kind, app: App) -> Report {
+        Self::with_hardware(kind, app, Hardware::default())
     }
 
     /// Starts a report using supplied hardware, without running system probes.

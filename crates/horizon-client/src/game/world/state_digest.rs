@@ -2,6 +2,7 @@
 //! Per-level-tick state digest to `HORIZON_STATE_DIGEST` (`_DETAIL=1` adds per-entity lines), and the
 //! shared state dump to `HORIZON_STATE_DUMP`: JSONL in the format vanilla's StateDumpAgent writes
 //! (docs/shared-state-dump.md), so the two engines' ticks can be diffed field by field.
+use crate::Instant;
 use super::{
     Dim, FallingBlock, Game, boats,
     entity::{Entity as _, EntityHandle, entity_lists_of, with_entity},
@@ -16,7 +17,6 @@ use std::{
         Mutex, OnceLock,
         atomic::{AtomicBool, AtomicU64, Ordering},
     },
-    time::Instant,
 };
 
 struct Sink {

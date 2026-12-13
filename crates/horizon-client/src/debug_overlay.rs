@@ -1,6 +1,7 @@
 //! `DebugScreenOverlay`: the F3 text. The enabled entries
 //! (`debug-profile.json`) report priority lines, regular lines and groups; the overlay splits them into a left and a right column and draws
 //! them last, over any screen, at the debug GUI scale.
+use crate::Instant;
 use crate::{
     font::Font,
     hud::HudVertex,
@@ -9,7 +10,7 @@ use crate::{
 };
 use horizon_client_render::gfx::pack_timing::{Counters, DetailSupport, PartsMode, PassCounters};
 use horizon_core::java_number;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// `extractLines`'s background: ARGB 0x90505050.
 const BACKGROUND: u32 = 0x9050_5050;

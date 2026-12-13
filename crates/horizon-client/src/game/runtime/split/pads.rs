@@ -1,6 +1,7 @@
 //! Controllers: which player each drives, joining with one, and one disconnecting (its player
 //! waits for another). One reader for every player's game (`PadRouter`) while splitscreen
 //! watches the controllers; otherwise P1 reads them itself, as without splitscreen.
+use crate::Instant;
 use super::hud::tr;
 use super::*;
 use crate::game::pad::{PadEvent, PadId};

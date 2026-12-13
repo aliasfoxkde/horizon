@@ -2,6 +2,7 @@
 //! frame and scroll bar): a text area that wraps its text to the box, with a
 //! caret and selection that move by line, a character limit, a line limit and
 //! a scroll bar. Indices count characters, as `EditBox`'s do.
+use crate::Instant;
 use crate::{
     clipboard::{Clipboard, EditShortcut, filter_text},
     font::Font,
@@ -9,7 +10,6 @@ use crate::{
     text::Style,
     ui::{self, Scroll, java_whitespace},
 };
-use crate::Instant;
 use winit::keyboard::KeyCode;
 
 /// `AbstractTextAreaWidget.INNER_PADDING`.

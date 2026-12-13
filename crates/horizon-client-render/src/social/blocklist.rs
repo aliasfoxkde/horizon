@@ -10,11 +10,12 @@
 //! noted where it happens: vanilla's `isBlockedPlayer` fetches lazily on the
 //! calling thread, which would stall the game; here a due refresh is kicked
 //! onto a thread instead and the caller keeps the last answer.
+use crate::Instant;
 use crate::auth;
 use std::{
     collections::HashSet,
     sync::{LazyLock, Mutex},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// `MinecraftServicesUserApiService.REQUEST_COOLDOWN_SECONDS`: one

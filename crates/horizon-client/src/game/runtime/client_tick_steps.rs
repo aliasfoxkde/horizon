@@ -1,5 +1,6 @@
 //! The client ticks of one frame (`Minecraft.runTick`'s tick loop), after the frame has handled
 //! what the server sent (`update_world`).
+use crate::Instant;
 use super::*;
 
 impl Game<'_> {

@@ -9,6 +9,7 @@
 //! and uploaded once built; its corner, relative to the player's camera
 //! (`frame.camera_position`), is written every frame.
 
+use crate::Instant;
 use crate::fast_hash::FxHashMap;
 use glam::{DVec3, IVec3, Vec3};
 use horizon_shader_api::stages::{
@@ -17,7 +18,7 @@ use horizon_shader_api::stages::{
 };
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::block_light::SectionLights;
 use horizon_items::blocks::Fluid;

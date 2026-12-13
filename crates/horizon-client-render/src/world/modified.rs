@@ -1,9 +1,10 @@
 //! `LevelChunk.markUnsaved` and `ChunkMap`'s insertion-ordered eager queue.
+use crate::Instant;
 use crate::fast_hash::{FxHashMap, FxHashSet};
 use std::{
     collections::BTreeMap,
     ops::Deref,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 type Key = (i32, i32);

@@ -6,10 +6,11 @@
 //! frame's encoder to [`Queue::submit_later`] and goes on; every use of the queue
 //! ([`Deref`]) first waits for that frame to be submitted, so writes, copies and
 //! submissions keep the order they had on one thread.
+use crate::Instant;
 use std::ops::Deref;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// Whether frames go to the submit thread, unless `HORIZON_SUBMIT_THREAD` says (`0` off, `1` on):
 /// on Linux, where it was measured faster (+32% FPS in a CPU-bound view on Vulkan, #5779). On
@@ -24,7 +25,11 @@ pub fn wanted() -> bool {
 }
 
 /// Work to start right after a frame's submission (a readback's `map_async`).
+#[cfg(not(target_arch = "wasm32"))]
 pub type AfterSubmit = Box<dyn FnOnce() + Send>;
+/// In the browser everything runs on one thread, so the callback need not be `Send`.
+#[cfg(target_arch = "wasm32")]
+pub type AfterSubmit = Box<dyn FnOnce()>;
 
 /// A frame for the submit thread: its commands and, in a window, the surface to present.
 pub struct Job {
@@ -81,6 +86,13 @@ impl Queue {
             lost: Arc::new(AtomicBool::new(false)),
             copies_lost: Arc::new(AtomicBool::new(false)),
         };
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = threaded;
+            return this;
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
         if !threaded {
             return this;
         }
@@ -139,6 +151,7 @@ impl Queue {
             Err(e) => log::warn!("Horizon renderer: no submit thread ({e}); submitting in place"),
         }
         this
+        }
     }
     fn lock(&self) -> std::sync::MutexGuard<'_, Option<Landing>> {
         self.landing
@@ -166,18 +179,26 @@ impl Queue {
         let Some(jobs) = self.thread.as_ref().and_then(|t| t.jobs.as_ref()) else {
             return Err((Box::new(job), first));
         };
-        self.wait();
-        let sent = Sent {
-            job,
-            first,
-            device: device.cloned(),
-        };
-        match jobs.send(sent) {
-            Ok(()) => {
-                self.pending.store(true, Ordering::Release);
-                Ok(())
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = (jobs, device);
+            Err((Box::new(job), first))
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.wait();
+            let sent = Sent {
+                job,
+                first,
+                device: device.cloned(),
+            };
+            match jobs.send(sent) {
+                Ok(()) => {
+                    self.pending.store(true, Ordering::Release);
+                    Ok(())
+                }
+                Err(mpsc::SendError(sent)) => Err((Box::new(sent.job), sent.first)),
             }
-            Err(mpsc::SendError(sent)) => Err((Box::new(sent.job), sent.first)),
         }
     }
     /// Whether the submit thread gave a frame up since the last call (#13624): what it uploaded

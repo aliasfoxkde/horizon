@@ -9,12 +9,13 @@
 //! split by `;`) it then sends them as one batch of a mod's quiet commands
 //! (`horizon_protocol::quiet`, `tools/quiet_commands_e2e.py`) and waits two
 //! seconds for any chat they bring.
+use crate::Instant;
 use super::Game;
 use horizon_client::Result;
 use serde_json::json;
 use std::{
     path::Path,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 impl Game<'_> {

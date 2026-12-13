@@ -12,6 +12,7 @@
 //! game rules, the scoreboard, the maps and the entities waiting to arrive
 //! through a portal.
 
+use crate::Instant;
 use super::commands::Target;
 use super::entity_residency::{define_resident_access, resident_owners};
 use super::{
@@ -37,7 +38,7 @@ use mod_api::DimensionKey;
 use std::{
     collections::HashMap,
     sync::Arc,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// A borrowed counting view: no resident-table scans and no allocation for gauges.

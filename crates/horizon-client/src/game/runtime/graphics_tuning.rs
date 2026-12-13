@@ -1,4 +1,5 @@
 //! Supervises graphics benchmark workers without giving them the player's game directory.
+use crate::Instant;
 use horizon_bench::autotune::{
     Failure, Group, Identity, Mode, Outcome, Profile, SESSION_VERSION, Session,
 };
@@ -15,7 +16,7 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex, OnceLock};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const STATE_DIR: &str = "graphics-benchmark";
 const WORKER_ENV: &str = "HORIZON_GRAPHICS_BENCHMARK_WORKER";

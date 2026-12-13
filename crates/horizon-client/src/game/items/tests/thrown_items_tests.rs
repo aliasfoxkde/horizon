@@ -154,7 +154,7 @@ fn with_remote_game<R>(f: impl FnOnce(&mut Game<'_>) -> R) -> R {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         crate::game::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

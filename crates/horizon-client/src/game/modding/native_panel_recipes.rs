@@ -3,6 +3,7 @@
 //! buttons, paged to the panel's height, under a title and a back button.
 //! The mod hears clicks on their slots, their action buttons, the back
 //! button and page turns.
+use crate::Instant;
 use super::{
     Game,
     native_hooks::{
@@ -16,7 +17,6 @@ use horizon_client::{
     items::ItemStack,
 };
 use mod_api::Stack as BrowserStack;
-use std::time::Instant;
 
 const SLOT: f32 = 18.0;
 /// The title row's height, and the gap under each recipe.

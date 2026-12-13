@@ -474,7 +474,7 @@ fn record(f: &'static Vanilla, run: &Run, kept: Kept) -> Recorded {
             }
         }
         turns += 1;
-        let began = std::time::Instant::now();
+        let began = crate::Instant::now();
         let over = turn(&mut bench);
         spent += began.elapsed();
         worst = worst.max(began.elapsed());
@@ -1114,7 +1114,7 @@ fn windows_reach_their_files_and_play_again_from_them() {
         .sum();
     assert!(sent > 0, "no window made");
     // The writer is a thread of its own: its files come in their time.
-    let began = std::time::Instant::now();
+    let began = crate::Instant::now();
     while files().len() < before + sent as usize && began.elapsed().as_secs() < 60 {
         std::thread::sleep(std::time::Duration::from_millis(50));
     }

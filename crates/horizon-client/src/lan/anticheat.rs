@@ -4,6 +4,7 @@
 //! violation levels are `horizon_anticheat`'s. A dedicated server has it on by default; the hub holds
 //! none of this when `server.toml` turns it off (or for a LAN world), and then does exactly what vanilla's
 //! server does.
+use crate::Instant;
 use super::guest::Guest;
 use super::hub::{HostEvent, Hub, TickCtx};
 use super::prediction::{self, LagCredit};
@@ -15,7 +16,7 @@ use std::{
     collections::HashMap,
     io::{self, Write},
     path::Path,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// Window over which repeated anticheat kicks escalate a player's reconnect cooldown.

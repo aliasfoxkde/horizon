@@ -330,7 +330,7 @@ mod tests {
         let mut seed = 0x2545_F491_4F6C_DD1Du64;
         for n in [1000, 4000, 4097, 6000, 20_000] {
             for (kind, forced) in sets(&mut seed, n).into_iter().enumerate() {
-                let started = std::time::Instant::now();
+                let started = crate::Instant::now();
                 let mut cover = None;
                 ForcedCover::refresh(&mut cover, &forced);
                 let made_in = started.elapsed();
@@ -352,7 +352,7 @@ mod tests {
                     + 20;
                 let columns = chunks(&mut seed, 200_000, spread);
                 let time = |r: &Ranges, take: usize| {
-                    let started = std::time::Instant::now();
+                    let started = crate::Instant::now();
                     let mut hits = 0usize;
                     for &(x, z) in columns.iter().take(take) {
                         for margin in 1..=4 {

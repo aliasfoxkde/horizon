@@ -914,7 +914,7 @@ mod tests {
 
         // Benchmark: 20,000 UUID lookups over 500 guests (linear scan vs O(1) uuid_index).
         let queries: Vec<u128> = (0..500_u32).map(|c| u128::from(c) + 100).collect();
-        let t0 = std::time::Instant::now();
+        let t0 = crate::Instant::now();
         let mut acc_lin = 0usize;
         for _ in 0..40 {
             for &u in &queries {
@@ -925,7 +925,7 @@ mod tests {
         }
         let dt_lin = t0.elapsed();
 
-        let t1 = std::time::Instant::now();
+        let t1 = crate::Instant::now();
         let mut acc_idx = 0usize;
         for _ in 0..40 {
             for &u in &queries {

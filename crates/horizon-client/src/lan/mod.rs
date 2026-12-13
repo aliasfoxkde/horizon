@@ -5,6 +5,7 @@
 //! state is driven by the game thread (`hub`), which only ever exchanges
 //! decoded packets with these threads, so a world that is not open to the
 //! network pays nothing.
+use crate::Instant;
 pub mod abilities;
 mod advancements;
 pub mod announced_channels;
@@ -84,7 +85,7 @@ use std::{
         mpsc::{Receiver, channel},
     },
     thread::JoinHandle,
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 /// IntegratedServer.MAX_PLAYERS.
@@ -656,7 +657,7 @@ impl Shared {
         // only holding a place so far (a concurrent login still configuring) is no player to
         // kick, and `handleConfigurationFinished` refuses the duplicate login at once instead.
         // Kicking the latter could disconnect the login that just won, once it reached play.
-        let mut deadline: Option<std::time::Instant> = None;
+        let mut deadline: Option<crate::Instant> = None;
         let mut kicked = false;
         loop {
             {
@@ -675,7 +676,7 @@ impl Shared {
                     if !self.playing.lock().unwrap().contains(&uuid) {
                         return Some(translatable("multiplayer.disconnect.duplicate_login", &[]));
                     }
-                    deadline = Some(std::time::Instant::now() + Duration::from_secs(30));
+                    deadline = Some(crate::Instant::now() + Duration::from_secs(30));
                 }
             }
             if !kicked {
@@ -686,7 +687,7 @@ impl Shared {
                     .send_over_budget(NetEvent::Duplicate(uuid))
                     .is_ok();
             }
-            if std::time::Instant::now() > deadline.unwrap() {
+            if crate::Instant::now() > deadline.unwrap() {
                 return Some(translatable("multiplayer.disconnect.slow_login", &[]));
             }
             std::thread::sleep(Duration::from_millis(10));
@@ -1657,7 +1658,7 @@ mod tests {
 
     use super::conn::MEMORY_ADDRESS;
     use super::*;
-    use std::{io::Read, time::Instant};
+    use std::{io::Read};
 
     #[test]
     #[ignore = "daily"]
@@ -2142,7 +2143,7 @@ mod tests {
                 reply,
             });
         }
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         assert_eq!(lan.shared.status_for(775, 775, None, "").unwrap(), plain);
         assert!(started.elapsed() < STATUS_HOOK_WAIT);
     }

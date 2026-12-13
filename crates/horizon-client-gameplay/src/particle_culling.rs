@@ -1,4 +1,5 @@
 //! Particle visibility checks and their worker, separate from entity culling.
+use web_time::Instant;
 use crate::section_scene::SectionScene;
 use horizon_client::{
     blocks::{BlockFacts, RenderShape, StateFacts},
@@ -793,7 +794,7 @@ mod tests {
 
     #[test]
     fn answers_of_an_earlier_job_survive_a_later_job_for_other_clusters() {
-        use std::time::{Duration, Instant};
+        use std::time::{Duration};
         let world = World::new(horizon_world::registry::BlockStateId(0), 0);
         let mut culler = ParticleAsyncCuller::new().unwrap();
         culler.begin_frame(glam::DVec3::ZERO, &world);

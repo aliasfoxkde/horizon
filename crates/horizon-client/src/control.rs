@@ -11,6 +11,7 @@
 //! path ends in `.json`, the game listens on a random localhost TCP port and
 //! writes `{"transport":"tcp","port":N,"token":"..."}` to the path, readable
 //! only by its user; a client's first line must then be `auth TOKEN`.
+use crate::Instant;
 use crate::block_entity_render::StaticCacheFrameStats;
 use horizon_threads::alloc_count::{Counts, ON};
 use std::{
@@ -23,7 +24,6 @@ use std::{
         mpsc,
     },
     thread,
-    time::Instant,
 };
 
 #[cfg(unix)]
@@ -630,11 +630,11 @@ fn spawn_listener<S: Send + 'static>(
 fn authenticate(stream: &mut Stream, token: &str, timeout: std::time::Duration) -> bool {
     let mut line = Vec::new();
     let mut byte = [0u8; 1];
-    let deadline = std::time::Instant::now() + timeout;
+    let deadline = crate::Instant::now() + timeout;
     // Read the line byte by byte so nothing after it is buffered away.
     while line.len() < 256 {
         // A deadline for the whole line, so a client sending a byte at a time cannot hold on.
-        let left = deadline.saturating_duration_since(std::time::Instant::now());
+        let left = deadline.saturating_duration_since(crate::Instant::now());
         if left.is_zero() || stream.set_read_timeout(Some(left)).is_err() {
             return false;
         }
@@ -1048,7 +1048,7 @@ mod tests {
     fn a_connection_that_sends_nothing_is_closed_after_the_timeout() {
         let port = silent_listener(Duration::from_millis(200), 8);
         let mut client = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         assert!(closed_by_game(&mut client));
         assert!(start.elapsed() < Duration::from_secs(3));
     }
@@ -1068,7 +1068,7 @@ mod tests {
                 std::thread::sleep(Duration::from_millis(100));
             }
         });
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         assert!(closed_by_game(&mut client));
         assert!(start.elapsed() < Duration::from_millis(1500));
         drip.join().unwrap();

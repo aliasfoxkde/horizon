@@ -2,6 +2,7 @@
 //! through a launcher): a window that says where to get them
 //! (`horizon_client::no_resources`) and quits when it is closed. No loader, no
 //! crash report: nothing went wrong in the game.
+use crate::Instant;
 use super::*;
 use horizon_client::no_resources::{Action, NoResources};
 use winit::event::MouseButton;

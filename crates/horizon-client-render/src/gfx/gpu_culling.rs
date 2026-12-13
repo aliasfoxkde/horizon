@@ -69,6 +69,7 @@
 //! table's end, which `origins` holds; and each page's count is clamped to its
 //! region, which `scatter` never writes past. A region has room for `RUNS` draws
 //! of every record of its page, the most a section has, so nothing is clamped.
+use crate::Instant;
 use super::{
     Frustum, SectionKey,
     arena::{Arena, try_create},
@@ -87,7 +88,6 @@ use std::{
         Arc,
         atomic::{AtomicU8, Ordering},
     },
-    time::Instant,
 };
 
 /// One section (`gpu_culling.wgsl`'s `Section`).

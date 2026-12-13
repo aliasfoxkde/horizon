@@ -5,11 +5,12 @@
 //! the snapshot says so. One that fails is never published as active, and is not tried again
 //! until the request, the capabilities or the surface change. Auto keeps HDR on through a
 //! moment's loss of the display's report ([`auto_grace`]).
+use crate::Instant;
 use super::{DisplayReading, DisplayWatch, Renderer, hdr, output};
 use crate::graphics::HdrMode;
 use output::{EffectiveOutput, FrameRequest, OutputCapabilities};
 use std::sync::{Arc, Mutex, PoisonError, mpsc};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// What an output's resources are made for: the encoding presented and the frame.
 type Key = (Option<hdr::Output>, output::FrameConfiguration);
@@ -258,7 +259,15 @@ pub(super) struct DisplayReader {
 }
 
 impl DisplayReader {
+    /// `None` on macOS, where AppKit answers on the main thread only, and in the browser,
+    /// which has no threads.
+    #[cfg(target_arch = "wasm32")]
+    fn start(_surface: &Arc<wgpu::Surface<'static>>, _adapter: &wgpu::Adapter) -> Option<Self> {
+        None
+    }
+
     /// `None` on macOS, where AppKit answers on the main thread only.
+    #[cfg(not(target_arch = "wasm32"))]
     fn start(surface: &Arc<wgpu::Surface<'static>>, adapter: &wgpu::Adapter) -> Option<Self> {
         if cfg!(target_os = "macos") {
             return None;
@@ -785,7 +794,7 @@ mod tests {
         let settings = on();
         let (mut caps, mut reading) = window(Some(Pq), Some(true));
         let applied = snapshot(&settings, NO_PACK, caps, reading);
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         let mut watch = DisplayWatch {
             #[cfg(target_os = "linux")]
             wayland: None,

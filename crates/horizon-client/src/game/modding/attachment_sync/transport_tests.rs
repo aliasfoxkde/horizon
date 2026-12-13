@@ -1,6 +1,7 @@
 //! Attachment sync on the negotiated route (arismoko/horizon#813 step 4a), over the real integrated memory
 //! connection and LAN TCP: who is sent values, in which order, what a rollback and a stale
 //! epoch send, and what an oversized message does to the connection.
+use crate::Instant;
 use super::super::Game;
 use horizon_core::nbt::Tag;
 use horizon_mod_runtime::attachments::Holder;
@@ -12,7 +13,7 @@ use horizon_protocol::{
     payload_negotiation::{self as negotiation, Control},
 };
 use mod_api::{AttachmentCodec, AttachmentStore, AttachmentType, Host};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const NAME: &str =
     "game::attachment_sync::transport_tests::attachment_sync_follows_the_negotiated_route";

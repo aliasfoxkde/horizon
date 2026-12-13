@@ -329,7 +329,7 @@ fn editor_overlays_dispatch_and_preserve_stock_interaction() {
                 SystemToast::new(Text::literal("Still visible"), None).with_title_color(TOAST);
             let _ = toast.slide.update(0, |_| true);
             toast.slide.origin =
-                Some(std::time::Instant::now() - std::time::Duration::from_millis(600));
+                Some(crate::Instant::now() - std::time::Duration::from_millis(600));
             game.narrator_toast = Some(toast);
             let stock = frame(game, &trace, "book_view", STAGES);
             let x = ((stock.width - 192.0) / 2.0).floor() + 122.0;

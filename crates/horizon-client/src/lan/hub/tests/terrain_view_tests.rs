@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::*;
 use crate::{
     chunk::{MIN_Y, SECTIONS},
@@ -10,7 +11,7 @@ use horizon_world::registry::BlockStateId;
 use mod_api::{BlockState, BlockStateRecord, TerrainBand, TerrainPattern, TerrainView};
 use std::{
     sync::mpsc::Receiver,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 const DIM: &str = "minecraft:overworld";

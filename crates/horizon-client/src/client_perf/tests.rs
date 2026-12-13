@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::*;
 use crate::spans::Span;
 use horizon_perf_format::files;

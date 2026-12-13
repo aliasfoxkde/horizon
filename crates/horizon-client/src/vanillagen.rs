@@ -84,7 +84,7 @@ pub struct VanillaTerrain {
     /// When the last proto chunk was generated, in milliseconds since
     /// `created`: the ring search waits for a pause in generation.
     last_proto: std::sync::atomic::AtomicU64,
-    created: std::time::Instant,
+    created: crate::Instant,
     /// A superflat generator (`FlatLevelSource`).
     flat: bool,
     /// A mod's chunk generator with vanilla stages: its terrain is no noise to draw far away.
@@ -549,7 +549,7 @@ impl VanillaTerrain {
             preset: preset.to_owned(),
             dimension: dimension.to_owned(),
             last_proto: std::sync::atomic::AtomicU64::new(0),
-            created: std::time::Instant::now(),
+            created: crate::Instant::now(),
             flat,
             mod_terrain: false,
             scratch_generator: Default::default(),
@@ -1056,7 +1056,7 @@ pub fn shared_data_with(
         return Ok(data.clone());
     }
     let _step = crate::spans::startup::step("worldgen.data");
-    let started = std::time::Instant::now();
+    let started = crate::Instant::now();
     let modified = biome_modifiers_over_packs(dir, overrides);
     let data = GeneratorData::load_with(dir, registry, modified.as_ref().unwrap_or(overrides))?;
     log::info!("Horizon: worldgen data loaded in {:?}", started.elapsed());

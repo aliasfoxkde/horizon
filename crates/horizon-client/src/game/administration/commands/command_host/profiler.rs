@@ -1,7 +1,7 @@
+use crate::Instant;
 use crate::game::Game;
 use horizon_client::command::Context;
 use horizon_gameplay::commands::{host::R, profiler::ProfilerHost};
-use std::time::Instant;
 
 impl ProfilerHost for Game<'_> {
     fn profiler_running(&self) -> bool {

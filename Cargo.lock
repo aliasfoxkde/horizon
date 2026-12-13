@@ -2504,6 +2504,7 @@ dependencies = [
  "horizon-world",
  "log",
  "serde_json",
+ "web-time",
 ]
 
 [[package]]
@@ -2519,6 +2520,7 @@ dependencies = [
  "horizon-threads",
  "log",
  "png",
+ "web-time",
  "winit",
 ]
 

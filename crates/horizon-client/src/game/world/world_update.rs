@@ -10,6 +10,7 @@
 //! polling, far-terrain and presentation phases the client's, and the
 //! streamer's `remote`/`mesh` flags (set from the execution role at load)
 //! say which work each phase finds to do.
+use crate::Instant;
 use super::*;
 
 /// How long the unloads after a render distance shrink must stay over before the memory is released.
@@ -336,7 +337,7 @@ impl Game<'_> {
             let streaming = &self.streaming;
             remote
                 .viewed
-                .mesh_frame(|| streaming.viewed_mesh_source(), std::time::Instant::now());
+                .mesh_frame(|| streaming.viewed_mesh_source(), crate::Instant::now());
         }
     }
     /// Persist the columns this commit unloaded, in vanilla's order: their
@@ -734,7 +735,7 @@ pub(in crate::game) fn view_center(own: (i32, i32), cache: (i32, i32)) -> (i32, 
 #[cfg(test)]
 mod release_settled_tests {
     use super::release_settled;
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     /// A render distance shrink is released only after its unloads: a smaller view already
     /// resident, with nothing unloaded yet, is not settled; an unload arms it, and the release

@@ -7,6 +7,7 @@
 //! its simulation and the play-state hub that LAN hosting uses, configured
 //! from server.properties, with the operator, whitelist and ban lists and a
 //! console on standard input.
+use crate::Instant;
 use super::{Game, Options, lan::LanSettings, world_loading::WorldRequest};
 use horizon_client::{
     Result, control,
@@ -35,7 +36,7 @@ use std::{
         atomic::{AtomicBool, AtomicU64, Ordering},
         mpsc,
     },
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 pub(in crate::game) mod ban_screen;
@@ -3687,7 +3688,7 @@ mod tests {
     fn an_emergency_save_waits_for_the_run_and_gives_up_at_the_timeout() {
         use super::{EmergencyStop, Finished};
         use std::sync::atomic::Ordering;
-        use std::time::{Duration, Instant};
+        use std::time::Duration;
 
         // A run that saves when it is asked to: the guard marks it finished as
         // the server's teardown does on its way out.
@@ -4032,7 +4033,7 @@ mod tests {
     /// then no more until someone has been on again (the loop then starts from None).
     #[test]
     fn an_empty_server_gives_memory_back_twice() {
-        use std::time::{Duration, Instant};
+        use std::time::Duration;
         let left = Instant::now();
         let at = |s: u64| left + Duration::from_secs(s);
         let due = |given_back, s| super::give_back_due(Some(left), given_back, at(s));
@@ -4572,7 +4573,7 @@ mod console_source_tests {
             None,
             &root,
             &settings,
-            std::time::Instant::now(),
+            crate::Instant::now(),
             false,
             crate::game::execution_role::ExecutionRole::IntegratedServer,
             &Progress::new(),
@@ -4636,7 +4637,7 @@ mod console_source_tests {
             None,
             &root,
             &settings,
-            std::time::Instant::now(),
+            crate::Instant::now(),
             false,
             crate::game::execution_role::ExecutionRole::IntegratedServer,
             &Progress::new(),

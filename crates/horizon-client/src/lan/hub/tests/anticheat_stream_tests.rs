@@ -1030,7 +1030,7 @@ fn no_stream_of_packets_does_worse_than_get_its_sender_kicked() {
             let rate = rng.pick(&[0.02, 0.2, 0.7]);
             for i in 0..length {
                 let at = format!("seed {seed}, flight {flights} from {start:?}, tick {i}");
-                let began = std::time::Instant::now();
+                let began = crate::Instant::now();
                 if rng.chance(rate) {
                     let burst: Vec<S> = (0..1 + rng.below(6))
                         .map(|_| broken(&mut rng, &bench))

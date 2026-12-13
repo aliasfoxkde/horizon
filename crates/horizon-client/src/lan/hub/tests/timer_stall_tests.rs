@@ -1,8 +1,9 @@
 //! The timer over a server stall: the client's ticks heard while the server is stuck in a tick, or
 //! just after, are no sped-up client.
+use crate::Instant;
 use super::*;
 use horizon_anticheat::{Check, Config};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// The timer's level after the client's `ticks` tick ends are heard `stall_ms` into a server tick.
 fn level_after(stall_ms: u64, ticks: usize) -> f32 {

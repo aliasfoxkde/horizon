@@ -1,4 +1,5 @@
 //! Exact pre-optimization reference, correctness fixtures, and opt-in benchmark.
+use crate::Instant;
 use super::*;
 
 fn reference(pad: &Padded, info: &[Info]) -> u64 {
@@ -306,7 +307,7 @@ fn visibility_preserves_every_face_pair() {
 #[test]
 #[ignore = "opt-in microbenchmark: cargo test --profile fast ... visibility_benchmark -- --ignored --exact --nocapture"]
 fn visibility_benchmark() {
-    use std::{hint::black_box, time::Instant};
+    use std::{hint::black_box};
     const WARMUP: usize = 200;
     const ITERATIONS: usize = 1000;
     const SAMPLES: usize = 11;

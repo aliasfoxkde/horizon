@@ -22,6 +22,7 @@
 //! the old level is either sent before the `Respawn` is queued (it precedes
 //! it on the connection), or meets a view of the new level and is refused,
 //! and no request of the new level is judged against the old one.
+use crate::Instant;
 use super::{
     Bucket, MAX_DISTANCE, Offer, Request, SIDE,
     cache::TileCache,
@@ -42,7 +43,6 @@ use std::{
         atomic::{AtomicBool, AtomicUsize, Ordering},
     },
     thread,
-    time::Instant,
 };
 
 /// Tiles the server lets a player ask for at once, past the offer's rate (as

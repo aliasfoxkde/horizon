@@ -16,7 +16,7 @@ pub(super) struct State {
     pub(super) client: sync::Client,
     pub(super) servers: HashMap<u32, Server>,
     pub(super) view: Option<View>,
-    pub(super) deadline: Option<std::time::Instant>,
+    pub(super) deadline: Option<crate::Instant>,
 }
 // no wire: source ordinals actually published to this connection.
 pub(super) struct Server {
@@ -45,7 +45,7 @@ impl Game<'_> {
     pub(super) fn send_mod_book_placement(&mut self, frame: sync::Frame) {
         if let Some(data) = settings_codec::encode(&Message::Placement(frame)) {
             self.native_net.placement.deadline =
-                Some(std::time::Instant::now() + std::time::Duration::from_secs(30));
+                Some(crate::Instant::now() + std::time::Duration::from_secs(30));
             self.send(S::CustomPayload(CustomPayload {
                 channel: CHANNEL.into(),
                 data,
@@ -95,7 +95,7 @@ impl Game<'_> {
             .native_net
             .placement
             .deadline
-            .is_some_and(|deadline| std::time::Instant::now() >= deadline)
+            .is_some_and(|deadline| crate::Instant::now() >= deadline)
         {
             self.native_net.placement.deadline = None;
             self.clear_mod_book_placement_screen();

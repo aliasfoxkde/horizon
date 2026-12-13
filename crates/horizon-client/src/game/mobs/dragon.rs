@@ -6,6 +6,7 @@
 //! the spikes, its parts (head and neck take full damage, the rest a quarter
 //! plus one), wing knockback, block breaking, the death flight and rays, the
 //! exit portal, the egg and the next gateway; and its rendering and boss bar.
+use crate::Instant;
 #[path = "dragon/death.rs"]
 mod death;
 #[path = "dragon/rays.rs"]

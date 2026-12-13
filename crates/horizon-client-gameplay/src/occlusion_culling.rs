@@ -1,4 +1,5 @@
 //! Shared, conservative block-occlusion queries for renderable geometry.
+use web_time::Instant;
 use horizon_client::{
     blocks::{BlockFacts, RenderShape, StateFacts},
     chunk::Chunk,
@@ -18,7 +19,6 @@ use std::{
         mpsc::{self, Receiver, SyncSender, TrySendError},
     },
     thread::JoinHandle,
-    time::Instant,
 };
 
 type ChunkKey = (i32, i32);

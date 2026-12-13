@@ -1,10 +1,11 @@
+use crate::Instant;
 use super::*;
 
 /// A run of backend errors close together is a dead stream; one or two, or errors far apart,
 /// are hiccups.
 #[test]
 fn a_run_of_stream_errors_is_a_dead_stream() {
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
     let start = Instant::now();
     let at = |ms: u64| start + Duration::from_millis(ms);
     let mut errors = StreamErrors::default();
@@ -23,7 +24,7 @@ fn a_run_of_stream_errors_is_a_dead_stream() {
 /// the output, and wins over a stopped stream whichever came first.
 #[test]
 fn a_stopped_stream_keeps_its_sounds_and_a_lost_device_does_not() {
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
     let start = Instant::now();
     let at = |ms: u64| start + Duration::from_millis(ms);
     let mut m = Mixer::default();
@@ -72,7 +73,6 @@ fn a_stopped_stream_keeps_its_sounds_and_a_lost_device_does_not() {
 /// frames to 4096; a lost device doesn't.
 #[test]
 fn a_stream_stopped_on_underruns_reopens_with_a_longer_buffer() {
-    use std::time::Instant;
     assert_eq!(buffer_frames(0), SHORT_BUFFER);
     assert_eq!(buffer_frames(1), 2048);
     assert_eq!(buffer_frames(2), LONGEST_BUFFER);
@@ -1642,7 +1642,6 @@ fn unpitched_stereo_fast_path_and_inaudible_loop_advance_match_reference() {
 
 #[test]
 fn late_device_loss_during_stream_recovery_is_caught_after_retiring_stream() {
-    use std::time::Instant;
     let mut audio = live_audio();
     let now = Instant::now();
     {

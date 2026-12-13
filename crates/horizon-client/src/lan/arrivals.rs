@@ -20,10 +20,11 @@
 //! it is off the hub has no [`Transfers`], every request is refused and nothing
 //! is done on a tick. It has nothing to do with vanilla's `accepts-transfers`,
 //! which is about the transfer packet a server sends a client.
+use crate::Instant;
 use super::hub::Hub;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// `server.toml`'s `[transfer]`, as horizon-server passes it: `--transfers
 /// expect_seconds=10,max_expect_seconds=60,max_expected=64,max_freeze_seconds=30,max_hold_seconds=60,stop_wait_seconds=10`.
@@ -872,7 +873,7 @@ mod hub_tests {
     };
     use horizon_protocol::ids::play::clientbound as id;
     use std::sync::mpsc::{Receiver, channel};
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     fn hub() -> Hub {
         hub_with(NetConfig {

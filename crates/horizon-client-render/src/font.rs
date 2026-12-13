@@ -10,8 +10,9 @@ use crate::{
     hud::Rect,
     resource_source::ResourceSource,
     text::{Span, Style, Text, legacy_format},
-    zip::Zip,
 };
+#[cfg(not(target_arch = "wasm32"))]
+use crate::zip::Zip;
 use ab_glyph::{Font as _, ScaleFont as _};
 use std::{
     borrow::Cow,
@@ -1195,6 +1196,13 @@ impl TrueType {
 /// leaving the shared cache unpopulated for a later retry), and
 /// [`HexLoad::Complete`] when `hex_file` is omitted or every `.hex` member is
 /// read cleanly.
+#[cfg(target_arch = "wasm32")]
+fn load_hex(_source: &ResourceSource, _key: &UnihexKey) -> HexLoad {
+    // The browser has no zip archive reader in this build.
+    HexLoad::Failed
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 fn load_hex(source: &ResourceSource, key: &UnihexKey) -> HexLoad {
     let Some(path) = key.path.as_deref() else {
         return HexLoad::Complete(HexTable::empty());

@@ -382,7 +382,7 @@ mod tests {
     fn capture_waits_for_streaming_work_and_an_arriving_live_view() {
         use horizon_client::streaming::ViewArrival;
         let mut arrival = ViewArrival::default();
-        let now = std::time::Instant::now();
+        let now = crate::Instant::now();
         let view = ((0, 0), 2);
 
         let missing = |_| false;
@@ -403,7 +403,7 @@ mod tests {
     fn capture_checks_the_replacement_columns_for_the_same_view() {
         use horizon_client::streaming::ViewArrival;
         let mut arrival = ViewArrival::default();
-        let now = std::time::Instant::now();
+        let now = crate::Instant::now();
         let view = ((0, 0), 2);
         let mut columns: std::collections::HashSet<_> = (-2..=2)
             .flat_map(|x| (-2..=2).map(move |z| (x, z)))

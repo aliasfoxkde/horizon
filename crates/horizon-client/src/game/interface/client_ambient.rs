@@ -386,7 +386,7 @@ mod sprint_handle_tests {
                 None,
                 &root,
                 &super::super::Settings::default(),
-                std::time::Instant::now(),
+                crate::Instant::now(),
                 false,
                 super::super::execution_role::ExecutionRole::Client,
                 &super::super::Progress::new(),

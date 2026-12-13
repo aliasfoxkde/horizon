@@ -644,7 +644,7 @@ fn search_cost() {
     let mut graph = Graph::default();
     let mut best = f64::MAX;
     for _ in 0..12 {
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         graph.search(&o.columns, camera, 34, &mut scratch);
         best = best.min(started.elapsed().as_secs_f64() * 1000.0);
     }

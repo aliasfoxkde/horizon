@@ -1,4 +1,5 @@
 //! Admission for placement intents shares the actual connection's payload budget.
+use crate::Instant;
 #[cfg(test)]
 #[path = "settings_placement_tests.rs"]
 mod tests;

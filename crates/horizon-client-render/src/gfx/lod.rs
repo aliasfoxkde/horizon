@@ -1,5 +1,6 @@
 //! Far meshes share the terrain arenas and passes, with their actual bounds
 //! rather than the 16³ boxes used by the near-section residency walk.
+use crate::Instant;
 use super::{Frustum, Renderer, SectionGpu};
 use crate::{
     fast_hash::{FxHashMap, FxHashSet},
@@ -9,7 +10,7 @@ use crate::{
 use glam::{DVec3, Vec3};
 use std::{
     collections::VecDeque,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// Finished tile meshes not uploaded yet, the tiles they replace (removed

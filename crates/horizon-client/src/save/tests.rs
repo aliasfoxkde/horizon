@@ -1793,7 +1793,7 @@ fn saved_far_surface_reads_a_section_once_not_once_a_block() {
     // The fastest of several runs of each, taken in turns, so that a busy
     // machine does not decide.
     let time = |run: &dyn Fn()| {
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         run();
         started.elapsed()
     };

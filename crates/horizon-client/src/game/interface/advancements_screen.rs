@@ -2,6 +2,7 @@
 //! `AdvancementWidget`): one tab per displayed root, the tree laid out by
 //! `TreeNodePosition`, dragged or scrolled inside the 252x140 window, with
 //! the progress tooltip of the hovered advancement.
+use crate::Instant;
 use super::{Game, Screen, advancements::text_of};
 use horizon_client::{
     advancements::{Frame, Tree},
@@ -9,7 +10,7 @@ use horizon_client::{
     text::{Style, Text},
     ui,
 };
-use std::{sync::Arc, time::Instant};
+use std::{sync::Arc};
 
 const INSIDE_W: i32 = 234;
 const INSIDE_H: i32 = 113;

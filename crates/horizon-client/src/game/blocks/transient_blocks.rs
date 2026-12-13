@@ -2,12 +2,12 @@
 //! client shows for a moment, drawn as a moving block until the section mesh
 //! that holds it has been rebuilt (a landed falling block would otherwise
 //! leave a gap between the entity going and the mesh catching up).
+use crate::Instant;
 use super::Game;
 pub(super) use horizon_client_gameplay::transient_blocks::TransientBlocks;
 use horizon_client_gameplay::transient_blocks::shows_block;
 use horizon_client_render::render_geometry::Vertex;
 use horizon_world::registry::BlockStateId;
-use std::time::Instant;
 
 impl Game<'_> {
     /// `ClientPacketListener.handleAddTransientBlockPacket`.

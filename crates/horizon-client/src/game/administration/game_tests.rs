@@ -11,6 +11,7 @@
 //! Not ported: test sequences (`GameTestSequence`: the built-in tests, only
 //! `always_pass`, do not use them), test environments other than the empty
 //! `all_of`, and removing the entities of a finished test.
+use crate::Instant;
 use super::{
     Dim, Game,
     commands::{Target, execute::Source},
@@ -31,7 +32,6 @@ use horizon_world::{
     level::flags,
     worldgen::structure::{Mirror, Rotation, StructureTemplate},
 };
-use crate::Instant;
 
 type Pos = (i32, i32, i32);
 
@@ -1777,7 +1777,7 @@ pub(in crate::game) mod tests {
             None,
             &root,
             &settings,
-            std::time::Instant::now(),
+            crate::Instant::now(),
             false,
             execution_role::ExecutionRole::IntegratedServer,
             &Progress::new(),
@@ -1833,7 +1833,7 @@ pub(in crate::game) mod tests {
             None,
             &root,
             &settings,
-            std::time::Instant::now(),
+            crate::Instant::now(),
             false,
             role,
             &Progress::new(),

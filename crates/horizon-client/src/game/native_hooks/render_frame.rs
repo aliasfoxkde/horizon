@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::*;
 
 impl Game<'_> {
@@ -20,7 +21,7 @@ mod tests {
             Arc,
             atomic::{AtomicBool, Ordering},
         },
-        time::{Duration, Instant},
+        time::{Duration},
     };
 
     struct FullMap(Arc<AtomicBool>);

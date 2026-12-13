@@ -105,7 +105,7 @@ pub fn start<G>(
     startup: Startup,
 ) {
     // The startup spans count from here, before the allocator, hooks and languages are set up.
-    let started = std::time::Instant::now();
+    let started = crate::Instant::now();
     let _ = CODE_RUNTIME.set(code);
     let Startup {
         launch,

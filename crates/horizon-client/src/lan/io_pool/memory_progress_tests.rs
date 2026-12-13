@@ -1,4 +1,5 @@
 //! Direct readiness regressions: no pool thread, sweep, tick or timer can help.
+use crate::Instant;
 use super::*;
 use horizon_protocol::connection::Connection;
 use std::sync::mpsc;

@@ -7,13 +7,14 @@
 //! `<game_home>/cache/mesh-shader-tune.json` keyed by SHA-256 of adapter/driver/shader
 //! revision.
 
+use crate::Instant;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// Shared wall-clock deadline for optional startup calibration (submissions + readbacks).
 const CALIBRATION_TIMEOUT: Duration = Duration::from_secs(10);

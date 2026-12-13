@@ -255,7 +255,7 @@ mod texture_atlas_stitched_tests {
                 kept.lock().unwrap().atlases.clear();
                 game.spawn_pack_reload(super::super::packs::ReloadKind::Selection)
                     .unwrap();
-                let started = std::time::Instant::now();
+                let started = crate::Instant::now();
                 while game.pack_reload.is_some() {
                     assert!(
                         started.elapsed().as_secs() < 300,

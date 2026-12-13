@@ -5,6 +5,7 @@
 //! player (`PlayerDraw::particles`, `Look::see_through`). Nothing of them is an entity, collides
 //! or is sent to a server.
 
+use crate::Instant;
 use super::Seat;
 use glam::{DVec3, Mat4, Vec3};
 use horizon_client::fast_hash::FxHashMap;
@@ -13,7 +14,6 @@ use horizon_cosmetics::trail::{Budget, Emitter};
 use horizon_cosmetics::{Item, Slot};
 use horizon_hooks::players::{Kind, Light, Look, Particle, Pass, PlayerDraw, PlayerModel};
 use std::sync::Arc;
-use std::time::Instant;
 
 /// How far from the camera (blocks) a wearer's companion, trail and aura are drawn.
 const FAR: f32 = 48.0;

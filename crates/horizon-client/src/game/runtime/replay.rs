@@ -36,7 +36,7 @@ pub(super) struct Replay {
     pub(super) previous_camera_type: Option<horizon_client::camera::CameraType>,
     /// Replay opened from the title screen owns the synthetic remote session.
     pub(super) standalone: bool,
-    pub(super) last_tick: Option<std::time::Instant>,
+    pub(super) last_tick: Option<crate::Instant>,
     pub(super) virtual_tick_ms: f32,
     /// The registries the replay was recorded with, when its file kept them: a standalone
     /// replay applies them in place of the vanilla ones, on open and after each seek.
@@ -494,7 +494,7 @@ impl Game<'_> {
             return Ok(());
         }
         self.reset_studio_playback_ticks();
-        self.replay.last_tick = Some(std::time::Instant::now());
+        self.replay.last_tick = Some(crate::Instant::now());
         self.replay.seek_report = true;
         Ok(())
     }
@@ -577,11 +577,11 @@ impl Game<'_> {
 
     /// Advance active replay playback by elapsed frame time and dispatch ready packets.
     pub(super) fn advance_studio_replay(&mut self) -> Result<()> {
-        self.advance_studio_replay_at(std::time::Instant::now())
+        self.advance_studio_replay_at(crate::Instant::now())
     }
 
     /// [`Self::advance_studio_replay`] for a frame drawn at `now`.
-    pub(super) fn advance_studio_replay_at(&mut self, now: std::time::Instant) -> Result<()> {
+    pub(super) fn advance_studio_replay_at(&mut self, now: crate::Instant) -> Result<()> {
         let status = self
             .remote
             .as_ref()

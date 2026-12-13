@@ -5,6 +5,7 @@
 //! [`ROTATE_EVERY`] ticks so a long session does not outgrow it), the tick's named spans, the mob
 //! types (`tick_profile`'s third set) and the block entity types and chunks (timed in the block
 //! entity pass). Nothing is timed while no session runs: each hot site reads one thread-local.
+use crate::Instant;
 use super::{Game, tick_profile};
 use horizon_client::{fast_hash::FxHashMap, spans::Span};
 use mod_api::{
@@ -14,7 +15,6 @@ use mod_api::{
 use std::{
     cell::{Cell, RefCell},
     sync::atomic::{AtomicBool, Ordering},
-    time::Instant,
 };
 
 /// The longest session, in ticks (one hour).

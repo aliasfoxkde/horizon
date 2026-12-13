@@ -10,13 +10,13 @@
 //!
 //! A workload builds its own world on a server `Game`, as the component harnesses do. Nothing is
 //! compared with vanilla here: the checksum only shows that two runs did the same work.
+use crate::Instant;
 use super::Game;
 use horizon_client::Result;
 use std::{
     ffi::CString,
     hash::{DefaultHasher, Hash, Hasher},
     io::Write as _,
-    time::Instant,
 };
 
 mod chunks;

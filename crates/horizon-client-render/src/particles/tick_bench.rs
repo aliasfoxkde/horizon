@@ -7,11 +7,12 @@
 //!   the run, default 2): spawns what tools/stress_scenes.py's `particles` scene makes each tick
 //!   (flames, cosy smoke, end rods, TNT debris, rockets) over its stone floor and times the spawns
 //!   and the engine tick apart, once the engine holds as many particles as it will.
+use crate::Instant;
 use super::*;
 use crate::{blocks::BlockFacts, chunk::Chunk, collisions, world::World};
 use std::path::Path;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const FLOOR_Y: i32 = 289;
 

@@ -2,10 +2,10 @@
 //! server for, from how long its chunk batches take to arrive
 //! (`ClientPacketListener.handleChunkBatchStart` /
 //! `handleChunkBatchFinished`).
-use std::time::Instant;
 
 /// `ChunkBatchSizeCalculator`, timed by the monotonic clock vanilla reads
 /// through `Util.getNanos` (`System.nanoTime`).
+use crate::Instant;
 pub(in crate::game) struct ChunkBatchSizeCalculator {
     /// `aggregatedNanosPerChunk`.
     aggregated_nanos_per_chunk: f64,

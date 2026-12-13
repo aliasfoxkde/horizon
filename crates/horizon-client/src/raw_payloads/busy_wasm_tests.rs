@@ -1,4 +1,5 @@
 //! Real compiled guest contention, bounded by deterministic receiving turns and a fake clock.
+use crate::Instant;
 use super::*;
 use crate::{
     lan::{NetEvent, PlayerSender},
@@ -7,7 +8,7 @@ use crate::{
 use std::{
     sync::mpsc,
     thread::JoinHandle,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 const CHANNEL: &str = "wasm_fixture:busy";

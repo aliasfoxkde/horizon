@@ -1,4 +1,5 @@
 //! `horizon-report [SECONDS]` and `horizon-trace [SECONDS]` on the dedicated server's console, and `HORIZON_TRACE`: record a window of ticks into `reports/profile-<time>Z.hzperf`; the words they take live in `horizon_gameplay::dedicated::report`.
+use crate::Instant;
 use super::super::memory::{MEMORY_EVERY_S, flatten_report};
 use super::super::{
     Dim, Game,
@@ -24,7 +25,7 @@ use horizon_world::level::BlockId;
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// What a capture is asked to record, and how it was asked.

@@ -1299,7 +1299,7 @@ mod tests {
         for x in 0..4 {
             assert!(decoder.submit(format.clone(), packet(x, 1 + x)).is_none());
         }
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         while decoder.ready_run(4) < 4 {
             assert!(
                 start.elapsed() < std::time::Duration::from_secs(10),

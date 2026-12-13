@@ -186,7 +186,7 @@ fn mark_dead(lock: &mut fs::File) {
 pub(super) fn renew_root(path: &Path) {
     if fs::write(used_path(path), b"").is_err() {
         // A cache that could be read but not marked used still works for this process.
-        let renewed = std::time::Instant::now();
+        let renewed = crate::Instant::now();
         register(path, Box::new(move || renewed.elapsed() <= KEEP_ROOTS));
     }
 }

@@ -14,7 +14,7 @@ fn empty_tag_selectors_follow_actual_tag_edits() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         crate::game::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

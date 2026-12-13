@@ -32,13 +32,13 @@
 //!
 //! It is off unless the owner sets the key: far tiles show the generator's
 //! terrain far beyond view distance, which helps crack a world's seed.
+use crate::Instant;
 use crate::lod::{Column, Span, Spans, Surface};
 use horizon_protocol::{
     Error, Result,
     buf::{Reader, Writer},
 };
 use horizon_world::registry::BlockStateId;
-use crate::Instant;
 use std::collections::HashMap;
 
 mod cache;

@@ -8,6 +8,7 @@
 //! many places, so the event is kept here and every focused field calls
 //! [`report_caret`] where it draws its caret; the game draws the overlay last
 //! with [`draw_overlay`] and applies [`take_text_input_area`] to the window.
+use crate::Instant;
 use crate::{
     hud::{HudAtlas, HudBatch},
     text::{Style, Text},
@@ -15,7 +16,7 @@ use crate::{
 };
 use std::{
     sync::Mutex,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// `PreeditEvent`: the composition, its caret and the blocks of text the

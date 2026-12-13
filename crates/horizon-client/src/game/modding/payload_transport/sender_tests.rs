@@ -1,4 +1,5 @@
 //! Physical sender identity and action ordering through the real server main inbox.
+use crate::Instant;
 use horizon_protocol::{
     connection::Connection,
     packets::{Empty, configuration as cfg, play},
@@ -9,7 +10,7 @@ use mod_api::{
 };
 use std::{
     sync::{Arc, Mutex},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 const NAME: &str =

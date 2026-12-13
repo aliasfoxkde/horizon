@@ -1,9 +1,10 @@
+use crate::Instant;
 use super::service::{Failure, Service, fetch_friends, session};
 use super::{FriendData, ResultCode, lock};
 use std::{
     sync::atomic::{AtomicBool, Ordering},
     thread,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// `RemoteFriendListUpdateHandler.State`.

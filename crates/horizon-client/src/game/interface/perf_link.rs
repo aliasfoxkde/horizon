@@ -1,4 +1,5 @@
 //! `profile` against the server this window is connected to (docs/perf-platform.md §4.2): the request over `horizon:perf`, its answer, and the warnings a refusal leaves in the client's capture.
+use crate::Instant;
 use super::Game;
 use super::profile_capture::{reply_text, reports_dir, shown};
 use crate::Result;
@@ -12,7 +13,7 @@ use std::fs::File;
 use std::io::Write;
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 const MARK_SERVER_STARTED: &str = "server_started";
 

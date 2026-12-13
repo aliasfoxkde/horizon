@@ -176,7 +176,7 @@ impl Game<'_> {
         if !incoming.epoch.active() {
             return true;
         }
-        if let Some(holder) = incoming.expired_busy(std::time::Instant::now()) {
+        if let Some(holder) = incoming.expired_busy(crate::Instant::now()) {
             log::warn!("{}", incoming.busy_failure(holder));
             if !incoming.raw {
                 endpoint.disconnect(Text::translate(
@@ -217,7 +217,7 @@ impl Game<'_> {
             Err(mod_api::PayloadHandleError::Busy { payload, holder }) => {
                 context.game.transaction_close(&seal, false);
                 drop(context);
-                if incoming.defer(payload, &holder, std::time::Instant::now()) {
+                if incoming.defer(payload, &holder, crate::Instant::now()) {
                     return false;
                 }
                 log::warn!("{}", incoming.busy_failure(&holder));

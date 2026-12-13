@@ -1,5 +1,6 @@
 //! Paired with native_live_holder_tests::thousand_live_block_entity_ticks.
-use std::{hint::black_box, time::Instant};
+use crate::Instant;
+use std::{hint::black_box};
 
 #[test]
 #[ignore = "measurement; needs prepared resources in HORIZON_TEST_RESOURCES"]

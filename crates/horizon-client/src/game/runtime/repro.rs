@@ -15,6 +15,7 @@
 //!   world/                single player only: the world when it started
 //!   README.txt
 //! ```
+use crate::Instant;
 use super::event_loop::EventLoopCtl;
 use super::input_trace::{InputOrigin, TraceEvent, TraceKind};
 use super::{Game, Screen};
@@ -29,7 +30,7 @@ use std::{
     path::{Path, PathBuf},
     sync::mpsc::{self, Receiver, Sender, TryRecvError},
     thread,
-    time::{Duration, Instant, SystemTime},
+    time::{Duration, SystemTime},
 };
 use winit::{
     dpi::PhysicalPosition,

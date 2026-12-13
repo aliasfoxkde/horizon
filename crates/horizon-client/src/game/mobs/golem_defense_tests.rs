@@ -28,7 +28,7 @@ fn game<'a>(resources: &'a mut Option<std::sync::Arc<crate::game::Resources>>) -
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

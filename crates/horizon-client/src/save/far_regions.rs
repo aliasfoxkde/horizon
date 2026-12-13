@@ -13,9 +13,10 @@
 //! (`RegionFile::write`). So each region has a write stamp, in the cache the
 //! writer goes through (`writing`), and a far read uses a kept header only
 //! where the stamp says that nothing was written since it was read.
+use crate::Instant;
 use super::*;
 use horizon_world::region::RegionHeader;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// How long a far read trusts a kept header that this process did not write
 /// under: what another program saved shows in the far view this long after.

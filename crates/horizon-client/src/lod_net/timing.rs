@@ -6,7 +6,8 @@
 //! it is about nothing unless the player waits for the tick to settle it in
 //! its level, or its connection has a backlog). Together with the client's own
 //! round trip, what is left over is the network.
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 /// How often the summary line is logged.
 const INTERVAL: Duration = Duration::from_secs(10);

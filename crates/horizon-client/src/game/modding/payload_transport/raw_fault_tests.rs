@@ -2,6 +2,7 @@
 //! vanilla-shaped TCP peer that never answers the Horizon payload query: the first declaring
 //! mod stages a write and fails, the second commits its own; the first's write is rolled back
 //! before the second runs, each runs once per message in load order, and the connection stays.
+use crate::Instant;
 use horizon_protocol::{
     connection::Connection,
     packets::{Empty, configuration as cfg, play},
@@ -11,7 +12,7 @@ use mod_api::{
 };
 use std::{
     sync::{Arc, Mutex},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 const NAME: &str = "game::payload_transport::raw_fault_tests::a_failing_raw_handler_rolls_back_alone_and_the_next_one_commits";

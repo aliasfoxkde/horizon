@@ -1,11 +1,12 @@
 //! Local-only graphics trial workloads driven through the game's control queue.
 
+use crate::Instant;
 use std::fs;
 use std::io::BufWriter;
 use std::path::Path;
 use std::sync::mpsc::RecvTimeoutError;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use horizon_bench::{Frames, Report};
 use horizon_core::position::BlockPos;

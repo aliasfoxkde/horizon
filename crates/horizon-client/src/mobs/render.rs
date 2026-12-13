@@ -2,6 +2,7 @@
 //! variant/baby model and texture selection, setupRotations, per-species
 //! scale, and extra layers (sheep wool, spider eyes, drowned/stray outer
 //! layers, villager overlays, collars...).
+use crate::Instant;
 use super::{
     Mob, MobData, ModelNormals, Part, Species,
     anim::{self, Poses},
@@ -4560,7 +4561,7 @@ mod scroll_tests {
     #[test]
     #[ignore = "manual benchmark; needs the prepared resources"]
     fn benchmark_mob_farm_geometry() {
-        use std::{hash::Hasher, hint::black_box, time::Instant};
+        use std::{hash::Hasher, hint::black_box};
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../.local/horizon-client/26.3");
         if !root.join("entity-models.json").exists() {

@@ -1,6 +1,7 @@
 //! An offscreen capture queues copies in submission order. The GPU and writer
 //! can each hold a few frames while the render thread prepares the next one.
 
+use crate::Instant;
 use super::{GpuChecks, Renderer, Result, copy_frame_into, drawable_size, padded_row};
 use std::{
     io,
@@ -10,7 +11,7 @@ use std::{
         mpsc::{Receiver, SyncSender, TryRecvError, TrySendError, sync_channel},
     },
     thread::{self, JoinHandle},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 use wgpu::TextureFormat;
 

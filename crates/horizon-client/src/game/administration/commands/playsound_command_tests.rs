@@ -30,7 +30,7 @@ fn with_game(test: impl FnOnce(&mut Game<'_>)) {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         ExecutionRole::IntegratedServer,
         &Progress::new(),

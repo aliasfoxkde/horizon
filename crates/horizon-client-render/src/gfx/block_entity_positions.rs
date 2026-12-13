@@ -1,4 +1,5 @@
 //! Membership and revisions of block entities attached to section meshes.
+use crate::Instant;
 use super::*;
 impl Renderer {
     /// What goes with section `key`'s new mesh, before its quads go in: its old mesh is
@@ -46,14 +47,14 @@ impl Renderer {
         let fading = match self.sections.find(key) {
             Some(old) => old.fading,
             None if !self.lods.is_empty() => {
-                let now = std::time::Instant::now();
+                let now = crate::Instant::now();
                 self.newest_lod_fade = Some(now);
                 Some(now)
             }
             None => None,
         };
         if fading.is_none() && !self.section_uploaded.contains_key(&key) {
-            let now = std::time::Instant::now();
+            let now = crate::Instant::now();
             self.section_uploaded.insert(key, now);
             self.newest_upload = Some(now);
         }

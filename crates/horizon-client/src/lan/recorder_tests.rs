@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::*;
 use crate::lan::prediction::window::{FORMAT, Window};
 use std::time::UNIX_EPOCH;
@@ -416,7 +417,7 @@ fn a_stop_writes_what_the_writer_holds() {
         );
     }
     assert!(r.sent > 0);
-    let began = std::time::Instant::now();
+    let began = crate::Instant::now();
     r.finish(STOP_WAIT);
     assert!(began.elapsed() < STOP_WAIT);
     let files = std::fs::read_dir(dir.path()).unwrap().flatten();
@@ -873,7 +874,7 @@ impl Flight {
             world: &world,
         };
         let name = |s: u32| Some((format!("minecraft:b{s}"), vec![("n".into(), s.to_string())]));
-        let began = std::time::Instant::now();
+        let began = crate::Instant::now();
         let w = r.window(1, d, &level, &open, &name, None).unwrap();
         let made = began.elapsed();
         (w, made, world)
@@ -923,7 +924,7 @@ fn a_path_too_long_for_its_box_keeps_its_end() {
     let n = w.blocks.start.len();
     assert!((BOX_BLOCKS - 8..=BOX_BLOCKS).contains(&n), "{n}");
     blocks_as_in(&w, &world);
-    let began = std::time::Instant::now();
+    let began = crate::Instant::now();
     let bytes = w.to_bytes().unwrap().len();
     let packed = began.elapsed();
     if std::env::var("ANTICHEAT_RECORDER_COST").is_ok_and(|v| v == "1") {

@@ -2,6 +2,7 @@
 //! (`GameCpuResources`, `EntityModels`), what the background loader publishes (`Loaded`,
 //! `LoaderMsg`), the world's rest loader and a pending world entry, the ordinary launch
 //! (`run_loading`) and the smoke run's report (`write_report`).
+use crate::Instant;
 use super::*;
 
 /// CPU-only startup data, owned by one loader generation. No file reads or

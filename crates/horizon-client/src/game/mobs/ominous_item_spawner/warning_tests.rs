@@ -13,7 +13,7 @@ fn warning_dispatch_uses_neutral_at_tick_four() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         crate::game::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

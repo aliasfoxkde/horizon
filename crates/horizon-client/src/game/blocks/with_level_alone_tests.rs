@@ -1,6 +1,7 @@
 //! `Game::with_level_alone` (the level without its guests listed) answers a question about the level alone
 //! as `Game::with_level` does: here the rain at a block, in the open, under a roof and far away, with and
 //! without rain. Needs prepared resources, like the other game tests.
+use crate::Instant;
 use crate::game::*;
 use horizon_client::chunk::Chunk;
 use horizon_core::position::ChunkPos;

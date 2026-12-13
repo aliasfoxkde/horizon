@@ -1,6 +1,7 @@
 //! The widget tree of the open screen for agents (`ui`, `click ID`, `set ID
 //! VALUE`; docs/agent-control.md): what the last frame drew, with ids, and
 //! clicks that go through the same window events as the mouse.
+use crate::Instant;
 use super::event_loop::EventLoopCtl;
 use super::{Game, Screen, agent::Handled};
 use horizon_client::{
@@ -12,7 +13,7 @@ use horizon_client::{
 use serde_json::{Value, json};
 use std::{
     sync::mpsc::Sender,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 use winit::event::MouseButton;
 

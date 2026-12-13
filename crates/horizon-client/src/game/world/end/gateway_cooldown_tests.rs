@@ -92,7 +92,7 @@ fn game_gateway_phases() -> [[i32; 2]; 4] {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         crate::game::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

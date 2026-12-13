@@ -2,13 +2,14 @@
 //! if it helps, how long it stays. A view holds one at a time (`NoticeSlot`), so they never stack:
 //! each player's game has its own slot, and what raises a notice (splitscreen's joins and
 //! reconnects, a solo game's controller coming and going) decides that for itself.
+use crate::Instant;
 use crate::hud::{HudAtlas, HudBatch, rgba};
 use crate::hud_kit::fit::{ellipsize, wrap};
 use crate::hud_kit::hint::{self, HintRow};
 use crate::hud_kit::plate::{self, Plate};
 use crate::pad_glyph::{self, Glyph};
 use crate::toasts::Slide;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// What a notice is about: another with the same id takes its place at once, whatever its
 /// priority (a controller reconnecting replaces its disconnect) and without sliding in again.

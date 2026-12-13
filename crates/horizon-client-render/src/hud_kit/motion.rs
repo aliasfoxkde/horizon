@@ -14,7 +14,7 @@
 //!
 //! ```
 //! use horizon_client_render::hud_kit::motion::{self, Clock, Tween};
-//! use std::time::{Duration, Instant};
+//! use std::time::{Duration};
 //!
 //! let opened = Instant::now();
 //! let open = Tween::new(Duration::from_millis(90), [0.4, 0.0, 0.2, 1.0]);
@@ -27,7 +27,8 @@
 //! let still = Clock::new(opened, true);
 //! assert_eq!(motion::fade(open, still, opened), 1.0);
 //! ```
-use std::time::{Duration, Instant};
+use crate::Instant;
+use std::time::Duration;
 
 /// The time a frame shows, built once a frame by the game.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

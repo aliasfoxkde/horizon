@@ -7,6 +7,7 @@
 //! service once a run, `OwnerCheck`): anyone else sees a vanilla game and the game asks nothing
 //! about other players, until the player chooses otherwise in the settings.
 
+use crate::Instant;
 pub(super) mod emote_wheel;
 pub(super) mod emotes;
 mod fx;
@@ -22,7 +23,7 @@ use horizon_hooks::players::{
 };
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// Horizon's mark before a Horizon player's name, over their name tag and in the player list.
 const MARK: Mark = &horizon_cosmetics::mark::MARK;

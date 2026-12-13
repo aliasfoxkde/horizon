@@ -1,9 +1,10 @@
+use crate::Instant;
 use super::service::post_presence;
 use super::{Presence, PresenceStatus, lock};
 use std::{
     sync::atomic::{AtomicBool, Ordering},
     thread,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// `Options.sharePresence` (`PresenceSharing`): how much of the player the service sees.

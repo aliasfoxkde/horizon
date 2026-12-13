@@ -6,10 +6,10 @@
 //! The standard and individual flight scenes match `tools/perf_bench.py`.
 //! The autotune scenarios drive their own fixed workloads and keep reports local.
 
+use crate::Instant;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Sender};
 use std::thread;
-use crate::Instant;
 use std::time::Duration;
 
 use horizon_bench::compare::Ab;

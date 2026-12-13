@@ -1,6 +1,7 @@
 //! The radial menu in play (`horizon-client-input/src/radial.rs` has its rules,
 //! `radial_overlay.rs` draws it): what opens and closes it, what the pad's presses do while it is
 //! open, and what a commit runs.
+use crate::Instant;
 use super::{Game, Result, UI_CLICK_VOLUME};
 use horizon_client::gamepad::MenuJob;
 use horizon_client::gamepad::{self, Button, RadialMode, RadialStick, Rumble};
@@ -9,7 +10,7 @@ use horizon_client::text::Text;
 use horizon_client_input::radial::{self, RadialAction, Slot};
 use horizon_client_render::radial_overlay::{self, Dial, Seen, Toggles, View};
 use serde_json::{Value, json};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// The D-pad's buttons, which settle after the menu closes on a D-pad opener.
 const DPAD: [Button; 4] = [

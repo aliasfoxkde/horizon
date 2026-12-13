@@ -8,6 +8,7 @@
 //!
 //! The events are also what a repro recording writes to `inputs.jsonl`
 //! (game/runtime/repro.rs).
+use crate::Instant;
 use super::{Game, Screen};
 use horizon_client::{Result, keybinds};
 use serde::{Deserialize, Serialize};
@@ -15,7 +16,7 @@ use serde_json::{Value, json};
 use std::{
     collections::VecDeque,
     sync::mpsc::Sender,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 use winit::{
     event::{ElementState, MouseScrollDelta, WindowEvent},

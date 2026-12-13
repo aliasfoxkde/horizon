@@ -2,6 +2,7 @@
 //! own output over HID: rumble, adaptive triggers, lights, HD haptics and impulse triggers. A build
 //! without the feature (the server build) has the stub in pad.rs instead, and only `horizon-ctl
 //! pad`'s virtual pad.
+use crate::Instant;
 use super::{
     super::{Game, Screen},
     Connection, PadEvent, Pads,
@@ -11,7 +12,7 @@ use horizon_client::controller_ui::Device;
 use horizon_client::gamepad::{self, Button, GlyphStyle, PadState, Rumble, TriggerFeel};
 use horizon_dualsense::xbox;
 use serde_json::{Value, json};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 mod face_buttons;
 mod hid_layout;

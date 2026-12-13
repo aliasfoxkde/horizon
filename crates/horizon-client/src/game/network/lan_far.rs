@@ -50,7 +50,7 @@ impl Game<'_> {
         if host.braked.elapsed() < std::time::Duration::from_secs(1) {
             return;
         }
-        host.braked = std::time::Instant::now();
+        host.braked = crate::Instant::now();
         if let Some(ring) = host.hub.far.as_mut() {
             ring.brake(mspt, host.hub.config.view_distance);
         }

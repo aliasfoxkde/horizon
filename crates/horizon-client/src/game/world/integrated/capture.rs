@@ -1,4 +1,5 @@
 //! The server thread's side of a capture (docs/perf-platform.md §4.1): it writes into the window's file, or into one of its own.
+use crate::Instant;
 use super::super::dedicated::{SLOW_TICK_MS, report::Recording};
 use super::super::perf_remote::Done;
 use super::super::profile_capture::{reply_text, shown};
@@ -22,7 +23,6 @@ use std::sync::{
     atomic::{AtomicU8, Ordering},
     mpsc::Sender,
 };
-use std::time::Instant;
 
 /// How far the server thread has got with the side of a capture the window asked for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

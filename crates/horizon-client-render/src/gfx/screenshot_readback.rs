@@ -221,12 +221,12 @@ mod tests {
                 None,
             )
             .unwrap();
-        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        let deadline = crate::Instant::now() + Duration::from_secs(10);
         let pending = loop {
             if let Some(result) = readbacks.poll() {
                 break result.unwrap();
             }
-            assert!(std::time::Instant::now() < deadline, "never read back");
+            assert!(crate::Instant::now() < deadline, "never read back");
             std::thread::sleep(Duration::from_millis(5));
         };
         assert!(
@@ -238,7 +238,7 @@ mod tests {
             if let Some(outcome) = save.try_complete() {
                 break outcome;
             }
-            assert!(std::time::Instant::now() < deadline, "never written");
+            assert!(crate::Instant::now() < deadline, "never written");
             std::thread::sleep(Duration::from_millis(5));
         };
         assert_eq!(saved_path, path);

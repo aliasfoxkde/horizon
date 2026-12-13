@@ -10,6 +10,7 @@
 //! reads ([`PadState`]). Each finger gets a role when it lands (the joystick or
 //! D-pad, a button, or a look gesture on the world) and keeps it until it
 //! lifts, so moving, looking and pressing never take each other's fingers.
+use crate::Instant;
 pub mod aim;
 mod custom;
 mod draw;
@@ -23,7 +24,7 @@ pub use layout::{Control, Mode, Placement, Settings};
 
 use crate::gamepad::{Button, PadState};
 use std::collections::BTreeMap;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// A world touch held this long without dragging becomes a hold (mining, eating).
 const HOLD_DELAY: Duration = Duration::from_millis(350);

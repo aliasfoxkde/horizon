@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::super::super::{
     placement_sync::{Frame, schema},
     settings_sync::Message,

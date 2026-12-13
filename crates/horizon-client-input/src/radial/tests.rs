@@ -1,3 +1,4 @@
+use web_time::Instant;
 use super::*;
 
 const UP: [f32; 2] = [0.0, 1.0];

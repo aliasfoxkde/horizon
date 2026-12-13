@@ -1,5 +1,6 @@
 //! Placing the local player in a world it opened: at its saved position once the chunks around it
 //! are lit, or at the world spawn, then capturing the mouse.
+use crate::Instant;
 use super::*;
 
 impl Game<'_> {

@@ -26,6 +26,7 @@
 //! damage, death or attribute operations.
 //! An entity added inside one goes at an abort, one removed is only marked until the root
 //! commit, and mods hear of joins and leaves at the root commit (`transactions/entities.rs`).
+use crate::Instant;
 use super::{BlockEntity, BlockStateId, Game, machines::HopperState};
 use horizon_client::block_entity_anim::EndGateway;
 use horizon_client::fast_hash::FxHashMap;
@@ -1521,7 +1522,7 @@ mod tests {
         Authority, BlockSide, BlockUpdateFlags, FLUIDS, FluidStack, ITEMS, ItemResource,
         Transaction,
     };
-    use std::{sync::Arc, time::Instant};
+    use std::{sync::Arc};
 
     #[test]
     #[ignore = "daily"]

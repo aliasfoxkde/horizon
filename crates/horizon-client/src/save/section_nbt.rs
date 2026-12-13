@@ -22,8 +22,8 @@ fn last_print() -> &'static std::sync::atomic::AtomicU64 {
     &LAST
 }
 
-fn stats_start() -> &'static std::sync::OnceLock<std::time::Instant> {
-    static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+fn stats_start() -> &'static std::sync::OnceLock<crate::Instant> {
+    static START: std::sync::OnceLock<crate::Instant> = std::sync::OnceLock::new();
     &START
 }
 
@@ -48,7 +48,7 @@ pub(super) fn report(budget: &SavedPaletteBudget) {
     }
     // One-based so 0 stays the never-printed sentinel.
     let now = stats_start()
-        .get_or_init(std::time::Instant::now)
+        .get_or_init(crate::Instant::now)
         .elapsed()
         .as_secs()
         + 1;
@@ -77,7 +77,7 @@ pub(super) fn report_final(budget: &SavedPaletteBudget) {
         return;
     }
     let now = stats_start()
-        .get_or_init(std::time::Instant::now)
+        .get_or_init(crate::Instant::now)
         .elapsed()
         .as_secs()
         + 1;

@@ -4,13 +4,13 @@
 //! No view names one yet, so nothing is meshed: `wanted` stays empty until views of other levels
 //! are drawn. A level closed, travelled into or dropped with the others takes its set with it
 //! (`ViewedWorlds::remove`, `take`, `clear`).
+use crate::Instant;
 use super::worlds::ViewedWorlds;
 use horizon_client::{
     section_mask::SectionMask,
     streaming::{MeshSource, ViewedLevel, ViewedMeshing},
     world::World,
 };
-use std::time::Instant;
 
 impl ViewedWorlds {
     /// A frame's meshing of the viewed levels. While no level is wanted and none keeps a set it

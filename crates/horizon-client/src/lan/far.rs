@@ -4,6 +4,7 @@
 //! positions stay (the player's `sent_chunks`). Bodies sent are kept a while for players walking back. A
 //! brake pulls the ring in while ticks run long and lets it out slowly once they are short again.
 
+use crate::Instant;
 use super::{
     brake::{Brake, Pace},
     chunks::ChunkEncoder,
@@ -15,7 +16,7 @@ use horizon_world::registry::BlockRegistry;
 use std::{
     collections::VecDeque,
     sync::{Arc, Mutex, mpsc},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// Saved chunks being read at once, all players together.

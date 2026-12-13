@@ -3,6 +3,7 @@
 //! other effect an entity effect in its colour, faint when ambient. This is
 //! the list `LivingEntity.tickEffects` swirls around the window's player and
 //! around the mobs of this game.
+use crate::Instant;
 use super::effect_particle;
 use super::*;
 use crate::game::*;
@@ -10,7 +11,6 @@ use horizon_client::effects::EffectInstance;
 use horizon_client::motion::PlayerMotion;
 use horizon_client::particles::{ParticleOptions, ParticleType};
 use std::path::PathBuf;
-use std::time::Instant;
 
 /// The particle type an effect shows, or a panic naming the effect.
 fn ty(effect: &str, ambient: bool) -> ParticleType {

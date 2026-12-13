@@ -7,6 +7,7 @@
 //! the game's thread (a full queue drops the window and counts it), a disk too full or a day's
 //! quota spent stops the writes, old files are deleted, and a failure of its own only logs, once.
 
+use crate::Instant;
 use super::guest::Guest;
 use super::prediction::record::Record;
 use super::prediction::turn::{Turn, Turned, turn};
@@ -22,7 +23,7 @@ use horizon_core::geometry::Aabb;
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender, TrySendError};
-use std::time::{Duration, Instant, SystemTime};
+use std::time::{Duration, SystemTime};
 
 /// Server ticks a second.
 const TICKS: u64 = 20;
@@ -1694,7 +1695,15 @@ fn write_loop(mut store: Store, windows: Receiver<Window>, every: Duration) {
         let refused = match window.to_bytes() {
             Ok(bytes) => store
                 .save(&file_name(&window, now), &bytes, now, |d| {
-                    fs4::available_space(d).ok()
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        fs4::available_space(d).ok()
+                    }
+                    #[cfg(target_arch = "wasm32")]
+                    {
+                        let _ = d;
+                        None
+                    }
                 })
                 .err(),
             Err(_) => Some(Refused::Io),

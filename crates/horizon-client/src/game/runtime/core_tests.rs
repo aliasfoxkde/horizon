@@ -1,4 +1,5 @@
 //! Core gameplay regression tests.
+use crate::Instant;
 use mod_api::ServerHost;
 #[test]
 #[ignore = "daily"]

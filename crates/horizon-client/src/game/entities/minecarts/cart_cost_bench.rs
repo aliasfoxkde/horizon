@@ -115,7 +115,7 @@ fn tick_carts_with_many_parked_carts() {
         if !game.mobs.is_empty() {
             let _ = &mut game.mobs[0];
         }
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         game.tick_carts();
         if t >= warm {
             spent += start.elapsed();

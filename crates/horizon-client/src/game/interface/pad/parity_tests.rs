@@ -23,7 +23,7 @@ pub(super) fn playing(test: impl FnOnce(&mut Game)) {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         ExecutionRole::IntegratedServer,
         &Progress::new(),

@@ -4503,7 +4503,7 @@ fn a_data_mod_loads_unloads_and_loads_again() {
         true,
     );
 
-    let started = std::time::Instant::now();
+    let started = crate::Instant::now();
     let on =
         resource_root_fixture(&base, Path::new(""), std::slice::from_ref(&glint), &cache).unwrap();
     eprintln!("content root built in {} ms", started.elapsed().as_millis());
@@ -4531,7 +4531,7 @@ fn a_data_mod_loads_unloads_and_loads_again() {
     // On again: the same root, not built again.
     let sentinel = on.join("sentinel");
     fs::write(&sentinel, b"").unwrap();
-    let started = std::time::Instant::now();
+    let started = crate::Instant::now();
     let again =
         resource_root_fixture(&base, Path::new(""), std::slice::from_ref(&glint), &cache).unwrap();
     eprintln!(

@@ -1,4 +1,5 @@
 //! GPU renderer: terrain, sky, block outline and HUD. Camera-relative section origins keep world coordinates precise.
+use crate::Instant;
 use crate::{
     Result,
     block_entity_render::{StaticCacheFrameStats, StaticSectionRevision, StaticSectionSnapshot},
@@ -17,7 +18,7 @@ use std::{
     collections::HashMap,
     path::PathBuf,
     sync::Arc,
-    time::{Duration, Instant},
+    time::Duration,
 };
 use wgpu::util::DeviceExt;
 use winit::window::Window;
@@ -1027,10 +1028,10 @@ struct SectionGpu {
     /// When it came in over the far terrain it replaces (drawn whole at once,
     /// `fade`): a section new where far tiles are drawn, which skips vanilla's
     /// fade-in. Meshed again, it stays as it was.
-    fading: Option<std::time::Instant>,
+    fading: Option<crate::Instant>,
     /// When it began to fade out, its column gone over far terrain that
     /// stays behind it (`Renderer::leave_section`); released once it has.
-    leaving: Option<std::time::Instant>,
+    leaving: Option<crate::Instant>,
     /// Animated sprite layers present in this section.
     animated_layers: Box<[u16]>,
     /// Its solid then its translucent quads' looks, one a quad, when it was uploaded while the
@@ -2127,7 +2128,7 @@ pub struct Renderer {
     /// Removed sections of `lod_cutout` columns, released once tiles cover them.
     lod_retiring: crate::fast_hash::FxHashSet<SectionKey>,
     /// Removed sections fading out over far terrain (`leave_section`).
-    lod_leaving: Vec<(SectionKey, std::time::Instant)>,
+    lod_leaving: Vec<(SectionKey, crate::Instant)>,
     /// Finished tile meshes `upload_lods` has yet to upload.
     lod_pending: Option<lod::Pending>,
     /// Tracks dying, stand-in, and unshown far tiles so calm frames
@@ -2205,13 +2206,13 @@ pub struct Renderer {
     block_entity_marks: std::cell::RefCell<BlockEntityMarks>,
     /// When each section was first uploaded (`RenderSection.uploadedTime`): kept across meshing
     /// it again, gone with its column. Sections that fade in over far terrain are not in it.
-    section_uploaded: FxHashMap<SectionKey, std::time::Instant>,
+    section_uploaded: FxHashMap<SectionKey, crate::Instant>,
     /// When `section_uploaded` last gained a section: once the fade time has passed since,
     /// every section is whole and frames skip the per-section lookups.
-    newest_upload: Option<std::time::Instant>,
+    newest_upload: Option<crate::Instant>,
     /// When a section last began to fade in over far terrain (`SectionGpu::fading`), for the
     /// same shortcut.
-    newest_lod_fade: Option<std::time::Instant>,
+    newest_lod_fade: Option<crate::Instant>,
     /// Changes whenever `block_entities` does (unique across renderers).
     block_entity_revision: u64,
     /// The light sources of each section and their revision, for `block_light`.
@@ -2238,7 +2239,7 @@ pub struct Renderer {
     /// An output that failed to apply, not tried again until something it needs changes.
     output_rejected: Option<output_apply::Rejected>,
     /// Since when Auto keeps HDR on through the display's loss of its report.
-    auto_off_since: Option<std::time::Instant>,
+    auto_off_since: Option<crate::Instant>,
     /// The output applied (`update_output`), with the frame every pipeline that draws it
     /// targets: the swapchain's 8-bit format, or `LINEAR_FRAME` (`frame_format`). A float frame
     /// with HDR off since reaches the swapchain through `readback`.
@@ -6837,7 +6838,7 @@ impl Renderer {
         fade_seconds: f32,
     ) -> impl Iterator<Item = &([i32; 3], u32)> {
         let fade = self.chunk_fade_millis(fade_seconds);
-        let now = std::time::Instant::now();
+        let now = crate::Instant::now();
         let all = !self.sections_fading_in(fade, now);
         self.block_entities
             .iter()
@@ -6858,7 +6859,7 @@ impl Renderer {
     }
     /// Whether a section may still be fading in over `fade_ms` (vanilla's chunk fade): one was
     /// uploaded more recently than that. Otherwise every section is whole.
-    fn sections_fading_in(&self, fade_ms: u64, now: std::time::Instant) -> bool {
+    fn sections_fading_in(&self, fade_ms: u64, now: crate::Instant) -> bool {
         fade_ms > 0
             && self
                 .newest_upload
@@ -6866,7 +6867,7 @@ impl Renderer {
     }
     /// Whether a section may be fading in or out over far terrain (`SectionGpu::fade`):
     /// otherwise every section's code is 0.
-    fn sections_fading_over_lods(&self, now: std::time::Instant) -> bool {
+    fn sections_fading_over_lods(&self, now: crate::Instant) -> bool {
         !self.lod_retiring.is_empty()
             || !self.lod_leaving.is_empty()
             || self
@@ -6960,7 +6961,7 @@ impl Renderer {
         self.shadow_visible.iter().any(|v| v.key == key)
     }
     /// Milliseconds since `key` was uploaded; a section not in `section_uploaded` is old.
-    fn section_elapsed_ms(&self, key: SectionKey, now: std::time::Instant) -> u64 {
+    fn section_elapsed_ms(&self, key: SectionKey, now: crate::Instant) -> u64 {
         self.section_uploaded.get(&key).map_or(u64::MAX, |t| {
             now.saturating_duration_since(*t).as_millis() as u64
         })
@@ -7217,7 +7218,7 @@ impl Renderer {
     /// away at once, the column's detail dropped to the far terrain's in one
     /// frame.
     fn leave_section(&mut self, key: SectionKey) {
-        let now = std::time::Instant::now();
+        let now = crate::Instant::now();
         if let Some(section) = self.sections.find_mut(key)
             && section.leaving.is_none()
         {
@@ -7229,7 +7230,7 @@ impl Renderer {
         }
     }
     /// Releases the sections that have faded out (`leave_section`).
-    fn release_left(&mut self, now: std::time::Instant) {
+    fn release_left(&mut self, now: crate::Instant) {
         let mut done = Vec::new();
         self.lod_leaving.retain(|&(key, since)| {
             let left = now.saturating_duration_since(since) >= lod::FADE;
@@ -7864,7 +7865,7 @@ impl Renderer {
         pack: horizon_shaders::Post,
         block_ids: Vec<i32>,
         label: String,
-        started: std::time::Instant,
+        started: crate::Instant,
     ) {
         let device = self.device.clone();
         let queue = self.queue.clone();
@@ -7984,7 +7985,7 @@ impl Renderer {
     ) -> Option<(
         i32,
         String,
-        std::time::Instant,
+        crate::Instant,
         std::result::Result<Option<(Vec<String>, Vec<String>)>, pack_post::Refused>,
     )> {
         if !self.pack_loading.as_ref()?.thread.is_finished() {
@@ -9928,7 +9929,7 @@ impl Renderer {
             !gpu_frame || self.occlusion.generation() == graph_given,
             "the walk reads the graph GPU culling was given"
         );
-        let now = std::time::Instant::now();
+        let now = crate::Instant::now();
         let mut visible_lods = std::mem::take(&mut self.visible_lods);
         visible_lods.clear();
         if frame.title {
@@ -15671,7 +15672,7 @@ mod tests {
     #[test]
     fn shrinking_starts_once_terrain_has_settled() {
         use super::{COMPACT_BUDGET, SHRINK_RETRY, SHRINK_SETTLE, ShrinkGate};
-        use std::time::{Duration, Instant};
+        use std::time::Duration;
         let (now, ms) = (Instant::now(), Duration::from_millis(1));
         let mut gate = ShrinkGate::default();
         assert!(gate.may_start(now, COMPACT_BUDGET));
@@ -16446,7 +16447,7 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(50));
             note_adapter_sprite_arrays(&limits);
         });
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         await_adapter();
         assert!(started.elapsed() < ADAPTER_WAIT_LIMIT);
         assert!(ADAPTER_WAIT.lock().unwrap().noted);
@@ -16610,7 +16611,7 @@ mod tests {
     pub(super) fn section(
         solid: u32,
         translucent: u32,
-        fading: Option<std::time::Instant>,
+        fading: Option<crate::Instant>,
     ) -> super::SectionGpu {
         super::SectionGpu {
             page: 0,
@@ -16643,7 +16644,7 @@ mod tests {
     fn a_fade_ends_by_its_deadline_and_never_comes_back() {
         use super::FadeInputs;
         use crate::fast_hash::{FxHashMap, FxHashSet};
-        use std::time::{Duration, Instant};
+        use std::time::Duration;
         let ms = Duration::from_millis;
         // The steps start at `zero`; what began `t` ms before it began off the steps.
         let zero = Instant::now() + Duration::from_secs(3);
@@ -16710,7 +16711,7 @@ mod tests {
             hold_fading, mark_fades,
         };
         use crate::fast_hash::{FxHashMap, FxHashSet};
-        use std::time::{Duration, Instant};
+        use std::time::Duration;
         /// The level's sections: those at y -1 and 14 have no record.
         const ROWS: usize = 14;
         const FRAME: Duration = Duration::from_millis(16);
@@ -17600,7 +17601,7 @@ struct DisplayWatch {
     wayland: Option<horizon_hdr::wayland::Watch>,
     /// Without Wayland's event, when to read wgpu's values again: the OS sends no event for
     /// a moved window or a changed SDR brightness slider.
-    polled: Option<std::time::Instant>,
+    polled: Option<crate::Instant>,
     /// The thread that makes those reads for a window surface (`output_apply::DisplayReader`).
     reader: Option<output_apply::DisplayReader>,
 }
@@ -17665,7 +17666,7 @@ impl DisplayWatch {
         let watch = Self {
             #[cfg(target_os = "linux")]
             wayland: None,
-            polled: Some(std::time::Instant::now() + DISPLAY_POLL),
+            polled: Some(crate::Instant::now() + DISPLAY_POLL),
             reader: None,
         };
         (watch, now)
@@ -17686,7 +17687,7 @@ impl DisplayWatch {
     fn poll(
         &mut self,
         last: DisplayReading,
-        time: std::time::Instant,
+        time: crate::Instant,
         read: impl FnOnce() -> DisplayReading,
     ) -> Option<DisplayReading> {
         #[cfg(target_os = "linux")]
@@ -17713,8 +17714,8 @@ impl DisplayWatch {
 /// held that long, and only the one they settled on is logged.
 struct DisplayLog {
     last: String,
-    at: Option<std::time::Instant>,
-    pending: Option<(String, std::time::Instant)>,
+    at: Option<crate::Instant>,
+    pending: Option<(String, crate::Instant)>,
 }
 static DISPLAY_LOG: std::sync::Mutex<DisplayLog> = std::sync::Mutex::new(DisplayLog {
     last: String::new(),
@@ -17723,7 +17724,7 @@ static DISPLAY_LOG: std::sync::Mutex<DisplayLog> = std::sync::Mutex::new(Display
 });
 const DISPLAY_LOG_QUIET: std::time::Duration = std::time::Duration::from_secs(1);
 fn log_display(line: String) {
-    let now = std::time::Instant::now();
+    let now = crate::Instant::now();
     let mut log = DISPLAY_LOG
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -17739,7 +17740,7 @@ fn log_display(line: String) {
 /// Logs a change [`log_display`] held back, once the values have held for
 /// [`DISPLAY_LOG_QUIET`].
 fn flush_display_log() {
-    let now = std::time::Instant::now();
+    let now = crate::Instant::now();
     let mut log = DISPLAY_LOG
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -18479,7 +18480,7 @@ struct PackLoading {
         std::result::Result<std::result::Result<pack_post::PackPost, pack_post::Refused>, String>,
     >,
     label: String,
-    started: std::time::Instant,
+    started: crate::Instant,
 }
 
 /// Sets its flag when dropped: `PackLoading`'s cancel, which `PackPost::new` checks per program.
@@ -18545,7 +18546,6 @@ fn cached_section_mark(
 #[cfg(test)]
 mod block_entity_mark_tests {
     use super::*;
-    use std::time::Instant;
 
     fn or_scan(blocks: &[([i32; 3], u32)], marks: &[u8]) -> u8 {
         blocks.iter().fold(0u8, |all, (_, state)| {

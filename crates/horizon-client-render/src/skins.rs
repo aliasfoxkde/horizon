@@ -3,6 +3,7 @@
 //! `SkinManager` lookup (which texture a player shows, and when the default
 //! one) and `SkinTextureDownloader.processLegacySkin`.
 
+use crate::Instant;
 use horizon_protocol::rsa::{RsaPublicKey, SignatureHash};
 use std::sync::{
     Arc,
@@ -513,12 +514,12 @@ pub struct Resolver {
     active: Arc<AtomicUsize>,
     /// New lookups left this minute; one comes back each second.
     lookups: u32,
-    last_lookup_refill: std::time::Instant,
-    last_sweep: std::time::Instant,
+    last_lookup_refill: crate::Instant,
+    last_sweep: crate::Instant,
     heads: HeadProfiles,
 }
 struct Entry {
-    touched: std::time::Instant,
+    touched: crate::Instant,
     /// `None` while the fetch is in flight.
     resolved: Option<Option<ResolvedProfile>>,
 }
@@ -593,8 +594,8 @@ impl Resolver {
             send,
             active: Arc::new(AtomicUsize::new(0)),
             lookups: LOOKUPS_PER_MINUTE,
-            last_lookup_refill: std::time::Instant::now(),
-            last_sweep: std::time::Instant::now(),
+            last_lookup_refill: crate::Instant::now(),
+            last_sweep: crate::Instant::now(),
             heads: HeadProfiles::default(),
         }
     }
@@ -633,7 +634,7 @@ impl Resolver {
         if self.last_sweep.elapsed() < std::time::Duration::from_secs(30) {
             return;
         }
-        self.last_sweep = std::time::Instant::now();
+        self.last_sweep = crate::Instant::now();
         self.entries
             .retain(|_, e| e.touched.elapsed() < PROFILE_TTL);
         while self.entries.len() > MAX_PROFILES
@@ -663,14 +664,14 @@ impl Resolver {
             self.entries.insert(
                 key,
                 Entry {
-                    touched: std::time::Instant::now(),
+                    touched: crate::Instant::now(),
                     resolved: Some(resolved),
                 },
             );
         }
         self.sweep();
         if let Some(entry) = self.entries.get_mut(key) {
-            entry.touched = std::time::Instant::now();
+            entry.touched = crate::Instant::now();
             return match &entry.resolved {
                 Some(resolved) => Resolve::Done(resolved.clone()),
                 None => Resolve::Pending,
@@ -692,7 +693,7 @@ impl Resolver {
         self.entries.insert(
             entry_key.clone(),
             Entry {
-                touched: std::time::Instant::now(),
+                touched: crate::Instant::now(),
                 resolved: None,
             },
         );
@@ -1346,7 +1347,7 @@ pub struct Downloader {
     /// When each failed texture download was last tried, so it can be retried:
     /// a transient network error must not pin a player to the default skin for
     /// the rest of the session.
-    failed: std::collections::HashMap<(Kind, String), std::time::Instant>,
+    failed: std::collections::HashMap<(Kind, String), crate::Instant>,
     /// How long a failed texture download waits before it is tried again.
     retry_after: std::time::Duration,
     /// The `states` keys, oldest first, so the oldest settled one can go ([`Bounds::states`]).
@@ -1539,7 +1540,7 @@ impl Downloader {
                     Download::Ready
                 }
                 None => {
-                    self.failed.insert(key.clone(), std::time::Instant::now());
+                    self.failed.insert(key.clone(), crate::Instant::now());
                     Download::Failed
                 }
             };
@@ -1859,7 +1860,7 @@ mod tests {
     fn the_lookup_budget_answers_pending_without_caching() {
         let mut resolver = super::Resolver::new();
         resolver.lookups = 0;
-        resolver.last_lookup_refill = std::time::Instant::now() + std::time::Duration::from_secs(1);
+        resolver.last_lookup_refill = crate::Instant::now() + std::time::Duration::from_secs(1);
         let key = super::NameOrId::Id(7);
         assert!(matches!(resolver.state(&key), super::Resolve::Pending));
         assert!(!resolver.entries.contains_key(&key));
@@ -1869,12 +1870,12 @@ mod tests {
     fn new_lookups_are_paced_per_minute() {
         let mut resolver = super::Resolver::new();
         resolver.last_lookup_refill =
-            std::time::Instant::now() + std::time::Duration::from_secs(60);
+            crate::Instant::now() + std::time::Duration::from_secs(60);
         for _ in 0..super::LOOKUPS_PER_MINUTE {
             assert!(resolver.take_lookup_budget());
         }
         assert!(!resolver.take_lookup_budget());
-        resolver.last_lookup_refill = std::time::Instant::now()
+        resolver.last_lookup_refill = crate::Instant::now()
             .checked_sub(std::time::Duration::from_secs(2))
             .expect("the process has run for two seconds");
         assert!(resolver.take_lookup_budget());
@@ -1907,7 +1908,7 @@ mod tests {
             .active
             .store(super::MOD_FETCHES, std::sync::atomic::Ordering::Relaxed);
         resolver.lookups = 0;
-        resolver.last_lookup_refill = std::time::Instant::now() + std::time::Duration::from_secs(1);
+        resolver.last_lookup_refill = crate::Instant::now() + std::time::Duration::from_secs(1);
         assert!(
             !resolver.may_start_fetch(true),
             "mods leave the last fetch slot to the game"
@@ -2168,7 +2169,7 @@ mod tests {
         }
         use super::{Signature, location_of, skin_location, texture_uris, unpack, unpack_known};
         use base64::Engine;
-        use std::{hint::black_box, time::Instant};
+        use std::{hint::black_box};
 
         const RUNS: usize = 21;
         const CALLS: usize = 256;
@@ -2991,10 +2992,10 @@ mod tests {
         url: &str,
         want: super::Download,
     ) -> super::Download {
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
         loop {
             let state = d.state(kind, url);
-            if state == want || std::time::Instant::now() > deadline {
+            if state == want || crate::Instant::now() > deadline {
                 return state;
             }
             std::thread::sleep(std::time::Duration::from_millis(5));
@@ -3082,10 +3083,10 @@ mod download_bound_tests {
 
     /// Asks again until the texture's download has settled.
     fn wait(d: &mut Downloader, url: &str) -> Download {
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(10);
         loop {
             let state = d.state(Kind::Skin, url);
-            if state != Download::Pending || std::time::Instant::now() > deadline {
+            if state != Download::Pending || crate::Instant::now() > deadline {
                 return state;
             }
             std::thread::sleep(std::time::Duration::from_millis(2));
@@ -3142,7 +3143,7 @@ mod download_bound_tests {
         };
         let mut d = downloader("threads", bounds, gated_failure);
         let urls: Vec<String> = (0..60).map(url).collect();
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(20);
         // Asked all at once: four started, and the others were not even recorded.
         let states: Vec<Download> = urls.iter().map(|u| d.state(Kind::Skin, u)).collect();
         assert!(states.iter().all(|s| *s == Download::Pending));
@@ -3152,7 +3153,7 @@ mod download_bound_tests {
         THREADS.permit(1);
         while d.in_flight == 4 {
             assert!(
-                std::time::Instant::now() < deadline,
+                crate::Instant::now() < deadline,
                 "the permitted fetch never ended"
             );
             d.state(Kind::Skin, &urls[0]);
@@ -3173,7 +3174,7 @@ mod download_bound_tests {
                 break;
             }
             assert!(
-                std::time::Instant::now() < deadline,
+                crate::Instant::now() < deadline,
                 "{} still pending",
                 states.iter().filter(|s| **s == Download::Pending).count()
             );

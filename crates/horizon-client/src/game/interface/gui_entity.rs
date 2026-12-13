@@ -11,6 +11,7 @@
 //! the entities made for `GuiEntity::Kind` are kept per thread and reused, so a
 //! screen drawing the same entity every frame makes it once and allocates
 //! nothing once the buffers have grown.
+use crate::Instant;
 use super::{Game, WorldRest, commands::Target, remote::OwnProfile};
 use glam::{DVec3, Mat4, Vec3};
 use horizon_client::{
@@ -31,7 +32,7 @@ use mod_api::{
 use std::{
     cell::RefCell,
     sync::{Arc, Weak},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// How many entities made for `GuiEntity::Kind` are kept: a mob page shows a

@@ -452,7 +452,15 @@ pub fn saved_slot(equipment_slot: usize) -> Option<u8> {
 /// `LevelStorageAccess.estimateDiskSpace`: the usable bytes of the disk holding `dir`
 /// (`FileStore.getUsableSpace`), `u64::MAX` when it cannot be asked.
 pub fn estimate_disk_space(dir: &Path) -> u64 {
-    fs4::available_space(dir).unwrap_or(u64::MAX)
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = dir;
+        u64::MAX
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        fs4::available_space(dir).unwrap_or(u64::MAX)
+    }
 }
 /// `LevelStorageAccess.checkForLowDiskSpace`.
 pub fn low_disk_space(dir: &Path) -> bool {
@@ -3232,7 +3240,7 @@ fn is_portal_ticket(ticket: &Tag) -> bool {
 }
 #[derive(Default)]
 struct LodDecoded {
-    chunks: crate::fast_hash::FxHashMap<(i32, i32), (std::time::Instant, LodSurfaces)>,
+    chunks: crate::fast_hash::FxHashMap<(i32, i32), (crate::Instant, LodSurfaces)>,
     order: std::collections::VecDeque<(i32, i32)>,
 }
 /// Saved chunks kept decoded for far terrain (each tens of kilobytes), and
@@ -6241,7 +6249,7 @@ impl SaveDir {
         }
         let columns = self.lod_surfaces(x, z, assets, biomes)?;
         let mut decoded = self.lod_decoded.lock().unwrap();
-        let fresh = (std::time::Instant::now(), columns.clone());
+        let fresh = (crate::Instant::now(), columns.clone());
         if decoded.chunks.insert((x, z), fresh).is_none() {
             decoded.order.push_back((x, z));
             while decoded.order.len() > LOD_DECODED {

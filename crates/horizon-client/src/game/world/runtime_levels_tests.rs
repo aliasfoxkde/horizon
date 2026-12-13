@@ -1471,11 +1471,11 @@ fn a_reset_regenerates_the_vanilla_levels_from_the_new_seed_and_keeps_the_world_
             game.levels_to_tick().contains(&super::Dim::Overworld),
             "the search needs the Overworld's turn"
         );
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
+        let deadline = crate::Instant::now() + std::time::Duration::from_secs(120);
         while game.world_spawn_pending {
             game.find_pending_world_spawn().unwrap();
             game.update_world();
-            assert!(std::time::Instant::now() < deadline, "no world spawn found");
+            assert!(crate::Instant::now() < deadline, "no world spawn found");
             std::thread::sleep(std::time::Duration::from_millis(2));
         }
         assert!(game.level.world_spawn.is_some());

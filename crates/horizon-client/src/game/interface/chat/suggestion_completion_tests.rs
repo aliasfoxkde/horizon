@@ -32,7 +32,7 @@ fn chat_completion_reaches_mods_from_keyboard_and_mouse_isolated() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         crate::game::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

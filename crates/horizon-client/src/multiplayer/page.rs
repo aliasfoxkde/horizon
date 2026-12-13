@@ -8,11 +8,11 @@
 //! it, as every field of its own) and tells the page each change before anything else reaches
 //! it ([`Act::Edit`]), then Enter in a field ([`Act::Submit`]) and the presses. A page joins a
 //! server with `horizon_hooks::pages::connect`.
+use crate::Instant;
 use super::{ButtonSpec, Outcome, centered_x, half, quarter};
 use crate::hud::{HudAtlas, HudBatch, rgba};
 use horizon_hooks::pages::{self, Act, Page, Place, Row};
 use std::cell::RefCell;
-use std::time::Instant;
 
 /// The first button's id; button `k` of the page is `FIRST + k`.
 const FIRST: u8 = 100;

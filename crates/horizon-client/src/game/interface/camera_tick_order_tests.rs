@@ -26,7 +26,7 @@ fn the_camera_eases_toward_a_new_glide_pose_from_the_next_tick() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         ExecutionRole::IntegratedServer,
         &Progress::new(),

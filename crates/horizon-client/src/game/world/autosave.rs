@@ -1,5 +1,6 @@
 //! The world's save on a timer (`MinecraftServer.computeNextAutosaveInterval`,
 //! `onTickRateChanged`), the players' autosaves, and the world's metadata (level.dat).
+use crate::Instant;
 use super::*;
 
 impl Game<'_> {

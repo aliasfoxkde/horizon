@@ -1,8 +1,9 @@
 //! Opt-in measurements of this PR's send strategies, with identical inputs and packet checks.
 //! See docs/performance/tracker-send.md. Normal tests and `--ignored` alone do not measure.
 
+use crate::Instant;
 use super::*;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 #[cfg(feature = "tracker-send-bench")]
 #[global_allocator]

@@ -1,4 +1,5 @@
 //! The client's .hzperf captures (docs/perf-platform.md §4.1): the window's frames feed the always-on health history, and a capture writes it with the samples of the render thread.
+use crate::Instant;
 use crate::gfx::pack_timing::{GpuReadout, TimedFrames};
 use crate::server_perf::traffic::{Conn, Wire};
 use crate::server_perf::{
@@ -15,7 +16,7 @@ use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 pub mod request;
 

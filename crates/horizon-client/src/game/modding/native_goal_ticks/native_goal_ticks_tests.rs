@@ -3,6 +3,7 @@
 //! view, `set_target`, and the no-mod-goals fast path.
 //!
 //! The `zombie` fixture is shared with the behavior tests (arismoko/horizon#824).
+use crate::Instant;
 use super::super::creatures;
 use super::super::native_entity_refs::tests::with_game;
 use horizon_client::mobs::{self, Mob, goals::Cx};
@@ -967,7 +968,6 @@ fn the_player_the_tick_sees_resolves_by_its_captured_identity() {
 #[ignore = "cost probe"]
 fn mod_goal_tick_cost() {
     use horizon_client::mobs::goals::GoalSelector;
-    use std::time::Instant;
 
     fn spin(selector: &mut GoalSelector, m: &mut Mob, cx: &mut Cx, rounds: usize) -> f64 {
         // Warm up, then the best of three: a debug-build probe, but a stable one.

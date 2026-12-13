@@ -17,7 +17,7 @@ fn end_game(resources: &mut Option<std::sync::Arc<crate::game::Resources>>) -> G
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

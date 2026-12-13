@@ -1,5 +1,6 @@
 //! Fixed-clock offscreen export sessions shared by the control socket and client mods.
 
+use crate::Instant;
 use super::{EventLoopCtl, Game, KeyCode, MouseButton, Screen, Vec3, native_export};
 use crate::game::integrated::Integrated;
 
@@ -22,7 +23,7 @@ use std::{
     collections::HashSet,
     sync::{Arc, mpsc::sync_channel},
     thread::{self, JoinHandle},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 const STALL: Duration = Duration::from_secs(30);

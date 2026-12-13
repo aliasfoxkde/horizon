@@ -7,12 +7,13 @@
 //! `player-expect <uuid> [seconds]`, `player-drop <uuid>`, `player-export <uuid> [freeze]`,
 //! `player-release <uuid> ...`, `player-import <uuid> <json>` and `player-confirm <uuid> ...` are a proxy's,
 //! for a player it moves between two servers, and `transfer-status` the counts it reads first (transfer.rs).
+use crate::Instant;
 use super::{ServerState, capture_log};
 use crate::game::Game;
 use serde_json::{Value, json};
 use std::{
     sync::atomic::Ordering,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// The window the tick rate is measured over.
@@ -245,7 +246,7 @@ mod tests {
             empty_ticks: 0,
             empty_since: None,
             given_back: 0,
-            released_at: std::time::Instant::now(),
+            released_at: crate::Instant::now(),
             pause_when_empty_seconds: 0,
             ticks: Default::default(),
             paused: false,
@@ -255,7 +256,7 @@ mod tests {
             report: None,
             memory_due: None,
             perf: horizon_client::server_perf::ServerPerf::new(0.0, SLOW_TICK_MS),
-            perf_epoch: std::time::Instant::now(),
+            perf_epoch: crate::Instant::now(),
             horizon: horizon_client::server_perf::horizon_options(0, 0, false),
             view: (2, 2),
             max_players: 20,

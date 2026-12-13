@@ -1,6 +1,7 @@
 //! `player_disconnect` from a play payload handler, over real TCP: the reason reaches the
 //! right client once, a second call (from `player_kicked`) is refused, and the hub's poll
 //! tells `player_logged_out` exactly once per player.
+use crate::Instant;
 use super::sender_tests::connect_peer;
 use horizon_protocol::{
     connection::Connection,
@@ -13,7 +14,7 @@ use mod_api::{
 };
 use std::{
     sync::{Arc, Mutex},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 const NAME: &str = "game::payload_transport::disconnect_tests::a_payload_handler_disconnects_once_and_the_poll_logs_out_once";

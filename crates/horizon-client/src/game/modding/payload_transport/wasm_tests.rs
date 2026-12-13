@@ -1,11 +1,12 @@
 //! Actual compiled guest -> executor -> Game root proof. No substitute context.
+use crate::Instant;
 use super::*;
 use mod_api::{Hooks, ModEntry, Registrar};
 use std::sync::{
     Mutex,
     atomic::{AtomicUsize, Ordering},
 };
-use std::time::{Duration, Instant};
+use std::time::Duration;
 static ACTIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static STAGED_REPLIES: AtomicUsize = AtomicUsize::new(0);
 static PUBLICATIONS: AtomicUsize = AtomicUsize::new(0);

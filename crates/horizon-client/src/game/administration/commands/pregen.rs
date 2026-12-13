@@ -3,6 +3,7 @@
 //! lives on the server and hands its band to the level's streaming, whose
 //! workers do the work; chunks behind the band unload and are saved as any
 //! chunk the players leave.
+use crate::Instant;
 use super::{CommandError, Context, Dim, Game, R};
 use horizon_client::{
     lan::data::component_nbt,
@@ -10,7 +11,6 @@ use horizon_client::{
     text::{self, Text},
 };
 use horizon_protocol::packets::play::{self, Clientbound as C};
-use crate::Instant;
 use std::time::Duration;
 
 /// How often the progress is reported.

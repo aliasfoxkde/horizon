@@ -1,4 +1,5 @@
 //! Connection epochs and main-executor barriers, independent of gameplay ownership.
+use crate::Instant;
 mod payload_queue;
 pub(super) use payload_queue::PayloadTurn;
 #[cfg(test)]
@@ -11,7 +12,7 @@ use std::sync::{
     Arc, Condvar, Mutex,
     atomic::{AtomicBool, Ordering},
 };
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// A frozen phase of one connection. Work carries this identity, not just a reused player id.
 pub struct Epoch {

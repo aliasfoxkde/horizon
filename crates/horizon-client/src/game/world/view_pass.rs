@@ -12,6 +12,7 @@
 //! the clocks as they are, and its viewers get its game time every 20 ticks. A level whose last
 //! area was withdrawn keeps its passes, with no ticket, until its chunks were forgotten and it was
 //! closed on the clients.
+use crate::Instant;
 use super::{Dim, Game};
 use horizon_client::{Result, lan::hub::TickCtx};
 
@@ -117,7 +118,7 @@ pub(in crate::game) mod tests {
         packets::play::Clientbound as C,
         viewed_levels::{CHANNEL, Level::Index, Message, REVISION_3},
     };
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     /// A server game on a scratch world, as `levels.rs`'s tests open one.
     pub(in crate::game) fn open_game<'a>(

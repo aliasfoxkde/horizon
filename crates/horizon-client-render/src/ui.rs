@@ -1,6 +1,7 @@
 //! Shared GUI widgets drawn as HUD quads: nine-slice sprites (gui.scaling
 //! metadata), buttons, sliders, tiled menu backgrounds, separators and the
 //! EditBox text field with vanilla cursor, selection and scrolling.
+use crate::Instant;
 pub mod frame_button;
 
 use crate::{
@@ -8,7 +9,7 @@ use crate::{
     text::Text,
 };
 use horizon_assets::resource_source::ResourceSource;
-use std::{collections::HashMap, sync::RwLock, time::Instant};
+use std::{collections::HashMap, sync::RwLock};
 
 /// `GuiSpriteScaling.NineSlice`: the sprite's size in GUI pixels, whatever
 /// its texture's resolution, its borders (left, top, right, bottom) in the

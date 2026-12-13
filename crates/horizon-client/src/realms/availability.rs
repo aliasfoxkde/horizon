@@ -39,6 +39,7 @@
 //! A worker whose service panics still answers, with [`Availability::UnexpectedError`], so the
 //! next [`get`] checks again. Vanilla's future would never complete there, and its screens
 //! would wait for good.
+use crate::Instant;
 use super::client::{CompatibleVersion, RealmsClient, RealmsError};
 use horizon_client_render::auth::AuthSession;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -214,7 +215,7 @@ mod tests {
     use super::*;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::mpsc;
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     /// The two answers, how often each request was made, and an optional hold: the first
     /// request waits for a message on it.

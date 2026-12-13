@@ -2,11 +2,12 @@
 //! `ServerPlayer`: a mod's handler for a client's message acts as that player, as a packet from
 //! them does. It names them as the acting player, can send them into another level, and what it
 //! tells them reaches their chat.
+use crate::Instant;
 use mod_api::{
     Hooks, IPayloadContext, IPayloadHandler, ModEntry, PayloadBytes, PayloadId, Registrar, Text,
 };
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const NAME: &str = "game::payload_transport::turn_tests::a_client_message_runs_in_the_senders_turn";
 const CHANNEL: &str = "turn_probe:warp";

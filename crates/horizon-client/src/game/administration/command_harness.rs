@@ -11,12 +11,13 @@
 //! `break` destroys a block as the server player; `portal` sends the player
 //! through the nether portal it stands in; `falling` counts physical falling
 //! blocks by dimension, block and gravity.
+use crate::Instant;
 use super::Game;
 use horizon_client::{Result, text::Text};
 use serde_json::{Value, json};
 use std::{
     path::Path,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// A message as `[text, style]` runs with adjacent equal styles merged; the

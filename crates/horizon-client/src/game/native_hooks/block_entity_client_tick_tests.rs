@@ -5,6 +5,7 @@
 //! `client_tick_post`, in the ticker list's order, with the data the frame's drain merged; not
 //! while paused or frozen; a type that didn't declare them never; a copy removed or whose column
 //! the server forgets not again; and a server, the world's own ticks, never.
+use crate::Instant;
 use super::block_entity_client_tick::CLIENT_SNAPSHOTS_MADE;
 use crate::game::native_entity_refs::tests::{run_fresh_cases, with_game_at};
 use crate::game::world_loading::WorldRequest;
@@ -19,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::Ordering;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const HUM: &str = "client_tick_probe:hum";
 const QUIET: &str = "client_tick_probe:quiet";

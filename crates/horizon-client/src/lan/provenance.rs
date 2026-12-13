@@ -1,4 +1,5 @@
 //! The dedicated host's adapter from live item holders to the portable ledger.
+use crate::Instant;
 use super::{guest::Guest, hub::Hub};
 use crate::{fast_hash::FxHashSet, items::ItemStack};
 use horizon_core::provenance::{
@@ -7,7 +8,7 @@ use horizon_core::provenance::{
 };
 use std::{
     sync::Arc,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 const REPORT_TTL: Duration = Duration::from_secs(30);

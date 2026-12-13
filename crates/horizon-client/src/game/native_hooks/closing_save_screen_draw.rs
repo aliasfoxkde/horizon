@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::*;
 
 impl Game<'_> {
@@ -27,7 +28,7 @@ mod tests {
     use std::path::Path;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
     use std::sync::{Arc, Mutex, mpsc};
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     type Observation = (
         ClosingSaveOperation,

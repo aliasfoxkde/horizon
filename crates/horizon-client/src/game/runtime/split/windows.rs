@@ -1,5 +1,6 @@
 //! Windows and monitors: which window each player plays in, opening and placing them (a
 //! monitor's over its menu bar), closing them, the views' layout and the windows' titles.
+use crate::Instant;
 use super::*;
 use horizon_client::split_layout::Placement;
 use winit::window::Window;

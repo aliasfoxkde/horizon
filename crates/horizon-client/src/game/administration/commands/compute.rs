@@ -1,6 +1,7 @@
 //! `/compute` (ComputeCommand): context number providers
 //! (`context_int_provider`, `context_float_provider`) evaluated in a loot
 //! context of the source, optionally with a block or a target entity.
+use crate::Instant;
 use super::{Arg, Context, Game, R, Target, err};
 use horizon_client::{command::CommandError, text::Text};
 use horizon_core::java_number::float_to_string;
@@ -567,7 +568,7 @@ mod tests {
         use crate::game::*;
         use horizon_assets::resource_source::{ResourceRoot, ResourceSource};
         use serde_json::json;
-        use std::{path::PathBuf, sync::Arc, time::Instant};
+        use std::{path::PathBuf, sync::Arc};
 
         let root = PathBuf::from(
             std::env::var_os("HORIZON_TEST_RESOURCES")

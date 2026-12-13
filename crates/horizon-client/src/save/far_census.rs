@@ -231,7 +231,7 @@ fn far_floating_cells_per_level() {
         let step = tiles.len().div_ceil(limit).max(1);
         let mut saved = Census::default();
         let mut seeded = Census::default();
-        let started = std::time::Instant::now();
+        let started = crate::Instant::now();
         for &(tx, tz) in tiles.iter().step_by(step) {
             let (x, z) = (tx * size - width, tz * size - width);
             let columns = sampler.grid(x, z, width, 18);

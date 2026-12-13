@@ -1,3 +1,4 @@
+use crate::Instant;
 use super::*;
 
 fn start(seconds: u32) -> Wanted {

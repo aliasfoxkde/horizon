@@ -6,6 +6,7 @@
 //! clicks). The player still moves with the local physics, as the vanilla
 //! client predicts its own movement; the server stays authoritative for
 //! everything else.
+use crate::Instant;
 mod selector_metadata;
 use selector_metadata::hurt_sound_for;
 mod attack_target;
@@ -69,7 +70,7 @@ use mod_api::InteractionKey;
 use std::{
     collections::{HashMap, VecDeque},
     sync::Arc,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 use winit::keyboard::KeyCode;
 use {
@@ -2580,9 +2581,9 @@ fn snapshot_value(s: &play::AttributeSnapshot) -> f64 {
 
 /// `Util.getMillis` for the level load tracker's timeouts.
 fn client_millis() -> u64 {
-    static ORIGIN: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    static ORIGIN: std::sync::OnceLock<crate::Instant> = std::sync::OnceLock::new();
     ORIGIN
-        .get_or_init(std::time::Instant::now)
+        .get_or_init(crate::Instant::now)
         .elapsed()
         .as_millis() as u64
 }

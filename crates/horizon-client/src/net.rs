@@ -6,6 +6,7 @@
 //! Online-mode servers need the Microsoft account the launcher signed in
 //! (crate::auth): the login joins the server through the session service and
 //! encrypts the connection (ClientHandshakePacketListenerImpl.handleHello).
+use crate::Instant;
 use crate::auth::AuthSession;
 pub mod ingress;
 mod known_packs;
@@ -2475,7 +2476,7 @@ pub fn ping(
             .map_err(|e| horizon_protocol::Error::new(e.to_string()))?,
         _ => return Err(horizon_protocol::Error::new("unexpected status reply")),
     };
-    let start = std::time::Instant::now();
+    let start = crate::Instant::now();
     c.send(&status::Serverbound::PingRequest(status::Ping { time: 1 }).encode())?;
     let _ = c.recv()?;
     Ok((json, start.elapsed().as_millis()))
@@ -3323,7 +3324,7 @@ mod tests {
             // handshake goes out; dropping that one leaves the release unknown, so this one
             // (the login) is the one under test. With detection off no second one arrives.
             listener.set_nonblocking(true).unwrap();
-            let waited = std::time::Instant::now();
+            let waited = crate::Instant::now();
             while waited.elapsed() < Duration::from_secs(2) {
                 match listener.accept() {
                     Ok(_) => break,
@@ -3847,7 +3848,7 @@ mod tests {
                 serial: next_serial(),
                 reached: Arc::default(),
             };
-            let started = std::time::Instant::now();
+            let started = crate::Instant::now();
             if explicit_disconnect {
                 session.disconnect();
                 session.disconnect(); // Repeated cleanup is harmless.
@@ -3882,7 +3883,6 @@ mod tests {
     fn export_fences_order_local_play_traffic_in_both_directions() {
         use crate::lan::{Lan, NetConfig, NetEvent, data::SyncData};
         use horizon_protocol::packets::play::{Clientbound as C, Serverbound as S};
-        use std::time::Instant;
 
         let (root, data) = empty_item_data("export-fence");
         let lan = Lan::start_with(
@@ -4355,9 +4355,9 @@ mod tests {
         );
         // Before the game thread processes Event::Reconfigured, stale-epoch sends are still dropped.
         session.send(tick_end.clone());
-        let deadline = std::time::Instant::now() + WAIT;
+        let deadline = crate::Instant::now() + WAIT;
         let mut reconfigured_epoch = None;
-        while std::time::Instant::now() < deadline {
+        while crate::Instant::now() < deadline {
             for receipt in session.poll() {
                 let (event, _credit) = receipt.into_parts();
                 if let Event::Reconfigured(epoch, _) = event {
@@ -4946,8 +4946,8 @@ mod tests {
             "a bundled brand was published before the bundle closed"
         );
         server.send(&delimiter).unwrap();
-        let deadline = std::time::Instant::now() + Duration::from_secs(5);
-        while events.stats().queued_items == 0 && std::time::Instant::now() < deadline {
+        let deadline = crate::Instant::now() + Duration::from_secs(5);
+        while events.stats().queued_items == 0 && crate::Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(10));
         }
         let turn = events.take_turn();
@@ -4973,8 +4973,8 @@ mod tests {
         );
         // A brand outside a bundle is still published directly.
         server.send(&brand_payload).unwrap();
-        let deadline = std::time::Instant::now() + Duration::from_secs(5);
-        while events.stats().queued_items == 0 && std::time::Instant::now() < deadline {
+        let deadline = crate::Instant::now() + Duration::from_secs(5);
+        while events.stats().queued_items == 0 && crate::Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(10));
         }
         let turn = events.take_turn();
@@ -5280,8 +5280,8 @@ mod tests {
         // visible, and a closed one is never visible in parts.
         assert!(events.take_turn().is_empty(), "an open bundle was polled");
         server.send(&delimiter).unwrap();
-        let deadline = std::time::Instant::now() + Duration::from_secs(5);
-        while events.stats().queued_items == 0 && std::time::Instant::now() < deadline {
+        let deadline = crate::Instant::now() + Duration::from_secs(5);
+        while events.stats().queued_items == 0 && crate::Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(10));
         }
         let turn = events.take_turn();
@@ -5299,8 +5299,8 @@ mod tests {
         );
         // A packet outside delimiters is still its own polled event.
         server.send(&ping(9)).unwrap();
-        let deadline = std::time::Instant::now() + Duration::from_secs(5);
-        while events.stats().queued_items == 0 && std::time::Instant::now() < deadline {
+        let deadline = crate::Instant::now() + Duration::from_secs(5);
+        while events.stats().queued_items == 0 && crate::Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(10));
         }
         let turn = events.take_turn();
@@ -5422,8 +5422,8 @@ mod tests {
                 "a bundled MAIN handler ran on the network thread"
             );
             server.send(&delimiter).unwrap();
-            let deadline = std::time::Instant::now() + Duration::from_secs(5);
-            while events.stats().queued_items == 0 && std::time::Instant::now() < deadline {
+            let deadline = crate::Instant::now() + Duration::from_secs(5);
+            while events.stats().queued_items == 0 && crate::Instant::now() < deadline {
                 std::thread::sleep(Duration::from_millis(10));
             }
             // No `Event::RawPayload` was published on its own: the closed bundle

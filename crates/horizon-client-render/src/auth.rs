@@ -3,6 +3,7 @@
 //! online-mode servers need: authlib's MinecraftServicesSessionService.joinServer
 //! through the services discovery document. The access token stays in this
 //! process's memory: it is never logged, printed or written anywhere.
+use crate::Instant;
 use std::{
     path::Path,
     sync::{Arc, Mutex, OnceLock},
@@ -467,7 +468,7 @@ const KEY_RETRY: Duration = Duration::from_secs(60 * 60);
 struct ChatKeys {
     current: Option<Arc<ChatKeyPair>>,
     fetching: bool,
-    next_try: Option<std::time::Instant>,
+    next_try: Option<crate::Instant>,
 }
 static CHAT_KEYS: std::sync::LazyLock<Mutex<std::collections::HashMap<u128, ChatKeys>>> =
     std::sync::LazyLock::new(|| Mutex::new(std::collections::HashMap::new()));
@@ -487,7 +488,7 @@ pub fn prepare_chat_keys_for(session: Arc<AuthSession>, now: bool) {
     let uuid = session.uuid;
     let mut accounts = CHAT_KEYS.lock().unwrap();
     let keys = accounts.entry(uuid).or_default();
-    let instant = std::time::Instant::now();
+    let instant = crate::Instant::now();
     if keys.fetching || !now && keys.next_try.is_some_and(|t| instant < t) {
         return;
     }

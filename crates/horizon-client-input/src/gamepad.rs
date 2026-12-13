@@ -6,9 +6,10 @@
 //! bindings, deadzones and the look curve, button edges from successive pad
 //! states, and `horizon-controller.txt`, kept next to `options.txt` so that
 //! file stays exactly vanilla's. The game reads the pads with gilrs.
+use web_time::Instant;
 use std::{
     collections::BTreeMap,
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 use crate::mouse::SmoothDouble;

@@ -1,6 +1,7 @@
 //! The debug keys in the game (26.3 `KeyboardHandler.keyPress`,
 //! `handleDebugKeys` and `tick`): F3 combinations, F3+Escape, the held
 //! debug-crash keys, and the debug renderers they switch on.
+use crate::Instant;
 use super::{Game, Screen};
 use horizon_client::{
     Result,
@@ -15,7 +16,7 @@ use horizon_client::{
 use horizon_core::geometry::{Axis, Vec3};
 use horizon_core::nbt::Tag;
 use horizon_protocol::packets::play::{BlockEntityTagQuery, EntityTagQuery, Serverbound};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use winit::keyboard::KeyCode;
 
 /// `ChatFormatting.YELLOW` and `RED`.

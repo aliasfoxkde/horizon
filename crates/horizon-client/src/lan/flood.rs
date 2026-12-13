@@ -2,12 +2,13 @@
 //! whose sockets keep closing without a byte: a block would act on those ([`STRIKES`] within
 //! [`WINDOW`], for [`BLOCK_FOR`]), but this build only counts them. Nothing is refused here.
 
+use crate::Instant;
 use std::{
     cell::Cell,
     collections::{HashMap, VecDeque},
     net::IpAddr,
     sync::atomic::{AtomicU64, Ordering},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// Silent first-byte timeouts within [`WINDOW`] that would block an address.

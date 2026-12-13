@@ -33,7 +33,20 @@ impl Source {
             Self::Dir(root) => Ok(crate::resource_source::ResourceSource::directory(
                 root.clone(),
             )),
-            Self::Zip(path) => crate::resource_source::ResourceSource::archive(path),
+            Self::Zip(path) => {
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    crate::resource_source::ResourceSource::archive(path)
+                }
+                #[cfg(target_arch = "wasm32")]
+                {
+                    let _ = path;
+                    Err(io::Error::new(
+                        io::ErrorKind::Unsupported,
+                        "reading packs from zip archives is not available in the browser",
+                    ))
+                }
+            }
             Self::Opened(source) => Ok(source.clone()),
         }
     }

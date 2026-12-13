@@ -55,7 +55,7 @@ mod tests {
                 mod_api::HookId::AnalogOutput,
                 BlockStateId(0)
             ));
-            let start = std::time::Instant::now();
+            let start = crate::Instant::now();
             for _ in 0..1_000 {
                 assert!(!block_listens(
                     mod_api::HookId::AnalogOutput,

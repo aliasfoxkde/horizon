@@ -3,6 +3,7 @@
 //! Written to `crash-reports/crash-<yyyy-MM-dd_HH.mm.ss>-client.txt` in the game folder when
 //! the main thread panics or `main` gets an error back. It stays a local file: the player
 //! reads it and shares it by hand.
+use crate::Instant;
 pub use mod_api::content::crash::{
     ConvertedCall, ConvertedPackage, ConvertedPackageGuard, ConvertedPackages, ModCall, ModGuard,
     current_converted_call, current_native_mod,
@@ -22,7 +23,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use chrono::{DateTime, Local};
 use horizon_system::{command_output, machine_arch};
@@ -508,7 +509,7 @@ fn mod_lines(headers: bool) -> Vec<(String, String)> {
             }
         }
     });
-    let deadline = std::time::Instant::now() + MOD_LINES_WAIT;
+    let deadline = crate::Instant::now() + MOD_LINES_WAIT;
     let mut waiting = true;
     lines
         .into_iter()
@@ -517,7 +518,7 @@ fn mod_lines(headers: bool) -> Vec<(String, String)> {
             let answer = waiting
                 .then(|| {
                     answers
-                        .recv_timeout(deadline.saturating_duration_since(std::time::Instant::now()))
+                        .recv_timeout(deadline.saturating_duration_since(crate::Instant::now()))
                         .ok()
                 })
                 .flatten();

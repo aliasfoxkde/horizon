@@ -1047,7 +1047,7 @@ mod attachment_membership_tests {
                 let holder = mod_api::Holder::Entity(100);
                 game.attachment_slot(holder, AttachmentAccess::Existing)
                     .unwrap();
-                let start = std::time::Instant::now();
+                let start = crate::Instant::now();
                 for _ in 0..100_000 {
                     std::hint::black_box(
                         game.attachment_slot(holder, AttachmentAccess::Existing)

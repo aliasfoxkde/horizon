@@ -1,4 +1,5 @@
 //! Captures (docs/perf-platform.md §4.1): `horizon-ctl profile`, `/profiler` and `HORIZON_PROFILE`. The window writes its own side; in single player the server thread writes its side into the same file.
+use crate::Instant;
 use super::Game;
 use super::integrated::{
     NO_ANSWER,
@@ -29,7 +30,7 @@ use std::sync::{
     Arc,
     mpsc::{Receiver, Sender, TryRecvError},
 };
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// How often a progress notice is set again so the action bar keeps it until the work is done.
 const PROGRESS_EVERY: Duration = Duration::from_secs(2);

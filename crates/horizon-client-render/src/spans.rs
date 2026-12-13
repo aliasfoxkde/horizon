@@ -1,8 +1,9 @@
 //! Named timings (wall and thread CPU) of a frame or tick, on with `HORIZON_SPIKES` or while a capture records; the slow ones go to the slow ring, not as span lists to the log.
+use crate::Instant;
 use std::{
     cell::{Cell, RefCell},
     sync::atomic::{AtomicBool, Ordering},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
@@ -331,8 +332,9 @@ pub mod timeline {
             Arc, Mutex, PoisonError,
             atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering},
         },
-        time::{Duration, Instant},
+        time::{Duration},
     };
+    use crate::Instant;
 
     /// The most spans a thread holds between two drains; a thread that records more drops them.
     const THREAD_EVENTS_MAX: usize = 1 << 18;
@@ -532,13 +534,13 @@ pub mod timeline {
 /// Perfetto opens it). Times are microseconds since the process started. Off,
 /// a step costs one relaxed load.
 pub mod startup {
+    use crate::Instant;
     use std::{
         io::Write as _,
         sync::{
             Mutex, OnceLock,
             atomic::{AtomicBool, AtomicU32, Ordering},
         },
-        time::Instant,
     };
 
     static ON: AtomicBool = AtomicBool::new(false);
@@ -1041,7 +1043,7 @@ mod tests {
         // Busy until the clock shows 10 ms of work (a loaded machine gives
         // the thread less than its wall time).
         let mut x = 0u64;
-        let busy = std::time::Instant::now();
+        let busy = crate::Instant::now();
         let worked = loop {
             x = std::hint::black_box(x.wrapping_mul(31).wrapping_add(7));
             let worked = super::thread_cpu().unwrap() - start - slept;
@@ -1058,7 +1060,7 @@ mod tests {
     fn the_timeline_keeps_each_threads_spans_with_their_depth_and_place_in_time() {
         use super::timeline;
         use std::sync::{Arc, Barrier};
-        use std::time::{Duration, Instant};
+        use std::time::Duration;
         let _switch = spans_switch();
         assert!(timeline::start(Instant::now()));
         assert!(
@@ -1129,7 +1131,6 @@ mod tests {
     #[test]
     fn a_timeline_holds_one_budget_of_spans_and_threads_for_the_whole_capture() {
         use super::timeline;
-        use std::time::Instant;
         let _switch = spans_switch();
         assert!(timeline::start(Instant::now()));
         let record = |name: String, spans: usize| {

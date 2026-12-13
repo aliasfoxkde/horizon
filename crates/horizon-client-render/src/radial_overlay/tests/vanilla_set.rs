@@ -1,6 +1,7 @@
 //! The dial on vanilla's surfaces (`radial_overlay/vanilla.rs`): the same promises as the
 //! Horizon set beside it, with vanilla's sizes (its tab bar, hotbar cells, inventory slots where
 //! a cell doesn't fit), no slash, and the hub's lines cut as vanilla cuts them.
+use crate::Instant;
 use super::super::vanilla::{self as look, GREY, SHADE};
 use super::super::*;
 use super::{ALL, VIEWS, atlas, colours_in, dial, draw, inside, rooms, shown};

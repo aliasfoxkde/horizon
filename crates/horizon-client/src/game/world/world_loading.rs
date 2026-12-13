@@ -1,4 +1,5 @@
 //! Prepare local worlds without blocking the window's event loop.
+use crate::Instant;
 use super::*;
 use horizon_client::vanillagen::TerrainResources;
 use horizon_world::item_defaults::ItemData;
@@ -412,11 +413,11 @@ pub(in crate::game) fn upgrade_world(
         let watcher = horizon_guest_stack::builder()
             .spawn_scoped(scope, || {
                 let mut last_progress = 0.0;
-                let mut last_sent = std::time::Instant::now();
+                let mut last_sent = crate::Instant::now();
                 while !stop.load(std::sync::atomic::Ordering::Relaxed) {
                     std::thread::sleep(std::time::Duration::from_millis(100));
                     let progress = upgrade.total_file_fix_stats().progress();
-                    let now = std::time::Instant::now();
+                    let now = crate::Instant::now();
                     if progress > last_progress
                         && now.duration_since(last_sent) >= std::time::Duration::from_secs(1)
                     {
@@ -501,7 +502,7 @@ enum Preload {
     /// the player last left the world screens.
     Started {
         thread: std::thread::JoinHandle<()>,
-        left: Option<std::time::Instant>,
+        left: Option<crate::Instant>,
     },
     /// A world opened: the data is the world's now, and stays.
     Used,
@@ -568,7 +569,7 @@ pub(super) fn preload_world_data(
         Preload::Idle => {}
         Preload::Started { left, .. } if on_world_screens => *left = None,
         Preload::Started { thread, left } => {
-            let left = *left.get_or_insert_with(std::time::Instant::now);
+            let left = *left.get_or_insert_with(crate::Instant::now);
             if left.elapsed() >= PRELOAD_KEPT && thread.is_finished() {
                 horizon_client::vanillagen::forget_shared_data();
                 horizon_client::structure_blocks::forget_loot_data();
@@ -613,7 +614,7 @@ pub(super) fn preload_launch_world(
         .spawn(move || {
             // Not behind the server: the world's opening waits for it.
             let _step = startup::step("world.preload");
-            let started = std::time::Instant::now();
+            let started = crate::Instant::now();
             // Errors are left for the world opening to report. The world's
             // flags from its level.dat: the feature packs a flag forces on.
             let enabled_features = horizon_client::save::Level::read(&world_root)

@@ -1,3 +1,4 @@
+use crate::Instant;
 #[cfg(test)]
 mod benches {
     use crate::save::{
@@ -5,7 +6,7 @@ mod benches {
         compression_pool::{CompressionPool, compress_records_with_pool},
     };
     use horizon_core::nbt::{NamedTag, Tag};
-    use std::{sync::Arc, time::Instant};
+    use std::{sync::Arc};
 
     fn sample_chunk_tag(x: i32, z: i32) -> NamedTag {
         let payload: Vec<i64> = (0..2000)

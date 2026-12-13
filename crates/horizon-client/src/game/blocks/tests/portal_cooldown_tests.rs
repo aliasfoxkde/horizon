@@ -19,7 +19,7 @@ fn portal_contact_and_waiting_handoff_match_vanilla_counters() {
         None,
         &root,
         &settings,
-        std::time::Instant::now(),
+        crate::Instant::now(),
         false,
         crate::game::execution_role::ExecutionRole::IntegratedServer,
         &Progress::new(),

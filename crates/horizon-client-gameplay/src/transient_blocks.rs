@@ -2,10 +2,11 @@
 //! client shows for a moment, drawn as a moving block until the section mesh
 //! that holds it has been rebuilt (a landed falling block would otherwise
 //! leave a gap between the entity going and the mesh catching up).
+use web_time::Instant;
 use horizon_world::registry::BlockStateId;
 use std::{
     collections::{HashMap, VecDeque},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 /// `TransientBlock.DEFAULT_TIME_TO_LIVE`, in seconds.

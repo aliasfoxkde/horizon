@@ -1119,7 +1119,7 @@ impl Guest {
             self.pings
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .sent(p.id, std::time::Instant::now());
+                .sent(p.id, crate::Instant::now());
         }
         match packet.try_encode() {
             Ok(body) => self.sender.send(body),
@@ -3124,7 +3124,7 @@ mod tests {
             }
             .encode()
         };
-        let now = std::time::Instant::now();
+        let now = crate::Instant::now();
         seat.settle([0.0; 3], "minecraft:overworld", None);
         seat.request(&far_off(1), now);
         assert_eq!(tap.0.lock().unwrap().len(), 1);

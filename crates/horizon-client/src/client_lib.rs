@@ -63,8 +63,10 @@ pub use horizon_client_render::{
     sound_engine, sound_events, sound_preview, spans, split_layout, split_map, split_profiles,
     sprites, spyglass_polar_look, streaming, structure_block, tab_list, terrain_model, test_block,
     test_instance_block, testgen, title_edition, trims, ui, vault, weather, widgets, world,
-    worldborder, zip,
+    worldborder,
 };
+#[cfg(not(target_arch = "wasm32"))]
+pub use horizon_client_render::zip;
 pub mod attack_strength;
 pub mod attribute_updates;
 pub mod auto_jump;
@@ -105,6 +107,7 @@ pub mod end_gateway;
 pub mod entities;
 pub mod entity_nbt;
 pub mod entity_rules;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod export;
 pub mod extras_hud;
 pub mod falling_block;

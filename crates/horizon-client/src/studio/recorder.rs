@@ -3,6 +3,7 @@
 //! Captures clientbound network packets in real-time onto a background writer
 //! thread so gameplay frame rates and latency are unaffected.
 
+use crate::Instant;
 use super::mcpr::{McprWriter, Metadata, TimestampedPacket};
 use crate::net::PacketRecorder;
 pub use crate::net::RecorderStatus;
@@ -20,7 +21,7 @@ use std::{
         mpsc::{Receiver, SyncSender, TrySendError, sync_channel},
     },
     thread::{self, JoinHandle},
-    time::{Instant, SystemTime, UNIX_EPOCH},
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 /// The id the recorded player's tab list entry has in a recording. The recorder's account id

@@ -7,17 +7,26 @@
 //! connection stays on one thread, so its bytes keep their order. The
 //! integrated server's own player, over an in-memory pipe, is served the same
 //! way: the pipe tells the thread when bytes arrive.
+use crate::Instant;
 use super::Body;
 use horizon_protocol::connection::{ConnReader, ConnWriter, Pipe, Socket};
+#[cfg(not(target_arch = "wasm32"))]
 use mio::{Events, Interest, Poll, Registry, Token, Waker};
+#[cfg(target_arch = "wasm32")]
+use web_poll::{Events, Interest, Poll, Registry, Token, Waker};
 use std::{
     io::{ErrorKind, Read, Write},
     sync::{
         Arc, Mutex, MutexGuard, OnceLock, PoisonError,
         atomic::{AtomicUsize, Ordering},
     },
-    time::{Duration, Instant},
+    time::Duration,
 };
+
+#[cfg(not(target_arch = "wasm32"))]
+type PolledStream = mio::net::TcpStream;
+#[cfg(target_arch = "wasm32")]
+type PolledStream = web_poll::net::TcpStream;
 
 /// Packets queued for one network client beyond this many bytes disconnect it.
 pub(super) const MAX_PENDING: usize = 96 << 20;
@@ -493,7 +502,7 @@ fn run(mut poll: Poll, worker: &Arc<Worker>) {
 
 /// A connection's stream, polled.
 enum Io {
-    Tcp(mio::net::TcpStream),
+    Tcp(PolledStream),
     Memory(Pipe),
 }
 impl Read for Io {
@@ -566,7 +575,7 @@ impl Conn {
         let io = match a.socket {
             Socket::Tcp(stream) => {
                 let registered = stream.set_nonblocking(true).and_then(|()| {
-                    let mut stream = mio::net::TcpStream::from_std(stream);
+                    let mut stream = PolledStream::from_std(stream);
                     let interest = Interest::READABLE | Interest::WRITABLE;
                     registry.register(&mut stream, Token(i), interest)?;
                     Ok(stream)
@@ -1176,3 +1185,165 @@ mod tests {
 
 #[cfg(test)]
 mod memory_progress_tests;
+
+/// The browser has neither threads nor sockets, and mio does not support
+/// `wasm32-unknown-unknown`. These types keep the play-state network code
+/// compiling; [`Poll::new`] reports `Unsupported`, so the pool refuses to
+/// start instead of pretending to serve connections.
+#[cfg(target_arch = "wasm32")]
+mod web_poll {
+    use std::{
+        io::{self, Read, Write},
+        time::Duration,
+    };
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub struct Token(pub usize);
+
+    #[derive(Clone, Copy)]
+    pub struct Interest;
+
+    impl Interest {
+        pub const READABLE: Self = Self;
+        pub const WRITABLE: Self = Self;
+    }
+
+    impl std::ops::BitOr for Interest {
+        type Output = Self;
+
+        fn bitor(self, _: Self) -> Self {
+            Self
+        }
+    }
+
+    #[derive(Default)]
+    pub struct Registry;
+
+    impl Registry {
+        pub fn register(
+            &self,
+            _: &mut net::TcpStream,
+            _: Token,
+            _: Interest,
+        ) -> io::Result<()> {
+            Err(unsupported())
+        }
+
+        pub fn deregister(&self, _: &mut net::TcpStream) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    pub struct Waker;
+
+    impl Waker {
+        pub fn new(_: &Registry, _: Token) -> io::Result<Self> {
+            Ok(Self)
+        }
+
+        pub fn wake(&self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    pub struct Events;
+
+    impl Events {
+        pub fn with_capacity(_: usize) -> Self {
+            Self
+        }
+    }
+
+    pub struct Event;
+
+    impl Event {
+        pub fn token(&self) -> Token {
+            Token(0)
+        }
+
+        pub fn is_readable(&self) -> bool {
+            false
+        }
+
+        pub fn is_read_closed(&self) -> bool {
+            false
+        }
+
+        pub fn is_writable(&self) -> bool {
+            false
+        }
+
+        pub fn is_write_closed(&self) -> bool {
+            false
+        }
+
+        pub fn is_error(&self) -> bool {
+            false
+        }
+    }
+
+    impl IntoIterator for &Events {
+        type Item = Event;
+        type IntoIter = std::iter::Empty<Event>;
+
+        fn into_iter(self) -> Self::IntoIter {
+            std::iter::empty()
+        }
+    }
+
+    pub struct Poll;
+
+    impl Poll {
+        pub fn new() -> io::Result<Self> {
+            Err(unsupported())
+        }
+
+        pub fn registry(&self) -> &Registry {
+            static REGISTRY: Registry = Registry;
+            &REGISTRY
+        }
+
+        pub fn poll(&mut self, _: &mut Events, _: Option<Duration>) -> io::Result<()> {
+            Err(unsupported())
+        }
+    }
+
+    pub mod net {
+        use std::io::{self, Read, Write};
+
+        pub struct TcpStream(std::net::TcpStream);
+
+        impl TcpStream {
+            pub fn from_std(stream: std::net::TcpStream) -> Self {
+                Self(stream)
+            }
+
+            pub fn shutdown(&self, how: std::net::Shutdown) -> io::Result<()> {
+                self.0.shutdown(how)
+            }
+        }
+
+        impl Read for TcpStream {
+            fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+                self.0.read(out)
+            }
+        }
+
+        impl Write for TcpStream {
+            fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+                self.0.write(data)
+            }
+
+            fn flush(&mut self) -> io::Result<()> {
+                self.0.flush()
+            }
+        }
+    }
+
+    fn unsupported() -> io::Error {
+        io::Error::new(
+            io::ErrorKind::Unsupported,
+            "socket polling is not available in the browser",
+        )
+    }
+}

@@ -2,6 +2,7 @@
 //! at the start of a later server tick, so the tick never waits for the network. What a mod may reach is the
 //! server admin's `[mod_http]` table in `server.toml` (`horizon_server_files::mod_http`) together with the `[native]
 //! http` of the mod's own loaded package; both must say yes, and by default neither does.
+use crate::Instant;
 use super::Game;
 use horizon_server_files::mod_http::{Allowed, ModHttp, ModHttpRule, Target, UrlRefusal};
 use mod_api::{HttpFailure, HttpOutcome, HttpRefusal, HttpTicket, MAX_PENDING_HTTP};
@@ -10,7 +11,6 @@ use std::io::Read;
 use std::net::{SocketAddr, ToSocketAddrs};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, LazyLock, Mutex, RwLock};
-use std::time::Instant;
 
 /// The admin's tables, set once by the dedicated server's start. Without them (a client, a singleplayer world)
 /// every table is empty and nothing is allowed.

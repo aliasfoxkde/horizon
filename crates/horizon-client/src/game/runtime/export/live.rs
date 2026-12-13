@@ -1,12 +1,13 @@
 //! One integrated server tick, ordered with both halves of the local connection.
 
+use crate::Instant;
 use super::{EventLoopCtl, Game, Result};
 use crate::game::integrated::{ExportLockstep, Integrated};
 use horizon_client::net::EXPORT_FENCE;
 use horizon_protocol::packets::play::Serverbound;
 use std::{
     sync::atomic::{AtomicU64, Ordering},
-    time::{Duration, Instant},
+    time::{Duration},
 };
 
 const TICK_TIMEOUT: Duration = Duration::from_secs(5);

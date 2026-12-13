@@ -5,13 +5,14 @@
 //! write them), then read back when mapped. The next frame after that is timed again, once `gap`
 //! has passed since the last.
 
+use crate::Instant;
 use serde_json::{Value, json};
 use std::collections::VecDeque;
 use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// Timestamp pairs per frame at most: a pass, a part or an encoder span takes one.
 const CAPACITY: u32 = 128;

@@ -25,7 +25,7 @@ impl Game<'_> {
         if self
             .native_net
             .book_retry_at
-            .is_some_and(|at| std::time::Instant::now() >= at)
+            .is_some_and(|at| crate::Instant::now() >= at)
         {
             let message = if self.native_net.book_view.epoch.is_none() {
                 Message::Offer(registered().into_iter().collect())
@@ -215,7 +215,7 @@ impl Game<'_> {
         }
         let connection = self.native_net.book_connections.entry(conn).or_default();
         if data.first() == Some(&settings_codec::PLACEMENT_TAG) {
-            let frame = connection.receive_placement(data, std::time::Instant::now());
+            let frame = connection.receive_placement(data, crate::Instant::now());
             if let Some(frame) = frame {
                 self.guest_mod_book_placement(conn, frame);
             }
@@ -230,7 +230,7 @@ impl Game<'_> {
                     &mut guest.recipe_book.custom,
                     registered,
                     || EPOCH.fetch_add(1, Ordering::Relaxed),
-                    std::time::Instant::now(),
+                    crate::Instant::now(),
                 )?;
                 if let Some(data) = settings_codec::encode(&reply.message) {
                     guest.send(&C::CustomPayload(CustomPayload {
@@ -278,7 +278,7 @@ impl Game<'_> {
             self.clear_mod_book_placement_screen();
             self.native_net.book_view.ready = false;
             self.native_net.book_retry_at.get_or_insert_with(|| {
-                std::time::Instant::now() + std::time::Duration::from_secs(1)
+                crate::Instant::now() + std::time::Duration::from_secs(1)
             });
             self.build_screen();
             return;

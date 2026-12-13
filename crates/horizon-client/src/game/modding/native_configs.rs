@@ -11,13 +11,14 @@
 //! (`native_config_unloading`). Each file is read and written as its mod's
 //! own through the checked file service (`native_config_files.rs`): no
 //! symbolic link on the path, at most `CONFIG_FILE_MAX` bytes.
+use crate::Instant;
 use super::Game;
 use super::native_config_files::{read_config, write_config};
 pub use mod_api::game::ConfigFile;
 use mod_api::{ConfigFileError, ConfigPath};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// How often the files' modification times are read.
 const CHECK_EVERY: Duration = Duration::from_secs(1);

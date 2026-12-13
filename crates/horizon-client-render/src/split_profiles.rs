@@ -35,11 +35,11 @@ pub fn valid_name(name: &str) -> bool {
 /// The first player's name for every open profile page, whose offline file is read once a second:
 /// the game asks every frame.
 #[derive(Default)]
-pub struct FirstPlayer(Option<(std::time::Instant, String)>);
+pub struct FirstPlayer(Option<(crate::Instant, String)>);
 impl FirstPlayer {
     const READ_AGAIN: std::time::Duration = std::time::Duration::from_secs(1);
 
-    pub fn get(&mut self, now: std::time::Instant, read: impl FnOnce() -> String) -> String {
+    pub fn get(&mut self, now: crate::Instant, read: impl FnOnce() -> String) -> String {
         match &self.0 {
             Some((at, name)) if now.saturating_duration_since(*at) < Self::READ_AGAIN => {
                 name.clone()
@@ -567,7 +567,7 @@ mod tests {
 
     #[test]
     fn the_first_players_name_is_read_once_a_second() {
-        let start = std::time::Instant::now();
+        let start = crate::Instant::now();
         let mut first = FirstPlayer::default();
         let mut reads = 0;
         let mut seen = Vec::new();

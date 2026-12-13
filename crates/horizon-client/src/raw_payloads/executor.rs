@@ -26,7 +26,7 @@ pub fn dispatch(incoming: Incoming, endpoint: Endpoint, main: MainQueue) {
         return;
     };
     if let Some(incoming) = connection.queue_payload(incoming)
-        && let Some(incoming) = execute(incoming, &endpoint, &main, std::time::Instant::now())
+        && let Some(incoming) = execute(incoming, &endpoint, &main, crate::Instant::now())
     {
         connection.defer_payload(incoming);
     }
@@ -42,10 +42,10 @@ pub fn dispatch(incoming: Incoming, endpoint: Endpoint, main: MainQueue) {
 
 /// The pooled play receiver calls this from its existing maintenance turn.
 pub fn dispatch_pending(endpoint: &Endpoint, main: &MainQueue) {
-    dispatch_pending_at(endpoint, main, std::time::Instant::now());
+    dispatch_pending_at(endpoint, main, crate::Instant::now());
 }
 
-pub(super) fn dispatch_pending_at(endpoint: &Endpoint, main: &MainQueue, now: std::time::Instant) {
+pub(super) fn dispatch_pending_at(endpoint: &Endpoint, main: &MainQueue, now: crate::Instant) {
     let Some(connection) = endpoint.transport().connection.as_ref() else {
         return;
     };
@@ -64,7 +64,7 @@ fn execute(
     mut incoming: Incoming,
     endpoint: &Endpoint,
     main: &MainQueue,
-    now: std::time::Instant,
+    now: crate::Instant,
 ) -> Option<Incoming> {
     if !incoming.epoch.active() {
         return None;
