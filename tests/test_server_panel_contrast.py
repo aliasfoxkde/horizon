@@ -116,6 +116,14 @@ class ServerPanelContrastTests(unittest.TestCase):
                             int(declarations_for_rule["width"].removesuffix("px")), 44
                         )
 
+    def test_overview_grid_minimum_fits_narrow_content_widths(self):
+        css = CSS.read_text(encoding="utf-8")
+        self.assertRegex(
+            css,
+            r"\.grid-2\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*"
+            r"minmax\(min\(100%,\s*320px\),\s*1fr\)\)",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
