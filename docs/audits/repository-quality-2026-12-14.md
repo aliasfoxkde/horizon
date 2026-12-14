@@ -30,7 +30,7 @@ Each task is atomic, has an observable completion condition, and must record evi
 | ID | Task | Acceptance evidence | Status |
 | --- | --- | --- | --- |
 | P0-1 | Create and push an isolated audit branch; record its baseline commit. | `80a5748aea` exists on `fork/audit/full-audit-20261214`. | done |
-| P0-2 | Identify unrelated or active worktree changes; never stage or delete them. | `site/app/index.html` and `site/app/pkg/` remain untouched and excluded from commits. Recheck ownership before any build or cleanup. | blocked |
+| P0-2 | Identify unrelated or active worktree changes; never stage or delete them. | Current modified/untracked paths are preserved and excluded from audit commits; recheck ownership before any build or cleanup. | blocked |
 | P0-3 | Recheck CPU, memory, swap, disk, I/O PSI, and active build/process ownership before resource-intensive work. | Fresh measurements show sufficient headroom; active shared work is not disrupted. | blocked |
 | P0-4 | Maintain an evidence log for actions, checks, failures, and decisions. | This ledger and later dated receipts are updated with exact evidence and commit/run IDs. | in progress |
 
@@ -50,7 +50,7 @@ Each task is atomic, has an observable completion condition, and must record evi
 | P2-1 | Run `python3 tools/pr_ready.py` after resource admission and repair all confirmed failures in scope. | Final run passes; any platform/environment limitations and unrelated failures have reproducible evidence and are not hidden. | pending |
 | P2-2 | Run affected parity harnesses and E2E flows selected by changed behavior; repair reproducible defects. | Each applicable harness passes against its independent oracle; unavailable data/runners are explicitly recorded. | pending |
 | P2-3 | Review tests for missing boundary, failure, cancellation, persistence, and user-visible behavior; add only regression tests for demonstrated gaps. | Every new test names the contract it protects and uses independent expected results rather than implementation-derived expectations. | pending |
-| P2-4 | Review Clippy, Rust compiler, Python, JS/CSS/HTML, and shell lint policies for strict but maintainable settings. | Any stricter rule has a clean baseline, narrow justified exceptions, pinned tool versions where supported, and passing CI evidence. Do not enable Clippy restriction/nursery groups indiscriminately. | pending |
+| P2-4 | Review Clippy, Rust compiler, Python, JS/CSS/HTML, and shell lint policies for strict but maintainable settings. | Any stricter rule has a clean baseline, narrow justified exceptions, pinned tool versions where supported, and passing CI evidence. Do not enable Clippy restriction/nursery groups indiscriminately. | in progress |
 | P2-5 | Run the pinned Aegis scan against the tracked tree and triage each finding without leaking matched secrets. | Scanner version/profile, tracked scope, counts, file/line/severity, dispositions, and baseline changes are recorded; no bulk rebaseline without review. | blocked |
 | P2-6 | Review dependency and workflow supply-chain controls. | Lockfile policy, dependency update process, workflow least privilege, third-party action pinning, artifact provenance, and secret boundaries are checked against current project needs. | pending |
 
@@ -76,7 +76,7 @@ Each task is atomic, has an observable completion condition, and must record evi
 
 | ID | Task | Acceptance evidence | Status |
 | --- | --- | --- | --- |
-| P5-1 | Validate the final commit through the repository's supported GitHub Actions PR path. | Required checks are green on the exact final SHA; check-run IDs and artifacts are recorded. | in progress |
+| P5-1 | Validate the final commit through the repository's supported GitHub Actions PR path. | Required checks are green on the exact final SHA; check-run IDs and artifacts are recorded. | blocked |
 | P5-2 | Determine whether a project-registered GitForge/Fedora mirror is expected for this repository. | Endpoint identity, repository mapping, pipeline definition, and exact-SHA run are verified, or the audit records that GitForge is not configured for Horizon. | blocked |
 | P5-3 | Re-review final diff and preserve unrelated workspace content. | Only intended paths are staged; `git diff --check` and review pass; user-owned build output remains untouched. | blocked |
 | P5-4 | Commit and push the final audit changes to the isolated branch. | Commit SHA matches pushed remote branch; final CI references that SHA. | in progress |
@@ -99,6 +99,7 @@ Report both the value and scope, not a bare percentage:
 - [W3C Level AAA conformance guidance](https://www.w3.org/WAI/WCAG2AAA-Conformance): AAA includes A and AA and is not recommended as a blanket requirement for entire sites.
 - [W3C WCAG overview](https://www.w3.org/WAI/standards-guidelines/wcag/): WCAG 2.2 adds criteria without changing the existing 2.1 success criteria (apart from obsolete 4.1.1 parsing guidance).
 - [GitHub Actions security hardening](https://docs.github.com/en/enterprise-cloud@latest/code-security/tutorials/secure-your-organization/protect-against-threats): use minimal workflow permissions and pin third-party actions to full commit SHAs.
+- [GitHub Actions workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax): current workflow fields and their semantics, including cache and concurrency controls.
 - [Clippy lint documentation](https://doc.rust-lang.org/stable/clippy/lints.html): strictness has tradeoffs; restriction lints need deliberate selection and justified exceptions, while nursery is not recommended wholesale.
 - [Cargo lint reference](https://doc.rust-lang.org/cargo/reference/lints.html): manifest lint configuration and group behavior.
 
@@ -134,7 +135,14 @@ Report both the value and scope, not a bare percentage:
 - Opened draft PR [#1](https://github.com/aliasfoxkde/horizon/pull/1) against the fork's `stable` branch. It contains only the four committed audit/visual changes (`80a5748aea` through `a7facc0ba8`); the PR head has no commits behind `stable`.
 - GitHub created `checks` run `49246292138` and `pr labels` run `49246293747` for exact head SHA `a7facc0ba803dd7a8034a2c7849028b125734c2e`; both completed immediately with `startup_failure`, zero jobs, and no downloadable logs. No required check passed. The prior manual dispatch `49240143135` remains queued on its older SHA `2ad962666f93a51f7f4f55866586c3e4555044c3`.
 - The draft PR gives the change a supported review path, but validation is still blocked at workflow startup. Keep the PR unmerged until the runner/workflow startup issue is resolved and checks run on the latest head.
-- A documentation-only follow-up advanced the head to `0d122405dfba163adec99afbbba0276a68599bb0`. Four workflows (`checks` `49246558619`, `run-parity` `49246560916`, `overlap note` `49246553782`, and `pr labels` `49246551987`) again ended immediately in `startup_failure` with zero jobs. The repeated failure across independent workflow entry points strengthens the diagnosis that this is an Actions startup/runner service problem rather than a test failure; no code checks ran.
+- A documentation-only follow-up advanced the head to `0d122405dfba163adec99afbbba0276a68599bb0`. Four workflows (`checks` `49246558619`, `run-parity` `49246560916`, `overlap note` `49246553782`, and `pr labels` `49246551987`) again ended immediately in `startup_failure` with zero jobs. The failures happen before a job graph is created, so the available evidence does not identify whether the cause is workflow processing, account policy, billing, or runner-service startup; no code checks ran. On the later head `580a59dd8cc676cb40cbea400c3b0e706d648b04`, the same workflows again failed before jobs (`checks` `49246698292`, `run-parity` `49246699907`, `overlap note` `49246694288`, `pr labels` `49246696202` and `49246721253`). One rerun attempt for `49246698292` was rejected with “its workflow file may be broken”; the audit branch changes no workflow file relative to `stable` at that point.
+
+### Workflow lint baseline and follow-up
+
+- Local `actionlint` is version 1.7.12. Its initial run against the 34 committed workflow files reported 22 findings: 14 embedded ShellCheck findings, two custom runner labels missing from the config, and six schema false positives for GitHub's newer `concurrency.queue` and `cache-mode` fields. GitHub's current documentation defines both fields ([concurrency queue](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency), [workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)). The actionlint config now maps the two runner labels and narrowly ignores only those six schema messages in the affected files.
+- Fixed the shell issues with quoted argument arrays, environment variables instead of workflow-expression interpolation inside shell, and `find` instead of parsing `ls`; documented deliberate deferred expansion with command-scoped ShellCheck suppressions. The tracked-workflow `actionlint -oneline` run now exits 0.
+- Added a pinned actionlint v1.7.12 run to the always-on `verify-scope` job and included `.github` in its sparse checkout. CI has not validated this integration yet because the Actions startup failures above prevented jobs from running.
+- The shared checkout also contains an untracked `.github/workflows/pages.yml` with floating action refs (`actions/checkout@v4`, `dtolnay/rust-toolchain@stable`, `Swatinem/rust-cache@v2`, and Pages actions on tags). It is not in this branch or PR, remains untouched with other concurrent changes, and would violate the fork's SHA-pin/selected-action policy if committed without correction.
 
 ### External practice review
 

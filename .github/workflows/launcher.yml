@@ -281,6 +281,8 @@ jobs:
       - name: The launcher and its tests, compiled in their turn
         if: matrix.mac && needs.decide.outputs.main == 'true' && needs.decide.outputs.hosted_macos != 'true'
         run: |
+          # The feature expression must expand only in the child shell after compile-lock takes the build turn.
+          # shellcheck disable=SC2016
           compile='cargo test --release --locked --no-run ${{ matrix.target && format('--target {0}', matrix.target) || '' }} ${LAUNCHER_FEATURES:+--features "$LAUNCHER_FEATURES"} && cargo build --release --locked ${{ matrix.target && format('--target {0}', matrix.target) || '' }} ${LAUNCHER_FEATURES:+--features "$LAUNCHER_FEATURES"}'
           [ ! -f ../tools/ci/compile-lock.sh ] || exec bash ../tools/ci/compile-lock.sh build -- bash -c "$compile"
           echo "  compile lock: this ref has no tools/ci/compile-lock.sh: compiling without a turn"
@@ -412,6 +414,9 @@ jobs:
         run: ../packaging/macos/keychain.sh unlock
       - name: Package
         env:
+          BINARY: ${{ matrix.binary }}
+          ASSET: ${{ matrix.asset }}
+          MAC_ARCH: ${{ matrix.mac_arch }}
           MACOS_SIGN_IDENTITY: >-
             ${{ needs.decide.outputs.main == 'true' && (!matrix.mac || needs.decide.outputs.hosted_macos != 'true')
                 && vars.MACOS_SIGN_IDENTITY || '' }}
@@ -422,7 +427,7 @@ jobs:
             # Developer ID): packaging/macos.
             python3 -m venv "$RUNNER_TEMP/dmg" && "$RUNNER_TEMP/dmg/bin/pip" install --quiet dmgbuild==1.6.5
             version=${HORIZON_LAUNCHER_VERSION:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}
-            DMGBUILD="$RUNNER_TEMP/dmg/bin/dmgbuild" ../packaging/macos/package.sh "$BIN/${{ matrix.binary }}" "$version" out ${{ matrix.mac_arch }}
+            DMGBUILD="$RUNNER_TEMP/dmg/bin/dmgbuild" ../packaging/macos/package.sh "$BIN/$BINARY" "$version" out "$MAC_ARCH"
             rm -rf out/Horizon.app
           else
             version=${HORIZON_LAUNCHER_VERSION:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}
@@ -430,14 +435,14 @@ jobs:
               # The .tar.gz below is what the launcher updates itself from; the AppImage is what a
               # player downloads and double-clicks, and it replaces itself instead
               # (packaging/linux/appimage.sh, launcher/src/backend.rs).
-              ../packaging/linux/appimage.sh "$BIN/${{ matrix.binary }}" "$version" out
+              ../packaging/linux/appimage.sh "$BIN/$BINARY" "$version" out
             fi
             mkdir -p dist
-            cp "$BIN/${{ matrix.binary }}" dist/
-            if [[ "${{ matrix.asset }}" == *.tar.gz ]]; then
-              (cd dist && tar czf ../out/${{ matrix.asset }} ${{ matrix.binary }})
+            cp "$BIN/$BINARY" dist/
+            if [[ "$ASSET" == *.tar.gz ]]; then
+              (cd dist && tar czf "../out/$ASSET" "$BINARY")
             else
-              (cd dist && 7z a ../out/${{ matrix.asset }} ${{ matrix.binary }})
+              (cd dist && 7z a "../out/$ASSET" "$BINARY")
             fi
           fi
           ls -l out

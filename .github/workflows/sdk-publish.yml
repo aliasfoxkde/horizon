@@ -190,7 +190,7 @@ jobs:
           cargo run --locked --quiet -p horizon-release-sign -- verify --repository "$GITHUB_REPOSITORY" --tag "$TAG" \
             "${key[@]}" dist
           expected=$(python3 tools/ci/nightly.py sdk-assets | sort)
-          actual=$(ls dist | sort)
+          actual=$(find dist -mindepth 1 -maxdepth 1 -type f -printf '%f\n' | sort)
           [[ "$expected" == "$actual" ]] || { echo '::error::SDK asset set is incomplete or has extra files'; exit 1; }
       - name: Dry run publishes nothing
         if: ${{ !inputs.publish }}
