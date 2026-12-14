@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Horizon</title>
+  <meta name="description" content="Horizon: Minecraft: Java Edition rewritten in Rust with wgpu.">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell">
+    <p class="brand">Horizon</p>
+    <nav aria-label="Main">
+      <a href="./app/">Play in browser</a>
+      <a href="https://github.com/aliasfoxkde/horizon/releases">Downloads</a>
+      <a href="https://github.com/aliasfoxkde/horizon">Source</a>
+    </nav>
+  </header>
+
+  <main id="main" class="shell">
+    <h1>Minecraft: Java Edition, rewritten in Rust.</h1>
+    <p class="lede">
+      Horizon is a native Rust client and server built on wgpu. It plays the
+      worlds and packs you already have; it does not include Minecraft's own
+      files.
+    </p>
+
+    <section aria-labelledby="get">
+      <h2 id="get">Get Horizon</h2>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/aliasfoxkde/horizon/releases">Desktop releases</a>
+        <span class="button disabled" aria-disabled="true">Browser build in progress</span>
+      </div>
+      <p class="fine">
+        The browser build is experimental: it needs WebGPU and your own
+        prepared Minecraft 26.3 resources. The Android build is not published
+        yet; when it is, it will be a Horizon client, not a repackaged
+        Minecraft app.
+      </p>
+    </section>
+
+    <section aria-labelledby="own-files">
+      <h2 id="own-files">Bring your own game files</h2>
+      <p>
+        Horizon needs a Minecraft: Java Edition installation for its assets.
+        Buy Minecraft from
+        <a href="https://www.minecraft.net/">minecraft.net</a> or the official
+        launcher. For sideloading on Android, use the official Minecraft
+        download from Google Play or
+        <a href="https://www.minecraft.net/en-us/download">minecraft.net</a>;
+        Horizon does not redistribute Mojang's APK.
+      </p>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <p>
+      Not affiliated with Mojang or Microsoft. Minecraft is a trademark of
+      Mojang Synergies AB.
+    </p>
+  </footer>
+</body>
+</html>
