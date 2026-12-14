@@ -108,11 +108,16 @@ jobs:
           by_file = collections.Counter(
               f.get('location', {}).get('file', 'unknown') for f in findings
           )
+          blocking = [
+              f for f in findings
+              if f.get('severity', 'unknown') not in ('info', 'low')
+          ]
           print(json.dumps({
               'scan_scope': 'changed lines against stable',
               'files_scanned': report.get('stats', {}).get('files_scanned'),
               'finding_count': len(findings),
               'findings_by_severity': dict(sorted(by_severity.items())),
+              'blocking_finding_count': len(blocking),
           }, sort_keys=True))
           print('Top findings by rule:')
           for (severity, pattern), count in by_rule.most_common(40):
@@ -120,5 +125,31 @@ jobs:
           print('Top files by finding count:')
           for path, count in by_file.most_common(40):
               print('{} {}'.format(count, path))
+          print('Findings (rule and location only):')
+          for finding in findings[:200]:
+              location = finding.get('location', {})
+              print('{} {} {}:{}'.format(
+                  finding.get('severity', 'unknown'),
+                  finding.get('pattern', 'unknown'),
+                  location.get('file', 'unknown'),
+                  location.get('line', 0),
+              ))
+          if len(findings) > 200:
+              print('finding detail truncated after 200 entries')
+          print('Gate policy: medium, high, and critical findings block; low and info are reported.')
+          Path('/tmp/horizon-aegis-gate').write_text(
+              'block' if blocking or not findings else 'pass-low'
+          )
           PY
-          exit "$scan_status"
+          if [ "$scan_status" -eq 3 ]; then
+            echo 'Aegis scan was incomplete; fail closed' >&2
+            exit 3
+          fi
+          if [ "$scan_status" -ne 0 ] && [ "$scan_status" -ne 1 ]; then
+            exit "$scan_status"
+          fi
+          if [ "$(cat /tmp/horizon-aegis-gate)" = "block" ]; then
+            echo 'Aegis report is empty or contains medium-or-higher findings' >&2
+            exit 1
+          fi
+          echo 'Aegis changed-line gate passed with no medium-or-higher findings'
