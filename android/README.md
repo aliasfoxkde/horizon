@@ -33,9 +33,10 @@ APKs land in `android/app/build/outputs/apk/{debug,release}/`.
 
 ```sh
 export HORIZON_KEYSTORE=/path/outside/the/repo/horizon.jks
-export HORIZON_KEYSTORE_PASSWORD=...
-export HORIZON_KEY_ALIAS=...
-export HORIZON_KEY_PASSWORD=...
+# These come from your shell or CI secrets, never from the repository:
+export HORIZON_KEYSTORE_PASSWORD
+export HORIZON_KEY_ALIAS
+export HORIZON_KEY_PASSWORD
 ```
 
 The CI workflow reads the same values from repository secrets and decodes the
