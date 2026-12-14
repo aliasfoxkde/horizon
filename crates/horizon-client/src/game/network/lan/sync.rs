@@ -369,7 +369,7 @@ fn data_load_context(
 pub(in crate::game) struct SyncPreload {
     root: std::path::PathBuf,
     generation: u64,
-    worker: std::thread::JoinHandle<std::result::Result<SyncData, String>>,
+    worker: horizon_guest_stack::Handle<std::result::Result<SyncData, String>>,
 }
 
 /// Start reading the server's data beside the world's preparation; `None`

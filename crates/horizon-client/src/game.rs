@@ -1362,7 +1362,7 @@ struct Game<'a> {
     loading_progress: f32,
     /// `CreateWorldScreen.openCreateWorldScreen`'s data read, on a worker,
     /// while the title says `createWorld.preparing`.
-    creation_job: Option<std::thread::JoinHandle<std::result::Result<(), String>>>,
+    creation_job: Option<horizon_guest_stack::Handle<std::result::Result<(), String>>>,
     /// When `loading_progress` last eased (the server thread's load, 50 ms a step).
     loading_progress_at: Option<crate::Instant>,
     /// A received packet started or ended a piston's move: `poll_remote`
@@ -12362,6 +12362,7 @@ pub(crate) fn run_with(
     packages: horizon_mod_package::selection::StartupPackages,
 ) -> Result<()> {
     let mut options = Options::read(options)?;
+    crate::entry::web_log("game: options read");
     options.mods.native = Arc::new(native);
     options.mods.startup_packages = Some(Arc::new(packages));
     if options.execution_role == execution_role::ExecutionRole::DedicatedServer
@@ -12373,12 +12374,14 @@ pub(crate) fn run_with(
     // Before any worker starts: on Linux they go behind the server thread
     // and the render thread.
     horizon_threads::put_helpers_behind();
+    crate::entry::web_log("game: helpers behind");
     if options.execution_role.is_client() {
         // The render thread, like the server thread, ahead of the workers on
         // macOS and Windows. While terrain loads, the workers
         // (horizon_threads::jobs) and other programs outnumber the cores, and a frame that gave its core up (in a GPU submit) waited
         // 10 to 200 ms to get one back.
         horizon_threads::favour_current();
+        crate::entry::web_log("game: favoured");
         // A frame's long loops share the tick's helper threads (`horizon_client::par::extend_frame`).
         horizon_client::parallel::hand_to_frames();
     }
@@ -12391,6 +12394,7 @@ pub(crate) fn run_with(
         && !options.prepare_caches
     {
         horizon_threads::catch_stop_signals();
+        crate::entry::web_log("game: signals caught");
     }
     let started = Instant::now();
     // A dedicated server times its spans always, so its slow ring holds the steps of a lag spike (microseconds a tick).
@@ -12413,13 +12417,18 @@ pub(crate) fn run_with(
     horizon_world::datafix::set_resources(
         &std::path::absolute(&vanilla_root).unwrap_or_else(|_| vanilla_root.clone()),
     );
-    if let Some(error) = missing_resources(&vanilla_root, horizon_hooks::engine::get_the_game()) {
+    crate::entry::web_log("game: checking resources");
+    let missing = missing_resources(&vanilla_root, horizon_hooks::engine::get_the_game());
+    crate::entry::web_log("game: checked resources");
+    if let Some(error) = missing {
         // The game build started by hand (the release's zip), not by the
         // launcher: a window says where to get it. Scripts and servers get
         // the error.
         if !options.offscreen && !synchronous_startup(&options) {
             log::error!("Horizon: {error}");
+            crate::entry::web_log("game: loading settings");
             let settings = Settings::load(&Game::options_path());
+            crate::entry::web_log("game: showing no_resources");
             return no_resources::show(&vanilla_root, &settings);
         }
         return Err(error.into());

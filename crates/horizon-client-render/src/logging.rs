@@ -581,6 +581,11 @@ impl Logger {
 /// Starts the log in `home/logs`. The main thread shows as `main_thread` in it. Messages are
 /// still printed when the file cannot be opened.
 pub fn init(home: &Path, main_thread: &'static str) {
+    // The browser has no file log yet (and its clock is web_time, not std's).
+    if cfg!(target_arch = "wasm32") {
+        let _ = (home, main_thread);
+        return;
+    }
     let dir = logs_dir(home);
     let file = match open_latest(&dir) {
         Ok(Some(latest)) => {

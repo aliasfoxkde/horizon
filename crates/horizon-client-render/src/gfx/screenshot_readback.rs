@@ -102,20 +102,32 @@ impl Readbacks {
         hdr: Option<wgpu::Buffer>,
     ) -> Result<()> {
         let (sender, receiver) = mpsc::channel();
-        let worker = std::thread::Builder::new()
-            .name("Screenshot readback".into())
-            .spawn(move || {
-                let result = reader
-                    .read_screenshot(&request, &buffer, hdr.as_ref())
-                    .map_err(|e| e.to_string());
-                let _ = sender.send(result);
-            })?;
-        #[cfg(test)]
-        self.1.push(worker);
-        #[cfg(not(test))]
-        drop(worker);
-        self.0.push(receiver);
-        Ok(())
+        #[cfg(target_arch = "wasm32")]
+        {
+            let result = reader
+                .read_screenshot(&request, &buffer, hdr.as_ref())
+                .map_err(|e| e.to_string());
+            let _ = sender.send(result);
+            self.0.push(receiver);
+            return Ok(());
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let worker = std::thread::Builder::new()
+                .name("Screenshot readback".into())
+                .spawn(move || {
+                    let result = reader
+                        .read_screenshot(&request, &buffer, hdr.as_ref())
+                        .map_err(|e| e.to_string());
+                    let _ = sender.send(result);
+                })?;
+            #[cfg(test)]
+            self.1.push(worker);
+            #[cfg(not(test))]
+            drop(worker);
+            self.0.push(receiver);
+            Ok(())
+        }
     }
 
     pub fn poll(&mut self) -> Option<Outcome> {

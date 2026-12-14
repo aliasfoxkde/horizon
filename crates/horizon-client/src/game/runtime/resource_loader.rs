@@ -226,7 +226,7 @@ pub(super) enum PendingWorldEntry {
 
 pub(super) struct WorldRestLoader {
     pub(super) progress: Progress,
-    pub(super) handle: JoinHandle<std::result::Result<(), String>>,
+    pub(super) handle: horizon_guest_stack::Handle<std::result::Result<(), String>>,
 }
 
 impl WorldRestLoader {
@@ -308,7 +308,9 @@ pub(super) fn run_loading(
         error: None,
     };
     let mut app = App::Loading(Box::new(loading));
+    crate::entry::web_log("resource_loader: running the event loop");
     let result = EventLoop::new()?.run_app(&mut app);
+    crate::entry::web_log("resource_loader: event loop returned");
     narrator::stop();
     match &mut app {
         // Ready: splitscreen around P1's game.

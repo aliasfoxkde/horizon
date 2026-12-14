@@ -48,7 +48,7 @@ pub use config::{
 pub use custom::{Custom, Val};
 pub use discover::{Found, discover};
 pub use glsl::{
-    GLSL_NESTING_LIMIT, GLSL_PARSE_STACK, on_glsl_stack, parse_glsl, spawn_on_glsl_stack,
+    GLSL_NESTING_LIMIT, GLSL_PARSE_STACK, Thread, on_glsl_stack, parse_glsl, spawn_on_glsl_stack,
 };
 pub use lang::Lang;
 pub use macros::{MC_VERSION, Macros, RENDER_STAGES, render_stage};

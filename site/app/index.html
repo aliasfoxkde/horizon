@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Horizon</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #101014; }
+    canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+  </style>
+</head>
+<body>
+  <script type="module">
+    const v = Date.now();
+    const { default: init } = await import(`./pkg12/horizon_game_web.js?v=${v}`);
+    const wasm = await fetch(`./pkg12/horizon_game_web_bg.wasm?v=${v}`, { cache: "reload" });
+    await init(await wasm.arrayBuffer());
+  </script>
+</body>
+</html>

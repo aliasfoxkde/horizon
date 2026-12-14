@@ -82,7 +82,7 @@ fn distance((x, z): (i32, i32), center: [i32; 2]) -> i64 {
 struct Builder {
     shared: Arc<Shared>,
     results: mpsc::Receiver<LodDetail>,
-    threads: Vec<thread::JoinHandle<()>>,
+    threads: Vec<horizon_guest_stack::Handle<()>>,
 }
 impl Builder {
     fn new(terrain: Arc<VanillaTerrain>, background: bool) -> Self {
@@ -111,7 +111,7 @@ impl Builder {
         worker: Arc<Shared>,
         tx: mpsc::Sender<LodDetail>,
         background: bool,
-    ) -> thread::JoinHandle<()> {
+    ) -> horizon_guest_stack::Handle<()> {
         horizon_guest_stack::builder()
             .name("Far decoration".into())
             .spawn(move || {

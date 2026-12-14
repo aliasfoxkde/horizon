@@ -47,7 +47,9 @@ struct Sent {
 }
 
 struct Thread {
+    #[cfg(not(target_arch = "wasm32"))]
     jobs: Option<mpsc::Sender<Sent>>,
+    #[cfg(not(target_arch = "wasm32"))]
     handle: Option<std::thread::JoinHandle<()>>,
 }
 
@@ -176,16 +178,16 @@ impl Queue {
         first: Option<wgpu::CommandBuffer>,
         device: Option<&wgpu::Device>,
     ) -> Result<(), (Box<Job>, Option<wgpu::CommandBuffer>)> {
-        let Some(jobs) = self.thread.as_ref().and_then(|t| t.jobs.as_ref()) else {
-            return Err((Box::new(job), first));
-        };
         #[cfg(target_arch = "wasm32")]
         {
-            let _ = (jobs, device);
-            Err((Box::new(job), first))
+            let _ = device;
+            return Err((Box::new(job), first));
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
+            let Some(jobs) = self.thread.as_ref().and_then(|t| t.jobs.as_ref()) else {
+                return Err((Box::new(job), first));
+            };
             self.wait();
             let sent = Sent {
                 job,
@@ -278,6 +280,7 @@ impl Deref for Queue {
 impl Drop for Queue {
     fn drop(&mut self) {
         self.wait();
+        #[cfg(not(target_arch = "wasm32"))]
         if let Some(thread) = &mut self.thread {
             thread.jobs.take();
             if let Some(handle) = thread.handle.take() {

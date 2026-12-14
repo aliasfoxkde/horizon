@@ -4,17 +4,102 @@
 mod constants;
 pub use constants::{GUEST_STACK_BYTES, HOST_HEADROOM};
 
+/// The handle of work started through [`builder`]: a real thread off wasm, an
+/// already-run value on wasm (which has no threads).
+#[cfg(not(target_arch = "wasm32"))]
+pub type Handle<T> = std::thread::JoinHandle<T>;
+#[cfg(target_arch = "wasm32")]
+#[derive(Debug)]
+pub struct Handle<T>(Option<T>);
+
+/// The handle of scoped work: `std::thread::ScopedJoinHandle` off wasm, an
+/// already-run value on wasm.
+#[cfg(not(target_arch = "wasm32"))]
+pub type ScopedHandle<'scope, T> = std::thread::ScopedJoinHandle<'scope, T>;
+#[cfg(target_arch = "wasm32")]
+#[derive(Debug)]
+pub struct ScopedHandle<'scope, T>(Option<T>, std::marker::PhantomData<&'scope ()>);
+#[cfg(target_arch = "wasm32")]
+impl<'scope, T> ScopedHandle<'scope, T> {
+    pub fn is_finished(&self) -> bool {
+        true
+    }
+
+    pub fn join(mut self) -> std::thread::Result<T> {
+        Ok(self.0.take().expect("a web scoped handle joins once"))
+    }
+}
+#[cfg(target_arch = "wasm32")]
+impl<T> Handle<T> {
+    pub fn is_finished(&self) -> bool {
+        true
+    }
+
+    pub fn join(mut self) -> std::thread::Result<T> {
+        Ok(self.0.take().expect("a web thread handle joins once"))
+    }
+}
+
 /// Spawn guarantees the reservation even on platforms without a stack-size query.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn builder() -> std::thread::Builder {
     std::thread::Builder::new().stack_size(GUEST_STACK_BYTES + HOST_HEADROOM)
 }
 
+/// The browser has one thread: [`spawn`](Builder::spawn) runs the body inline.
+#[cfg(target_arch = "wasm32")]
+pub fn builder() -> Builder {
+    Builder
+}
+
+#[cfg(target_arch = "wasm32")]
+#[derive(Clone, Copy, Debug)]
+pub struct Builder;
+
+#[cfg(target_arch = "wasm32")]
+impl Builder {
+    pub fn name(self, _: String) -> Self {
+        self
+    }
+
+    pub fn stack_size(self, _: usize) -> Self {
+        self
+    }
+
+    pub fn spawn<F, T>(self, body: F) -> std::io::Result<Handle<T>>
+    where
+        F: FnOnce() -> T + 'static,
+    {
+        Ok(Handle(Some(body())))
+    }
+
+    pub fn spawn_scoped<'scope, 'env, F, T>(
+        self,
+        _: &'scope std::thread::Scope<'scope, 'env>,
+        body: F,
+    ) -> std::io::Result<ScopedHandle<'scope, T>>
+    where
+        F: FnOnce() -> T + 'scope,
+    {
+        Ok(ScopedHandle(Some(body()), std::marker::PhantomData))
+    }
+}
+
 /// Starts a thread that may enter a guest: guest-sized and named `name`, and in debug builds it
 /// asserts at its start that the reservation took, so a test that starts it fails loudly if not.
+#[cfg(target_arch = "wasm32")]
+pub fn spawn<T: 'static>(
+    name: String,
+    body: impl FnOnce() -> T + 'static,
+) -> std::io::Result<Handle<T>> {
+    builder().name(name).spawn(body)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub fn spawn<T: Send + 'static>(
     name: String,
     body: impl FnOnce() -> T + Send + 'static,
-) -> std::io::Result<std::thread::JoinHandle<T>> {
+) -> std::io::Result<Handle<T>> {
     builder().name(name).spawn(move || {
         debug_assert_eq!(
             check_current(),
@@ -222,7 +307,13 @@ pub fn prepare_main() {
     }
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(target_arch = "wasm32")]
+fn prepare() -> std::io::Result<()> {
+    // The browser owns the stack; there is no reservation to inspect or raise.
+    Ok(())
+}
+
+#[cfg(all(not(target_os = "linux"), not(target_arch = "wasm32")))]
 fn prepare() -> std::io::Result<()> {
     // Executable link settings reserve the same stack on Windows and macOS.
     inspect_current().map_err(std::io::Error::other)

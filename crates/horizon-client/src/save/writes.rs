@@ -7,7 +7,7 @@ mod saved_portals;
 /// submission order.
 pub(super) struct Writer {
     send: mpsc::Sender<WriteBatch>,
-    thread: std::thread::JoinHandle<()>,
+    thread: horizon_guest_stack::Handle<()>,
 }
 
 /// Writes still queued or running, with a condition to wait for none.

@@ -21,18 +21,22 @@ struct Missing {
 
 /// Shows the screen until the player closes it.
 pub(super) fn show(looked_in: &std::path::Path, settings: &Settings) -> Result<()> {
+    crate::entry::web_log("no_resources: enter");
     // The player's language, from the strings compiled in: there are no prepared ones.
     horizon_client::lang::set(horizon_client::lang::Language::load(
         &[],
         &settings.language,
     ));
+    crate::entry::web_log("no_resources: language");
+    let atlas = HudAtlas::build(&horizon_assets::resource_source::ResourceSource::directory(
+        looked_in.to_path_buf(),
+    ))?;
+    crate::entry::web_log("no_resources: atlas");
     let mut app = Missing {
         window: None,
         renderer: None,
         gui: UiResources {
-            atlas: HudAtlas::build(&horizon_assets::resource_source::ResourceSource::directory(
-                looked_in.to_path_buf(),
-            ))?,
+            atlas,
             panorama: Arc::new(horizon_client::gfx::panorama::Faces::colour([0; 4])),
             splashes: Arc::from(""),
         },
@@ -43,7 +47,9 @@ pub(super) fn show(looked_in: &std::path::Path, settings: &Settings) -> Result<(
         error: None,
     };
 
+    crate::entry::web_log("no_resources: running the event loop");
     EventLoop::new()?.run_app(&mut app)?;
+    crate::entry::web_log("no_resources: event loop returned");
     app.error.map_or(Ok(()), Err)
 }
 

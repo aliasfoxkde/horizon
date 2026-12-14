@@ -694,6 +694,24 @@ pub(super) fn stage_pack(
     let mod_image = super::resource_tables::mod_image_slot();
     // The sound events, the GUI sprites' metadata and the language are read here too, not in
     // the frame that applies the reload (about 20 ms of it).
+    #[cfg(target_arch = "wasm32")]
+    let (render, atlas, panorama, (sounds, ui_metadata, language)) = {
+        let atlas = HudAtlas::build_over_with_image(&source, &source, mod_image)
+            .map_err(|e| e.to_string());
+        let panorama = horizon_client::gfx::panorama::Faces::load(&source, &source);
+        let small = (
+            horizon_client::sound_events::SoundRegistry::load(&source),
+            horizon_client::ui::read_metadata(&source),
+            lang::Language::load(&[&source], &lang::code()),
+        );
+        (
+            assets.reload(&resource_root),
+            Ok::<_, Box<dyn std::any::Any + Send>>(atlas),
+            Ok::<_, Box<dyn std::any::Any + Send>>(panorama),
+            small,
+        )
+    };
+    #[cfg(not(target_arch = "wasm32"))]
     let (render, atlas, panorama, (sounds, ui_metadata, language)) = std::thread::scope(|s| {
         let atlas = super::resource_load::named_scope(s, "pack-assets", || {
             HudAtlas::build_over_with_image(&source, &source, mod_image).map_err(|e| e.to_string())
@@ -817,7 +835,7 @@ type StageResult = std::result::Result<StagedPack, String>;
 pub(super) struct PackReload {
     pub(super) progress: super::Progress,
     kind: ReloadKind,
-    handle: Option<std::thread::JoinHandle<StageResult>>,
+    handle: Option<horizon_guest_stack::Handle<StageResult>>,
     /// When the overlay went up. `LoadingOverlay.fadeInStart`, set on the
     /// first frame it draws.
     started: Instant,

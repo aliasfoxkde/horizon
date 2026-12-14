@@ -230,7 +230,7 @@ impl Game<'_> {
         if !self
             .creation_job
             .as_ref()
-            .is_none_or(std::thread::JoinHandle::is_finished)
+            .is_none_or(horizon_guest_stack::Handle::is_finished)
         {
             return;
         }

@@ -1600,6 +1600,20 @@ fn compile(
         .min(jobs.len().max(1));
     let next = AtomicUsize::new(0);
     let refused = std::sync::Mutex::new(None);
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = threads;
+        for job in jobs {
+            if cancel.load(Ordering::Relaxed) {
+                break;
+            }
+            if let Err(e) = checked(device, || job.create(device)) {
+                let mut refused = refused.lock().unwrap_or_else(|e| e.into_inner());
+                refused.get_or_insert((job.label().to_owned(), e));
+            }
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
     std::thread::scope(|scope| {
         for _ in 0..threads {
             scope.spawn(|| {
@@ -4665,7 +4679,9 @@ impl PackPost {
 
     /// The centre depth the frame copied: its readback, started by calling it right after the
     /// frame's submission.
-    pub fn submitted(&mut self) -> Option<impl FnOnce() + Send + 'static + use<>> {
+    pub fn submitted(
+        &mut self,
+    ) -> Option<impl FnOnce() + super::external::MaybeSend + 'static + use<>> {
         self.center_depth.as_mut()?.submitted()
     }
 

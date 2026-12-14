@@ -1,6 +1,7 @@
 //! The interactive title before world resources exist. Uses only the menu
 //! atlas/panorama; transfers the actual screen and queued entry to Game.
 use crate::Instant;
+use horizon_guest_stack::Handle as JoinHandle;
 use super::event_loop::EventLoopCtl;
 use super::key_focus::{self, Act};
 use super::*;

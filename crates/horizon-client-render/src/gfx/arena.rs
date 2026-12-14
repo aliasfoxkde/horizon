@@ -1027,6 +1027,7 @@ impl<T> Graveyard<T> {
 
 /// Drops `items` on a short-lived thread of its own, as `chunk::free_columns` does for
 /// unloaded chunks; should the thread not start, they drop here.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn free_later<T: Send + 'static>(items: Vec<T>) {
     if items.is_empty() {
         return;
@@ -1034,6 +1035,12 @@ pub fn free_later<T: Send + 'static>(items: Vec<T>) {
     let _ = std::thread::Builder::new()
         .name("Buffer freeing".into())
         .spawn(move || drop(items));
+}
+
+/// The browser has no thread to drop them on: drop them here.
+#[cfg(target_arch = "wasm32")]
+pub fn free_later<T: 'static>(items: Vec<T>) {
+    drop(items);
 }
 
 /// `create_buffer` with an out-of-memory failure returned instead of raised

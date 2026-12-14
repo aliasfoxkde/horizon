@@ -48,6 +48,19 @@ pub(super) struct Readbacks {
 }
 
 impl Readbacks {
+    /// The browser has no readback worker thread.
+    #[cfg(target_arch = "wasm32")]
+    fn new(
+        _device: &wgpu::Device,
+        _original_size: [u32; 2],
+        _size: [u32; 2],
+        _out: SyncSender<ExportFrame>,
+        _stall_timeout: Duration,
+    ) -> Result<Self> {
+        Err("frame export is not available in the browser".into())
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
     fn new(
         device: &wgpu::Device,
         original_size: [u32; 2],

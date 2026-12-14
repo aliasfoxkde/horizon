@@ -1579,11 +1579,16 @@ impl Downloader {
         };
         // A mod's skin processor may be a wasm guest, which only a guest-sized stack may enter.
         let guest = kind == Kind::Skin && PROCESSORS.get().is_some_and(|p| !p.is_empty());
+        #[cfg(target_arch = "wasm32")]
+        let thread = horizon_guest_stack::builder();
+        #[cfg(not(target_arch = "wasm32"))]
         let thread = if guest {
             horizon_guest_stack::builder()
         } else {
             std::thread::Builder::new()
         };
+        #[cfg(target_arch = "wasm32")]
+        let _ = guest;
         // A thread the OS refuses drops `answer`, which answers "failed".
         let _ = thread.name("skin-download".into()).spawn(move || {
             let image = Self::load_texture(&root, kind, &digest, &url, fetch);

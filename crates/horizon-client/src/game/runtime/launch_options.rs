@@ -148,6 +148,8 @@ impl Options {
         if !o.developer_single_player {
             split::launcher::read_now();
         }
+        // The browser has no process working directory to change or inspect.
+        #[cfg(not(target_arch = "wasm32"))]
         if let Some(dir) = o.game_dir.take() {
             std::fs::create_dir_all(&dir)
                 .and_then(|()| std::env::set_current_dir(&dir))
@@ -156,6 +158,11 @@ impl Options {
         // Vanilla's quick play (Main, QuickPlay.joinSingleplayerWorld): only a
         // world that exists opens; else the title screen. --world also creates one.
         if let Some(world) = o.quick_play.take() {
+            #[cfg(target_arch = "wasm32")]
+            {
+                o.world = Some(world);
+            }
+            #[cfg(not(target_arch = "wasm32"))]
             if std::env::current_dir()?
                 .join("saves")
                 .join(&world)
@@ -189,10 +196,13 @@ impl Options {
         let installation_side = launch.installation_side();
         let jar_side = launch.jar_side();
         let LaunchArguments { context, rest } = launch;
+        #[cfg(not(target_arch = "wasm32"))]
         let sibling = std::env::current_exe()?
             .parent()
             .ok_or("missing executable directory")?
             .join("resources");
+        #[cfg(target_arch = "wasm32")]
+        let sibling = std::path::PathBuf::from("/horizon/resources");
         let mut o = Self {
             resources: if sibling.join("horizon-resources.json").exists() {
                 sibling

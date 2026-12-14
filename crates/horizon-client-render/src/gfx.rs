@@ -18476,7 +18476,7 @@ struct PackLoading {
     /// Held to be dropped with it: that cancels the build.
     _cancel: CancelOnDrop,
     #[allow(clippy::type_complexity)]
-    thread: std::thread::JoinHandle<
+    thread: horizon_shaders::Thread<
         std::result::Result<std::result::Result<pack_post::PackPost, pack_post::Refused>, String>,
     >,
     label: String,

@@ -458,7 +458,7 @@ pub(in crate::game) fn upgrade_world(
 }
 
 pub(super) struct WorldLoader {
-    handle: JoinHandle<std::result::Result<PreparedWorld, String>>,
+    handle: horizon_guest_stack::Handle<std::result::Result<PreparedWorld, String>>,
 }
 
 impl WorldLoader {
@@ -501,7 +501,7 @@ enum Preload {
     /// Read, or being read, on the "World data preload" thread. `left`: when
     /// the player last left the world screens.
     Started {
-        thread: std::thread::JoinHandle<()>,
+        thread: horizon_guest_stack::Handle<()>,
         left: Option<crate::Instant>,
     },
     /// A world opened: the data is the world's now, and stays.

@@ -93,7 +93,7 @@ pub(super) fn named_scope<'scope, T: Send + 'scope>(
     scope: &'scope std::thread::Scope<'scope, '_>,
     name: &str,
     f: impl FnOnce() -> T + Send + 'scope,
-) -> std::thread::ScopedJoinHandle<'scope, T> {
+) -> horizon_guest_stack::ScopedHandle<'scope, T> {
     #[cfg(test)]
     let inherited = mod_api::testing::inherit_mods(move |_: &()| f());
     #[cfg(test)]
@@ -112,7 +112,7 @@ pub(super) fn named_scope<'scope, T: Send + 'scope>(
 /// A step of the resource load: on its own scoped thread, or, when the
 /// settings allow a single worker, run where it is joined.
 pub(super) enum Step<'scope, T> {
-    Thread(std::thread::ScopedJoinHandle<'scope, T>),
+    Thread(horizon_guest_stack::ScopedHandle<'scope, T>),
     Later(Box<dyn FnOnce() -> T + Send + 'scope>),
 }
 impl<'scope, T: Send + 'scope> Step<'scope, T> {

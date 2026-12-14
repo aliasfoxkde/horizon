@@ -75,9 +75,9 @@ pub mod wire {
         ResourceCodec, ResourceScope, ScopeError, ScopeLease, ScopeToken, borrow_token,
     };
     /// The mod side of the WebAssembly boundary.
-    #[cfg(any(target_arch = "wasm32", feature = "wasm-guest"))]
+    #[cfg(all(any(target_arch = "wasm32", feature = "wasm-guest"), not(feature = "wasm-host")))]
     pub mod wire_guest;
-    #[cfg(any(target_arch = "wasm32", feature = "wasm-guest"))]
+    #[cfg(all(any(target_arch = "wasm32", feature = "wasm-guest"), not(feature = "wasm-host")))]
     pub use wire_guest as guest;
 }
 

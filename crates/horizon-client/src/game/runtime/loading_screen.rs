@@ -36,8 +36,10 @@ pub(super) fn run_event_loop(mut game: Game<'_>) -> Result<()> {
         }
         return result;
     }
+    crate::entry::web_log("loading_screen: running the event loop");
     let mut app = app_hook::app_for(game);
     let result = EventLoop::new()?.run_app(&mut app);
+    crate::entry::web_log("loading_screen: event loop returned");
     game = app.into_game();
     narrator::stop();
     leave_fullscreen_after(&result, &mut game.settings);
@@ -72,7 +74,7 @@ pub(super) struct Loading {
     pub(super) loaded: Option<std::result::Result<Loaded, String>>,
     /// The loader's `Done` arrived: its channel closing afterwards is expected.
     pub(super) delivered: bool,
-    pub(super) handle: Option<JoinHandle<()>>,
+    pub(super) handle: Option<horizon_guest_stack::Handle<()>>,
     pub(super) shown: bool,
     /// When the menu bundle arrived (`set_ui`), and whether a title frame with
     /// it was presented since: the world renderer waits for that frame

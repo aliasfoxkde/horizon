@@ -13,7 +13,14 @@ use std::sync::{Arc, Condvar, Mutex};
 use super::block_light::LightTable;
 use super::native_material::TerrainShape;
 use super::native_pack::{Metadata, NativePack};
+use super::external::MaybeSend;
 use super::ray_lights::Sources;
+
+/// Boxed data that crosses from the build to the installer: `Send` off wasm only.
+#[cfg(not(target_arch = "wasm32"))]
+type AnyBox = Box<dyn Any + Send>;
+#[cfg(target_arch = "wasm32")]
+type AnyBox = Box<dyn Any>;
 
 /// Inputs to build a Horizon native shader pack (`NativePack::new`).
 pub type NativePackData = (
@@ -90,7 +97,7 @@ pub(in crate::gfx) struct BuiltNativePack {
 pub(in crate::gfx) enum WorkerOutcome {
     Ready {
         built: Box<BuiltNativePack>,
-        meta: Box<dyn Any + Send>,
+        meta: AnyBox,
     },
     Refused(Vec<String>),
     Cancelled,
@@ -115,17 +122,20 @@ pub enum NativePackOutcome<C, M> {
     Stale,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 type JobFn = Box<dyn FnOnce(&AtomicBool) -> WorkerOutcome + Send + 'static>;
+#[cfg(target_arch = "wasm32")]
+type JobFn = Box<dyn FnOnce(&AtomicBool) -> WorkerOutcome + 'static>;
 
 struct PendingJob {
     generation: u64,
     cancel: Arc<AtomicBool>,
-    context: Box<dyn Any + Send>,
+    context: AnyBox,
     run: JobFn,
 }
 
 pub(in crate::gfx) struct CompletedJob {
-    pub context: Box<dyn Any + Send>,
+    pub context: AnyBox,
     pub outcome: Result<WorkerOutcome, String>,
 }
 
@@ -160,6 +170,7 @@ pub(in crate::gfx) struct NativePackLoader {
 }
 
 impl NativePackLoader {
+    #[cfg(not(target_arch = "wasm32"))]
     fn ensure_worker(&mut self) -> Result<&Arc<Shared>, std::io::Error> {
         if self.shared.is_none() {
             let shared = Arc::new(Shared {
@@ -176,14 +187,48 @@ impl NativePackLoader {
         Ok(self.shared.as_ref().expect("worker initialized"))
     }
 
+    /// The browser has no worker thread: the shared state is created, and `submit` runs inline.
+    #[cfg(target_arch = "wasm32")]
+    fn ensure_worker(&mut self) -> Result<&Arc<Shared>, std::io::Error> {
+        if self.shared.is_none() {
+            self.shared = Some(Arc::new(Shared {
+                generation: AtomicU64::new(0),
+                state: Mutex::new(WorkerState::default()),
+                wake: Condvar::new(),
+            }));
+        }
+        Ok(self.shared.as_ref().expect("shared state initialized"))
+    }
+
     /// Submits a new native pack build. Any previously queued or in-flight build is cancelled and
     /// its result discarded (latest-wins). Returns `Err` only if the worker thread could not be
     /// spawned.
     pub fn submit<C, F>(&mut self, context: C, run: F) -> Result<(), (C, std::io::Error)>
     where
-        C: Send + 'static,
-        F: FnOnce(&AtomicBool) -> WorkerOutcome + Send + 'static,
+        C: MaybeSend + 'static,
+        F: FnOnce(&AtomicBool) -> WorkerOutcome + MaybeSend + 'static,
     {
+        #[cfg(target_arch = "wasm32")]
+        {
+            let shared = match self.ensure_worker() {
+                Ok(shared) => shared.clone(),
+                Err(e) => return Err((context, e)),
+            };
+            let generation = shared.generation.fetch_add(1, Ordering::AcqRel) + 1;
+            let outcome = run(&AtomicBool::new(false));
+            let mut state = shared.state.lock().unwrap_or_else(|e| e.into_inner());
+            state.completed = Some(StoredCompleted {
+                generation,
+                job: CompletedJob {
+                    context: Box::new(context),
+                    outcome: Ok(outcome),
+                },
+            });
+            self.in_flight = true;
+            return Ok(());
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
         let shared = match self.ensure_worker() {
             Ok(shared) => shared.clone(),
             Err(e) => return Err((context, e)),
@@ -203,6 +248,7 @@ impl NativePackLoader {
         self.in_flight = true;
         shared.wake.notify_all();
         Ok(())
+        }
     }
 
     /// Cancels any queued or in-flight build and discards any unpolled result.

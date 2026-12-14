@@ -945,7 +945,7 @@ pub struct Lan {
     pub shared: Arc<Shared>,
     events: crate::net::ingress::Consumer<NetEvent>,
     pub port: u16,
-    listener: Option<JoinHandle<()>>,
+    listener: Option<horizon_guest_stack::Handle<()>>,
     /// Stops the accept loop alone: local connections stay.
     listener_stop: Arc<AtomicBool>,
     /// The multicast announcement (LanServerPinger); absent when the socket failed.
@@ -1518,7 +1518,7 @@ fn canonical(addr: SocketAddr) -> SocketAddr {
 
 /// The listener's thread. `connection_accepted` runs on it, so it has the stack a wasm mod's
 /// call needs.
-fn spawn_accept(run: impl FnOnce() + Send + 'static) -> io::Result<JoinHandle<()>> {
+fn spawn_accept(run: impl FnOnce() + Send + 'static) -> io::Result<horizon_guest_stack::Handle<()>> {
     horizon_guest_stack::spawn("horizon-lan-accept".into(), run)
 }
 
@@ -1541,7 +1541,7 @@ fn admit(
     shared: &Arc<Shared>,
     stream: TcpStream,
     addr: SocketAddr,
-) -> Option<std::thread::JoinHandle<()>> {
+) -> Option<horizon_guest_stack::Handle<()>> {
     // A thread a connection, where vanilla's Netty has a few for all: past the players the
     // server takes and [`SPARE_CONNECTIONS`] more (logins, server-list pings), a new one is
     // closed at once, so that a flood of sockets can't use up the threads a container allows

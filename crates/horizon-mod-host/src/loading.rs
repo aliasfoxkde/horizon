@@ -33,18 +33,24 @@ pub fn main_with(
         eprintln!("Horizon: {error}");
         std::process::exit(1);
     }
-    let exe = std::env::current_exe();
-    let native: Result<_, Box<dyn std::error::Error + Send + Sync>> = exe
-        .as_ref()
-        .map_err(|e| e.to_string().into())
-        .and_then(|exe| {
-            horizon_mod_package::runtime::Runtime::load(exe, built).map_err(Into::into)
-        });
-    let native = match native {
-        Ok(native) => native,
-        Err(error) => {
-            eprintln!("Horizon: {error}");
-            std::process::exit(1);
+    // The browser has no executable path, and loads no native libraries.
+    #[cfg(target_arch = "wasm32")]
+    let native = horizon_mod_package::runtime::Runtime::default();
+    #[cfg(not(target_arch = "wasm32"))]
+    let native = {
+        let exe = std::env::current_exe();
+        let native: Result<_, Box<dyn std::error::Error + Send + Sync>> = exe
+            .as_ref()
+            .map_err(|e| e.to_string().into())
+            .and_then(|exe| {
+                horizon_mod_package::runtime::Runtime::load(exe, built).map_err(Into::into)
+            });
+        match native {
+            Ok(native) => native,
+            Err(error) => {
+                eprintln!("Horizon: {error}");
+                std::process::exit(1);
+            }
         }
     };
     #[cfg(not(target_arch = "wasm32"))]
@@ -53,6 +59,7 @@ pub fn main_with(
     horizon_client::entry::start(
         native,
         |native, launch| {
+            horizon_client::entry::web_log("host: closure enter");
             #[cfg(not(target_arch = "wasm32"))]
             let (mut wasm, packages) =
                 horizon_mod_wasm::load_installed(launch, &horizon_client::logging::player_dir());
@@ -79,6 +86,7 @@ pub fn main_with(
                 mods.len(),
                 "loaded code has checked manifests"
             );
+            horizon_client::entry::web_log("host: code manifests");
             let side = launch.installation_side();
             let declared: Vec<_> = code_manifests
                 .iter()
@@ -97,6 +105,7 @@ pub fn main_with(
                 .collect();
             let code_ids: std::collections::HashSet<_> =
                 mods.iter().map(|entry| entry.fields().id).collect();
+            horizon_client::entry::web_log("host: mod list");
             let settings = horizon_mod_package::mod_list::ModList::load(&launch.context.game_dir);
             let content: Vec<_> = horizon_mod_package::selection::content_packages_with_snapshot(
                 &launch.context.game_dir,
@@ -105,6 +114,7 @@ pub fn main_with(
                 Some(&packages),
             )
             .collect();
+            horizon_client::entry::web_log("host: content packages");
             let manifests: Vec<_> = code_manifests
                 .iter()
                 .copied()
@@ -119,12 +129,19 @@ pub fn main_with(
                         .map(|source| &source.package.manifest),
                 )
                 .collect();
-            let order = horizon_mod_package::dependencies::Overrides::read(
+            horizon_client::entry::web_log("host: overrides");
+            #[cfg(target_arch = "wasm32")]
+            let overrides = Ok::<_, String>(
+                horizon_mod_package::dependencies::Overrides::default(),
+            );
+            #[cfg(not(target_arch = "wasm32"))]
+            let overrides = horizon_mod_package::dependencies::Overrides::read(
                 &launch
                     .context
                     .game_dir
                     .join(horizon_mod_package::mod_list::DIR),
-            )
+            );
+            let order = overrides
             .and_then(|overrides| {
                 let resolution = horizon_mod_package::dependencies::resolve_manifests(
                     &manifests, side, &overrides,
@@ -135,9 +152,14 @@ pub fn main_with(
                 Ok(resolution)
             })
             .unwrap_or_else(|error| {
-                eprintln!("Horizon: mod load refused: {error}");
-                horizon_client::logging::flush();
-                std::process::exit(1);
+                #[cfg(target_arch = "wasm32")]
+                panic!("mod load refused: {error}");
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    eprintln!("Horizon: mod load refused: {error}");
+                    horizon_client::logging::flush();
+                    std::process::exit(1);
+                }
             });
             for warning in &order.warnings {
                 log::warn!("Horizon: {warning}");
@@ -164,7 +186,9 @@ pub fn main_with(
                 .filter(|&i| code_ids.contains(manifests[i].id.as_str()))
                 .map(|i| entries.remove(manifests[i].id.as_str()).unwrap())
                 .collect();
+            horizon_client::entry::web_log("host: installing");
             mod_api::__private::install(mods.into());
+            horizon_client::entry::web_log("host: installed");
             #[cfg(not(target_arch = "wasm32"))]
             { (packages, wasm) }
             #[cfg(target_arch = "wasm32")]

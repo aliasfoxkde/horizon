@@ -27,13 +27,21 @@ thread_local! {
 /// and validating the module, whose recursion the nesting limit bounds, then fit whatever stack
 /// the caller has. A panic in `f` is raised again on the caller's thread, with its message, as
 /// if `f` had run there. `Err` where the thread cannot be started, with the reason.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn on_glsl_stack<T: Send>(f: impl FnOnce() -> T + Send) -> Result<T, String> {
+    on_stack(GLSL_PARSE_STACK, f)
+}
+
+/// The browser runs everything on one thread, so the work runs inline.
+#[cfg(target_arch = "wasm32")]
+pub fn on_glsl_stack<T>(f: impl FnOnce() -> T) -> Result<T, String> {
     on_stack(GLSL_PARSE_STACK, f)
 }
 
 /// Spawns `f` on a thread named `name` with `GLSL_PARSE_STACK`, for work that hands the modules
 /// `parse_glsl` lets through to wgpu: wgpu validates each again, and runs its backend, on the
 /// thread that creates it. `on_glsl_stack` runs inline there.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn spawn_on_glsl_stack<T: Send + 'static>(
     name: &str,
     f: impl FnOnce() -> T + Send + 'static,
@@ -47,6 +55,32 @@ pub fn spawn_on_glsl_stack<T: Send + 'static>(
         })
 }
 
+/// The handle of a shader-stack job: a real thread off wasm, an already-run value on wasm.
+#[cfg(not(target_arch = "wasm32"))]
+pub type Thread<T> = std::thread::JoinHandle<T>;
+#[cfg(target_arch = "wasm32")]
+pub struct Thread<T>(Option<T>);
+#[cfg(target_arch = "wasm32")]
+impl<T> Thread<T> {
+    pub fn is_finished(&self) -> bool {
+        true
+    }
+    pub fn join(self) -> std::thread::Result<T> {
+        Ok(self.0.expect("a web thread handle joins once"))
+    }
+}
+
+/// The browser has one thread: run the build inline with the parse stack marker set.
+#[cfg(target_arch = "wasm32")]
+pub fn spawn_on_glsl_stack<T: 'static>(
+    _name: &str,
+    f: impl FnOnce() -> T + 'static,
+) -> std::io::Result<Thread<T>> {
+    ON_GLSL_STACK.with(|on| on.set(true));
+    Ok(Thread(Some(f())))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 fn on_stack<T: Send>(stack: usize, f: impl FnOnce() -> T + Send) -> Result<T, String> {
     if ON_GLSL_STACK.with(Cell::get) {
         return Ok(f());
@@ -71,6 +105,12 @@ fn on_stack<T: Send>(stack: usize, f: impl FnOnce() -> T + Send) -> Result<T, St
         Ok(Err(panic)) => panic!("{panic}"),
         Err(error) => Err(format!("no thread to parse the shader on: {error}")),
     }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn on_stack<T>(_stack: usize, f: impl FnOnce() -> T) -> Result<T, String> {
+    ON_GLSL_STACK.with(|on| on.set(true));
+    Ok(f())
 }
 
 /// `Frontend::parse` with `GLSL_NESTING_LIMIT`, on `on_glsl_stack` (where the caller is not on

@@ -1736,7 +1736,7 @@ impl GpuCulling {
     pub fn forget(&mut self) {
         self.records.all_dirty = true;
     }
-    pub fn submitted(&mut self) -> Option<impl FnOnce() + Send + 'static> {
+    pub fn submitted(&mut self) -> Option<impl FnOnce() + super::external::MaybeSend + 'static> {
         let i = self.current.take()?;
         let r = &self.readbacks[i];
         let (buffer, state) = (r.buffer.clone(), r.state.clone());

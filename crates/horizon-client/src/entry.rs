@@ -4,6 +4,14 @@ use horizon_mod_package::selection::{Argument, LaunchArguments};
 pub(crate) mod dedicated_arguments;
 pub(crate) mod runtime_environment;
 
+/// Writes a startup milestone to the browser console (a no-op off wasm).
+#[cfg(target_arch = "wasm32")]
+pub fn web_log(message: &str) {
+    web_sys::console::log_1(&message.into());
+}
+#[cfg(not(target_arch = "wasm32"))]
+pub fn web_log(_: &str) {}
+
 /// Validated startup state. No native hooks or workers may run before prepare returns.
 pub struct Startup {
     launch: LaunchArguments,
@@ -28,6 +36,27 @@ pub fn prepare() -> Startup {
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     horizon_mod_package::holder::enter();
     game::exit_if_supervisor_is_gone();
+    // The browser has no executable path or process arguments: launch from
+    // defaults, with the page's origin standing in for the install folder.
+    #[cfg(target_arch = "wasm32")]
+    {
+        let cwd = std::path::Path::new("/");
+        let home = std::path::Path::new("/horizon");
+        web_log("prepare: parsing launch");
+        let launch = LaunchArguments::parse(std::iter::empty(), cwd, home, None)
+            .unwrap_or_else(|error| panic!("Horizon: {error}"));
+        web_log("prepare: validating options");
+        let options = game::Options::validate(launch.clone())
+            .unwrap_or_else(|error| panic!("Horizon: {error}"))
+            .expect("the web build starts with the default options");
+        web_log("prepare: done");
+        return Startup {
+            launch,
+            options,
+            _capture: None,
+        };
+    }
+    #[cfg(not(target_arch = "wasm32"))]
     let result: crate::Result<_> = (|| {
         let mut command = std::process::Command::new(std::env::current_exe()?);
         command.args(std::env::args_os().skip(1));
@@ -35,10 +64,13 @@ pub fn prepare() -> Startup {
         let options = game::Options::validate(launch.clone())?;
         Ok((launch, options))
     })();
+    #[cfg(not(target_arch = "wasm32"))]
     let (launch, options) = result.unwrap_or_else(|error| {
         eprintln!("Horizon: {error}");
         std::process::exit(game::exit_code::USAGE);
     });
+    #[cfg(not(target_arch = "wasm32"))]
+    {
     let Some(options) = options else {
         std::process::exit(0);
     };
@@ -50,6 +82,7 @@ pub fn prepare() -> Startup {
         launch,
         options,
         _capture: capture,
+    }
     }
 }
 
@@ -171,13 +204,18 @@ pub fn start<G>(
     // `horizon_system::power`, docs/graphics.md). A dedicated server has no window and no page,
     // so it doesn't start the thread.
     if side == "client" {
+        #[cfg(not(target_arch = "wasm32"))]
         horizon_system::power::start();
     }
+    web_log("entry: platform threads");
     // Mods' startup bars and lines (`RegistrationContext::progress`), before they register.
     game::startup_progress::install(side == "server");
     // Mod loading emits refusals; both client and dedicated logs must exist first.
+    web_log("entry: loading mods");
     let (packages, _loaded_code) = load(&native, &launch);
+    web_log("entry: mods loaded");
     crash::install(home.clone(), side);
+    web_log("entry: crash handler");
     if horizon_world::native_load_hooks::install(
         horizon_world::native_load_hooks::NativeLoadHooks {
             item_ability_default: horizon_items::item_abilities::vanilla_can_perform,
@@ -235,8 +273,12 @@ pub fn start<G>(
     {
         log::warn!("The enchantment level hook is already installed; keeping the first");
     }
+    web_log("entry: data hooks");
     install_client_hooks();
+    web_log("entry: client hooks");
     raise_open_file_limit();
+    web_log("entry: limits");
+    web_log("entry: running game");
     if let Err(error) = game::run_with(options, native, packages) {
         // A bad command line is the caller's mistake, not a crash: no report.
         let missing_mods = game::dedicated::is_missing_mods_refusal(error.as_ref());

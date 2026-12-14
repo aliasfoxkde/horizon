@@ -285,7 +285,7 @@ pub struct Session {
     play_epoch: Arc<AtomicU64>,
     /// Play epoch last acknowledged by the game thread via `Event::Reconfigured`.
     client_play_epoch: Arc<AtomicU64>,
-    thread: Option<JoinHandle<()>>,
+    thread: Option<horizon_guest_stack::Handle<()>>,
     pub address: String,
     pub name: String,
     pub counters: Arc<Mutex<Option<Arc<Counters>>>>,
