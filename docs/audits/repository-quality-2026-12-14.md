@@ -146,7 +146,7 @@ Report both the value and scope, not a bare percentage:
 
 ### Aegis pattern-scan follow-up
 
-- Ran Aegis 0.6.3 with the `production` profile on the audit-owned diff (47,106 bytes). The first pass returned three medium GraphQL-depth matches on filesystem-depth options; review showed these were unrelated to GraphQL controls. Rewrote the directory selection while preserving its one-level behavior and reran the scan.
+- Ran Aegis 0.6.3 with the `production` profile on the committed audit diff. The first pass returned three medium GraphQL-depth matches on filesystem-depth options; review showed these were unrelated to GraphQL controls. Rewrote the directory selection while preserving its one-level behavior and reran the scan.
 - The follow-up diff scan reports two low `email-address` findings on synthetic local Git author identities in parity tests. They use a reserved non-routable domain and contain no user address or credential; keep the useful identity shape and treat these as false positives. No secret value was printed.
 - Targeted full-file scans of the affected workflows also surfaced two high `env-credential-assignment` findings on empty `workflow_call.secrets` declarations in the SDK workflow. These declare caller-provided secret names and store no values. Two internal-host matches on local Git merge identities disappeared after replacing them with a reserved test domain.
 - This is changed-file/diff evidence only. The full tracked-tree Aegis scan and final baseline remain pending until resource headroom permits it; do not interpret this result as a repository-wide clean scan.
