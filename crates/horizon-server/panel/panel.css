@@ -20,8 +20,8 @@
   --plate-float: rgba(32, 28, 54, 0.82);
   --ink: #ffffff;
   --ink-80: rgba(255, 255, 255, 0.8);
-  --ink-60: rgba(255, 255, 255, 0.6);
-  --ink-45: rgba(255, 255, 255, 0.45);
+  --ink-60: rgba(255, 255, 255, 0.7);
+  --ink-45: rgba(255, 255, 255, 0.7);
   --fill-hover: rgba(255, 255, 255, 0.05);
   --fill-field: rgba(255, 255, 255, 0.07);
   --fill-button: rgba(255, 255, 255, 0.08);
@@ -55,8 +55,8 @@
     --plate-float: rgba(255, 255, 255, 0.96);
     --ink: #1b1530;
     --ink-80: #3b3354;
-    --ink-60: #585071;
-    --ink-45: #6a6284;
+    --ink-60: #4b4361;
+    --ink-45: #4b4361;
     --fill-hover: rgba(27, 21, 48, 0.04);
     --fill-field: rgba(27, 21, 48, 0.05);
     --fill-button: rgba(27, 21, 48, 0.06);
@@ -80,8 +80,8 @@
   --plate-float: rgba(255, 255, 255, 0.96);
   --ink: #1b1530;
   --ink-80: #3b3354;
-  --ink-60: #585071;
-  --ink-45: #6a6284;
+  --ink-60: #4b4361;
+  --ink-45: #4b4361;
   --fill-hover: rgba(27, 21, 48, 0.04);
   --fill-field: rgba(27, 21, 48, 0.05);
   --fill-button: rgba(27, 21, 48, 0.06);
@@ -164,7 +164,7 @@ svg { width: 18px; height: 18px; flex: none; }
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 38px;
+  height: 44px;
   padding: 0 12px;
   border-radius: var(--r-row);
   color: var(--ink-60);
@@ -204,7 +204,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 36px;
+  height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: var(--r-button);
@@ -225,12 +225,12 @@ button.destructive { color: var(--danger); }
 button.destructive:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); }
 button.ghost { background: transparent; color: var(--ink-60); }
 button.ghost:hover { background: var(--fill-hover); color: var(--ink); }
-button.small { height: 30px; padding: 0 10px; font-size: 12px; }
-button.icon { width: 32px; height: 32px; padding: 0; }
+button.small { height: 44px; padding: 0 10px; font-size: 12px; }
+button.icon { width: 44px; height: 44px; padding: 0; }
 :focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
 
 input, select {
-  height: 38px;
+  height: 44px;
   min-width: 0;
   padding: 0 12px;
   border: 1px solid transparent;
@@ -238,7 +238,7 @@ input, select {
   background: var(--fill-field);
   transition: border-color var(--quick), background var(--quick);
 }
-input::placeholder { color: var(--ink-45); }
+input::placeholder { color: var(--ink-80); opacity: 1; }
 input:focus, select:focus { outline: none; border-color: var(--accent-soft); background: var(--fill-button); }
 input:invalid:not(:placeholder-shown) { border-color: var(--danger); }
 select { padding-right: 32px; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-60) 50%), linear-gradient(135deg, var(--ink-60) 50%, transparent 50%); background-position: calc(100% - 17px) 17px, calc(100% - 12px) 17px; background-size: 5px 5px; background-repeat: no-repeat; }
@@ -250,7 +250,7 @@ select option { background: var(--base); color: #fff; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .card-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
 .link { font-size: 12px; font-weight: 500; }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
 .split { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
 .split:has(> .viewer[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .empty { margin: 0; padding: 18px 4px; color: var(--ink-60); text-align: center; }
@@ -394,7 +394,7 @@ dialog p { margin: 0 0 16px; color: var(--ink-80); }
   .server-card .server-address { display: none; }
   .server-state { margin: 0; }
   .nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
-  .nav a { flex: none; height: 34px; }
+  .nav a { flex: none; height: 44px; }
   .nav .count { margin-left: 0; }
   .side-foot { display: none; }
   .content { padding: 16px 16px 40px; }

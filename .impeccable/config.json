@@ -1,0 +1,29 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-14T05:36:27.507Z",
+        "reason": "Horizon design system specifies bundled Geist as the panel UI typeface (docs/design-system.md); intentional shared typography token"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-14T05:36:27.529Z",
+        "reason": "Horizon design system reserves Geist Mono for paths, codes, and counts (docs/design-system.md); intentional monospace role"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/media/brand/social/card.html"
+        ],
+        "createdAt": "2026-12-14T05:36:27.547Z",
+        "reason": "Intentional decorative signature: docs/design-system.md specifies a giant faint wordmark; this 340px .word is a background motif behind the readable card content."
+      }
+    ]
+  }
+}

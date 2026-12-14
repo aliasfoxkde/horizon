@@ -1,0 +1,157 @@
+name: horizon-smoke
+version: "1.0"
+trigger_on:
+  - push
+  - manual
+trigger_refs:
+  - refs/heads/*
+environment: {}
+jobs:
+  - name: focused-regressions
+    image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+    runs_on:
+      - fedora
+      - docker
+    lane: fast
+    timeout: 5m
+    steps:
+      - name: Documentation link target check
+        run: python -m unittest tests.test_docs_readme_links -v
+      - name: Port ledger report security regression
+        run: python -m unittest tests.test_port_ledger_report -v
+      - name: Server panel contrast and target-size regressions
+        run: python -m unittest tests.test_server_panel_contrast -v
+      - name: GitHub Actions workflow lint
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import io
+          import tarfile
+          import urllib.request
+
+          url = 'https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz'
+          expected = '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8'
+          archive = urllib.request.urlopen(url, timeout=30).read()
+          if hashlib.sha256(archive).hexdigest() != expected:
+              raise SystemExit('actionlint archive checksum mismatch')
+          with tarfile.open(fileobj=io.BytesIO(archive), mode='r:gz') as bundle:
+              tool = bundle.extractfile('actionlint')
+              if tool is None:
+                  raise SystemExit('actionlint archive has no executable')
+              with open('/tmp/actionlint', 'wb') as output:
+                  output.write(tool.read())
+          PY
+          chmod +x /tmp/actionlint
+          /tmp/actionlint -oneline
+  - name: aegis-pattern-scan
+    image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+    needs:
+      - focused-regressions
+    runs_on:
+      - fedora
+      - docker
+    lane: heavy
+    timeout: 20m
+    steps:
+      - name: Install Git for the run checkout's stable-base diff
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends git
+          rm -rf /var/lib/apt/lists/*
+      - name: Scan changed lines against stable with a redacted summary
+        run: |
+          set -e
+          base_ref=refs/remotes/origin/stable
+          if ! git show-ref --verify --quiet "$base_ref"; then
+            base_ref=refs/heads/stable
+          fi
+          git show-ref --verify --quiet "$base_ref" || {
+            echo 'GitForge run checkout does not contain the stable base ref' >&2
+            exit 2
+          }
+          git diff --no-ext-diff --no-renames --unified=0 "$base_ref...HEAD" > /tmp/horizon.patch
+          python3 - <<'PY'
+          import hashlib
+          import io
+          import tarfile
+          import urllib.request
+
+          url = 'https://github.com/aliasfoxkde/aegis/releases/download/v0.6.4/aegis-linux-x86_64.tar.gz'
+          expected = 'cba86099574d76c3c31104bf0a006b6dddb3379cc921aef07f322cb2a8a7ee4c'
+          archive = urllib.request.urlopen(url, timeout=60).read()
+          if hashlib.sha256(archive).hexdigest() != expected:
+              raise SystemExit('Aegis archive checksum mismatch')
+          with tarfile.open(fileobj=io.BytesIO(archive), mode='r:gz') as bundle:
+              member = next((name for name in bundle.getnames() if name == 'aegis' or name.endswith('/aegis')), None)
+              if member is None:
+                  raise SystemExit('Aegis archive has no CLI executable')
+              tool = bundle.extractfile(member)
+              if tool is None:
+                  raise SystemExit('Aegis archive CLI is not a regular file')
+              with open('/tmp/aegis', 'wb') as output:
+                  output.write(tool.read())
+          PY
+          chmod +x /tmp/aegis
+          set +e
+          /tmp/aegis --format json -c production scan . --diff /tmp/horizon.patch --output-file /tmp/horizon-aegis.json >/dev/null 2>&1
+          scan_status=$?
+          python3 - <<'PY' || exit 2
+          import collections
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path('/tmp/horizon-aegis.json').read_text())
+          findings = report.get('findings', [])
+          by_severity = collections.Counter(f.get('severity', 'unknown') for f in findings)
+          by_rule = collections.Counter(
+              (f.get('severity', 'unknown'), f.get('pattern', 'unknown'))
+              for f in findings
+          )
+          by_file = collections.Counter(
+              f.get('location', {}).get('file', 'unknown') for f in findings
+          )
+          blocking = [
+              f for f in findings
+              if f.get('severity', 'unknown') not in ('info', 'low')
+          ]
+          print(json.dumps({
+              'scan_scope': 'changed lines against stable',
+              'files_scanned': report.get('stats', {}).get('files_scanned'),
+              'finding_count': len(findings),
+              'findings_by_severity': dict(sorted(by_severity.items())),
+              'blocking_finding_count': len(blocking),
+          }, sort_keys=True))
+          print('Top findings by rule:')
+          for (severity, pattern), count in by_rule.most_common(40):
+              print('{} {} {}'.format(severity, pattern, count))
+          print('Top files by finding count:')
+          for path, count in by_file.most_common(40):
+              print('{} {}'.format(count, path))
+          print('Findings (rule and location only):')
+          for finding in findings[:200]:
+              location = finding.get('location', {})
+              print('{} {} {}:{}'.format(
+                  finding.get('severity', 'unknown'),
+                  finding.get('pattern', 'unknown'),
+                  location.get('file', 'unknown'),
+                  location.get('line', 0),
+              ))
+          if len(findings) > 200:
+              print('finding detail truncated after 200 entries')
+          print('Gate policy: medium, high, and critical findings block; low and info are reported.')
+          Path('/tmp/horizon-aegis-gate').write_text(
+              'block' if blocking or not findings else 'pass-low'
+          )
+          PY
+          if [ "$scan_status" -eq 3 ]; then
+            echo 'Aegis scan was incomplete; fail closed' >&2
+            exit 3
+          fi
+          if [ "$scan_status" -ne 0 ] && [ "$scan_status" -ne 1 ]; then
+            exit "$scan_status"
+          fi
+          if [ "$(cat /tmp/horizon-aegis-gate)" = "block" ]; then
+            echo 'Aegis report is empty or contains medium-or-higher findings' >&2
+            exit 1
+          fi
+          echo 'Aegis changed-line gate passed with no medium-or-higher findings'

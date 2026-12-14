@@ -123,9 +123,8 @@ code {
 .content blockquote {
     margin: 1.5em 0;
     padding: 0.6em 1.1em;
-    border-inline-start: 4px solid var(--links);
-    border-block: none;
-    border-radius: 0 var(--horizon-radius) var(--horizon-radius) 0;
+    border: 0;
+    border-radius: var(--horizon-radius);
     background: var(--quote-bg);
 }
 

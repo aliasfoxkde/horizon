@@ -190,7 +190,9 @@ jobs:
           cargo run --locked --quiet -p horizon-release-sign -- verify --repository "$GITHUB_REPOSITORY" --tag "$TAG" \
             "${key[@]}" dist
           expected=$(python3 tools/ci/nightly.py sdk-assets | sort)
-          actual=$(ls dist | sort)
+          unexpected_directory=$(find dist -mindepth 1 -type d -print -quit)
+          [[ -z "$unexpected_directory" ]] || { echo '::error::SDK asset directory is unexpected'; exit 1; }
+          actual=$(find dist -mindepth 1 -type f -printf '%P\n' | sort)
           [[ "$expected" == "$actual" ]] || { echo '::error::SDK asset set is incomplete or has extra files'; exit 1; }
       - name: Dry run publishes nothing
         if: ${{ !inputs.publish }}
