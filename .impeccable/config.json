@@ -1,0 +1,29 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-14T05:36:27.507Z",
+        "reason": "Documented brand exception: docs/design-system.md specifies Geist and crates/horizon-theme bundles and uses it as the product typeface."
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-14T05:36:27.529Z",
+        "reason": "Documented brand exception: docs/design-system.md specifies Geist Mono and crates/horizon-theme bundles and uses it for monospaced type."
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/media/brand/social/card.html"
+        ],
+        "createdAt": "2026-12-14T05:36:27.547Z",
+        "reason": "Intentional decorative signature: docs/design-system.md specifies a giant faint wordmark; this 340px .word is a background motif behind the readable card content."
+      }
+    ]
+  }
+}
