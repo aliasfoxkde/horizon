@@ -64,6 +64,10 @@ def block_for(css, selector):
 class ServerPanelContrastTests(unittest.TestCase):
     def test_muted_text_tokens_meet_aaa_on_page_card_and_field_surfaces(self):
         css = CSS.read_text(encoding="utf-8")
+        self.assertRegex(
+            css,
+            r"input::placeholder\s*\{\s*color:\s*var\(--ink-80\);\s*opacity:\s*1;\s*\}",
+        )
         themes = {
             "dark": block_for(css, ":root"),
             "light preference": block_for(css, ':root:not([data-theme="dark"])'),
