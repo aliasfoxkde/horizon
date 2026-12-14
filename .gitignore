@@ -50,3 +50,9 @@
 
 # Generated wasm-bindgen output for the site.
 site/app/pkg/
+
+# Android build output
+android/.gradle/
+android/app/build/
+android/app/src/main/jniLibs/
+android/local.properties

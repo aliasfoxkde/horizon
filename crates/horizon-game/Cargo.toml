@@ -6,6 +6,10 @@ license.workspace = true
 rust-version.workspace = true
 description = "The game as the platform runs it: the engine's entry with the platform's parts registered, for an executable to start (docs/layers.md)"
 
+[lib]
+# The Android APK loads this as libhorizon_game.so.
+crate-type = ["cdylib", "rlib"]
+
 [dependencies]
 horizon-guest-stack = { path = "../horizon-guest-stack" }
 horizon-client = { path = "../horizon-client", default-features = false }
