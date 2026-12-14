@@ -1,0 +1,21 @@
+name: horizon-smoke
+version: "1.0"
+trigger_on:
+  - push
+  - manual
+trigger_refs:
+  - refs/heads/audit/*
+environment: {}
+jobs:
+  - name: focused-regressions
+    image: python:3.13-slim
+    runs_on:
+      - fedora
+      - docker
+    lane: fast
+    timeout: 5m
+    steps:
+      - name: Documentation link target check
+        run: python -m unittest tests.test_docs_readme_links -v
+      - name: Server panel contrast and target-size regressions
+        run: python -m unittest tests.test_server_panel_contrast -v
