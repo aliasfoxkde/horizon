@@ -23,7 +23,7 @@ The audit cannot support a repository-wide 99% claim yet. The project contains R
 
 ## Phased task ledger
 
-Each task is atomic, has an observable completion condition, and must record evidence (command, commit/run ID, artifact, or reviewed path). Statuses: **done**, **blocked**, **pending**.
+Each task is atomic, has an observable completion condition, and must record evidence (command, commit/run ID, artifact, or reviewed path). Statuses: **done**, **in progress**, **blocked**, **pending**.
 
 ### Phase 0 — Preserve state and admit work
 
@@ -31,16 +31,16 @@ Each task is atomic, has an observable completion condition, and must record evi
 | --- | --- | --- | --- |
 | P0-1 | Create and push an isolated audit branch; record its baseline commit. | `80a5748aea` exists on `fork/audit/full-audit-20261214`. | done |
 | P0-2 | Identify unrelated or active worktree changes; never stage or delete them. | `site/app/index.html` and `site/app/pkg/` remain untouched and excluded from commits. Recheck ownership before any build or cleanup. | blocked |
-| P0-3 | Recheck CPU, memory, swap, disk, I/O PSI, and active build/process ownership before resource-intensive work. | Fresh measurements show sufficient headroom; active shared work is not disrupted. | pending |
-| P0-4 | Maintain an evidence log for actions, checks, failures, and decisions. | This ledger and later dated receipts are updated with exact evidence and commit/run IDs. | pending |
+| P0-3 | Recheck CPU, memory, swap, disk, I/O PSI, and active build/process ownership before resource-intensive work. | Fresh measurements show sufficient headroom; active shared work is not disrupted. | blocked |
+| P0-4 | Maintain an evidence log for actions, checks, failures, and decisions. | This ledger and later dated receipts are updated with exact evidence and commit/run IDs. | in progress |
 
 ### Phase 1 — Establish repository-wide baselines
 
 | ID | Task | Acceptance evidence | Status |
 | --- | --- | --- | --- |
 | P1-1 | Inventory tracked packages, entry points, generated files, test layers, supported platforms, and data boundaries. | An indexed inventory links each package to its owner docs, tests, and CI jobs; generated/vendor data is excluded or identified. | pending |
-| P1-2 | Map checks to GitHub Actions jobs, required branch protection, and the documented runner trust model. | Every required job has a documented trigger, scope, evidence artifact, and owner; current required-check settings are recorded from GitHub. | pending |
-| P1-3 | Establish current format, lint, unit/integration, parity/E2E, security, and web accessibility results using the project-prescribed gates. | Exact commands, versions, duration, counts, skips, failures, and run SHAs are recorded. No skipped suite is reported as passing. | pending |
+| P1-2 | Map checks to GitHub Actions jobs, required branch protection, and the documented runner trust model. | Every required job has a documented trigger, scope, evidence artifact, and owner; current required-check settings are recorded from GitHub. | in progress |
+| P1-3 | Establish current format, lint, unit/integration, parity/E2E, security, and web accessibility results using the project-prescribed gates. | Exact commands, versions, duration, counts, skips, failures, and run SHAs are recorded. No skipped suite is reported as passing. | in progress |
 | P1-4 | Define truthful coverage denominators by subsystem and add missing measurements only where the project can collect behavior-relevant coverage. | Rust line/function/branch, Python coverage, UI interaction coverage, parity matrix, and documentation link/example coverage each have explicit scope; gaps and exclusions are reported. | pending |
 
 ### Phase 2 — Correctness, test gaps, and quality controls
@@ -76,10 +76,10 @@ Each task is atomic, has an observable completion condition, and must record evi
 
 | ID | Task | Acceptance evidence | Status |
 | --- | --- | --- | --- |
-| P5-1 | Validate the final commit through the repository's supported GitHub Actions PR path. | Required checks are green on the exact final SHA; check-run IDs and artifacts are recorded. | pending |
-| P5-2 | Determine whether a project-registered GitForge/Fedora mirror is expected for this repository. | Endpoint identity, repository mapping, pipeline definition, and exact-SHA run are verified, or the audit records that GitForge is not configured for Horizon. | pending |
-| P5-3 | Re-review final diff and preserve unrelated workspace content. | Only intended paths are staged; `git diff --check` and review pass; user-owned build output remains untouched. | pending |
-| P5-4 | Commit and push the final audit changes to the isolated branch. | Commit SHA matches pushed remote branch; final CI references that SHA. | pending |
+| P5-1 | Validate the final commit through the repository's supported GitHub Actions PR path. | Required checks are green on the exact final SHA; check-run IDs and artifacts are recorded. | in progress |
+| P5-2 | Determine whether a project-registered GitForge/Fedora mirror is expected for this repository. | Endpoint identity, repository mapping, pipeline definition, and exact-SHA run are verified, or the audit records that GitForge is not configured for Horizon. | blocked |
+| P5-3 | Re-review final diff and preserve unrelated workspace content. | Only intended paths are staged; `git diff --check` and review pass; user-owned build output remains untouched. | blocked |
+| P5-4 | Commit and push the final audit changes to the isolated branch. | Commit SHA matches pushed remote branch; final CI references that SHA. | in progress |
 | P5-5 | Decide PR, release, and deployment from the repository's actual governance. | Open a PR when checks are ready. Do not merge or publish a release from this fork branch; any release/deploy follows the maintainer-controlled Nightly workflow after its gates pass. | pending |
 
 ## Quality metrics to report
@@ -104,6 +104,26 @@ Report both the value and scope, not a bare percentage:
 
 ## Decision log
 
-- **2026-12-14:** Kept the audit on an isolated fork branch because `stable` is protected/shared. The initial visual fixes are committed and pushed as `80a5748aea`.
+- **2026-12-14:** Kept the audit on an isolated fork branch so it would not advance the default `stable` release line. A later live settings check found no branch-protection rule on `stable`; that owner-level safeguard still needs a deliberate decision.
 - **2026-12-14:** Deferred all heavyweight local validation after measuring high CPU/I/O pressure, nearly exhausted swap, an active WebAssembly build, and unrelated checkout changes. No active process was stopped and no untracked output was removed.
 - **2026-12-14:** No release or deploy was started: Horizon's tracked release policy is maintainer-controlled Nightly delivery, not a release from a fork audit branch.
+
+## Evidence update — 2026-12-14
+
+### CI and repository settings
+
+- The fork's `checks` workflow was manually dispatched for exact SHA `2ad962666f93a51f7f4f55866586c3e4555044c3`: [run 49240143135](https://github.com/aliasfoxkde/horizon/actions/runs/49240143135). At this update, `verify (tree and Python tests)` and `verify (which parts run)` were still queued on Blacksmith labels without an assigned runner. Windows, parity and JFR jobs were skipped because their dispatch inputs were not requested. This is **not** a passing validation result.
+- GitHub Actions is enabled on `aliasfoxkde/horizon`. The stable branch has no GitHub branch-protection rule (the protection endpoint returned 404); decide whether the fork should require pull requests/checks before release work depends on that branch.
+- A static inventory found 34 workflow files, all with explicit top-level `permissions:`. There are 42 `uses:` directives; all external references use 40-character commit SHAs. Four `pull_request_target` workflows were reviewed: they use base-branch scripts or diff-only Git objects and do not execute pull-request code.
+- The fork's initial Actions policy allowed all action publishers and did not require SHA pins. It now sets `allowed_actions=selected` and `sha_pinning_required=true`, with only the currently used external repositories allowed: `actions/cache`, `actions/checkout`, `actions/create-github-app-token`, `actions/download-artifact`, `actions/upload-artifact`, `crowdin/github-action`, `useblacksmith/begin-testbox`, `useblacksmith/run-testbox`, and `useblacksmith/stickydisk`. GitHub's readback verified both settings. This is a fork-level safeguard; the upstream repository's settings were not changed.
+- Recent pre-existing runs on `stable` SHA `34904c3706d3faea02e3c52691919e6306d53777` include a failed `runner watch` step explicitly reporting that no self-hosted runner was waiting, and a scheduled `launcher` run failing the “Test every launcher target in a scratch home” step on five platform jobs. Useful detail for the latter's failed-step output has not yet been retrieved; neither result is evidence against SHA `2ad9626`.
+
+### GitForge and local admission
+
+- The Fedora-hosted GitForge API and CI services report active; the public health endpoint returned HTTP 200. Authentication succeeded with the stored developer credentials, but the authenticated account cannot read runner or queue status. The authenticated repository list contains no Horizon repository, and this checkout has no tracked `.gitforge.yml`; no Horizon pipeline is registered. GitForge is reachable, but validation requires repository registration/pipeline setup and suitable runner visibility. Do not run a local container as a substitute.
+- A fresh host sample at 02:33 local showed load averages 23.66/25.59/24.60, 9.6 GB available memory, about 100 MB free swap, and I/O PSI `some avg10=2.29%` / `full avg10=0.88%` (60-second averages 19.09% / 8.47%). A concurrent process was using over 900% CPU. Heavy local checks remain deferred; no local build, test, or Aegis scan was launched.
+
+### External practice review
+
+- The [Cargo CI guide](https://github.com/rust-lang/cargo/blob/master/doc/book/src/guide/continuous-integration.md) gives a simple stable/beta/nightly build-and-test matrix. The [Bevy GitHub CI template](https://github.com/bevyengine/bevy_github_ci_template) adds the common `fmt`, warnings-denied Clippy, test, and platform release gates. Horizon already exceeds those starter templates in path-aware jobs, platform trust separation, parity oracles, and release provenance; the audit should preserve that specialization while verifying its selector and runner behavior against live results.
+- [GitHub's workflow hardening guidance](https://docs.github.com/en/enterprise-cloud@latest/code-security/tutorials/secure-your-organization/protect-against-threats) recommends minimal token permissions and full-SHA action pins. Horizon's workflow files meet those source-level checks; the fork now enforces SHA pins and a publisher allowlist. The unprotected `stable` branch remains an owner-level safeguard decision and is tracked above rather than silently changed.
