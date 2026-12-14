@@ -243,7 +243,7 @@ jobs:
           if [ "$EVENT" = push ]; then
             { echo "base="; echo "main="; } >> "$GITHUB_OUTPUT"
             echo "Tested: main ${HEAD_SHA:0:9} as pushed" | tee -a "$GITHUB_STEP_SUMMARY"
-          elif git -c user.name=parity -c user.email=parity@localhost merge -q --no-edit --no-ff "$main" >/dev/null 2>&1; then
+          elif git -c user.name=parity -c user.email=parity@example.invalid merge -q --no-edit --no-ff "$main" >/dev/null 2>&1; then
             { echo "base=$main"; echo "main=$main"; } >> "$GITHUB_OUTPUT"
             echo "Tested: head ${HEAD_SHA:0:9} merged into main ${main:0:9}" | tee -a "$GITHUB_STEP_SUMMARY"
           else
@@ -605,7 +605,7 @@ jobs:
           set -euo pipefail
           if [ -n "$MAIN_SHA" ]; then
             git fetch -q --no-tags origin "$MAIN_SHA"
-            git -c user.name=parity -c user.email=parity@localhost merge -q --no-edit --no-ff "$MAIN_SHA"
+            git -c user.name=parity -c user.email=parity@example.invalid merge -q --no-edit --no-ff "$MAIN_SHA"
           fi
       # Moved, not copied (the build folders are tens of GB; the stage is on the same disk), keeping their dates to
       # the nanosecond: the oracle shim replays a run only while its outputs keep theirs.
@@ -647,7 +647,12 @@ jobs:
           Xvfb :90 -screen 0 1280x720x24 -nolisten tcp > /dev/null 2>&1 &
           for _ in $(seq 100); do xdpyinfo -display :90 > /dev/null 2>&1 && break; sleep 0.1; done
           xdpyinfo -display :90 > /dev/null 2>&1 || { echo "::error::Xvfb did not answer within 10 s"; exit 1; }
-          icd=$(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' -print -quit)
+          icd=
+          for candidate in /usr/share/vulkan/icd.d/lvp_icd*.json; do
+            [[ -f "$candidate" ]] || continue
+            icd=$candidate
+            break
+          done
           [ -n "$icd" ] || { echo "::error::no lavapipe driver file"; exit 1; }
           { echo "DISPLAY=:90"; echo "VK_DRIVER_FILES=$icd"; } >> "$GITHUB_ENV"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -820,7 +825,11 @@ jobs:
             echo "prepared=true" >> "$GITHUB_OUTPUT"
           fi
           if [ "$SEAL_ORACLE" = true ]; then
-            mapfile -t folders < <(find .local -mindepth 1 -maxdepth 1 -type d ! -name parity-target -printf "$PWD/%p\n")
+            folders=()
+            for dir in .local/*/; do
+              [[ -d "$dir" && "$dir" != .local/parity-target/ ]] || continue
+              folders+=("$PWD/${dir%/}")
+            done
             seal oracle "$ORACLE" "$SEALED/oracle/archive" --exclude "$RUNTIME_MEMO" --exclude "$PARITY_LOGS" \
               "${folders[@]}" "$PARITY_SHARED"
             echo "oracle=true" >> "$GITHUB_OUTPUT"

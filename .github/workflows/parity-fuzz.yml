@@ -350,7 +350,12 @@ jobs:
           Xvfb :90 -screen 0 1280x720x24 -nolisten tcp > /dev/null 2>&1 &
           for _ in $(seq 100); do xdpyinfo -display :90 > /dev/null 2>&1 && break; sleep 0.1; done
           xdpyinfo -display :90 > /dev/null 2>&1 || { echo "::error::Xvfb did not answer within 10 s"; exit 1; }
-          icd=$(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' -print -quit)
+          icd=
+          for candidate in /usr/share/vulkan/icd.d/lvp_icd*.json; do
+            [[ -f "$candidate" ]] || continue
+            icd=$candidate
+            break
+          done
           [ -n "$icd" ] || { echo "::error::no lavapipe driver file"; exit 1; }
           { echo "DISPLAY=:90"; echo "VK_DRIVER_FILES=$icd"; } >> "$GITHUB_ENV"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

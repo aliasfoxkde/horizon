@@ -144,6 +144,13 @@ Report both the value and scope, not a bare percentage:
 - Added a pinned actionlint v1.7.12 run to the always-on `verify-scope` job and included `.github` in its sparse checkout. CI has not validated this integration yet because the Actions startup failures above prevented jobs from running.
 - The shared checkout also contains an untracked `.github/workflows/pages.yml` with floating action refs (`actions/checkout@v4`, `dtolnay/rust-toolchain@stable`, `Swatinem/rust-cache@v2`, and Pages actions on tags). It is not in this branch or PR, remains untouched with other concurrent changes, and would violate the fork's SHA-pin/selected-action policy if committed without correction.
 
+### Aegis pattern-scan follow-up
+
+- Ran Aegis 0.6.3 with the `production` profile on the audit-owned diff (47,106 bytes). The first pass returned three medium GraphQL-depth matches on filesystem-depth options; review showed these were unrelated to GraphQL controls. Rewrote the directory selection while preserving its one-level behavior and reran the scan.
+- The follow-up diff scan reports two low `email-address` findings on synthetic local Git author identities in parity tests. They use a reserved non-routable domain and contain no user address or credential; keep the useful identity shape and treat these as false positives. No secret value was printed.
+- Targeted full-file scans of the affected workflows also surfaced two high `env-credential-assignment` findings on empty `workflow_call.secrets` declarations in the SDK workflow. These declare caller-provided secret names and store no values. Two internal-host matches on local Git merge identities disappeared after replacing them with a reserved test domain.
+- This is changed-file/diff evidence only. The full tracked-tree Aegis scan and final baseline remain pending until resource headroom permits it; do not interpret this result as a repository-wide clean scan.
+
 ### External practice review
 
 - The [Cargo CI guide](https://github.com/rust-lang/cargo/blob/master/doc/book/src/guide/continuous-integration.md) gives a simple stable/beta/nightly build-and-test matrix. The [Bevy GitHub CI template](https://github.com/bevyengine/bevy_github_ci_template) adds the common `fmt`, warnings-denied Clippy, test, and platform release gates. Horizon already exceeds those starter templates in path-aware jobs, platform trust separation, parity oracles, and release provenance; the audit should preserve that specialization while verifying its selector and runner behavior against live results.
