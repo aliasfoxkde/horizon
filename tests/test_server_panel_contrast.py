@@ -61,6 +61,14 @@ def block_for(css, selector):
     return declarations(match.group(1))
 
 
+def rules_for(css, selector):
+    pattern = r"^[ \t]*" + re.escape(selector) + r"\s*\{([^}]+)\}"
+    return [
+        dict(re.findall(r"([\w-]+):\s*([^;]+);", match))
+        for match in re.findall(pattern, css, re.MULTILINE)
+    ]
+
+
 class ServerPanelContrastTests(unittest.TestCase):
     def test_muted_text_tokens_meet_aaa_on_page_card_and_field_surfaces(self):
         css = CSS.read_text(encoding="utf-8")
@@ -84,6 +92,29 @@ class ServerPanelContrastTests(unittest.TestCase):
                 for surface, background in surfaces.items():
                     with self.subTest(theme=name, token=token, surface=surface):
                         self.assertGreaterEqual(contrast(foreground, background), 7.0)
+
+    def test_interactive_targets_meet_aaa_enhanced_size(self):
+        css = CSS.read_text(encoding="utf-8")
+        for selector in (
+            ".nav a",
+            "button",
+            "button.small",
+            "button.icon",
+            "input, select",
+        ):
+            rules = rules_for(css, selector)
+            self.assertTrue(rules, f"Missing target-size rule for {selector}")
+            for declarations_for_rule in rules:
+                with self.subTest(
+                    selector=selector, declarations=declarations_for_rule
+                ):
+                    self.assertGreaterEqual(
+                        int(declarations_for_rule["height"].removesuffix("px")), 44
+                    )
+                    if selector == "button.icon":
+                        self.assertGreaterEqual(
+                            int(declarations_for_rule["width"].removesuffix("px")), 44
+                        )
 
 
 if __name__ == "__main__":
