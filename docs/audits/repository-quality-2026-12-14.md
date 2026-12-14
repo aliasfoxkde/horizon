@@ -134,6 +134,7 @@ Report both the value and scope, not a bare percentage:
 - Opened draft PR [#1](https://github.com/aliasfoxkde/horizon/pull/1) against the fork's `stable` branch. It contains only the four committed audit/visual changes (`80a5748aea` through `a7facc0ba8`); the PR head has no commits behind `stable`.
 - GitHub created `checks` run `49246292138` and `pr labels` run `49246293747` for exact head SHA `a7facc0ba803dd7a8034a2c7849028b125734c2e`; both completed immediately with `startup_failure`, zero jobs, and no downloadable logs. No required check passed. The prior manual dispatch `49240143135` remains queued on its older SHA `2ad962666f93a51f7f4f55866586c3e4555044c3`.
 - The draft PR gives the change a supported review path, but validation is still blocked at workflow startup. Keep the PR unmerged until the runner/workflow startup issue is resolved and checks run on the latest head.
+- A documentation-only follow-up advanced the head to `0d122405dfba163adec99afbbba0276a68599bb0`. Four workflows (`checks` `49246558619`, `run-parity` `49246560916`, `overlap note` `49246553782`, and `pr labels` `49246551987`) again ended immediately in `startup_failure` with zero jobs. The repeated failure across independent workflow entry points strengthens the diagnosis that this is an Actions startup/runner service problem rather than a test failure; no code checks ran.
 
 ### External practice review
 
