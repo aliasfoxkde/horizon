@@ -212,3 +212,9 @@ Report both the value and scope, not a bare percentage:
 
 - The five Actions runs for `9d687bc7a3d16305a451642cc5c22ab54d5d5aca` again completed as `startup_failure`; the inspected `run-parity` run exposes `jobs: []` via both `gh run view` and the REST run record. No job logs or workflow error detail are available from the run API.
 - GitHub repository settings show Actions enabled, selected actions required, SHA pinning required, and the expected checkout/cache/artifact/app-token/Blacksmith/Crowdin publishers allowlisted. The main checks workflow selects `blacksmith-2vcpu-ubuntu-2404` unless the `SELF_HOSTED_CI=all` repository variable selects the labeled self-hosted path. These facts do not identify the startup failure cause; no allowlist or workflow policy changes are justified from current evidence.
+
+### Fork runner routing correction — 10:10 local
+
+- Root-cause review found that the fork had no repository Actions variable named `SELF_HOSTED_CI`. In `.github/workflows/pr-labels.yml` and `.github/workflows/overlap-note.yml`, the expression routes to upstream-only `horizon-light` unless the value is exactly `off`; those safe metadata jobs were therefore requesting self-hosted runners that the fork does not register. The same expression also controls the small `verify` job in `ci.yml`.
+- Added repository variable `SELF_HOSTED_CI=off` to `aliasfoxkde/horizon` through the GitHub repository variables API. Read-after-write confirms the value. This routes those jobs to the workflows' documented Blacksmith fallback; it does not alter upstream or any self-hosted runner. The main build jobs already choose Blacksmith unless the value is exactly `all`.
+- The earlier startup failures predate this setting and do not prove it resolves every workflow. The next PR synchronization is the validation attempt; inspect the resulting run IDs and job records before closing the Actions issue.
