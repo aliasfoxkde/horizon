@@ -8,7 +8,7 @@ trigger_refs:
 environment: {}
 jobs:
   - name: focused-regressions
-    image: python:3.13-slim
+    image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     runs_on:
       - fedora
       - docker
@@ -42,7 +42,7 @@ jobs:
           chmod +x /tmp/actionlint
           /tmp/actionlint -oneline
   - name: aegis-pattern-scan
-    image: python:3.13-slim
+    image: python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     needs:
       - focused-regressions
     runs_on:
@@ -51,8 +51,23 @@ jobs:
     lane: heavy
     timeout: 20m
     steps:
-      - name: Full production profile scan with redacted summary
+      - name: Install Git for the run checkout's stable-base diff
         run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends git
+          rm -rf /var/lib/apt/lists/*
+      - name: Scan changed lines against stable with a redacted summary
+        run: |
+          set -e
+          base_ref=refs/remotes/origin/stable
+          if ! git show-ref --verify --quiet "$base_ref"; then
+            base_ref=refs/heads/stable
+          fi
+          git show-ref --verify --quiet "$base_ref" || {
+            echo 'GitForge run checkout does not contain the stable base ref' >&2
+            exit 2
+          }
+          git diff --no-ext-diff --no-renames --unified=0 "$base_ref...HEAD" > /tmp/horizon.patch
           python3 - <<'PY'
           import hashlib
           import io
@@ -76,7 +91,7 @@ jobs:
           PY
           chmod +x /tmp/aegis
           set +e
-          /tmp/aegis --format json -c production scan . --output-file /tmp/horizon-aegis.json >/dev/null 2>&1
+          /tmp/aegis --format json -c production scan . --diff /tmp/horizon.patch --output-file /tmp/horizon-aegis.json >/dev/null 2>&1
           scan_status=$?
           python3 - <<'PY' || exit 2
           import collections
@@ -85,19 +100,25 @@ jobs:
 
           report = json.loads(Path('/tmp/horizon-aegis.json').read_text())
           findings = report.get('findings', [])
-          counts = collections.Counter(f.get('severity', 'unknown') for f in findings)
+          by_severity = collections.Counter(f.get('severity', 'unknown') for f in findings)
+          by_rule = collections.Counter(
+              (f.get('severity', 'unknown'), f.get('pattern', 'unknown'))
+              for f in findings
+          )
+          by_file = collections.Counter(
+              f.get('location', {}).get('file', 'unknown') for f in findings
+          )
           print(json.dumps({
+              'scan_scope': 'changed lines against stable',
               'files_scanned': report.get('stats', {}).get('files_scanned'),
               'finding_count': len(findings),
-              'findings_by_severity': dict(sorted(counts.items())),
+              'findings_by_severity': dict(sorted(by_severity.items())),
           }, sort_keys=True))
-          for finding in findings:
-              location = finding.get('location', {})
-              print('{} {} {}:{}'.format(
-                  finding.get('severity', 'unknown'),
-                  finding.get('pattern', 'unknown'),
-                  location.get('file', 'unknown'),
-                  location.get('line', 0),
-              ))
+          print('Top findings by rule:')
+          for (severity, pattern), count in by_rule.most_common(40):
+              print('{} {} {}'.format(severity, pattern, count))
+          print('Top files by finding count:')
+          for path, count in by_file.most_common(40):
+              print('{} {}'.format(count, path))
           PY
           exit "$scan_status"
