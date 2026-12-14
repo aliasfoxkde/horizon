@@ -129,6 +129,12 @@ Report both the value and scope, not a bare percentage:
 - The shared checkout still contains uncommitted edits across `.gitignore`, Rust renderer/game sources and tests, the web app, a Pages workflow, and untracked site/planning files. Their ownership is still unknown; none were staged or altered by this audit.
 - Host load remained high at 24.17/22.32/23.27. Available memory was about 9.7 GB, free swap about 2.3 MB, and I/O PSI was `some avg10=2.74%` / `full avg10=0.09%` (60-second averages 9.30% / 4.55%). A concurrent process used about 830% CPU. The machine is still not admitted for resource-intensive validation.
 
+### Pull-request validation attempt — 08:40 UTC
+
+- Opened draft PR [#1](https://github.com/aliasfoxkde/horizon/pull/1) against the fork's `stable` branch. It contains only the four committed audit/visual changes (`80a5748aea` through `a7facc0ba8`); the PR head has no commits behind `stable`.
+- GitHub created `checks` run `49246292138` and `pr labels` run `49246293747` for exact head SHA `a7facc0ba803dd7a8034a2c7849028b125734c2e`; both completed immediately with `startup_failure`, zero jobs, and no downloadable logs. No required check passed. The prior manual dispatch `49240143135` remains queued on its older SHA `2ad962666f93a51f7f4f55866586c3e4555044c3`.
+- The draft PR gives the change a supported review path, but validation is still blocked at workflow startup. Keep the PR unmerged until the runner/workflow startup issue is resolved and checks run on the latest head.
+
 ### External practice review
 
 - The [Cargo CI guide](https://github.com/rust-lang/cargo/blob/master/doc/book/src/guide/continuous-integration.md) gives a simple stable/beta/nightly build-and-test matrix. The [Bevy GitHub CI template](https://github.com/bevyengine/bevy_github_ci_template) adds the common `fmt`, warnings-denied Clippy, test, and platform release gates. Horizon already exceeds those starter templates in path-aware jobs, platform trust separation, parity oracles, and release provenance; the audit should preserve that specialization while verifying its selector and runner behavior against live results.
