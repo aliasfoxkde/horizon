@@ -20,8 +20,8 @@
   --plate-float: rgba(32, 28, 54, 0.82);
   --ink: #ffffff;
   --ink-80: rgba(255, 255, 255, 0.8);
-  --ink-60: rgba(255, 255, 255, 0.6);
-  --ink-45: rgba(255, 255, 255, 0.45);
+  --ink-60: rgba(255, 255, 255, 0.7);
+  --ink-45: rgba(255, 255, 255, 0.7);
   --fill-hover: rgba(255, 255, 255, 0.05);
   --fill-field: rgba(255, 255, 255, 0.07);
   --fill-button: rgba(255, 255, 255, 0.08);
@@ -55,8 +55,8 @@
     --plate-float: rgba(255, 255, 255, 0.96);
     --ink: #1b1530;
     --ink-80: #3b3354;
-    --ink-60: #585071;
-    --ink-45: #6a6284;
+    --ink-60: #4b4361;
+    --ink-45: #4b4361;
     --fill-hover: rgba(27, 21, 48, 0.04);
     --fill-field: rgba(27, 21, 48, 0.05);
     --fill-button: rgba(27, 21, 48, 0.06);
@@ -80,8 +80,8 @@
   --plate-float: rgba(255, 255, 255, 0.96);
   --ink: #1b1530;
   --ink-80: #3b3354;
-  --ink-60: #585071;
-  --ink-45: #6a6284;
+  --ink-60: #4b4361;
+  --ink-45: #4b4361;
   --fill-hover: rgba(27, 21, 48, 0.04);
   --fill-field: rgba(27, 21, 48, 0.05);
   --fill-button: rgba(27, 21, 48, 0.06);
@@ -238,7 +238,7 @@ input, select {
   background: var(--fill-field);
   transition: border-color var(--quick), background var(--quick);
 }
-input::placeholder { color: var(--ink-45); }
+input::placeholder { color: var(--ink-80); opacity: 1; }
 input:focus, select:focus { outline: none; border-color: var(--accent-soft); background: var(--fill-button); }
 input:invalid:not(:placeholder-shown) { border-color: var(--danger); }
 select { padding-right: 32px; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-60) 50%), linear-gradient(135deg, var(--ink-60) 50%, transparent 50%); background-position: calc(100% - 17px) 17px, calc(100% - 12px) 17px; background-size: 5px 5px; background-repeat: no-repeat; }

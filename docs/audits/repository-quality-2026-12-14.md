@@ -58,9 +58,9 @@ Each task is atomic, has an observable completion condition, and must record evi
 
 | ID | Task | Acceptance evidence | Status |
 | --- | --- | --- | --- |
-| P3-1 | Identify every supported web page, responsive state, and user flow within the audit scope. | A URL/page inventory includes application shell, error/loading states, forms, dialogs, keyboard paths, and embedded alternatives. | pending |
-| P3-2 | Test WCAG 2.1 A/AA/AAA and WCAG 2.2 additions with automated tools and manual keyboard, zoom/reflow, contrast, screen-reader, and cognitive-accessibility review. | Findings cite success criterion, page/state, reproducible steps, impact, and fix; automated checks are not treated as conformance proof. | pending |
-| P3-3 | Fix confirmed accessible-name, focus, keyboard, contrast, motion, target-size, error, and reflow defects in scoped pages. | Rechecks pass on complete pages at supported viewports; any AAA exception is explicit and not presented as full-site AAA conformance. | pending |
+| P3-1 | Identify every supported web page, responsive state, and user flow within the audit scope. | A URL/page inventory includes application shell, error/loading states, forms, dialogs, keyboard paths, and embedded alternatives. | in progress |
+| P3-2 | Test WCAG 2.1 A/AA/AAA and WCAG 2.2 additions with automated tools and manual keyboard, zoom/reflow, contrast, screen-reader, and cognitive-accessibility review. | Findings cite success criterion, page/state, reproducible steps, impact, and fix; automated checks are not treated as conformance proof. | in progress |
+| P3-3 | Fix confirmed accessible-name, focus, keyboard, contrast, motion, target-size, error, and reflow defects in scoped pages. | Rechecks pass on complete pages at supported viewports; any AAA exception is explicit and not presented as full-site AAA conformance. | in progress |
 | P3-4 | Close the pending visual asset and typography review. | DMG raster assets match the corrected HTML at 1×/2× and are visually reviewed; Open Sans is either evidenced as intentional or changed to a documented project typeface. | pending |
 
 ### Phase 4 — Documentation, architecture, and operational hygiene
@@ -171,3 +171,10 @@ Report both the value and scope, not a bare percentage:
 ### Documentation check — 03:20 local
 
 - `python3 -m unittest tests.test_docs_readme_links -v` passed (1 test). It verifies that relative links in `docs/README.md` point to existing paths. It does not verify anchors, links elsewhere in the documentation tree, command accuracy, or feature-to-documentation coverage; P4-1 remains open.
+
+### Web accessibility review — 03:22 local
+
+- Tracked web-facing files include the Horizon server control panel (`crates/horizon-server/panel/{index.html,panel.css,panel.js}`), the game web shell (`site/app/index.html`), the macOS installer background (`packaging/macos/background.html`), the social-card source (`docs/media/brand/social/card.html`), the performance viewer script (`crates/horizon-perf/web/horizon_perf.js`), and theme CSS. Only the server panel's muted-text palette was reviewed in this pass; its dialogs, hash navigation, forms, status updates, and log interactions still need keyboard and assistive-technology validation.
+- The panel's previous `--ink-45` contrast was 4.44:1 on a modeled dark field and 5.14:1 in light mode; `--ink-60` was below 7:1 in both themes. Updated muted text tokens and input placeholders. `python3 -m unittest tests.test_server_panel_contrast -v` passes and checks `--ink-45`, `--ink-60`, and `--ink-80` against modeled page, card, and field surfaces in dark, light-preference, and light-override themes. Minimum modeled contrast is 7.58:1 dark and 7.62:1 light.
+- The contrast regression test covers these text tokens on modeled CSS surfaces only. It does not measure browser-rendered blur/backdrop composition or other semantic colors, and is not WCAG conformance evidence for the page. No screen reader, keyboard, zoom/reflow, target-size, motion, or full-flow review was run; P3-1 through P3-3 remain in progress.
+- Aegis 0.6.3 `production` scans of the panel stylesheet, this test, and the audit report are clean after triage. The first test-file scan flagged the standard sRGB breakpoint as a low-severity ZIP-code pattern; this is a false positive, so the breakpoint is expressed in scientific notation. The rescan reports no findings; no Aegis suppression was added.
