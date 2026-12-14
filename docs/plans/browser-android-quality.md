@@ -147,9 +147,15 @@ component runtime), which is out of scope until the client renders.
 - Acceptance: both URLs return 200 and the app renders.
 
 ### D. Android
-- D1 install SDK/NDK/JDK/Gradle/cargo-ndk. D2 Gradle NativeActivity project.
-  D3 build and boot debug APK. D4 touch controls and mobile UI. D5 SAF import.
-  D6 signed release in CI.
+- D1 (done) toolchain under `~/Android`: JDK 21, SDK 35, build-tools 35,
+  NDK 27.2, Gradle 8.10.2, cargo-ndk.
+- D2 (done) Gradle NativeActivity project in `android/`; `horizon-game` is a
+  cdylib; `android-apk.yml` builds both ABIs and uploads APKs.
+- D3 (partial) debug APK builds for arm64-v8a and x86_64; signed release APK
+  assembles and verifies with apksigner. It has not booted: the emulator hangs
+  in gfxstream/Vulkan init on every graphics mode, so a real device is needed.
+- D4 touch controls and mobile UI. D5 SAF import. D6 optimized release libs in
+  CI and a published APK.
 - Acceptance: signed APK plays on a device.
 
 ### E. Quality and release
