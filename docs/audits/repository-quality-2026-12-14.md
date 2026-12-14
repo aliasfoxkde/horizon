@@ -1,0 +1,109 @@
+# Repository quality audit and remediation plan
+
+**Status:** in progress; this document records a scoped initial audit and a dependency-ordered plan, not a claim that the repository has passed its quality gates.
+**Baseline:** branch `audit/full-audit-20261214`, checkpoint `80a5748aea` (2026-12-14).
+**Audit constraint:** the host showed load averages of 16.72/13.34/23.89, I/O PSI `some avg10=25.79%` and `full avg10=14.41%`, 4.6 GB available memory, and only 572 MB free swap. A WebAssembly build was active. Repository status also showed a modified `site/app/index.html` and untracked `site/app/pkg/`; these are preserved and were not included in the checkpoint. Heavy tests, scans, builds, or cleanup are deferred until a fresh resource and ownership check allows them.
+
+## Executive assessment
+
+The repository already has substantial quality infrastructure: a workspace-aware `tools/pr_ready.py`, scoped crate selection, lint and format checks, behavior-focused Rust tests, parity harnesses, GitHub Actions workflows, a documented runner trust model, and a project-specific release process. This audit has not yet executed those checks, so their current pass rate and coverage remain unknown.
+
+The current branch has one pushed visual-quality checkpoint. It fixes the 11px macOS disk-image instruction text and replaces a one-sided quote border with a tinted rounded surface. The brand typeface exceptions and the social-card watermark contrast exception are narrowly recorded in `.impeccable/config.json`; the Open Sans choice in the theme documentation remains unresolved. The generated disk-image raster assets were not refreshed in that checkpoint and remain a follow-up.
+
+The audit cannot support a repository-wide 99% claim yet. The project contains Rust game and launcher code, Python tools, Java fixtures, web assets, generated interfaces, and oracle/parity suites with different meaningful coverage measures. Establish per-area denominators and report line/branch coverage only where instrumentation represents behavior; measure docs as link, example, and feature-to-documentation coverage. Do not treat one aggregate percentage as proof of quality.
+
+## Verified constraints and evidence
+
+- `AGENTS.md` requires cheap targeted checks while editing, then `python3 tools/pr_ready.py` for final formatting, Clippy with warnings denied, and changed-crate tests. It requires isolated temporary homes for launcher/game runs and forbids writing tests or builds into real user data.
+- `docs/ci-runners.md` documents GitHub Actions and a deliberately separated runner trust model. `.github/workflows/ci.yml` runs on pull requests, pushes to `main`, merge queue, and authorized manual dispatch. A push to this audit branch alone produced no GitHub Actions run (`gh run list` returned an empty list); a pull request or authorized try run is required for GitHub CI evidence.
+- `.github/workflows/release.yml` documents a manual release train and says the project ships Nightly releases rather than versioned `vX.Y.Z` game releases. Do not create a release from this fork branch. Revisit publishing only after the maintainer-owned release flow and all required checks authorize it.
+- No `.gitforge.yml` is tracked at the baseline. GitForge is therefore not the repository's configured CI authority. If a local GitForge validation is required, first confirm its remote Fedora endpoint, repo registration, and safe pipeline mapping; do not substitute a different pipeline or run containers on this workstation.
+- The design checkpoint is pushed to `fork/audit/full-audit-20261214`. The working tree later acquired `site/app/index.html` and `site/app/pkg/` changes; their ownership and purpose have not been established. Preserve them until an owner or process can be identified.
+- WCAG conformance is scoped to complete pages and all applicable success criteria at the claimed level. W3C advises against requiring Level AAA for an entire site because some content cannot meet every AAA criterion. Audit WCAG 2.1 A/AA/AAA criteria for the requested baseline, also record applicable WCAG 2.2 additions, and make only page- or flow-scoped claims supported by manual and automated evidence.
+
+## Phased task ledger
+
+Each task is atomic, has an observable completion condition, and must record evidence (command, commit/run ID, artifact, or reviewed path). Statuses: **done**, **blocked**, **pending**.
+
+### Phase 0 — Preserve state and admit work
+
+| ID | Task | Acceptance evidence | Status |
+| --- | --- | --- | --- |
+| P0-1 | Create and push an isolated audit branch; record its baseline commit. | `80a5748aea` exists on `fork/audit/full-audit-20261214`. | done |
+| P0-2 | Identify unrelated or active worktree changes; never stage or delete them. | `site/app/index.html` and `site/app/pkg/` remain untouched and excluded from commits. Recheck ownership before any build or cleanup. | blocked |
+| P0-3 | Recheck CPU, memory, swap, disk, I/O PSI, and active build/process ownership before resource-intensive work. | Fresh measurements show sufficient headroom; active shared work is not disrupted. | pending |
+| P0-4 | Maintain an evidence log for actions, checks, failures, and decisions. | This ledger and later dated receipts are updated with exact evidence and commit/run IDs. | pending |
+
+### Phase 1 — Establish repository-wide baselines
+
+| ID | Task | Acceptance evidence | Status |
+| --- | --- | --- | --- |
+| P1-1 | Inventory tracked packages, entry points, generated files, test layers, supported platforms, and data boundaries. | An indexed inventory links each package to its owner docs, tests, and CI jobs; generated/vendor data is excluded or identified. | pending |
+| P1-2 | Map checks to GitHub Actions jobs, required branch protection, and the documented runner trust model. | Every required job has a documented trigger, scope, evidence artifact, and owner; current required-check settings are recorded from GitHub. | pending |
+| P1-3 | Establish current format, lint, unit/integration, parity/E2E, security, and web accessibility results using the project-prescribed gates. | Exact commands, versions, duration, counts, skips, failures, and run SHAs are recorded. No skipped suite is reported as passing. | pending |
+| P1-4 | Define truthful coverage denominators by subsystem and add missing measurements only where the project can collect behavior-relevant coverage. | Rust line/function/branch, Python coverage, UI interaction coverage, parity matrix, and documentation link/example coverage each have explicit scope; gaps and exclusions are reported. | pending |
+
+### Phase 2 — Correctness, test gaps, and quality controls
+
+| ID | Task | Acceptance evidence | Status |
+| --- | --- | --- | --- |
+| P2-1 | Run `python3 tools/pr_ready.py` after resource admission and repair all confirmed failures in scope. | Final run passes; any platform/environment limitations and unrelated failures have reproducible evidence and are not hidden. | pending |
+| P2-2 | Run affected parity harnesses and E2E flows selected by changed behavior; repair reproducible defects. | Each applicable harness passes against its independent oracle; unavailable data/runners are explicitly recorded. | pending |
+| P2-3 | Review tests for missing boundary, failure, cancellation, persistence, and user-visible behavior; add only regression tests for demonstrated gaps. | Every new test names the contract it protects and uses independent expected results rather than implementation-derived expectations. | pending |
+| P2-4 | Review Clippy, Rust compiler, Python, JS/CSS/HTML, and shell lint policies for strict but maintainable settings. | Any stricter rule has a clean baseline, narrow justified exceptions, pinned tool versions where supported, and passing CI evidence. Do not enable Clippy restriction/nursery groups indiscriminately. | pending |
+| P2-5 | Run the pinned Aegis scan against the tracked tree and triage each finding without leaking matched secrets. | Scanner version/profile, tracked scope, counts, file/line/severity, dispositions, and baseline changes are recorded; no bulk rebaseline without review. | blocked |
+| P2-6 | Review dependency and workflow supply-chain controls. | Lockfile policy, dependency update process, workflow least privilege, third-party action pinning, artifact provenance, and secret boundaries are checked against current project needs. | pending |
+
+### Phase 3 — Web quality and accessibility
+
+| ID | Task | Acceptance evidence | Status |
+| --- | --- | --- | --- |
+| P3-1 | Identify every supported web page, responsive state, and user flow within the audit scope. | A URL/page inventory includes application shell, error/loading states, forms, dialogs, keyboard paths, and embedded alternatives. | pending |
+| P3-2 | Test WCAG 2.1 A/AA/AAA and WCAG 2.2 additions with automated tools and manual keyboard, zoom/reflow, contrast, screen-reader, and cognitive-accessibility review. | Findings cite success criterion, page/state, reproducible steps, impact, and fix; automated checks are not treated as conformance proof. | pending |
+| P3-3 | Fix confirmed accessible-name, focus, keyboard, contrast, motion, target-size, error, and reflow defects in scoped pages. | Rechecks pass on complete pages at supported viewports; any AAA exception is explicit and not presented as full-site AAA conformance. | pending |
+| P3-4 | Close the pending visual asset and typography review. | DMG raster assets match the corrected HTML at 1×/2× and are visually reviewed; Open Sans is either evidenced as intentional or changed to a documented project typeface. | pending |
+
+### Phase 4 — Documentation, architecture, and operational hygiene
+
+| ID | Task | Acceptance evidence | Status |
+| --- | --- | --- | --- |
+| P4-1 | Trace public features and developer workflows to canonical documentation. | Broken links, stale commands, undocumented supported behavior, and conflicting guidance are fixed; docs index is updated. | pending |
+| P4-2 | Review package boundaries, dependency direction, duplicate ownership, and generated-code lifecycle using architecture docs and code relationships. | Each material finding has path/symbol evidence, severity, confidence, impact, and an acceptance test; speculative redesign is not a blocker. | pending |
+| P4-3 | Review observability, performance and resource regressions, safe data handling, and cleanup ownership. | Existing benchmark and telemetry processes produce before/after artifacts; no benchmark is run against an overloaded shared host. | pending |
+| P4-4 | Reconcile the audit task ledger with `ROADMAP.md` and project workflow conventions. | Completed tasks point to commits/checks; residual work has owner area, dependencies, priority, and a measurable definition of done. | pending |
+
+### Phase 5 — CI validation and delivery
+
+| ID | Task | Acceptance evidence | Status |
+| --- | --- | --- | --- |
+| P5-1 | Validate the final commit through the repository's supported GitHub Actions PR path. | Required checks are green on the exact final SHA; check-run IDs and artifacts are recorded. | pending |
+| P5-2 | Determine whether a project-registered GitForge/Fedora mirror is expected for this repository. | Endpoint identity, repository mapping, pipeline definition, and exact-SHA run are verified, or the audit records that GitForge is not configured for Horizon. | pending |
+| P5-3 | Re-review final diff and preserve unrelated workspace content. | Only intended paths are staged; `git diff --check` and review pass; user-owned build output remains untouched. | pending |
+| P5-4 | Commit and push the final audit changes to the isolated branch. | Commit SHA matches pushed remote branch; final CI references that SHA. | pending |
+| P5-5 | Decide PR, release, and deployment from the repository's actual governance. | Open a PR when checks are ready. Do not merge or publish a release from this fork branch; any release/deploy follows the maintainer-controlled Nightly workflow after its gates pass. | pending |
+
+## Quality metrics to report
+
+Report both the value and scope, not a bare percentage:
+
+- Test health: applicable suites passed / applicable suites run, with skipped and blocked counts; regression tests added for confirmed defects.
+- Coverage: lines, functions, branches, or equivalent only for supported instrumentation and named packages; record excluded generated/vendor/oracle code.
+- Lint debt: warnings/errors by tool and severity; baseline versus new findings; exception count and justification.
+- Accessibility: criteria checked/passed/failed/not applicable by complete page and state; automated findings and manual test coverage separated.
+- Documentation: internal-link validity, command/example validation, supported-feature-to-doc mapping, and stale-page findings.
+- Delivery: required checks for exact SHA, duration/queue time where available, artifact/release provenance, and unresolved blockers.
+
+## External references
+
+- [WCAG 2.1 Recommendation](https://www.w3.org/TR/WCAG21/): conformance requires all criteria for the claimed level on full pages.
+- [W3C Level AAA conformance guidance](https://www.w3.org/WAI/WCAG2AAA-Conformance): AAA includes A and AA and is not recommended as a blanket requirement for entire sites.
+- [W3C WCAG overview](https://www.w3.org/WAI/standards-guidelines/wcag/): WCAG 2.2 adds criteria without changing the existing 2.1 success criteria (apart from obsolete 4.1.1 parsing guidance).
+- [GitHub Actions security hardening](https://docs.github.com/en/enterprise-cloud@latest/code-security/tutorials/secure-your-organization/protect-against-threats): use minimal workflow permissions and pin third-party actions to full commit SHAs.
+- [Clippy lint documentation](https://doc.rust-lang.org/stable/clippy/lints.html): strictness has tradeoffs; restriction lints need deliberate selection and justified exceptions, while nursery is not recommended wholesale.
+- [Cargo lint reference](https://doc.rust-lang.org/cargo/reference/lints.html): manifest lint configuration and group behavior.
+
+## Decision log
+
+- **2026-12-14:** Kept the audit on an isolated fork branch because `stable` is protected/shared. The initial visual fixes are committed and pushed as `80a5748aea`.
+- **2026-12-14:** Deferred all heavyweight local validation after measuring high CPU/I/O pressure, nearly exhausted swap, an active WebAssembly build, and unrelated checkout changes. No active process was stopped and no untracked output was removed.
+- **2026-12-14:** No release or deploy was started: Horizon's tracked release policy is maintainer-controlled Nightly delivery, not a release from a fork audit branch.

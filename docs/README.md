@@ -4,6 +4,7 @@ To play, use [the launcher](../launcher/README.md); the project site is [playhor
 
 ## Start here and workflow
 
+- [Repository quality audit (2026-12-14)](audits/repository-quality-2026-12-14.md): evidence-backed baseline, resource admission, and phased quality remediation ledger.
 - [AGENTS.md](../AGENTS.md) and [Architecture](architecture.md): where each part of the code lives, how `Game` is organised, which harness checks which area.
 - [Build from source](native-client.md#run-from-a-checkout): your own copy of the game, resource preparation, `cargo run`.
 - [How Horizon is built](how-horizon-is-built.md): who writes Horizon, how changes are checked, and why it is safe to run.
