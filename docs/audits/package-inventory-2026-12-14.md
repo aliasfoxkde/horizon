@@ -1,6 +1,6 @@
 # Cargo workspace package inventory
 
-**Snapshot:** 2026-12-14, source checkout `bb6c0f0d9e09726505fbda863e4f437f2338c9d0`.
+**Snapshot:** 2026-12-14, source checkout `7cf93c506a80498c484683b1d6bea56364500910`.
 **Scope:** 83 Cargo packages in `cargo metadata --no-deps` workspace membership; 81 literal `workspace.members` entries; 34 tracked workflow files.
 
 This is a navigation and coverage-planning index, not a test-coverage report. `[[test]]` target counts omit unit tests embedded in library/binary sources. A missing exact documentation or workflow mention can still be covered by grouped prose or a generic workspace-wide job. Generated code, fixtures, and runtime data need a separate ownership review.
@@ -17,7 +17,7 @@ This is a navigation and coverage-planning index, not a test-coverage report. `[
 | horizon-chat-filter | crates/horizon-chat-filter | lib, test | 1 | no exact mention | no exact mention | yes |
 | horizon-chunk-codec | crates/horizon-chunk-codec | example, lib | 0 | no exact mention | no exact mention | yes |
 | horizon-chunk-store | crates/horizon-chunk-store | lib | 0 | no exact mention | no exact mention | yes |
-| horizon-client | crates/horizon-client | custom-build, lib, test | 1 | yes | ci.yml, crowdin.yml, game-build.yml, launcher.yml, pack-bench.yml, parity-fuzz.yml | yes |
+| horizon-client | crates/horizon-client | custom-build, lib, test | 1 | yes | ci.yml, crowdin.yml, game-build.yml, launcher.yml, parity-fuzz.yml | yes |
 | horizon-client-core | crates/horizon-client-core | example, lib | 0 | yes | no exact mention | yes |
 | horizon-client-gameplay | crates/horizon-client-gameplay | lib | 0 | yes | no exact mention | yes |
 | horizon-client-input | crates/horizon-client-input | lib | 0 | yes | no exact mention | yes |
@@ -30,9 +30,9 @@ This is a navigation and coverage-planning index, not a test-coverage report. `[
 | horizon-dualsense | crates/horizon-dualsense | example, lib | 0 | yes | no exact mention | yes |
 | horizon-engine-slots | crates/horizon-engine-slots | lib | 0 | no exact mention | no exact mention | yes |
 | horizon-friends | crates/horizon-friends | lib | 0 | yes | launcher.yml | yes |
-| horizon-game | crates/horizon-game | bin, custom-build, lib, test | 1 | yes | ci.yml, game-build.yml, launcher.yml, nightly.yml, parity.yml | yes |
+| horizon-game | crates/horizon-game | bin, custom-build, lib, test | 1 | yes | ci.yml, game-build.yml, nightly.yml, parity.yml | yes |
 | horizon-game-discovery | crates/horizon-game-discovery | bin, lib | 0 | no exact mention | launcher.yml | yes |
-| horizon-game-web | crates/horizon-game-web | cdylib, custom-build | 0 | no exact mention | no exact mention | yes |
+| horizon-game-web | crates/horizon-game-web | cdylib | 0 | no exact mention | no exact mention | yes |
 | horizon-gameplay | crates/horizon-gameplay | lib | 0 | yes | no exact mention | yes |
 | horizon-guest-stack | crates/horizon-guest-stack | lib | 0 | no exact mention | launcher.yml | yes |
 | horizon-hdr | crates/horizon-hdr | lib | 0 | no exact mention | no exact mention | yes |
@@ -43,7 +43,7 @@ This is a navigation and coverage-planning index, not a test-coverage report. `[
 | horizon-items | crates/horizon-items | example, lib | 0 | yes | no exact mention | yes |
 | horizon-java-properties | crates/horizon-java-properties | lib, test | 1 | no exact mention | launcher.yml | yes |
 | horizon-mcp | crates/horizon-mcp | lib | 0 | no exact mention | launcher.yml | yes |
-| horizon-mod-api | crates/horizon-mod-api | custom-build, example, lib, test | 23 | no exact mention | ci.yml, launcher.yml | yes |
+| horizon-mod-api | crates/horizon-mod-api | custom-build, example, lib, test | 23 | no exact mention | ci.yml | yes |
 | horizon-mod-api-gen | crates/horizon-mod-api-gen | bin, example, lib, test | 5 | no exact mention | ci.yml, launcher.yml, sdk-publish.yml | yes |
 | horizon-mod-api-gen-tests | crates/horizon-mod-api-gen/dispatch-tests | custom-build, lib | 0 | no exact mention | no exact mention | yes |
 | horizon-mod-api-macros | crates/horizon-mod-api-macros | proc-macro | 0 | no exact mention | launcher.yml | yes |
@@ -65,7 +65,7 @@ This is a navigation and coverage-planning index, not a test-coverage report. `[
 | horizon-official | crates/horizon-official | bin, custom-build, lib | 0 | yes | ci.yml, game-build.yml | yes |
 | horizon-official-servers | crates/horizon-official-servers | lib | 0 | no exact mention | no exact mention | auto-included |
 | horizon-optifine | crates/horizon-optifine | example, lib | 0 | yes | no exact mention | yes |
-| horizon-perf | crates/horizon-perf | bin, rlib, test | 2 | no exact mention | launcher.yml, perf-wasm.yml | yes |
+| horizon-perf | crates/horizon-perf | bin, rlib, test | 2 | no exact mention | perf-wasm.yml | yes |
 | horizon-perf-format | crates/horizon-perf-format | custom-build, lib, test | 1 | yes | ci.yml, launcher.yml, perf-wasm.yml | yes |
 | horizon-perf-share | crates/horizon-perf-share | lib, test | 1 | no exact mention | ci.yml | yes |
 | horizon-platform | crates/horizon-platform | lib | 0 | yes | launcher.yml | yes |
@@ -77,7 +77,7 @@ This is a navigation and coverage-planning index, not a test-coverage report. `[
 | horizon-protocol | crates/horizon-protocol | example, lib, test | 5 | yes | launcher.yml | yes |
 | horizon-relay | crates/horizon-relay | bin, lib, test | 1 | yes | no exact mention | yes |
 | horizon-release-sign | crates/horizon-release-sign | bin, lib, test | 1 | yes | launcher.yml, nightly-build.yml, sdk-publish.yml | yes |
-| horizon-server | crates/horizon-server | bin, custom-build, lib | 0 | yes | ci.yml, game-build.yml, launcher.yml, nightly-build.yml | yes |
+| horizon-server | crates/horizon-server | bin, custom-build, lib | 0 | yes | ci.yml, game-build.yml, nightly-build.yml | yes |
 | horizon-server-files | crates/horizon-server-files | example, lib | 0 | yes | launcher.yml | yes |
 | horizon-server-launch | crates/horizon-server-launch | lib | 0 | no exact mention | launcher.yml | yes |
 | horizon-shader-api | crates/horizon-shader-api | bin, lib, test | 1 | yes | launcher.yml | yes |
@@ -100,6 +100,6 @@ This is a navigation and coverage-planning index, not a test-coverage report. `[
 
 ## Method and next use
 
-- Package and target data come from `cargo metadata --no-deps --format-version 1 --locked`; no build or dependency download was requested.
+- Package and test-target counts come from `cargo metadata --no-deps --format-version 1 --locked`; no build or dependency download was requested. The shared checkout had a dependency-only edit in `crates/horizon-client/Cargo.toml` and an untracked `crates/horizon-game-web/build.rs`; the latter's `custom-build` target was removed from this committed-baseline index because the file is absent from the source commit.
 - Documentation/workflow columns use exact lexical matching against `docs/architecture.md` and workflow files tracked at the snapshot commit. These matches are triage hints, not semantic completeness checks.
 - For P1-1, reconcile the no-match rows with grouped architecture documentation and generic CI selectors, then link each package to its true owner docs, test layers, and workflow evidence. Measure coverage per meaningful subsystem; do not infer zero tests or zero coverage from this table.
