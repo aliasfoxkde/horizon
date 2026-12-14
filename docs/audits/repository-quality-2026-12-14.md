@@ -207,3 +207,8 @@ Report both the value and scope, not a bare percentage:
 
 - The shared harness currently has an unrelated heavy `aegis-workspace-tests` job running (`9c560457-7174-4db5-baea-730f18c58408`, Aegis worktree). Its lease correctly blocks normal/heavy host work. Light work is admitted, but submitting the Horizon `cargo-fmt` profile is rejected because `/nas/Temp/repos/horizon` is not in the harness's allowed project roots. No direct Cargo or Aegis command was used to bypass admission.
 - This makes managed local validation unavailable for Horizon until its canonical path is admitted to the shared harness. The full Horizon `tools/pr_ready.py` and the broader requested suites remain unverified; record this separately from GitHub startup failures and GitForge runner routing.
+
+### Follow-up Actions startup diagnosis — 04:08 local
+
+- The five Actions runs for `9d687bc7a3d16305a451642cc5c22ab54d5d5aca` again completed as `startup_failure`; the inspected `run-parity` run exposes `jobs: []` via both `gh run view` and the REST run record. No job logs or workflow error detail are available from the run API.
+- GitHub repository settings show Actions enabled, selected actions required, SHA pinning required, and the expected checkout/cache/artifact/app-token/Blacksmith/Crowdin publishers allowlisted. The main checks workflow selects `blacksmith-2vcpu-ubuntu-2404` unless the `SELF_HOSTED_CI=all` repository variable selects the labeled self-hosted path. These facts do not identify the startup failure cause; no allowlist or workflow policy changes are justified from current evidence.
