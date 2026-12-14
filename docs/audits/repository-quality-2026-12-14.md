@@ -123,6 +123,12 @@ Report both the value and scope, not a bare percentage:
 - The Fedora-hosted GitForge API and CI services report active; the public health endpoint returned HTTP 200. Authentication succeeded with the stored developer credentials, but the authenticated account cannot read runner or queue status. The authenticated repository list contains no Horizon repository, and this checkout has no tracked `.gitforge.yml`; no Horizon pipeline is registered. GitForge is reachable, but validation requires repository registration/pipeline setup and suitable runner visibility. Do not run a local container as a substitute.
 - A fresh host sample at 02:33 local showed load averages 23.66/25.59/24.60, 9.6 GB available memory, about 100 MB free swap, and I/O PSI `some avg10=2.29%` / `full avg10=0.88%` (60-second averages 19.09% / 8.47%). A concurrent process was using over 900% CPU. Heavy local checks remain deferred; no local build, test, or Aegis scan was launched.
 
+### Follow-up admission check — 02:36 local
+
+- GitHub run `49240143135` was still queued on both verification jobs at 08:36 UTC, approximately 36 minutes after dispatch; no runner had started either job. The dispatched SHA is `2ad962666f93a51f7f4f55866586c3e4555044c3`; it predates the documentation-only update `f0fd3fbcf7` and therefore cannot validate the latest commit.
+- The shared checkout still contains uncommitted edits across `.gitignore`, Rust renderer/game sources and tests, the web app, a Pages workflow, and untracked site/planning files. Their ownership is still unknown; none were staged or altered by this audit.
+- Host load remained high at 24.17/22.32/23.27. Available memory was about 9.7 GB, free swap about 2.3 MB, and I/O PSI was `some avg10=2.74%` / `full avg10=0.09%` (60-second averages 9.30% / 4.55%). A concurrent process used about 830% CPU. The machine is still not admitted for resource-intensive validation.
+
 ### External practice review
 
 - The [Cargo CI guide](https://github.com/rust-lang/cargo/blob/master/doc/book/src/guide/continuous-integration.md) gives a simple stable/beta/nightly build-and-test matrix. The [Bevy GitHub CI template](https://github.com/bevyengine/bevy_github_ci_template) adds the common `fmt`, warnings-denied Clippy, test, and platform release gates. Horizon already exceeds those starter templates in path-aware jobs, platform trust separation, parity oracles, and release provenance; the audit should preserve that specialization while verifying its selector and runner behavior against live results.
