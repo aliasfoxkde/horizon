@@ -167,3 +167,7 @@ Report both the value and scope, not a bare percentage:
 
 - Pushing audit-ledger commit `d12fd1632a58d67558d87f122be73276210f7093` triggered five fork Actions runs on that exact SHA: `checks` `49252789946`, `run-parity` `49252793611`, `wasm std hosts` `49252791888`, `pr labels` `49252786375`, and `overlap note` `49252784388`. All ended `startup_failure`. Inspection of `checks` confirmed `jobs: []`; GitHub has no run log. No check is reported on the PR branch. This confirms the failure is before job execution but does not reveal a repository-fixable cause.
 - Local `actionlint -oneline` passed on the current checkout (exit 0, no findings). This validates workflow syntax only; it does not replace the blocked CI, tests, Aegis scan, or branch-protection review.
+
+### Documentation check — 03:20 local
+
+- `python3 -m unittest tests.test_docs_readme_links -v` passed (1 test). It verifies that relative links in `docs/README.md` point to existing paths. It does not verify anchors, links elsewhere in the documentation tree, command accuracy, or feature-to-documentation coverage; P4-1 remains open.
