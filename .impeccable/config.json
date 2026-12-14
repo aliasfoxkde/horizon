@@ -7,13 +7,13 @@
         "rule": "overused-font",
         "value": "geist",
         "createdAt": "2026-12-14T05:36:27.507Z",
-        "reason": "Documented brand exception: docs/design-system.md specifies Geist and crates/horizon-theme bundles and uses it as the product typeface."
+        "reason": "Repository design system documents Geist for UI typography and the shared horizon-theme crate bundles and exports it; the server panel follows the product type system."
       },
       {
         "rule": "overused-font",
         "value": "geist mono",
         "createdAt": "2026-12-14T05:36:27.529Z",
-        "reason": "Documented brand exception: docs/design-system.md specifies Geist Mono and crates/horizon-theme bundles and uses it for monospaced type."
+        "reason": "Repository design system documents Geist Mono for monospaced UI roles and the shared horizon-theme crate bundles and exports it; the server panel follows the product type system."
       },
       {
         "rule": "low-contrast",
