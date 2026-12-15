@@ -188,3 +188,43 @@ component runtime), which is out of scope until the client renders.
 | Shared worktree with other agents | concurrent branch changes, locks | commit via `stable` in a separate worktree |
 | 393 MB debug wasm | slow load, too big for Pages | release build + wasm-opt, hashed names |
 | Android SDK absent | no APK | install to `$HOME/Android` (no root) |
+
+## Status matrix (2026-12-14)
+
+| Track | Item | State | Evidence |
+|---|---|---|---|
+| Browser | wasm client check | done | `cargo check -p horizon-client --target wasm32-unknown-unknown --no-default-features` exit 0 |
+| Browser | wasm game check | done | `cargo check -p horizon-game --target wasm32-unknown-unknown --no-default-features` exit 0 |
+| Browser | canvas + event loop | done | Chrome: `canvas 1`, `no_resources: resumed` |
+| Browser | first rendered frame | blocked | no WebGPU adapter: `requestAdapter()` times out on SwiftShader, lavapipe, AMD GPU |
+| Browser | resource import / saves | blocked | needs the browser filesystem and a renderer |
+| Web | landing page | done | https://aliasfoxkde.github.io/horizon/ returns 200 |
+| Web | app deployment | blocked | waits on the first frame; debug wasm is 393 MB |
+| Android | toolchain | done | `~/Android`: JDK 21, SDK 35, NDK 27.2, Gradle 8.10.2, cargo-ndk |
+| Android | APK project | done | `android/`, NativeActivity; debug APK for arm64-v8a and x86_64 |
+| Android | signed release APK | done | `assembleRelease`; `apksigner verify` → CN=Horizon |
+| Android | CI workflow | done | `android-apk.yml`: actionlint clean, `act -n` job succeeded |
+| Android | boot / touch UI | blocked | emulator hangs in gfxstream/Vulkan init; no device attached |
+| Quality | Aegis audit | partial | full scan run: 334 critical, 5,482 high, 96,244 medium, 157,848 low, 10,418 info; new-code findings fixed |
+| Quality | focused tests | partial | `cargo check -p horizon-client-render --no-default-features --tests` exit 0 |
+| Quality | strict workspace clippy | blocked | missing `libudev.pc`; long-running builds |
+| Quality | GitForge gate | partial | `gitforge check --fast --changed` ran, surfaced fmt/clippy issues (fixed), then timed out |
+| Release | GitHub release | not applicable yet | no booted APK and no rendered web app to publish |
+
+## What unblocks what
+
+1. A Chrome with a working WebGPU adapter unblocks: first frame → Pages app
+   deployment → resource import → world saves.
+2. A bootable Android target (real device or a working emulator) unblocks: APK
+   boot → touch UI → a published Android release.
+3. `libudev-dev` (or a synthetic pkg-config entry) unblocks strict native
+   clippy; the long workspace builds then need time, not code.
+
+## Honest assessment
+
+The compile and packaging tracks are in good shape: the browser graph
+compiles, the game binary compiles for wasm, the APK builds and signs for two
+ABIs, and the deployed landing page is live. The runtime tracks are not
+verifiable in this environment, and the quality objective (99% coverage,
+strictest lints) is a long program, not a session: the repository is millions
+of lines with a large pre-existing warning and pattern-scan backlog.
