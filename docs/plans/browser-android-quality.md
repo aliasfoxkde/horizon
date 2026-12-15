@@ -207,6 +207,7 @@ component runtime), which is out of scope until the client renders.
 | Android | boot / touch UI | blocked | emulator hangs in gfxstream/Vulkan init; no device attached |
 | Quality | Aegis audit | partial | full scan run: 334 critical, 5,482 high, 96,244 medium, 157,848 low, 10,418 info; new-code findings fixed |
 | Quality | focused tests | partial | `cargo check -p horizon-client-render --no-default-features --tests` exit 0 |
+| Quality | render tests | partial | 710 passed; the `gfx::*` tests hang without a GPU in this environment |
 | Quality | strict workspace clippy | blocked | missing `libudev.pc`; long-running builds |
 | Quality | GitForge gate | partial | `gitforge check --fast --changed` ran, surfaced fmt/clippy issues (fixed), then timed out |
 | Release | GitHub release | not applicable yet | no booted APK and no rendered web app to publish |
