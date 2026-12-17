@@ -215,7 +215,7 @@ component runtime), which is out of scope until the client renders.
 | Quality | crate batch tests 3 | done | 16 crates: 744 passed, 0 failed, 102 ignored; horizon-discord 7 passed after fixing a bad `crate::Instant` import; horizon-mod-host and horizon-mod-dimension-game blocked by the missing `libudev-dev` |
 | Quality | crate batch tests 4 | done | relay, perf, perf-share, port-pack-cli, cargo-horizon-mod, web-support, mod-api-gen-tests, modding-examples, server-launch: 139 passed, 0 failed, 6 ignored |
 | Quality | launcher tests | blocked | `launcher/` and `horizon-mod-host` fail in `libudev-sys` without `libudev-dev` |
-| Quality | strict workspace clippy | blocked | missing `libudev.pc`; long-running builds |
+| Quality | strict workspace clippy | partial | `-D warnings` passes on 5 main crates and 4 crate batches (69 crates); `horizon-game`, `horizon-mod-host`, `horizon-mod-dimension-game` and `launcher/` blocked by missing `libudev-dev` |
 | Quality | GitForge gate | partial | `gitforge check --fast --changed` ran, surfaced fmt/clippy issues (fixed), then timed out |
 | Release | GitHub release | not applicable yet | no booted APK and no rendered web app to publish |
 
