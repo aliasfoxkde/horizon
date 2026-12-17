@@ -212,6 +212,7 @@ component runtime), which is out of scope until the client renders.
 | Quality | client tests | done | `cargo test -p horizon-client --lib --tests` (no incremental, debuginfo off): 2361 lib + 16 integration passed, 0 failed, 4295 ignored |
 | Quality | crate batch tests | done | 18 CPU-only crates (assets, world, protocol, command, items, gameplay, chat-filter, java-properties, chunk-codec, chunk-store, addresses, simd, theme, client-input, cosmetics, name-tag, narrator, perf-format): 2447 passed, 0 failed, 281 ignored |
 | Quality | crate batch tests 2 | done | 21 crates (client-core, hooks, internals, mod-api, mod-api-macros, mod-deps, mod-package, mod-points, mod-source, mod-surface, mod-vocab, optifine, platform, polytone, port-pack, server-files, system, threads, game-discovery, official-servers, hdr): 1762 passed, 0 failed, 29 ignored |
+| Quality | crate batch tests 3 | done | 16 crates: 744 passed, 0 failed, 102 ignored; horizon-discord 7 passed after fixing a bad `crate::Instant` import; horizon-mod-host and horizon-mod-dimension-game blocked by the missing `libudev-dev` |
 | Quality | strict workspace clippy | blocked | missing `libudev.pc`; long-running builds |
 | Quality | GitForge gate | partial | `gitforge check --fast --changed` ran, surfaced fmt/clippy issues (fixed), then timed out |
 | Release | GitHub release | not applicable yet | no booted APK and no rendered web app to publish |
