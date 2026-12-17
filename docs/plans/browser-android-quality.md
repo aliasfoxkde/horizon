@@ -207,7 +207,7 @@ component runtime), which is out of scope until the client renders.
 | Android | boot / touch UI | blocked | emulator hangs in gfxstream/Vulkan init; no device attached |
 | Quality | Aegis audit | partial | full scan run: 334 critical, 5,482 high, 96,244 medium, 157,848 low, 10,418 info; new-code findings fixed |
 | Quality | focused tests | partial | `cargo check -p horizon-client-render --no-default-features --tests` exit 0 |
-| Quality | shaders coverage | partial | 92.57% lines (`cargo llvm-cov`); `biomes`, `array_constructors`, `lang`, `sky_visibility` at 100% |
+| Quality | shaders coverage | partial | 93.19% lines (`cargo llvm-cov`); `biomes`, `array_constructors`, `lang`, `sky_visibility` at 100% |
 | Quality | render tests | partial | 758 passed with `WGPU_BACKEND=gl`; Vulkan adapter enumeration hangs in this environment, and 16 GPU-context tests stall on every backend |
 | Quality | strict workspace clippy | blocked | missing `libudev.pc`; long-running builds |
 | Quality | GitForge gate | partial | `gitforge check --fast --changed` ran, surfaced fmt/clippy issues (fixed), then timed out |
