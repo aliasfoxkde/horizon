@@ -209,7 +209,7 @@ component runtime), which is out of scope until the client renders.
 | Quality | focused tests | partial | `cargo check -p horizon-client-render --no-default-features --tests` exit 0 |
 | Quality | shaders coverage | partial | 93.19% lines (`cargo llvm-cov`); `biomes`, `array_constructors`, `lang`, `sky_visibility` at 100% |
 | Quality | render tests | partial | 758 passed with `WGPU_BACKEND=gl`; Vulkan adapter enumeration hangs in this environment, and 16 GPU-context tests stall on every backend |
-| Quality | client tests | done | `cargo test -p horizon-client --lib` (no incremental, debuginfo off): 2361 passed, 0 failed, 4295 ignored |
+| Quality | client tests | done | `cargo test -p horizon-client --lib --tests` (no incremental, debuginfo off): 2361 lib + 16 integration passed, 0 failed, 4295 ignored |
 | Quality | strict workspace clippy | blocked | missing `libudev.pc`; long-running builds |
 | Quality | GitForge gate | partial | `gitforge check --fast --changed` ran, surfaced fmt/clippy issues (fixed), then timed out |
 | Release | GitHub release | not applicable yet | no booted APK and no rendered web app to publish |
