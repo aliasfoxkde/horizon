@@ -6,14 +6,21 @@
   <title>Horizon</title>
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #101014; }
-    canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    canvas:focus-visible { outline: 2px solid #6ea8fe; outline-offset: -2px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
   </style>
 </head>
 <body>
+  <h1 class="sr-only">Horizon</h1>
+  <noscript>Horizon needs JavaScript to run.</noscript>
   <script type="module">
     const v = Date.now();
-    const { default: init } = await import(`./pkg12/horizon_game_web.js?v=${v}`);
-    const wasm = await fetch(`./pkg12/horizon_game_web_bg.wasm?v=${v}`, { cache: "reload" });
+    const { default: init } = await import(`./pkg/horizon_game_web.js?v=${v}`);
+    const wasm = await fetch(`./pkg/horizon_game_web_bg.wasm?v=${v}`, { cache: "reload" });
     await init(await wasm.arrayBuffer());
   </script>
 </body>
