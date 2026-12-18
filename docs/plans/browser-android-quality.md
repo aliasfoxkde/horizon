@@ -199,7 +199,7 @@ component runtime), which is out of scope until the client renders.
 | Browser | first rendered frame | blocked | no WebGPU adapter: `requestAdapter()` times out on SwiftShader, lavapipe, AMD GPU |
 | Browser | resource import / saves | blocked | needs the browser filesystem and a renderer |
 | Web | landing page | done | https://aliasfoxkde.github.io/horizon/ returns 200 |
-| Web | app deployment | blocked | waits on the first frame; debug wasm is 393 MB |
+| Web | app deployment | partial | `pages.yml` builds and deploys `site` via Actions (actionlint clean, `act -l` shows build/deploy); the app page renders nothing yet |
 | Android | toolchain | done | `~/Android`: JDK 21, SDK 35, NDK 27.2, Gradle 8.10.2, cargo-ndk |
 | Android | APK project | done | `android/`, NativeActivity; debug APK for arm64-v8a and x86_64 |
 | Android | signed release APK | done | `assembleRelease`; `apksigner verify` → CN=Horizon |
