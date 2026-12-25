@@ -70,6 +70,8 @@ jobs:
             head_sha=$(jq -r .head <<<"$item")
             closed_at=$(jq -r .closed_at <<<"$item")
             for status in queued in_progress waiting pending requested; do
+              # jq variables are supplied with --arg and must remain literal to the shell.
+              # shellcheck disable=SC2016
               gh api -X GET "repos/$REPO/actions/runs" -f branch="$branch" -f event=pull_request -f status="$status" \
                 -f per_page=100 \
                 --jq --arg repo "$head_repo" --arg sha "$head_sha" --arg closed "$closed_at" --argjson num "$num" '

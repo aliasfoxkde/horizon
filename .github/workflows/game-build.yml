@@ -456,9 +456,11 @@ jobs:
         run: cp wasm-std/horizon-wasm-std.wasm "$BIN/horizon-wasm-std.wasm"
       - name: Every program the release folder takes was built
         if: ${{ !matrix.musl }}
+        env:
+          BINARY_SUFFIX: ${{ matrix.exe }}
         run: |
           for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do
-            test -f "$BIN/$binary${{ matrix.exe }}" || { echo "::error::$BIN/$binary${{ matrix.exe }} is missing"; exit 1; }
+            test -f "$BIN/$binary$BINARY_SUFFIX" || { echo "::error::$BIN/$binary$BINARY_SUFFIX is missing"; exit 1; }
           done
       - name: Verify Windows executable architecture
         if: runner.os == 'Windows'
@@ -495,25 +497,34 @@ jobs:
         if: ${{ !matrix.musl }}
         # Windows: no non-system DLL (a "DLL not found" dialog on some players' machines). Linux: the standard
         # loader and libraries every desktop distribution has. macOS: only the system's own libraries.
+        env:
+          BINARY_SUFFIX: ${{ matrix.exe }}
+          PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
         run: |
           for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do
-            file="$BIN/$binary${{ matrix.exe }}"
+            file="$BIN/$binary$BINARY_SUFFIX"
             if [[ "$RUNNER_OS" == macOS ]]; then
               others=$(otool -L "$file" | tail -n +2 | awk '{print $1}' | grep -v -E '^(/usr/lib/|/System/Library/)' || true)
               [[ -z "$others" ]] || { echo "::error::$binary links $others"; exit 1; }
             else
-              ${{ runner.os == 'Windows' && 'python' || 'python3' }} tools/check_imports.py "$file"
+              "$PYTHON" tools/check_imports.py "$file"
             fi
           done
       - name: Baseline x86-64 CPUs only
         # No POPCNT or LZCNT at all (the script says why only those): a C library's count intrinsic killed the
         # game before main on a Core 2 (#7264). Not the Mac builds: every Intel Mac that runs macOS 11 has both.
         if: runner.os != 'macOS' && matrix.pe_arch != 'arm64' && !matrix.musl
+        env:
+          BINARY_SUFFIX: ${{ matrix.exe }}
+          PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
         run: |
           set -euo pipefail
           rustup component add llvm-tools
-          ${{ runner.os == 'Windows' && 'python' || 'python3' }} tools/check_cpu_baseline.py \
-            $(for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do echo "$BIN/$binary${{ matrix.exe }}"; done)
+          binary_paths=()
+          for binary in horizon-client horizon-ctl horizon-prepare horizon-server; do
+            binary_paths+=("$BIN/$binary$BINARY_SUFFIX")
+          done
+          "$PYTHON" tools/check_cpu_baseline.py "${binary_paths[@]}"
       - name: Every program starts
         if: ${{ !matrix.musl }}
         run: |

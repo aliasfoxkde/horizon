@@ -28,17 +28,23 @@ pub const MAX_STEPS: usize = 64;
 /// The most keys a root or a role lists, and the most signatures an envelope carries: room for a
 /// rotation between two full roots, small enough to bound the work before anything is trusted.
 pub const MAX_KEYS: usize = 8;
+/// The most signatures an envelope carries: twice [`MAX_KEYS`], so a rotation's two roots can
+/// both sign without crowding out a key's own signature.
 pub const MAX_SIGNATURES: usize = 2 * MAX_KEYS;
 
 /// What a signed file is: its message prefix, its `role`, and which keys sign it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+    /// `roles-<n>.json`: the trust chain itself.
     Roles,
+    /// `dist/releases.json`: the offered tags and their files.
     Releases,
+    /// `dist/registry.json`: the registry index's pin.
     Registry,
 }
 
 impl Kind {
+    /// The kind's file name without extension, as its envelope's `role` and message prefix name it.
     pub const fn name(self) -> &'static str {
         match self {
             Kind::Roles => "roles",
@@ -47,6 +53,7 @@ impl Kind {
         }
     }
 
+    /// The kind a file name (without extension) names, if any.
     pub fn parse(name: &str) -> Option<Kind> {
         [Kind::Roles, Kind::Releases, Kind::Registry]
             .into_iter()
@@ -77,6 +84,7 @@ impl Envelope {
         }
     }
 
+    /// The envelope `bytes` hold, refused past [`MAX_ENVELOPE`] or [`MAX_SIGNATURES`] signatures.
     pub fn parse(bytes: &[u8]) -> Result<Self, String> {
         if bytes.len() > MAX_ENVELOPE {
             return Err(format!("larger than {MAX_ENVELOPE} bytes"));
@@ -97,6 +105,7 @@ impl Envelope {
         Self::parse(bytes)
     }
 
+    /// The envelope's payload, decoded from base64.
     pub fn payload(&self) -> Result<Vec<u8>, String> {
         STANDARD
             .decode(&self.payload)
@@ -116,6 +125,7 @@ impl Envelope {
         Ok(())
     }
 
+    /// The envelope as served: pretty JSON with a trailing newline.
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut bytes = serde_json::to_vec_pretty(self).expect("an envelope serializes");
         bytes.push(b'\n');
@@ -249,18 +259,26 @@ impl Root {
 /// The lowest seq each list may have under these roles.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 pub struct Floors {
+    /// The lowest seq a releases list may have.
     pub releases: u64,
+    /// The lowest seq a registry list may have.
     pub registry: u64,
 }
 
 /// Trusted roles: the built-in root at epoch 0, or a verified `roles-<epoch>.json`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Roles {
+    /// Which epoch these roles are: 0 for the built-in root, `n` for `roles-<n>.json`.
     pub epoch: u64,
+    /// The root that signed these roles (and the next epoch's file).
     pub root: Root,
+    /// The keys that sign releases lists.
     pub releases: Vec<PublicKey>,
+    /// The keys that sign a launcher download's checksums.
     pub launcher: Vec<PublicKey>,
+    /// The keys that sign the registry list.
     pub registry: Vec<PublicKey>,
+    /// The lowest seq each list may have.
     pub floors: Floors,
     /// The envelope as verified, to store as the checkpoint; empty for the built-in root.
     pub bytes: Vec<u8>,
@@ -397,8 +415,11 @@ pub enum WalkEnd {
 /// The newest roles a walk verified (the ones it started from when it verified none).
 #[derive(Debug)]
 pub struct Walk {
+    /// The newest roles verified.
     pub roles: Roles,
+    /// How many epochs were verified.
     pub steps: usize,
+    /// How the walk ended.
     pub end: WalkEnd,
 }
 
@@ -447,12 +468,15 @@ pub fn walk(trusted: Roles, mut fetch: impl FnMut(u64) -> Vec<Vec<u8>>) -> Walk 
 /// A verified list, which is also its record: `(epoch, seq, digest)` and the bytes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct List {
+    /// The roles epoch the list was signed under.
     pub epoch: u64,
+    /// The list's sequence number within its epoch.
     pub seq: u64,
     /// SHA-256 of the envelope as served.
     pub digest: String,
     /// When it was signed, for a staleness notice only.
     pub issued_at: Option<String>,
+    /// The parsed body, by the list's kind.
     pub body: Body,
     /// The envelope as served: what a record stores.
     pub bytes: Vec<u8>,
@@ -462,7 +486,9 @@ pub struct List {
 /// client.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Body {
+    /// A `dist/releases.json` body.
     Releases(Releases),
+    /// A `dist/registry.json` body.
     Registry(Registry),
 }
 
@@ -477,36 +503,49 @@ pub struct Releases {
     /// What the launcher's `links.json` held: passed through as it is.
     #[serde(default)]
     pub links: Value,
+    /// https URL templates the files are fetched from, `{tag}` and `{file}` filled in by [`fill`].
     pub bases: Vec<String>,
 }
 
 /// `dist/registry.json`'s body: the registry index's pin.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct Registry {
+    /// The registry index file's pin.
     pub index: Pin,
+    /// https URL templates the index is fetched from.
     pub bases: Vec<String>,
 }
 
 /// One offered tag: its `SHA256SUMS`'s digest and each file's pin.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct Tag {
+    /// The release tag, as GitHub names it.
     pub tag: String,
+    /// The release's title, for display.
     pub title: String,
     /// SHA-256 of the tag's `SHA256SUMS`.
     pub sums: String,
+    /// The tag's files, each pinned by name and SHA-256.
     pub files: Vec<File>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+/// One file of a tag's release, pinned by name and SHA-256.
 pub struct File {
+    /// The file's name in the release.
     pub name: String,
+    /// The file's SHA-256, in hex.
     pub sha256: String,
+    /// The file's size in bytes.
     pub size: u64,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+/// A source archive a release's mods fetch, pinned by SHA-256.
 pub struct Object {
+    /// The archive's SHA-256, in hex.
     pub sha256: String,
+    /// The archive's size in bytes.
     pub size: u64,
     /// The commit's date, for display.
     #[serde(default)]
@@ -514,8 +553,11 @@ pub struct Object {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+/// A file pinned by SHA-256 and size.
 pub struct Pin {
+    /// The file's SHA-256, in hex.
     pub sha256: String,
+    /// The file's size in bytes.
     pub size: u64,
 }
 
@@ -601,12 +643,14 @@ pub fn fill(base: &str, tag: &str, file: &str) -> String {
 }
 
 impl Releases {
+    /// The offered tag with this name, in the publisher's order.
     pub fn tag(&self, tag: &str) -> Option<&Tag> {
         self.tags.iter().find(|t| t.tag == tag)
     }
 }
 
 impl Tag {
+    /// The tag's file with this name, if it lists one.
     pub fn file(&self, name: &str) -> Option<&File> {
         self.files.iter().find(|f| f.name == name)
     }
@@ -727,16 +771,20 @@ pub fn accept(
 /// A stored record read back under the current roles.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Record {
+    /// The stored bytes verify under the current roles.
     Current(List),
     /// Its header names an older epoch (its signature is not checked, as the keys of that epoch
     /// may be gone): it authorises nothing, and any list of the current epoch outranks it.
     Superseded {
+        /// The epoch the stored record was signed under.
         epoch: u64,
     },
     /// It existed and no longer verifies: new downloads fail closed.
     Damaged(String),
 }
 
+/// Reads a stored record back: [`Record::Current`] when it verifies, [`Record::Superseded`] when
+/// its header names an older epoch, [`Record::Damaged`] otherwise.
 pub fn read_record(kind: Kind, bytes: &[u8], roles: &Roles) -> Record {
     let older = Envelope::parse(bytes)
         .and_then(|e| e.payload())

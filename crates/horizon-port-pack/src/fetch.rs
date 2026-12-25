@@ -33,6 +33,7 @@ const HOSTS: [&str; 4] = [
 /// No mod jar is this large; a bigger answer is not one.
 pub(crate) const MAX_JAR: u64 = 512 << 20;
 
+/// How a mod jar was obtained for the port.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum How {
@@ -44,11 +45,14 @@ pub enum How {
     Local,
     /// Only on CurseForge, whose downloads are coming soon (its API needs a paid key).
     NeedsKey,
+    /// Not found anywhere.
     NotFound,
+    /// The download failed.
     Failed,
 }
 
 impl How {
+    /// The how's display label.
     pub fn label(self) -> &'static str {
         match self {
             How::Present => "already here",
@@ -62,20 +66,28 @@ impl How {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+/// What fetching one pack file ended in.
 pub struct Outcome {
+    /// The record key the file belongs to.
     pub key: String,
+    /// The file's path in the pack.
     pub file: String,
+    /// How the file was obtained.
     pub how: How,
+    /// Why it ended that way, when it matters.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub detail: String,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
+/// The fetch step's result, written as `fetch.json`.
 pub struct Fetched {
+    /// One outcome per pack file.
     pub files: Vec<Outcome>,
 }
 
 impl Fetched {
+    /// How many files ended in `how`.
     pub fn count(&self, how: How) -> usize {
         self.files.iter().filter(|o| o.how == how).count()
     }

@@ -125,7 +125,11 @@ jobs:
           ALLOW_WITHDRAWALS: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_withdrawals && '--allow-withdrawals' || '' }}
         run: |
           python3 tools/crowdin_import.py --check
-          python3 tools/crowdin_import.py --translations l10n/game --approved l10n/game-approved $ALLOW_WITHDRAWALS
+          withdrawal_args=()
+          if [[ "$ALLOW_WITHDRAWALS" == "--allow-withdrawals" ]]; then
+            withdrawal_args+=(--allow-withdrawals)
+          fi
+          python3 tools/crowdin_import.py --translations l10n/game --approved l10n/game-approved "${withdrawal_args[@]}"
           python3 tools/lang_coverage.py --summary
       - name: Write what changed as a patch
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'both' || inputs.mode == 'download'))
@@ -229,6 +233,7 @@ jobs:
           git commit -m "translations from Crowdin"
           # The token is handed to git for this one command and taken back out: no secret in
           # .git/config, no secret in the remote URL, nothing an earlier step could have read.
+          # shellcheck disable=SC2016
           git config --local credential.helper '!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
           git push --force origin l10n/crowdin
           git config --local --unset credential.helper
@@ -286,6 +291,8 @@ jobs:
           # name out, and the count keeps two of ours from being picked from.
           prs=$(gh pr list --head l10n/crowdin --base main --state open --json number,headRefOid,id,isCrossRepository) || {
             echo "::error::cannot read the open pull requests for l10n/crowdin"; exit 1; }
+          # The jq expression is single-quoted so shell expansion cannot alter its filter.
+          # shellcheck disable=SC2016
           prs=$(echo "$prs" | jq '[.[] | select(.isCrossRepository == false)]')
           count=$(echo "$prs" | jq 'length')
           if [ "$count" -ne 1 ]; then
@@ -309,6 +316,8 @@ jobs:
           # asks "is anything still running" can look at a partial set and call it green.
           deadline=$((SECONDS + 3300))
           while :; do
+            # The jq expressions below receive variables with --arg and must remain literal to the shell.
+            # shellcheck disable=SC2016
             runs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?filter=latest&per_page=100" 2>/dev/null) || runs=""
             seen=0 running=0 passed=0 red=0
             if [ -n "$runs" ]; then
@@ -340,6 +349,8 @@ jobs:
             echo "::notice::the checks pass but the pull request is $state (a change request, a conflict or a missing review), so it waits for a Team member"
             exit 0
           fi
+          # GitHub's GraphQL parser uses these variables; the shell must not expand them.
+          # shellcheck disable=SC2016
           if ! out=$(gh api graphql -f query='
             mutation($id: ID!, $oid: GitObjectID!) {
               enqueuePullRequest(input: {pullRequestId: $id, expectedHeadOid: $oid}) {

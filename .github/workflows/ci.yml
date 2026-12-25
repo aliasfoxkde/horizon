@@ -78,8 +78,8 @@ jobs:
   # Which parts a change reaches, decided on the smallest runner before the Rust parts start: a part that starts only to
   # find nothing to do still bills a whole minute of its runner (433 of the launcher's 577 jobs on 2026-11-19, #18843).
   # Every Rust part waits for it, so each starts 10-16 s later; the decision itself takes under a second. Only the
-  # scripts it runs are checked out: `git grep` of a revision (the mod API's search of file contents) reads the whole
-  # tree whatever the sparse checkout leaves out, and fetches the blobs it needs.
+  # scripts and workflow definitions it checks are checked out: `git grep` of a revision (the mod API's search of file
+  # contents) reads the whole tree whatever the sparse checkout leaves out, and fetches the blobs it needs.
   verify-scope:
     name: verify (which parts run)
     runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "horizon-checks"]') || 'blacksmith-2vcpu-ubuntu-2404' }}
@@ -94,8 +94,12 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-          sparse-checkout: tools
+          sparse-checkout: |
+            .github
+            tools
           persist-credentials: false
+      - name: Lint GitHub Actions workflows
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
       # The Rust parts' answers: `required` (needs_rust) for the lint, server build and Rust tests parts, `mod_api`
       # for the mod API part and `windows_wasm_cache` for the focused Windows job. Only a pull request asks.
       - name: Does this pull request need Rust checks?
@@ -492,12 +496,16 @@ jobs:
           # main's pushes record per-crate build times (#18047); the later runs rebuild nothing, so only the first has it.
           TIMINGS: ${{ github.ref == 'refs/heads/main' && '--timings' || '' }}
         run: |
+          timing_args=()
+          if [[ "$TIMINGS" == "--timings" ]]; then
+            timing_args+=(--timings)
+          fi
           # A commit the queue already tested is only built, with the same arguments, so the build folder keeps main's build.
           if [ "$TESTED" = true ]; then
-            cargo +stable test --locked --workspace --lib --bins --tests --no-run $TIMINGS
+            cargo +stable test --locked --workspace --lib --bins --tests --no-run "${timing_args[@]}"
             exit 0
           fi
-          cargo +stable test --locked --workspace --lib --bins --tests --no-run $TIMINGS
+          cargo +stable test --locked --workspace --lib --bins --tests --no-run "${timing_args[@]}"
           # The build is done and Cargo holds no lock while tests run, so the three test phases share the 16 cores
           # (the build leaves them ~70% idle, and one binary at a time left them idle again: horizon-world's unit
           # tests alone ran 48 s with the other binaries waiting). The unit and integration binaries run 4 at a time

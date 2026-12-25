@@ -2868,7 +2868,12 @@ th { cursor: pointer; color: var(--muted); font-weight: 500; }
 <script>
 const D = __DATA__;
 const $ = id => document.getElementById(id);
-const esc = s => s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"})[c]);
+const node = (tag, className = "", text) => {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = String(text);
+  return el;
+};
 $("summary").textContent = D.summary;
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
@@ -2877,32 +2882,81 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 const hay = D.methods.map(m => (m[0] + " " + m[1] + " " + m[4].join(" ")).toLowerCase());
 function search() {
   const q = $("q").value.trim().toLowerCase(), st = $("st").value, out = [];
-  if (q.length < 2 && !st) { $("results").innerHTML = '<div class="more">Type at least two letters.</div>'; return; }
+  const results = $("results");
+  results.replaceChildren();
+  if (q.length < 2 && !st) { results.append(node("div", "more", "Type at least two letters.")); return; }
   const terms = q.split(/\\s+/).filter(Boolean);
   for (let i = 0; i < D.methods.length && out.length < 300; i++) {
     const m = D.methods[i];
     if (st && m[2] !== st) continue;
     if (terms.every(t => hay[i].includes(t))) out.push(m);
   }
-  $("results").innerHTML = out.map(m => `<div class="item"><span class="k">${esc(m[0])}</span><span class="st ${m[2]}">${m[2]}</span>
-    <div><code>${esc(m[3])}</code></div>${m[4].map(l => `<div>&rarr; <code>${esc(l)}</code></div>`).join("")}</div>`).join("")
-    + (out.length >= 300 ? '<div class="more">First 300 shown; narrow the search.</div>' : out.length ? "" : '<div class="more">Nothing matches.</div>');
+  for (const m of out) {
+    const item = node("div", "item");
+    item.append(node("span", "k", m[0]), node("span", `st ${m[2]}`, m[2]));
+    const signature = node("div");
+    signature.append(node("code", "", m[3]));
+    item.append(signature);
+    for (const line of m[4]) {
+      const sourceLine = node("div");
+      sourceLine.append(document.createTextNode("→ "), node("code", "", line));
+      item.append(sourceLine);
+    }
+    results.append(item);
+  }
+  if (out.length >= 300) results.append(node("div", "more", "First 300 shown; narrow the search."));
+  else if (!out.length) results.append(node("div", "more", "Nothing matches."));
 }
 $("q").oninput = search; $("st").onchange = search;
 const kinds = [...new Set(D.gaps.map(g => g[0]))];
-$("gk").innerHTML = '<option value="">every kind</option>' + kinds.map(k => `<option>${k}</option>`).join("");
+const gapKinds = $("gk");
+gapKinds.replaceChildren(node("option", "", "every kind"));
+gapKinds.options[0].value = "";
+for (const kind of kinds) {
+  const option = node("option", "", kind);
+  option.value = kind;
+  gapKinds.append(option);
+}
 function gaps() {
   const k = $("gk").value, q = $("gq").value.trim().toLowerCase();
   const list = D.gaps.filter(g => (!k || g[0] === k) && (!q || g[1].toLowerCase().includes(q)));
-  $("gapl").innerHTML = list.slice(0, 500).map(g => `<div class="item"><span class="st">${g[0]}</span> ${esc(g[1])}</div>`).join("")
-    + `<div class="more">${list.length} gaps${list.length > 500 ? ", first 500 shown" : ""}.</div>`;
+  const gapList = $("gapl");
+  gapList.replaceChildren();
+  for (const gap of list.slice(0, 500)) {
+    const row = node("div", "item");
+    row.append(node("span", "st", gap[0]), document.createTextNode(" "), document.createTextNode(gap[1]));
+    gapList.append(row);
+  }
+  gapList.append(node("div", "more", `${list.length} gaps${list.length > 500 ? ", first 500 shown" : ""}.`));
 }
 $("gk").onchange = gaps; $("gq").oninput = gaps; gaps();
 let sortCol = 1, sortDir = -1;
 function cov() {
   const rows = D.coverage.slice().sort((a, b) => (a[sortCol] > b[sortCol] ? 1 : a[sortCol] < b[sortCol] ? -1 : 0) * sortDir);
-  $("cov").innerHTML = "<tr>" + D.covcols.map((c, i) => `<th data-i="${i}">${c}</th>`).join("") + "<th></th></tr>"
-    + rows.map(r => "<tr>" + r.map(v => `<td>${v}</td>`).join("") + `<td><div class="bar"><i style="width:${r[r.length - 1]}%"></i></div></td></tr>`).join("");
+  const table = $("cov");
+  table.replaceChildren();
+  const headings = node("tr");
+  D.covcols.forEach((column, index) => {
+    const heading = node("th", "", column);
+    heading.dataset.i = String(index);
+    headings.append(heading);
+  });
+  headings.append(node("th"));
+  table.append(headings);
+  for (const row of rows) {
+    const tableRow = node("tr");
+    for (const value of row) tableRow.append(node("td", "", value));
+    const barCell = node("td");
+    const bar = node("div", "bar");
+    const fill = node("i");
+    const percentage = Number(row[row.length - 1]);
+    const width = Number.isFinite(percentage) ? Math.min(100, Math.max(0, percentage)) : 0;
+    fill.style.width = `${width}%`;
+    bar.append(fill);
+    barCell.append(bar);
+    tableRow.append(barCell);
+    table.append(tableRow);
+  }
   document.querySelectorAll("#cov th[data-i]").forEach(th => th.onclick = () => {
     const i = +th.dataset.i; sortDir = sortCol === i ? -sortDir : (i ? -1 : 1); sortCol = i; cov();
   });
