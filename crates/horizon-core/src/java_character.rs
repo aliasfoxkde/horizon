@@ -2,6 +2,9 @@
 //!
 //! Tables come from the public Character API on Temurin 25.0.5, not JDK implementation source.
 //! The char overloads deliberately reject surrogate units, including halves of supplementary letters.
+//!
+//! Regenerate with `java tools/JavaCharacterTables.java tables` (the daily test
+//! `matches_java_character` compares against `java tools/JavaCharacterTables.java dump`).
 
 /// Whether one Java char is a letter or decimal digit.
 pub fn is_letter_or_digit(unit: u16) -> bool {
@@ -303,7 +306,7 @@ const LETTER_OR_DIGIT: &[(u16, u16)] = &[
     (0x1C00, 0x1C23),
     (0x1C40, 0x1C49),
     (0x1C4D, 0x1C7D),
-    (0x1C80, 0x1C8A),
+    (0x1C80, 0x1C88),
     (0x1C90, 0x1CBA),
     (0x1CBD, 0x1CBF),
     (0x1CE9, 0x1CEC),
@@ -386,10 +389,10 @@ const LETTER_OR_DIGIT: &[(u16, u16)] = &[
     (0xA6A0, 0xA6E5),
     (0xA717, 0xA71F),
     (0xA722, 0xA788),
-    (0xA78B, 0xA7CD),
+    (0xA78B, 0xA7CA),
     (0xA7D0, 0xA7D1),
     (0xA7D3, 0xA7D3),
-    (0xA7D5, 0xA7DC),
+    (0xA7D5, 0xA7D9),
     (0xA7F2, 0xA801),
     (0xA803, 0xA805),
     (0xA807, 0xA80A),
@@ -505,7 +508,6 @@ const DIGITS: &[(u16, u16, u8)] = &[
     (0xFF21, 0xFF3A, 10),
     (0xFF41, 0xFF5A, 10),
 ];
-
 #[cfg(test)]
 mod tests {
     use super::*;

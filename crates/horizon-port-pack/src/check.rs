@@ -13,15 +13,20 @@ use crate::{carry, classes, jar};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, path::Path};
 
+/// Whether a mod jar works in 26.3, as the port report records it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Verdict {
+    /// The jar works in 26.3.
     Works,
+    /// Part of the jar works.
     Partly,
+    /// The jar doesn't run.
     No,
 }
 
 impl Verdict {
+    /// The verdict's display label.
     pub fn label(self) -> &'static str {
         match self {
             Verdict::Works => "Works",
@@ -34,12 +39,17 @@ impl Verdict {
 /// What checking a jar found. Written as `check.json` beside the carry.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Check {
+    /// The mod's id.
     pub mod_id: String,
+    /// The mod's display name.
     pub name: String,
+    /// The mod's version.
     pub version: String,
     /// `neoforge`, `forge`, `fabric`, `quilt`, or `` for a plain zip.
     pub loader: String,
+    /// The license string from the metadata.
     pub license: String,
+    /// The verdict on the jar.
     pub verdict: Verdict,
     /// One line: why this verdict.
     pub summary: String,
@@ -52,6 +62,7 @@ pub struct Check {
     /// The folder mod's namespaces (its id first): two mods on at once may
     /// not share one.
     pub namespaces: Vec<String>,
+    /// The code census of the jar's classes.
     pub code: classes::Code,
 }
 

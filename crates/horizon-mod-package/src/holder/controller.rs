@@ -1,6 +1,7 @@
 use super::*;
 use crate::{local_control::Endpoint, locks::Release, selection::ModSelectionContext};
 use std::{io::Read, process::Child};
+/// A holder request prepared with its snapshots, claims and record held open.
 pub struct Prepared {
     request: Request,
     _snapshots: Vec<Snapshot>,
@@ -8,6 +9,7 @@ pub struct Prepared {
     _record: File,
 }
 impl Prepared {
+    /// Prepare a holder request for `data`, watching `trees` and running `program`.
     pub fn new(
         data: PathBuf,
         trees: Vec<(PathBuf, bool)>,
@@ -94,10 +96,17 @@ pub fn capable(path: &Path) -> io::Result<bool> {
         buffer.copy_within(length - retained..length, 0);
     }
 }
+/// How a launch ended up starting.
 pub enum Started {
+    /// The legacy path: a plain command, no holder.
     Legacy(Command),
-    Holder { child: Child },
+    /// The holder path: a spawned holder process.
+    Holder {
+        /// The spawned holder process, kept so the launch can wait on it.
+        child: Child,
+    },
 }
+/// Launch the prepared program, through the holder when it is capable.
 pub fn launch(
     mut holder: Command,
     marker: &Marker,
