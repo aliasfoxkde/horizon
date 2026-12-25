@@ -1,7 +1,9 @@
 //! Startup shared by the gameplay library and its executable.
 use crate::{crash, game, logging};
 use horizon_mod_package::selection::{Argument, LaunchArguments};
+/// The dedicated server's launch arguments.
 pub(crate) mod dedicated_arguments;
+/// The runtime environment the game starts in.
 pub(crate) mod runtime_environment;
 
 /// Writes a startup milestone to the browser console (a no-op off wasm).
@@ -10,7 +12,27 @@ pub fn web_log(message: &str) {
     web_sys::console::log_1(&message.into());
 }
 #[cfg(not(target_arch = "wasm32"))]
+/// A no-op off wasm.
 pub fn web_log(_: &str) {}
+
+/// Android entry point storage. The `android_main` function (in the game crate)
+/// stores the `AndroidApp` here so the event loop can pick it up.
+#[cfg(target_os = "android")]
+static ANDROID_APP: std::sync::OnceLock<winit::platform::android::activity::AndroidApp> =
+    std::sync::OnceLock::new();
+
+/// Store the `AndroidApp` for the event loop to use. Called by `android_main`
+/// in the game crate before running the game.
+#[cfg(target_os = "android")]
+pub fn set_android_app(app: winit::platform::android::activity::AndroidApp) {
+    let _ = ANDROID_APP.set(app);
+}
+
+/// Get the stored `AndroidApp`, if any. Used by the event loop creation on Android.
+#[cfg(target_os = "android")]
+pub(crate) fn get_android_app() -> Option<&'static winit::platform::android::activity::AndroidApp> {
+    ANDROID_APP.get()
+}
 
 /// Validated startup state. No native hooks or workers may run before prepare returns.
 pub struct Startup {
@@ -71,18 +93,18 @@ pub fn prepare() -> Startup {
     });
     #[cfg(not(target_arch = "wasm32"))]
     {
-    let Some(options) = options else {
-        std::process::exit(0);
-    };
-    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-    let capture = horizon_mod_package::holder::acquire(&launch);
-    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
-    let capture = None;
-    Startup {
-        launch,
-        options,
-        _capture: capture,
-    }
+        let Some(options) = options else {
+            std::process::exit(0);
+        };
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        let capture = horizon_mod_package::holder::acquire(&launch);
+        #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+        let capture = None;
+        Startup {
+            launch,
+            options,
+            _capture: capture,
+        }
     }
 }
 
@@ -107,22 +129,28 @@ fn installation_refusals(patched: &[(&str, &[&str], bool)]) -> Vec<String> {
 
 /// Code-runtime services supplied by the platform at startup.
 pub struct CodeRuntime {
+    /// Initialize the code runtime with the inventory.
     pub initialize: fn(&[mod_api::PackageInfo]),
+    /// The refusal message for a mod id, when refused.
     pub refusal: fn(&str) -> Option<String>,
+    /// Whether the mod id was refused at startup.
     pub startup_refused: fn(&str) -> bool,
 }
 static CODE_RUNTIME: std::sync::OnceLock<CodeRuntime> = std::sync::OnceLock::new();
+/// Initialize the installed code runtime.
 pub(crate) fn initialize_code(inventory: &[mod_api::PackageInfo]) {
     let runtime = CODE_RUNTIME
         .get()
         .expect("code initialization requires entry::start");
     (runtime.initialize)(inventory);
 }
+/// Whether the code runtime refused `id` at startup.
 pub(crate) fn code_startup_refused(id: &str) -> bool {
     CODE_RUNTIME
         .get()
         .is_some_and(|runtime| (runtime.startup_refused)(id))
 }
+/// The code runtime's refusal message for `id`.
 pub(crate) fn code_refusal(id: &str) -> Option<String> {
     CODE_RUNTIME.get().and_then(|runtime| (runtime.refusal)(id))
 }
@@ -312,6 +340,7 @@ pub fn start<G>(
     }
 }
 
+/// Install the client's native hooks.
 pub(crate) fn install_client_hooks() {
     game::api_values::install_stack_hooks();
     if !crate::native_client_hooks::install(crate::native_client_hooks::NativeClientHooks {

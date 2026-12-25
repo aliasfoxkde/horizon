@@ -17,9 +17,11 @@
 //! ```
 //!
 //! The platform's own parts register here, in [`main`], as they leave the engine (layer plan M6).
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
 mod look;
+#[cfg(target_os = "android")]
+mod android;
 
 /// Identifies an executable as the game for launcher imports, without an API version or build id.
 pub const GAME_IDENTITY: [u8; horizon_mod_package::game_identity::MARK.len()] =
