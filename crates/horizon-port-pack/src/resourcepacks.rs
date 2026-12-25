@@ -11,34 +11,48 @@ use std::{
 const MAX_FILES: usize = 65_536;
 const MAX_BYTES: u64 = 512 << 20;
 
+/// What carrying one resource pack file ended in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum State {
+    /// Carried into the profile.
     Available,
+    /// Not in the pack.
     Missing,
+    /// The copy failed.
     Failed,
+    /// Two sources claim the same name.
     Conflict,
+    /// The game does not support this kind of pack.
     Unsupported,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+/// What carrying one pack file ended in.
 pub struct Outcome {
+    /// The outcome's state.
     pub state: State,
+    /// Why it ended that way.
     pub detail: String,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
+/// The resource-pack step's result, written as `resourcepacks.json`.
 pub struct Report {
+    /// One outcome per pack file, by path.
     pub files: BTreeMap<String, Outcome>,
 }
 
 impl Report {
+    /// Loads the report from the work folder, empty when missing.
     pub fn load(work: &Path) -> Self {
         pipeline::read_json(&work.join("resourcepacks.json")).unwrap_or_default()
     }
+    /// Writes the report to the work folder.
     pub fn save(&self, work: &Path) -> Result<(), String> {
         pipeline::write_json(&work.join("resourcepacks.json"), self)
     }
+    /// Records the outcome for one pack path.
     pub fn set(&mut self, path: &str, state: State, detail: impl Into<String>) {
         self.files.insert(
             path.into(),

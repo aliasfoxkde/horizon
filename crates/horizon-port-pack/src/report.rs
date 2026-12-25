@@ -12,21 +12,28 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{collections::BTreeMap, fmt::Write, path::Path};
 
+/// How far one mod came over in the port.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Status {
+    /// Came over and passed the checks.
     Ported,
+    /// Part came over; something is left out or differs.
     Partial,
+    /// Does not come over yet.
     NotYet,
+    /// Nothing to port: Horizon has it built in or does not need it.
     NotNeeded,
 }
 impl Status {
+    /// Every status, in report order.
     pub const ALL: [Status; 4] = [
         Status::Ported,
         Status::Partial,
         Status::NotYet,
         Status::NotNeeded,
     ];
+    /// The status's display label.
     pub fn label(self) -> &'static str {
         match self {
             Status::Ported => "ported",
@@ -51,15 +58,22 @@ const PLAIN_PORTED: &str =
 const PLAIN_PARTIAL: &str = "Part of it came over, but something is left out, differs from the original or has not been checked yet; the technical detail says what.";
 
 #[derive(Debug, Serialize, Deserialize)]
+/// One mod's row in the coverage report.
 pub struct Row {
+    /// The record key: mod id, slug or file name.
     pub key: String,
+    /// The mod's display name.
     pub name: String,
+    /// The mod's class.
     pub class: String,
+    /// The mod's API tier.
     pub tier: String,
+    /// The license string from the metadata.
     pub license: String,
     /// `permissive`, `copyleft`, `all-rights-reserved`, `restricted`
     /// (non-commercial or no-derivatives), `custom` or `unknown`.
     pub license_kind: String,
+    /// The port status.
     pub status: Status,
     /// The technical reason, for modders (the `why` column of `coverage.md`).
     pub reason: String,
@@ -391,6 +405,7 @@ fn resource_row(path: &str, outcome: Option<&Outcome>, record: Option<&Record>) 
     }
 }
 
+/// Builds one report row per inventory record, reading the work folder's results.
 pub fn build(records: &[Record], work: &Path) -> Vec<Row> {
     let resourcepacks = Report::load(work);
     let packs = datapacks::load(work);
@@ -495,6 +510,7 @@ pub struct Summary {
     pub later: usize,
 }
 
+/// Counts the rows by status into a `Summary`.
 pub fn summary(rows: &[Row]) -> Summary {
     let mut s = Summary::default();
     for r in rows
@@ -579,6 +595,7 @@ fn table(rows: &[Row], title: &str, field: fn(&Row) -> &str) -> String {
     out
 }
 
+/// Renders the coverage report as a Markdown document.
 pub fn markdown(pack: &str, rows: &[Row]) -> String {
     let mut out = format!("# Coverage: {pack}\n\n");
     let lines = summary(rows).lines();
@@ -614,6 +631,7 @@ pub fn markdown(pack: &str, rows: &[Row]) -> String {
     out
 }
 
+/// How many rows carry each status, in `Status::ALL` order.
 pub fn counts(rows: &[Row]) -> Vec<(&'static str, usize)> {
     Status::ALL
         .iter()
