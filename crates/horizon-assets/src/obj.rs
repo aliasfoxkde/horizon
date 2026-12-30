@@ -12,6 +12,7 @@ pub(crate) const MAX_OBJ_FACES: usize = 65_536;
 pub(crate) const MAX_OBJ_NAME_BYTES: usize = 4 << 20;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+/// A public structure.
 pub struct ObjVertex {
     /// Block units.
     pub position: [f32; 3],
@@ -20,6 +21,7 @@ pub struct ObjVertex {
 }
 /// One quad; a triangle repeats its last vertex.
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct ObjFace {
     /// Empty before any `usemtl`.
     pub material: String,
@@ -28,11 +30,13 @@ pub struct ObjFace {
     pub vertices: [ObjVertex; 4],
 }
 #[derive(Clone, Debug, Default, PartialEq)]
+/// A public structure.
 pub struct ParsedObj {
     pub mtllib: Option<String>,
     pub faces: Vec<ObjFace>,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A public enumeration.
 pub enum MtlTexture {
     /// `map_Kd #name`: a texture slot of the model.
     Slot(String),
@@ -41,11 +45,13 @@ pub enum MtlTexture {
 }
 /// A parsed OBJ with its materials.
 #[derive(Clone, Debug, Default, PartialEq)]
+/// A public structure.
 pub struct ObjModel {
     pub faces: Vec<ObjFace>,
     pub materials: BTreeMap<String, MtlTexture>,
 }
 
+/// A public function.
 pub fn parse_obj(text: &str) -> Result<ParsedObj, String> {
     let mut positions: Vec<[f32; 3]> = Vec::new();
     let mut uvs: Vec<[f32; 2]> = Vec::new();

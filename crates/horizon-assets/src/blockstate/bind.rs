@@ -4,9 +4,12 @@ use crate::json::{Result, error};
 use horizon_core::text::parse_java_integer;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// A public type alias.
 pub type Properties = BTreeMap<String, String>;
+/// A public type alias.
 pub type PropertySchema = BTreeMap<String, PropertyValues>;
 #[derive(Clone, Debug)]
+/// A public enumeration.
 pub enum PropertyValues {
     Named(BTreeSet<String>),
     Integer { minimum: i32, maximum: i32 },
@@ -25,6 +28,7 @@ impl PropertyValues {
 /// Indices into the original definition. An empty multipart selection is distinct
 /// from an absent root: the native root exists but contributes no model parts.
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A public enumeration.
 pub enum SelectedModels {
     Variant(usize),
     Multipart(Vec<usize>),
