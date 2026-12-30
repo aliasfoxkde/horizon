@@ -10,8 +10,11 @@ pub type Properties = BTreeMap<String, String>;
 pub type PropertySchema = BTreeMap<String, PropertyValues>;
 #[derive(Clone, Debug)]
 /// A public enumeration.
+/// Property values.
 pub enum PropertyValues {
+    /// Named values.
     Named(BTreeSet<String>),
+    /// Integer values.
     Integer { minimum: i32, maximum: i32 },
 }
 impl PropertyValues {
@@ -29,8 +32,11 @@ impl PropertyValues {
 /// from an absent root: the native root exists but contributes no model parts.
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// A public enumeration.
+/// Selected models.
 pub enum SelectedModels {
+    /// A variant selection.
     Variant(usize),
+    /// A multipart selection.
     Multipart(Vec<usize>),
 }
 #[derive(Clone, Debug)]
