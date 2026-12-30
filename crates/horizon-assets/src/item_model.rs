@@ -881,9 +881,11 @@ impl TintSource {
 pub enum ConditionProperty {
     /// A custom condition.
     /// A custom select property.
+    /// A custom numeric property.
     Custom(String),
     /// Custom model data condition.
     /// Custom model data select property.
+    /// Custom model data property.
     CustomModelData(i32),
     /// Using item condition.
     UsingItem,
@@ -1111,32 +1113,48 @@ impl PartialEq for NeedleState {
 
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
+/// A numeric property for an item model.
 pub enum NumericProperty {
     /// A property a native mod registered (`register_range_properties`), read through
     /// [`ItemEnv::item_model_range_property`].
     Custom(String),
+    /// Bundle fullness property.
     BundleFullness,
+    /// Compass property.
     Compass {
+        /// Whether to wobble.
         wobble: bool,
+        /// The compass target.
         target: CompassTarget,
+        /// The needle state.
         state: Arc<NeedleState>,
     },
+    /// Cooldown property.
     Cooldown,
+    /// Count property.
     Count {
+        /// Whether to normalize.
         normalize: bool,
     },
+    /// Crossbow pull property.
     CrossbowPull,
     CustomModelData(i32),
+    /// Damage property.
     Damage {
         normalize: bool,
     },
+    /// Time property.
     Time {
         wobble: bool,
+        /// The time source.
         source: TimeSource,
         state: Arc<NeedleState>,
     },
+    /// Use cycle property.
     UseCycle(f32),
+    /// Use duration property.
     UseDuration {
+        /// Whether to show remaining duration.
         remaining: bool,
     },
 }
