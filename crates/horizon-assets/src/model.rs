@@ -88,6 +88,7 @@ pub struct CuboidModel {
     /// The model loader.
     pub loader: Option<Loader>,
     /// Whether to use ambient occlusion.
+    /// Whether to use ambient occlusion.
     pub ambient_occlusion: Option<bool>,
     /// The GUI lighting mode.
     pub gui_light: Option<GuiLight>,
@@ -130,23 +131,32 @@ pub enum Loader {
         model: String,
         /// Whether to flip the V coordinate.
         flip_v: bool,
+        /// Whether to shade quads.
         shade_quads: Option<bool>,
+        /// The material override file path.
         mtl_override: Option<String>,
     },
     /// A loader a native mod registered ([`crate::model_loaders`]): the model's JSON object,
     /// which its mod reads.
+    /// A registered loader.
     Registered {
+        /// The loader kind identifier.
         kind: String,
+        /// The loader configuration.
         config: Arc<serde_json::Value>,
     },
     /// A loader nobody registered: it adds no geometry.
+    /// An unknown loader.
     Unknown(String),
 }
 /// NeoForge's `neoforge_data` of an element or a face; a face's keys win.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 /// A public structure.
+/// NeoForge data for an element or face.
 pub struct NeoforgeData {
+    /// The block light level.
     pub block_light: Option<u8>,
+    /// The sky light level.
     pub sky_light: Option<u8>,
     /// ARGB.
     pub color: Option<i32>,
