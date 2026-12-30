@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 
 /// One `minecraft:paletted_permutations` source of an atlas definition.
 #[derive(Clone, Debug)]
+/// A paletted permutations atlas source.
 pub struct PalettedPermutations {
     /// Base sprite names (`minecraft:trims/items/boots_trim`).
     pub textures: Vec<String>,
@@ -13,14 +14,19 @@ pub struct PalettedPermutations {
     pub palette_key: String,
     /// Suffix to target palette (`quartz` → `minecraft:trim/quartz`).
     pub permutations: BTreeMap<String, String>,
+    /// The separator.
     pub separator: String,
 }
 
 /// A permuted sprite: its base texture and the palette pair to apply.
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A permuted sprite.
 pub struct Permutation<'a> {
+    /// The base texture.
     pub base: &'a str,
+    /// The palette key.
     pub palette_key: &'a str,
+    /// The palette.
     pub palette: &'a str,
 }
 
