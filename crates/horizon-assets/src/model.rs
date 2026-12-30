@@ -314,7 +314,9 @@ pub const DISPLAY_CONTEXTS: [&str; 9] = [
 ];
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
+/// Item transforms for all display contexts.
 pub struct ItemTransforms {
+    /// The display context transforms.
     pub contexts: [DisplayTransform; 9],
 }
 
@@ -324,12 +326,14 @@ pub struct ItemTransforms {
 /// so its translation already folds that pivot in by decode time.
 #[derive(Clone, Copy, Debug, PartialEq)]
 /// A public structure.
+/// A model transform.
 pub struct ModelTransform {
     /// `[linear 3x3 | translation]` rows.
     pub rows: [[f32; 4]; 3],
     identity: bool,
 }
 impl ModelTransform {
+    /// The identity transform.
     pub const IDENTITY: Self = Self {
         rows: [
             [1.0, 0.0, 0.0, 0.0],
@@ -348,6 +352,7 @@ impl ModelTransform {
     pub fn is_identity(self) -> bool {
         self.identity
     }
+    /// Transform a position.
     pub fn position(self, value: [f32; 3]) -> [f32; 3] {
         if self.identity {
             return value;
