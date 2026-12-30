@@ -457,6 +457,7 @@ pub enum ItemModelNode {
         /// The child models.
         models: Vec<ItemModelNode>,
         /// Optional transformation matrix.
+        /// Optional transformation matrix.
         transformation: Option<Mat4>,
     },
     /// A conditional model.
@@ -471,6 +472,7 @@ pub enum ItemModelNode {
     },
     /// A select model.
     Select {
+        /// Optional transformation matrix.
         transformation: Option<Mat4>,
         /// The select property.
         property: SelectProperty,
@@ -481,6 +483,7 @@ pub enum ItemModelNode {
     },
     /// A range dispatch model.
     RangeDispatch {
+        /// Optional transformation matrix.
         transformation: Option<Mat4>,
         /// The numeric property.
         property: NumericProperty,
@@ -495,6 +498,7 @@ pub enum ItemModelNode {
     Special {
         /// The base model identifier.
         base: String,
+        /// Optional transformation matrix.
         transformation: Option<Mat4>,
         /// The special model.
         model: SpecialModel,
@@ -502,7 +506,9 @@ pub enum ItemModelNode {
     /// A `minecraft:special` model of a type a native mod registered
     /// (`register_special_model_renderer`): per stack, its renderer answers which resource models
     /// draw, each posed and tinted, with `base`'s display transforms, particle and GUI light.
+    /// A registered special model.
     RegisteredSpecial {
+        /// The base model identifier.
         base: String,
         transformation: Option<Mat4>,
         /// The `model` object's `type`, resolved to its renderer's slot.
@@ -510,11 +516,15 @@ pub enum ItemModelNode {
         /// The `model` object, converted once at load.
         config: Arc<horizon_core::nbt::Tag>,
     },
+    /// A fluid container model.
     FluidContainer(FluidContainer),
+    /// A bundle selected item model.
     BundleSelectedItem,
     /// A node of a type a native mod registered (`register_item_models`): per stack, its mod
     /// answers which of `models`, by name, draw (`item_model_update`).
+    /// A registered item model.
     Registered {
+        /// The kind identifier.
         kind: String,
         transformation: Option<Mat4>,
         /// The node's JSON object, converted once at load.
