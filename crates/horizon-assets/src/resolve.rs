@@ -60,6 +60,7 @@ fn model_cost(name_len: usize, model: &CuboidModel) -> usize {
 
 /// Reads asset files that models point at (`namespace:path` is `assets/namespace/path`).
 pub trait AssetReader: Send + Sync {
+    /// Read text from an asset location.
     fn read_text(&self, location: &str) -> Option<String>;
 }
 /// Decoded models are immutable and their inherited geometry is shared.
@@ -79,34 +80,51 @@ pub struct ModelLibrary {
 /// What a model's loader adds to its own elements.
 #[derive(Clone, Debug)]
 /// A public enumeration.
+/// A resolved loader.
 pub enum ResolvedLoader {
     /// The shown children, resolved on their own, in order.
+    /// A composite loader.
     Composite(Vec<ResolvedCuboidModel>),
+    /// An OBJ loader.
     Obj {
         /// `None` when the file failed to load.
+        /// The OBJ model.
         model: Option<Arc<ObjModel>>,
+        /// Whether to flip the V coordinate.
         flip_v: bool,
+        /// Whether to shade.
         shade: bool,
         /// Objects the model chain's `visibility` hides.
+        /// The hidden objects.
         hidden: BTreeSet<String>,
     },
     /// `neoforge:empty`: no geometry, though the model's texture slots resolve.
+    /// An empty loader.
     Empty,
     /// The quads a registered loader's mod answered.
+    /// A registered loader.
     Registered(Arc<[LoaderQuad]>),
 }
 #[derive(Clone, Debug)]
 /// A public structure.
+/// A resolved cuboid model.
 pub struct ResolvedCuboidModel {
+    /// Whether to use ambient occlusion.
     pub ambient_occlusion: bool,
+    /// The GUI lighting mode.
     pub gui_light: GuiLight,
+    /// The item transforms.
     pub display: ItemTransforms,
+    /// The resolved textures.
     pub textures: BTreeMap<String, Material>,
     /// Cyclic and dangling aliases are absent from `textures`.
+    /// The unresolved texture slots.
     pub unresolved_textures: BTreeSet<String>,
     /// NeoForge's `render_type`; the leaf-most model that sets one wins.
+    /// The render type.
     pub render_type: Option<String>,
     /// NeoForge's root `transform`; the leaf-most model that sets one wins.
+    /// The model transform.
     pub transform: Option<ModelTransform>,
     geometry: Option<Arc<CuboidModel>>,
     generated: bool,
