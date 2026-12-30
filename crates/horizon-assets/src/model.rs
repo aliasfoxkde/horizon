@@ -89,6 +89,7 @@ pub struct CuboidModel {
     pub loader: Option<Loader>,
     /// Whether to use ambient occlusion.
     /// Whether to use ambient occlusion.
+    /// The ambient occlusion override.
     pub ambient_occlusion: Option<bool>,
     /// The GUI lighting mode.
     pub gui_light: Option<GuiLight>,
@@ -153,6 +154,7 @@ pub enum Loader {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 /// A public structure.
 /// NeoForge data for an element or face.
+/// NeoForge model data.
 pub struct NeoforgeData {
     /// The block light level.
     pub block_light: Option<u8>,
@@ -261,9 +263,12 @@ pub enum Axis {
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
 /// A rotation value.
+/// A rotation value.
 pub enum RotationValue {
     /// A single-axis rotation.
+    /// A single-axis rotation.
     SingleAxis { axis: Axis, angle: f32 },
+    /// An Euler XYZ rotation.
     /// An Euler XYZ rotation.
     EulerXyz([f32; 3]),
 }
