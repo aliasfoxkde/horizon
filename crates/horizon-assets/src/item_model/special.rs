@@ -7,42 +7,69 @@ use serde_json::{Map, Value, json};
 
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
+/// A special item model kind.
 pub enum SpecialKind {
+    /// A bell.
     Bell,
+    /// A banner.
     Banner {
+        /// The banner color.
         color: String,
+        /// Whether it is a wall banner.
         wall: bool,
     },
+    /// A book.
     Book {
+        /// The open angle.
         open_angle: f32,
+        /// The first page.
         page1: f32,
+        /// The second page.
         page2: f32,
     },
+    /// A conduit.
     Conduit,
+    /// A chest.
     Chest {
+        /// The texture identifier.
         texture: String,
+        /// The openness.
         openness: f32,
+        /// The chest type.
         chest_type: String,
     },
+    /// A copper golem statue.
     CopperGolemStatue {
         texture: String,
+        /// The pose.
         pose: String,
     },
+    /// A decorated pot.
     DecoratedPot,
+    /// An end cube.
     EndCube {
+        /// The effect.
         effect: String,
     },
+    /// A head.
     Head {
+        /// The head kind.
         kind: String,
+        /// The texture identifier.
         texture: Option<String>,
+        /// The animation.
         animation: f32,
     },
+    /// A player head.
     PlayerHead,
+    /// A shulker box.
     ShulkerBox {
         texture: String,
         openness: f32,
     },
+    /// A shield.
     Shield,
+    /// A trident.
     Trident,
 }
 #[derive(Clone, Debug, PartialEq)]
