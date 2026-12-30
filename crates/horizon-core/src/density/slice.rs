@@ -3,10 +3,19 @@ use super::*;
 /// Coordinates fixed by the compiled single-axis or combined XZ slice node.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SliceAxes {
+    /// Fixed at an x.
     X(i32),
+    /// Fixed at a y.
     Y(i32),
+    /// Fixed at a z.
     Z(i32),
-    Xz { x: i32, z: i32 },
+    /// Fixed at an x and a z.
+    Xz {
+        /// The x.
+        x: i32,
+        /// The z.
+        z: i32,
+    },
 }
 impl SliceAxes {
     fn coordinates(self) -> [Option<i32>; 3] {
@@ -24,8 +33,11 @@ impl SliceAxes {
 pub(super) type PlaneKey = (usize, [i32; 3], [usize; 2], [i32; 2]);
 
 #[derive(Clone, Debug)]
+/// A density sampled on a slice.
 pub struct SliceSampler {
+    /// The density sliced.
     pub input: Arc<dyn DensitySampler>,
+    /// The fixed coordinates.
     pub axes: SliceAxes,
 }
 impl DensitySampler for SliceSampler {

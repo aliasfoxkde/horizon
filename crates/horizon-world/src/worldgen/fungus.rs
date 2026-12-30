@@ -28,6 +28,7 @@ fn next_int<E>(random: &mut impl RandomSource, min: i32, max: i32) -> TreeResult
 }
 
 #[derive(Clone, Debug)]
+/// Places a huge fungus with stem, hat and decoration blocks.
 pub struct HugeFungusFeature {
     valid_base: BlockStateId,
     stem: BlockStateId,

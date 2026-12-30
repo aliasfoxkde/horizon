@@ -13,19 +13,31 @@ use super::{
 use crate::registry::BlockStateId;
 use horizon_core::random::{InvalidBound, RandomSource};
 #[derive(Clone, Debug)]
+/// A disk of blocks, e.g. a sand patch.
 pub struct DiskFeature {
+    /// The block provider.
     provider: BlockStateProvider,
+    /// The target predicate.
     target: BlockPredicate,
+    /// The radius.
     radius: IntProvider,
+    /// The half height.
     half_height: i32,
+    /// The air blocks.
     air: [BlockStateId; 3],
 }
 #[derive(Debug)]
+/// Why placing a disk failed.
 pub enum DiskError<E> {
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// The provider failed.
     Provider(StateProviderError<E>),
+    /// A query failed.
     Query(PlacementQueryError),
+    /// The world failed.
     World(E),
+    /// The work limit was exceeded.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for DiskError<E> {
@@ -41,6 +53,7 @@ impl<E: std::fmt::Display> std::fmt::Display for DiskError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for DiskError<E> {}
 impl DiskFeature {
+    /// /// From its JSON form.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         Self::decode(json, bindings, 0, &mut 65536)
     }
@@ -84,6 +97,7 @@ impl DiskFeature {
             air: bindings.air,
         })
     }
+    /// /// Places it at an origin.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

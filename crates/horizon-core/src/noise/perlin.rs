@@ -60,6 +60,7 @@ fn calibrate_perlin_volume() -> CpuWisdom {
 }
 
 #[derive(Clone, Debug)]
+/// Vanilla's improved Perlin noise.
 pub struct PerlinNoise {
     table: GradientTable,
     /// `table.permutations[i & 255]` with index 256 mirroring index 0, so
@@ -78,6 +79,7 @@ pub struct PerlinNoise {
 }
 
 impl PerlinNoise {
+    /// From a random source.
     pub fn new(random: &mut impl RandomSource) -> Self {
         let table = GradientTable::new(random, 256.0);
         let raw = &table.permutations;
@@ -109,17 +111,21 @@ impl PerlinNoise {
             y0_fade_y,
         }
     }
+    /// Its gradient table.
     pub fn table(&self) -> &GradientTable {
         &self.table
     }
+    /// Its possible values.
     pub fn range(&self) -> [f32; 2] {
         [-2.0, 2.0]
     }
     #[inline]
+    /// Its value at a horizontal point.
     pub fn get2(&self, x: f64, z: f64) -> f32 {
         self.get3_y0(wrap(x), wrap(z))
     }
     #[inline]
+    /// Its value at a point.
     pub fn get3(&self, x: f64, y: f64, z: f64) -> f32 {
         if y == 0.0
             && !(y.to_bits() == (-0.0_f64).to_bits()
@@ -318,6 +324,7 @@ impl PerlinNoise {
     }
 
     /// Returns the sampled value and adds its gradient into the supplied array.
+    /// Its value and gradient at a point.
     pub fn noise_with_derivative(&self, x: f64, y: f64, z: f64, derivative: &mut [f32; 3]) -> f32 {
         let (cell, relative) = self.coordinates([x, y, z]);
         let point = relative.map(|v| v as f32);
@@ -366,6 +373,7 @@ impl PerlinNoise {
 
     /// Adds a scaled volume using vanilla's cached X/Z dot products and Y loop.
     /// Extra buffer elements are untouched; short buffers are rejected up front.
+    /// Adds its scaled values over a volume to `buffer`.
     pub fn add_to_volume(
         &self,
         buffer: &mut [f32],
@@ -380,6 +388,7 @@ impl PerlinNoise {
     /// [`Self::add_to_volume`] for a caller that reads only the Ys set in `needed`: bit `y` of
     /// `needed[column]`, columns in buffer order. The other Ys may be left unchanged. Without
     /// a bit for every Y (more than 64 Ys, or too few columns), every Y is added.
+    /// Only at the needed positions.
     pub fn add_to_needed(
         &self,
         buffer: &mut [f32],
@@ -1598,21 +1607,25 @@ impl CornerTerms {
 }
 
 #[derive(Clone, Debug)]
+/// Perlin noise smeared vertically.
 pub struct SmearedPerlinNoise {
     base: PerlinNoise,
     fudge_y_scale: f64,
 }
 
 impl SmearedPerlinNoise {
+    /// From a random source and a smear factor.
     pub fn new(random: &mut impl RandomSource, fudge_y_scale: f64) -> Self {
         Self {
             base: PerlinNoise::new(random),
             fudge_y_scale,
         }
     }
+    /// Its gradient table.
     pub fn table(&self) -> &GradientTable {
         self.base.table()
     }
+    /// Its possible values.
     pub fn range(&self) -> Result<[f32; 2], super::NanRange> {
         let bound = (self.fudge_y_scale.abs() + 2.0) as f32;
         if bound.is_nan() {
@@ -1621,9 +1634,11 @@ impl SmearedPerlinNoise {
             Ok([-bound, bound])
         }
     }
+    /// Its value at a horizontal point.
     pub fn get2(&self, x: f64, z: f64) -> f32 {
         self.get3(wrap(x), 0.0, wrap(z))
     }
+    /// Its value at a point.
     pub fn get3(&self, x: f64, y: f64, z: f64) -> f32 {
         let (cell, relative) = self.base.coordinates([x, y, z]);
         let fudge = compute_fudge_y(y, relative[1], self.fudge_y_scale);
@@ -1638,9 +1653,11 @@ impl SmearedPerlinNoise {
         )
     }
     // This inherited method samples the unsmeared field, just as vanilla does.
+    /// Its value and gradient at a point.
     pub fn noise_with_derivative(&self, x: f64, y: f64, z: f64, derivative: &mut [f32; 3]) -> f32 {
         self.base.noise_with_derivative(x, y, z, derivative)
     }
+    /// Adds its scaled values over a volume to `buffer`.
     pub fn add_to_volume(
         &self,
         buffer: &mut [f32],
@@ -1659,6 +1676,7 @@ impl SmearedPerlinNoise {
             None,
         )
     }
+    /// Only at the needed positions.
     pub fn add_to_needed(
         &self,
         buffer: &mut [f32],

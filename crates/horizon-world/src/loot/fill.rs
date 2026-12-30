@@ -7,9 +7,13 @@ use super::*;
 /// biome-only checks the plain `fill` entry points have always had.
 #[derive(Clone, Copy, Default)]
 pub struct ContainerLootContext<'a> {
+    /// The container's biome for location checks, if known.
     pub biome: Option<&'a str>,
+    /// Luck added to the roll.
     pub luck: f32,
+    /// The entity that opened the container, if any.
     pub entity: Option<&'a LootEntity>,
+    /// The place the roll's `ORIGIN` comes from, if any.
     pub place: Option<&'a LootPlace>,
 }
 

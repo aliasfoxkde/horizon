@@ -14,10 +14,13 @@ use std::{collections::HashMap, path::Path};
 /// One registry: names by network id and the reverse lookup.
 #[derive(Clone, Debug, Default)]
 pub struct Ids {
+    /// Names by network id.
     pub names: Vec<String>,
+    /// The reverse lookup.
     pub ids: HashMap<String, i32>,
 }
 impl Ids {
+    /// Numbered in order.
     pub fn from_names(names: Vec<String>) -> Self {
         let ids = names
             .iter()
@@ -26,12 +29,14 @@ impl Ids {
             .collect();
         Self { names, ids }
     }
+    /// The name of an id.
     pub fn name(&self, id: i32) -> Option<&str> {
         usize::try_from(id)
             .ok()
             .and_then(|i| self.names.get(i))
             .map(String::as_str)
     }
+    /// The id of a name.
     pub fn id(&self, name: &str) -> Option<i32> {
         self.ids.get(name).copied()
     }
@@ -40,12 +45,15 @@ impl Ids {
 /// The built-in registries from `registries.json` (`--reports`).
 #[derive(Clone, Debug, Default)]
 pub struct Builtin {
+    /// Each registry's ids.
     pub registries: HashMap<String, Ids>,
 }
 /// The names of both kinds of registry a connection knows: the built-in ones
 /// first (as a hub's `SyncData::id` does), then those the server synced.
 pub struct SyncedNames<'a> {
+    /// The built-in registries.
     pub builtin: &'a Builtin,
+    /// The server-synced ones.
     pub dynamic: &'a Dynamic,
 }
 impl crate::item::Names for SyncedNames<'_> {
@@ -102,11 +110,13 @@ fn names(text: &str, id: &Identifier) -> bool {
 }
 
 impl Builtin {
+    /// From a registries report file.
     pub fn load(path: &Path) -> Result<Self> {
         let text = std::fs::read_to_string(path)
             .map_err(|e| Error::new(format!("{}: {e}", path.display())))?;
         Self::parse(&text)
     }
+    /// From its text.
     pub fn parse(text: &str) -> Result<Self> {
         let json: serde_json::Value = serde_json::from_str(text)
             .map_err(|e| Error::new(format!("registries report: {e}")))?;
@@ -144,6 +154,7 @@ impl Builtin {
         }
         Ok(Self { registries })
     }
+    /// One registry's ids.
     pub fn get(&self, registry: &str) -> Option<&Ids> {
         self.registries.get(registry)
     }
@@ -162,6 +173,7 @@ impl Builtin {
 /// Registries synchronized during configuration, in arrival order.
 #[derive(Clone, Debug, Default)]
 pub struct Dynamic {
+    /// Each registry's entries: name and optional element data, by id.
     pub registries: HashMap<String, Vec<(String, Option<Tag>)>>,
     /// The tags the server sent, by registry: each tag's entries by id.
     pub tags: HashMap<String, HashMap<String, Vec<i32>>>,
@@ -177,8 +189,10 @@ pub struct Dynamic {
     /// so those literals can use `..Default::default()`.
     #[doc(hidden)]
     pub entry_count: usize,
+    /// Running total of the bytes `registries` holds, for the cap check.
     #[doc(hidden)]
     pub entry_bytes: usize,
+    /// Whether `entry_count` and `entry_bytes` reflect the current `registries`.
     #[doc(hidden)]
     pub counted: bool,
 }
@@ -351,6 +365,7 @@ impl Dynamic {
     pub fn add(&mut self, packet: RegistryData) {
         let _ = self.try_add(packet);
     }
+    /// The name of an id.
     pub fn name(&self, registry: &str, id: i32) -> Option<&str> {
         let i = usize::try_from(id).ok()?;
         self.registries
@@ -364,13 +379,16 @@ impl Dynamic {
         let list = self.registries.get(registry)?;
         list.iter().position(|(n, _)| n == name).map(|i| i as i32)
     }
+    /// Its element data.
     pub fn data(&self, registry: &str, id: i32) -> Option<&Tag> {
         let i = usize::try_from(id).ok()?;
         self.registries.get(registry)?.get(i)?.1.as_ref()
     }
+    /// How many entries a registry has.
     pub fn len(&self, registry: &str) -> usize {
         self.registries.get(registry).map_or(0, Vec::len)
     }
+    /// Whether it knows no registry at all.
     pub fn is_empty(&self) -> bool {
         self.registries.is_empty()
     }
@@ -474,10 +492,15 @@ fn tag_json(tag: &Tag) -> serde_json::Value {
 /// The parts of a DimensionType the client needs for chunk layout.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DimensionType {
+    /// Its id name.
     pub name: String,
+    /// Its lowest block.
     pub min_y: i32,
+    /// Its height.
     pub height: i32,
+    /// Its logical height.
     pub logical_height: i32,
+    /// Whether it has skylight.
     pub has_skylight: bool,
     /// `DimensionType.hasCeiling`: weather, spawning and maps read it.
     pub has_ceiling: bool,
@@ -497,6 +520,7 @@ impl DimensionType {
             && min_y >= -2032
             && i64::from(min_y) + i64::from(height) <= 2032
     }
+    /// One of the built-in dimensions, by name.
     pub fn vanilla(name: &str) -> Self {
         let (min_y, height, logical_height, has_skylight, has_ceiling, default_clock) = match name {
             "minecraft:the_nether" => (0, 256, 128, false, true, None),
@@ -521,6 +545,7 @@ impl DimensionType {
             default_clock: default_clock.map(str::to_owned),
         }
     }
+    /// How many sections it has.
     pub fn sections(&self) -> usize {
         (self.height / 16) as usize
     }

@@ -5,12 +5,14 @@ use crate::{
     registry::{BlockRegistry, BlockStateId},
 };
 use std::{collections::BTreeMap, sync::Arc};
+/// Resolved fluid state table plus tag masks for fluid holder lookups.
 #[derive(Clone)]
 pub struct FluidPredicateBindings {
     table: Arc<FluidStateTable>,
     tags: BTreeMap<String, u8>,
 }
 impl FluidPredicateBindings {
+    /// Builds the bindings from the registry's fluid state table.
     pub fn new(registry: &BlockRegistry) -> Result<Self, DecodeError> {
         Ok(Self {
             table: Arc::new(
@@ -19,6 +21,7 @@ impl FluidPredicateBindings {
             tags: BTreeMap::new(),
         })
     }
+    /// Resolves fluid tag names to their member masks.
     pub fn with_resolved_tags(
         mut self,
         tags: &BTreeMap<String, Vec<String>>,
@@ -42,6 +45,7 @@ impl FluidPredicateBindings {
     pub(crate) fn table(&self) -> &Arc<FluidStateTable> {
         &self.table
     }
+    /// The fluid state held by a block state, if any.
     pub fn state(&self, block: BlockStateId) -> Option<crate::fluid::FluidState> {
         self.table.get(block)
     }
@@ -110,6 +114,7 @@ pub struct BoundFluidSet {
     mask: u8,
 }
 impl BoundFluidSet {
+    /// Whether the state belongs to this fluid family.
     pub fn contains(&self, state: BlockStateId) -> bool {
         self.table
             .get(state)

@@ -7,20 +7,31 @@ use horizon_core::{
 use std::fmt;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A fluid tag's index.
 pub struct FluidTagId(pub u32);
+/// Whether a fluid belongs to a tag.
 pub trait FluidMembership {
+    /// Whether it is in one.
     fn fluid_in_tag(&self, fluid: FluidKind, tag: FluidTagId) -> bool;
 }
 #[derive(Clone, Copy, Debug)]
+/// The fluid an entity stands in.
 pub struct FluidTracker {
+    /// Its kind.
     pub fluid: FluidKind,
+    /// Its surface height.
     pub height: f64,
+    /// Whether the entity's eyes are inside.
     pub eyes_inside: bool,
 }
 #[derive(Clone, Copy, Debug)]
+/// Sums the flow an entity is caught in.
 pub struct CurrentAccumulator {
+    /// The highest surface seen.
     pub height: f64,
+    /// The summed flow.
     pub accumulated: Vec3,
+    /// How many samples it sums.
     pub count: i32,
 }
 impl Default for CurrentAccumulator {
@@ -32,22 +43,29 @@ impl Default for CurrentAccumulator {
         }
     }
 }
+/// Where accumulated flow is applied.
 pub trait CurrentTarget {
+    /// Its error.
     type Error;
+    /// Whether it is a player.
     fn is_player_class(&self) -> bool;
+    /// Its velocity.
     fn velocity(&mut self) -> Result<Vec3, Self::Error>;
     /// Entity.addDeltaMovement, including finite-addition filtering and a fresh
     /// velocity read. Entity-specific overrides remain the provider's dispatch.
     fn add_delta_movement(&mut self, delta: Vec3) -> Result<(), Self::Error>;
 }
 impl CurrentAccumulator {
+    /// Clears it.
     pub fn reset(&mut self) {
         *self = Self::default();
     }
+    /// Adds one flow sample.
     pub fn accumulate(&mut self, current: Vec3) {
         self.accumulated = add(self.accumulated, current);
         self.count = self.count.wrapping_add(1);
     }
+    /// Pushes the target with the summed flow.
     pub fn apply_to<W: CurrentTarget>(&self, world: &mut W, speed: f64) -> Result<(), W::Error> {
         if self.count == 0 || self.accumulated.length_squared() < f64::from(1.0e-5f32) {
             return Ok(());
@@ -68,30 +86,50 @@ impl CurrentAccumulator {
         world.add_delta_movement(current)
     }
 }
+/// A chunk's fluid sections.
 pub struct FluidSections<'a> {
+    /// The lowest section checked.
     pub minimum_section_y: i32,
+    /// Whether each section has fluid.
     pub has_fluid: &'a [bool],
 }
+/// What fluid interaction asks of the world.
 pub trait FluidInteractionWorld: FluidMembership {
+    /// Its error.
     type Error;
+    /// A chunk handle.
     type Chunk: Copy;
+    /// The box interactions use.
     fn interaction_box(&mut self) -> Result<Option<Aabb>, Self::Error>;
     /// FULL chunk lookup without generating/loading absent chunks.
     fn loaded_chunk(&mut self, x: i32, z: i32) -> Result<Option<Self::Chunk>, Self::Error>;
+    /// A chunk's sections.
     fn chunk_sections(&mut self, chunk: Self::Chunk) -> Result<FluidSections<'_>, Self::Error>;
+    /// The box's lowest y.
     fn bounding_box_min_y(&self) -> f64;
+    /// Its block x.
     fn block_x(&self) -> i32;
+    /// Its eye height.
     fn eye_y(&mut self) -> Result<f64, Self::Error>;
+    /// Its block z.
     fn block_z(&self) -> i32;
+    /// The fluid at a position.
     fn fluid_state(&mut self, position: BlockPos) -> Result<FluidState, Self::Error>;
+    /// Its surface height.
     fn fluid_height(&mut self, state: FluidState, position: BlockPos) -> Result<f32, Self::Error>;
+    /// The height the camera sees.
     fn camera_height(&mut self, state: FluidState, position: BlockPos) -> Result<f32, Self::Error>;
+    /// Its flow.
     fn flow(&mut self, state: FluidState, position: BlockPos) -> Result<Vec3, Self::Error>;
 }
 #[derive(Debug)]
+/// Why a fluid interaction failed.
 pub enum FluidInteractionError<E> {
+    /// The world failed.
     World(E),
+    /// The bounds are not finite.
     NonFiniteBounds,
+    /// The query budget ran out.
     BudgetExceeded,
 }
 impl<E: fmt::Display> fmt::Display for FluidInteractionError<E> {
@@ -158,6 +196,7 @@ pub fn has_fluid_and_loaded<W: FluidInteractionWorld>(
     Ok(present)
 }
 #[derive(Clone, Default)]
+/// Per-entity fluid contact, accumulated each tick.
 pub struct EntityFluidInteraction {
     trackers: Vec<FluidTracker>,
     currents: Vec<(FluidTagId, CurrentAccumulator)>,
@@ -174,12 +213,15 @@ impl EntityFluidInteraction {
         }
         state
     }
+    /// Its per-position trackers.
     pub fn trackers(&self) -> &[FluidTracker] {
         &self.trackers
     }
+    /// Its currents by tag.
     pub fn currents(&self) -> &[(FluidTagId, CurrentAccumulator)] {
         &self.currents
     }
+    /// The highest fluid height of a tag.
     pub fn fluid_height<W: FluidMembership>(&self, tags: &W, tag: FluidTagId) -> f64 {
         let mut height = 0.0;
         for t in &self.trackers {
@@ -189,14 +231,17 @@ impl EntityFluidInteraction {
         }
         height
     }
+    /// Whether it touches a fluid of a tag.
     pub fn is_in_fluid<W: FluidMembership>(&self, tags: &W, tag: FluidTagId) -> bool {
         self.fluid_height(tags, tag) > 0.0
     }
+    /// Whether its eyes are in one.
     pub fn is_eye_in_fluid<W: FluidMembership>(&self, tags: &W, tag: FluidTagId) -> bool {
         self.trackers
             .iter()
             .any(|t| t.eyes_inside && tags.fluid_in_tag(t.fluid, tag))
     }
+    /// Applies a tag's current to the world.
     pub fn apply_current<W: CurrentTarget>(
         &self,
         world: &mut W,

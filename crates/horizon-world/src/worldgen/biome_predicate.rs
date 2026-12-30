@@ -4,6 +4,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
 };
+/// Immutable biome identities and resolved tag holder sets.
 pub struct BiomePredicateBindings {
     names: BTreeMap<String, BiomeId>,
     tags: BTreeMap<String, Arc<BTreeSet<BiomeId>>>,

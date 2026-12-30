@@ -10,10 +10,15 @@ use crate::{
 pub struct CommandNode {
     /// 0 root, 1 literal, 2 argument.
     pub kind: u8,
+    /// Whether it runs a command.
     pub executable: bool,
+    /// Whether it is restricted.
     pub restricted: bool,
+    /// Its children's indexes.
     pub children: Vec<i32>,
+    /// The index it redirects to.
     pub redirect: Option<i32>,
+    /// Its name.
     pub name: String,
     /// Argument parser registry id and its raw property bytes.
     pub parser: Option<(i32, Vec<u8>)>,
@@ -91,33 +96,53 @@ pub const ARGUMENT_TYPES: &[&str] = &[
 /// one of the 26.3 parsers decoded from the network.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ArgumentProperties {
+    /// The parser has none.
     None,
+    /// An int, with bounds.
     Integer {
+        /// Its least.
         min: Option<i32>,
+        /// Its most.
         max: Option<i32>,
     },
+    /// A long, with bounds.
     Long {
+        /// Its least.
         min: Option<i64>,
+        /// Its most.
         max: Option<i64>,
     },
+    /// A float, with bounds.
     Float {
+        /// Its least.
         min: Option<f32>,
+        /// Its most.
         max: Option<f32>,
     },
+    /// A double, with bounds.
     Double {
+        /// Its least.
         min: Option<f64>,
+        /// Its most.
         max: Option<f64>,
     },
     /// StringArgumentType.StringType: 0 word, 1 phrase, 2 greedy.
     String(i32),
+    /// An entity selector.
     Entity {
+        /// Whether only one may match.
         single: bool,
+        /// Whether only players match.
         players_only: bool,
     },
+    /// A score holder.
     ScoreHolder {
+        /// Whether several may match.
         multiple: bool,
     },
+    /// A time, in its smallest unit.
     Time {
+        /// The unit's ticks.
         min: i32,
     },
     /// The resource arguments' registry.
@@ -240,7 +265,9 @@ pub const MAX_COMMAND_NODES: usize = 262_144;
 /// The command tree: nodes and the index of the root.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Commands {
+    /// Its nodes.
     pub nodes: Vec<CommandNode>,
+    /// The root's index.
     pub root: i32,
 }
 impl Codec<Commands> for Commands {

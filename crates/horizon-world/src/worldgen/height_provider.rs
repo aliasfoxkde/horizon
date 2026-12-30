@@ -10,30 +10,49 @@ use super::{
 use horizon_core::random::{InvalidBound, RandomSource};
 
 #[derive(Clone, Debug)]
+/// A height distribution between vertical anchors.
 pub enum HeightProvider {
+    /// One of a weighted list.
     Weighted(WeightedList<Self>),
+    /// Always the same anchor.
     Constant(VerticalAnchor),
+    /// Evenly between two anchors.
     Uniform {
+        /// Its lowest.
         min: VerticalAnchor,
+        /// Its highest.
         max: VerticalAnchor,
     },
+    /// Biased toward the bottom.
     BiasedToBottom {
+        /// Its lowest.
         min: VerticalAnchor,
+        /// Its highest.
         max: VerticalAnchor,
+        /// How sharply it biases.
         inner: i32,
     },
+    /// Strongly biased toward it.
     VeryBiasedToBottom {
+        /// Its lowest.
         min: VerticalAnchor,
+        /// Its highest.
         max: VerticalAnchor,
+        /// How sharply it biases.
         inner: i32,
     },
+    /// A trapezoid around a plateau.
     Trapezoid {
+        /// Its lowest.
         min: VerticalAnchor,
+        /// Its highest.
         max: VerticalAnchor,
+        /// The flat middle.
         plateau: i32,
     },
 }
 impl HeightProvider {
+    /// From its JSON, bounded in depth and node count.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         Self::decode(json, 0, &mut 65536)
     }
@@ -85,6 +104,7 @@ impl HeightProvider {
             _ => Err(DecodeError::Field("height provider type")),
         }
     }
+    /// Draws one height in a generation context.
     pub fn sample(
         &self,
         random: &mut impl RandomSource,

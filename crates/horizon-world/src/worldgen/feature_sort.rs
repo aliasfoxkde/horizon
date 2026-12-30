@@ -7,22 +7,29 @@ use std::collections::{BTreeMap, BTreeSet};
 pub struct FeatureIdentity(pub u32);
 
 #[derive(Clone, Debug)]
+/// The ordered features of one generation step, with their indices.
 pub struct StepFeatureData {
     features: Vec<FeatureIdentity>,
     indices: BTreeMap<FeatureIdentity, usize>,
 }
 impl StepFeatureData {
+    /// The features in order.
     pub fn features(&self) -> &[FeatureIdentity] {
         &self.features
     }
+    /// The position of a feature, if this step has it.
     pub fn index(&self, feature: FeatureIdentity) -> Option<usize> {
         self.indices.get(&feature).copied()
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why feature ordering failed.
 pub enum FeatureSortError {
+    /// The features depend on each other cyclically.
     Cycle,
+    /// The ordering input limit was exceeded.
     WorkLimit,
+    /// A biome identity appeared twice in the decoration plan.
     DuplicateBiome,
 }
 impl std::fmt::Display for FeatureSortError {

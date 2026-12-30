@@ -7,11 +7,13 @@ use {
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// Regeneration of chunks below zero.
 pub struct BelowZeroRetrogen {
     target: ChunkStatus,
     missing_bedrock: Vec<u64>,
 }
 impl BelowZeroRetrogen {
+    /// From a target status and missing bedrock.
     pub fn new(target: ChunkStatus, mut missing_bedrock: Vec<u64>) -> io::Result<Self> {
         if target == ChunkStatus::Empty {
             return Err(invalid("retrogen target status cannot be empty"));
@@ -24,18 +26,22 @@ impl BelowZeroRetrogen {
             missing_bedrock,
         })
     }
+    /// The status to regenerate to.
     pub fn target_status(&self) -> ChunkStatus {
         self.target
     }
+    /// Whether it has bedrock holes.
     pub fn has_bedrock_holes(&self) -> bool {
         !self.missing_bedrock.is_empty()
     }
+    /// Whether a column has one.
     pub fn has_bedrock_hole(&self, x: i32, z: i32) -> bool {
         let index = ((z & 15) * 16 + (x & 15)) as usize;
         self.missing_bedrock
             .get(index / 64)
             .is_some_and(|word| word & (1_u64 << (index % 64)) != 0)
     }
+    /// From saved NBT.
     pub fn from_nbt(tag: &Tag) -> io::Result<Self> {
         if !matches!(tag, Tag::Compound(_)) {
             return Err(invalid("retrogen is not a compound"));
@@ -51,6 +57,7 @@ impl BelowZeroRetrogen {
             .unwrap_or_default();
         Self::new(target, words)
     }
+    /// As NBT to save.
     pub fn to_nbt(&self) -> Tag {
         let mut fields = vec![("target_status", self.target.to_nbt())];
         if self.has_bedrock_holes() {
@@ -150,12 +157,14 @@ pub struct RetrogenBiomeResolver<F> {
     resolve: F,
 }
 impl<F> RetrogenBiomeResolver<F> {
+    /// A cache of resolved values.
     pub fn new<T, E>(upgrading: bool, resolve: F) -> Self
     where
         F: FnMut([i32; 3]) -> Result<T, E>,
     {
         Self { upgrading, resolve }
     }
+    /// A sampled value, resolved on first use.
     pub fn sample<T, E>(
         &mut self,
         quart: [i32; 3],

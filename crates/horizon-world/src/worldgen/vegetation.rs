@@ -34,6 +34,7 @@ fn query<E>(error: super::placement::PlacementQueryError) -> FeatureExecutionErr
 }
 
 #[derive(Clone, Debug)]
+/// A vegetation patch on a ground block, spreading vegetation.
 pub struct VegetationPatchFeature {
     replaceable: Arc<BTreeSet<BlockStateId>>,
     ground: BlockStateProvider,
@@ -277,6 +278,7 @@ impl VegetationPatchFeature {
 }
 
 #[derive(Clone, Debug)]
+/// A coral feature with an optional claw shape.
 pub struct CoralFeature {
     claw: bool,
     feature: Box<PlacedFeatureDefinition>,
@@ -391,6 +393,7 @@ pub(crate) fn counter_clockwise(direction: Direction) -> Direction {
 }
 
 #[derive(Clone, Debug)]
+/// A huge red or brown mushroom.
 pub struct HugeMushroomFeature {
     red: bool,
     cap: BlockStateProvider,
@@ -594,6 +597,7 @@ fn multiface_class(
     }
 }
 #[derive(Clone, Debug)]
+/// A growth feature spreading a multiface block onto sturdy faces.
 pub struct MultifaceGrowthFeature {
     block: BlockStateId,
     sculk: bool,

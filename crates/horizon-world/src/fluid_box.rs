@@ -1,16 +1,23 @@
 //! Entity fluid scan bounds and the boat passenger waterline restriction.
 use horizon_core::geometry::{Aabb, Vec3};
+/// What fluid bounds ask of the world.
 pub trait FluidBoxWorld {
+    /// Its error.
     type Error;
+    /// A vehicle handle.
     type Vehicle: Copy;
+    /// The entity's bounding box.
     fn bounding_box(&self) -> Aabb;
+    /// The entity's vehicle, if any.
     fn vehicle(&mut self) -> Result<Option<Self::Vehicle>, Self::Error>;
+    /// Modifies the passenger box for the vehicle.
     fn modify_passenger_box(
         &mut self,
         vehicle: Self::Vehicle,
         bounds: Aabb,
     ) -> Result<Option<Aabb>, Self::Error>;
 }
+/// The box fluid scans use, slightly deflated and adjusted for a vehicle.
 pub fn interaction_box<W: FluidBoxWorld>(world: &mut W) -> Result<Option<Aabb>, W::Error> {
     let bounds = world.bounding_box().deflate(Vec3::new(0.001, 0.001, 0.001));
     match world.vehicle()? {
@@ -18,9 +25,13 @@ pub fn interaction_box<W: FluidBoxWorld>(world: &mut W) -> Result<Option<Aabb>, 
         Some(vehicle) => world.modify_passenger_box(vehicle, bounds),
     }
 }
+/// What boat fluid bounds ask of the world.
 pub trait BoatFluidBoxWorld {
+    /// Its error.
     type Error;
+    /// Whether the boat is under water.
     fn is_under_water(&mut self) -> Result<bool, Self::Error>;
+    /// The boat's bounding box.
     fn boat_bounds(&self) -> Aabb;
 }
 /// Submerged boats preserve the passenger bounds. Otherwise only the part

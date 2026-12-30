@@ -29,13 +29,21 @@ struct RegionBlockQueries {
 }
 
 #[derive(Debug)]
+/// Why a region failed.
 pub enum RegionError {
+    /// The chunks do not fit together.
     InvalidChunks,
+    /// The block bindings are invalid.
     InvalidBindings,
+    /// A scheduled tick has an invalid state.
     InvalidTickState(BlockStateId),
+    /// A chunk is missing.
     MissingChunk([i32; 2]),
+    /// Terrain generation failed.
     Terrain(TerrainError),
+    /// Biome generation failed.
     Biome(BiomeRegionError),
+    /// A chunk has no biomes yet.
     BiomesNotGenerated([i32; 2]),
 }
 impl std::fmt::Display for RegionError {
@@ -54,6 +62,7 @@ impl From<RegionError> for PlacementQueryError {
         Self::Failed(error.to_string())
     }
 }
+/// Several pre-light chunks a feature or modifier reads and writes.
 pub struct TerrainRegion<'r, B: TerrainBlockStates> {
     /// Ordered by X then Z.
     chunks: Vec<TerrainChunk<'r, B>>,
@@ -144,6 +153,7 @@ impl ChunkIndex {
     }
 }
 impl<'r, B: TerrainBlockStates> TerrainRegion<'r, B> {
+    /// Builds a region over several chunks.
     pub fn new(
         chunks: Vec<TerrainChunk<'r, B>>,
         generator: WorldGenerationContext,
@@ -211,6 +221,7 @@ impl<'r, B: TerrainBlockStates> TerrainRegion<'r, B> {
         self.next_tick_order = next_tick_order;
         self
     }
+    /// The scheduled-tick clock and next order.
     pub fn tick_clock(&self) -> (i64, i64) {
         (self.game_time, self.next_tick_order)
     }
@@ -245,6 +256,7 @@ impl<'r, B: TerrainBlockStates> TerrainRegion<'r, B> {
     pub fn into_chunks(self) -> Vec<TerrainChunk<'r, B>> {
         self.chunks
     }
+    /// Its chunks.
     pub fn chunks(&self) -> impl Iterator<Item = &TerrainChunk<'r, B>> {
         self.chunks.iter()
     }
@@ -253,12 +265,14 @@ impl<'r, B: TerrainBlockStates> TerrainRegion<'r, B> {
         self.index.get(x, z)
     }
     #[inline]
+    /// A chunk by column.
     pub fn chunk(&self, x: i32, z: i32) -> Result<&TerrainChunk<'r, B>, RegionError> {
         match self.index(x, z) {
             Some(i) => Ok(&self.chunks[i]),
             None => Err(RegionError::MissingChunk([x, z])),
         }
     }
+    /// One, mutably.
     pub fn chunk_mut(&mut self, x: i32, z: i32) -> Result<&mut TerrainChunk<'r, B>, RegionError> {
         match self.index(x, z) {
             Some(i) => Ok(&mut self.chunks[i]),
@@ -266,6 +280,7 @@ impl<'r, B: TerrainBlockStates> TerrainRegion<'r, B> {
         }
     }
     #[inline]
+    /// The block at a position.
     pub fn block(&self, [x, y, z]: [i32; 3]) -> Result<BlockStateId, RegionError> {
         Ok(self.chunk(x >> 4, z >> 4)?.block(x, y, z))
     }
@@ -292,6 +307,7 @@ impl<'r, B: TerrainBlockStates> TerrainRegion<'r, B> {
     ) -> Result<&'b T, RegionError> {
         self.noise_biome(biomes, biomes.quart_at_block(position))
     }
+    /// The biome at a quart position.
     pub fn noise_biome<'b, T: Clone>(
         &self,
         biomes: &'b BiomeRegion<T>,
@@ -489,6 +505,7 @@ enum UpgradeHeightPolicy {
     Center(horizon_core::position::ChunkPos),
 }
 impl<'a, 'r, B: TerrainBlockStates, F> TerrainFeatureAccess<'a, 'r, B, F> {
+    /// Builds a region over several chunks.
     pub fn new(region: &'a mut TerrainRegion<'r, B>, write: F) -> Self {
         Self {
             region,

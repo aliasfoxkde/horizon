@@ -16,15 +16,25 @@ use horizon_core::{
 /// `RailShape`: the track a rail lays, its `shape` property.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RailShape {
+    /// North-south track.
     NorthSouth,
+    /// East-west track.
     EastWest,
+    /// Ascending toward east.
     AscendingEast,
+    /// Ascending toward west.
     AscendingWest,
+    /// Ascending toward north.
     AscendingNorth,
+    /// Ascending toward south.
     AscendingSouth,
+    /// South-east curve.
     SouthEast,
+    /// South-west curve.
     SouthWest,
+    /// North-west curve.
     NorthWest,
+    /// North-east curve.
     NorthEast,
 }
 impl RailShape {

@@ -18,6 +18,7 @@ pub use imp::LANES;
 pub struct Blocks(imp::Key);
 
 impl Blocks {
+    /// From a 128-bit key.
     pub fn new(key: &[u8; 16]) -> Self {
         Self(imp::Key::new(key))
     }
@@ -46,6 +47,7 @@ mod imp {
         vgetq_lane_u8, vgetq_lane_u64, vreinterpretq_u64_u8,
     };
 
+    /// Blocks encrypted per call on aarch64 with the AES extension.
     pub const LANES: usize = 8;
 
     /// FIPS-197's S-box, for the key schedule only (the rounds use AESE).
@@ -102,23 +104,28 @@ mod imp {
         keys
     }
 
+    /// One expanded AES-128 key as 11 AESE round-key vectors.
     #[derive(Clone, Copy)]
     pub struct Key([uint8x16_t; 11]);
 
     impl Key {
+        /// Expands a 128-bit key into 11 round-key vectors.
         pub fn new(key: &[u8; 16]) -> Self {
             // SAFETY: as in `encrypt_block`.
             Self(round_keys(key).map(|k| unsafe { load(&k) }))
         }
+        /// Encrypts one block in place with the ARMv8 AES instructions.
         pub fn encrypt_block(&self, block: &mut [u8; 16]) {
             // SAFETY: this module is compiled only for targets whose CPUs all have
             // the AES extension (`cfg(target_feature = "aes")`), and NEON comes with it.
             unsafe { encrypt::<1>(&self.0, std::slice::from_mut(block).try_into().unwrap()) }
         }
+        /// Encrypts LANES blocks in place, overlapping their AES instructions.
         pub fn encrypt_lanes(&self, blocks: &mut [[u8; 16]; LANES]) {
             // SAFETY: as in `encrypt_block`.
             unsafe { encrypt(&self.0, blocks) }
         }
+        /// CFB8-encrypts data, keeping the register in a vector.
         pub fn cfb8_encrypt(&self, register: &mut [u8; 16], data: &mut [u8]) {
             // SAFETY: as in `encrypt_block`.
             unsafe { cfb8_encrypt(&self.0, register, data) }
@@ -175,18 +182,23 @@ mod imp {
 mod imp {
     use aes::cipher::{BlockEncrypt, KeyInit};
 
+    /// Blocks encrypted per call by the `aes` crate.
     pub const LANES: usize = 32;
 
+    /// One expanded AES-128 key from the `aes` crate.
     #[derive(Clone)]
     pub struct Key(aes::Aes128);
 
     impl Key {
+        /// Expands a 128-bit key with the `aes` crate.
         pub fn new(key: &[u8; 16]) -> Self {
             Self(aes::Aes128::new(key.into()))
         }
+        /// Encrypts one block in place.
         pub fn encrypt_block(&self, block: &mut [u8; 16]) {
             self.0.encrypt_block(block.into());
         }
+        /// CFB8-encrypts data one byte at a time.
         pub fn cfb8_encrypt(&self, register: &mut [u8; 16], data: &mut [u8]) {
             for b in data {
                 let mut block = aes::Block::from(*register);
@@ -196,6 +208,7 @@ mod imp {
                 register[15] = *b;
             }
         }
+        /// Encrypts LANES blocks in place.
         pub fn encrypt_lanes(&self, blocks: &mut [[u8; 16]; LANES]) {
             let mut b = blocks.map(aes::Block::from);
             self.0.encrypt_blocks(&mut b);

@@ -5,15 +5,21 @@ use horizon_core::{
     position::BlockPos,
 };
 
+/// What fluid flow asks of the world.
 pub trait FluidFlowWorld {
+    /// The world's error.
     type Error;
+    /// The block state type.
     type Block: Copy;
+    /// The fluid state at a position.
     fn fluid(&mut self, position: BlockPos) -> Result<FluidState, Self::Error>;
+    /// The block state at a position.
     fn block(&mut self, position: BlockPos) -> Result<Self::Block, Self::Error>;
     /// Resolved BLOCKS_FLUID_FLOW tag membership for the captured state.
     fn blocks_fluid_flow(&self, state: Self::Block) -> bool;
     /// Actual IceBlock class membership, including its subclasses.
     fn is_ice_class(&self, state: Self::Block) -> bool;
+    /// Whether the block's face toward `direction` is sturdy.
     fn is_face_sturdy(
         &mut self,
         state: Self::Block,

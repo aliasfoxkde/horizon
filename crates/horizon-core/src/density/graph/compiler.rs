@@ -14,6 +14,7 @@ pub struct DensityCompiler {
     instance: u64,
 }
 impl DensityCompiler {
+    /// A compiler over a graph.
     pub fn new(graph: DensityGraph) -> Self {
         static INSTANCES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         Self {
@@ -25,17 +26,21 @@ impl DensityCompiler {
             context: None,
         }
     }
+    /// The same, resolving noise with a world seed.
     pub fn new_seeded(graph: DensityGraph, seed: i64, use_legacy_random: bool) -> Self {
         let mut compiler = Self::new(graph);
         compiler.context = Some(seeded::SeededContext::new(seed, use_legacy_random));
         compiler
     }
+    /// The graph it compiles.
     pub fn graph(&self) -> &DensityGraph {
         &self.graph
     }
+    /// It, to change before compiling.
     pub fn graph_mut(&mut self) -> &mut DensityGraph {
         &mut self.graph
     }
+    /// How many cache ids it handed out.
     pub fn cache_count(&self) -> usize {
         self.next_cache
     }
@@ -48,6 +53,7 @@ impl DensityCompiler {
             .ok_or(CompileError::MissingSeededContext)?
             .noise(&self.graph, noise)
     }
+    /// The compiled sampler of a function, compiling it if needed.
     pub fn get_sampler(&mut self, id: FunctionId) -> Result<Arc<dyn DensitySampler>, CompileError> {
         if let Some(sampler) = self.samplers.get(&id) {
             return Ok(sampler.clone());

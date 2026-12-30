@@ -9,24 +9,37 @@ use horizon_core::nbt::Tag;
 /// `DisplayInfo` of an advancement as sent.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AdvancementDisplay {
+    /// Its title.
     pub title: Tag,
+    /// Its description.
     pub description: Tag,
+    /// Its icon.
     pub icon: crate::item::Stack,
     /// `AdvancementType` ordinal: task, challenge, goal.
     pub frame: i32,
+    /// Whether a toast shows.
     pub show_toast: bool,
+    /// Whether it is hidden.
     pub hidden: bool,
+    /// Its background texture.
     pub background: Option<String>,
 }
 /// `ClientboundUpdateAdvancementsPacket.PositionedAdvancement`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Advancement {
+    /// Its id.
     pub id: String,
+    /// Its parent's id.
     pub parent: Option<String>,
+    /// How it displays, if it does.
     pub display: Option<AdvancementDisplay>,
+    /// Its requirements, each a group of criteria.
     pub requirements: Vec<Vec<String>>,
+    /// Whether it reports telemetry.
     pub telemetry: bool,
+    /// Its x in the tree.
     pub x: f32,
+    /// Its y.
     pub y: f32,
 }
 /// `ClientboundUpdateAdvancementsPacket`: whether it replaces what the
@@ -35,10 +48,15 @@ pub struct Advancement {
 /// to show toasts.
 #[derive(Clone, Debug, PartialEq)]
 pub struct UpdateAdvancements {
+    /// Whether it replaces what the client has.
     pub reset: bool,
+    /// The advancements added.
     pub added: Vec<Advancement>,
+    /// The ids removed.
     pub removed: Vec<String>,
+    /// Each changed advancement's criteria and when they were obtained.
     pub progress: Vec<(String, Vec<(String, Option<i64>)>)>,
+    /// Whether to show toasts.
     pub show: bool,
 }
 impl Codec<UpdateAdvancements> for UpdateAdvancements {
@@ -190,7 +208,9 @@ impl Codec<UpdateAdvancements> for UpdateAdvancements {
 /// that its screen closed (1, `CLOSED_SCREEN`, which carries no tab).
 #[derive(Clone, Debug, PartialEq)]
 pub struct SeenAdvancements {
+    /// What happened.
     pub action: i32,
+    /// The tab opened, if any.
     pub tab: Option<String>,
 }
 impl Codec<SeenAdvancements> for SeenAdvancements {

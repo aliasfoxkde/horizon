@@ -3,12 +3,19 @@
 //! whole body was consumed (vanilla rejects oversized packets the same way)
 //! and whose `encode` writes the id and payload. Packets Horizon does not
 //! model decode as `Unknown` and keep their raw payload.
+/// Packets of the configuration state.
 pub mod configuration;
+/// Custom payload packets.
 pub mod custom_payload;
+/// Packets of the handshake state.
 pub mod handshake;
+/// Packets of the login state.
 pub mod login;
+/// Packets of the play state.
 pub mod play;
+/// Recipe book packets.
 pub mod recipes;
+/// Packets of the status state.
 pub mod status;
 
 use crate::buf::{Codec, Reader, Writer};
@@ -18,9 +25,16 @@ use crate::buf::{Codec, Reader, Writer};
 macro_rules! packet_enum {
     ($(#[$meta:meta])* $name:ident, $ids:path { $($variant:ident($ty:ty) = $id:ident $(=> $codec:ty)?),* $(,)? }) => {
         $(#[$meta])*
+        /// One direction's packets.
         #[derive(Clone, Debug, PartialEq)]
         pub enum $name {
-            $($variant($ty),)*
+            $(
+                #[doc = "One of its packets."]
+                $variant(
+                    #[doc = "The packet."]
+                    $ty,
+                ),
+            )*
             /// A packet Horizon does not model: id and raw payload.
             Unknown(i32, Vec<u8>),
         }
@@ -34,6 +48,7 @@ macro_rules! packet_enum {
             /// Retained heap charge; opaque map storage uses conservative std-layout bounds.
             pub fn owned_heap_bytes(&self) -> usize { $crate::retained::OwnedHeap::owned_heap_bytes(self) }
 
+            /// Its packet id.
             pub fn id(&self) -> i32 {
                 use $ids as ids;
                 match self {

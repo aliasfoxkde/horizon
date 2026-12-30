@@ -1,11 +1,17 @@
 use super::*;
 
 #[derive(Clone, Debug)]
+/// Picks one of two samplers by a range.
 pub struct RangeChoiceSampler {
+    /// The value that chooses.
     pub input: Arc<dyn DensitySampler>,
+    /// The range's start.
     pub min_inclusive: f32,
+    /// Its end.
     pub max_exclusive: f32,
+    /// Used inside it.
     pub when_in_range: Arc<dyn DensitySampler>,
+    /// Outside.
     pub when_out_of_range: Arc<dyn DensitySampler>,
 }
 impl RangeChoiceSampler {
@@ -123,7 +129,9 @@ impl RangeChoiceSampler {
 /// scratch allocation in the constant-endpoint interpolation specializations.
 #[derive(Clone, Debug)]
 pub enum DensityValue {
+    /// One value everywhere.
     Constant(f32),
+    /// A sampler's value.
     Sampler(Arc<dyn DensitySampler>),
 }
 impl DensityValue {
@@ -178,9 +186,13 @@ enum Values<'a> {
 }
 
 #[derive(Clone, Debug)]
+/// Interpolates between two densities.
 pub struct LerpSampler {
+    /// The amount.
     pub alpha: Arc<dyn DensitySampler>,
+    /// The value at zero.
     pub first: DensityValue,
+    /// The value at one.
     pub second: DensityValue,
 }
 fn interpolate(alpha: f32, first: f32, second: f32) -> f32 {
@@ -295,6 +307,7 @@ impl LerpSampler {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The interval selection's shape is invalid.
 pub struct InvalidIntervals;
 impl std::fmt::Display for InvalidIntervals {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -312,6 +325,7 @@ pub struct IntervalSelectSampler {
     branches: Vec<Arc<dyn DensitySampler>>,
 }
 impl IntervalSelectSampler {
+    /// From an input, thresholds and one more branch.
     pub fn new(
         input: Arc<dyn DensitySampler>,
         thresholds: Vec<f32>,

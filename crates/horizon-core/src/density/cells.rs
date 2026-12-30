@@ -10,6 +10,7 @@ pub(super) struct Tiles {
 }
 
 impl Tiles {
+    /// The corner samples cached under `key`, if any.
     pub fn get(&self, key: usize) -> Option<&[f32]> {
         self.corners
             .iter()

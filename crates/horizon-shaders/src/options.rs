@@ -110,9 +110,13 @@ pub fn read_properties(
 /// option or a `const` with the list of values it may take.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PackOption {
+    /// The option's name.
     pub name: String,
+    /// The value it starts with.
     pub default: String,
+    /// The values it may take.
     pub values: Vec<String>,
+    /// Whether it is a switch.
     pub switch: bool,
     /// A switch some file tests; value options always count as tested.
     pub tested: bool,
@@ -359,6 +363,7 @@ pub fn parse_chosen(text: &str) -> BTreeMap<String, String> {
         .collect()
 }
 
+/// The chosen values as `name=value` lines.
 pub fn chosen_text(chosen: &BTreeMap<String, String>) -> String {
     chosen.iter().map(|(k, v)| format!("{k}={v}\n")).collect()
 }
@@ -644,5 +649,58 @@ iris.features.required = NOT_A_FEATURE
             assert_eq!(names, ["p0", "p1", "p2", "p3", "p4", "p5"]);
             assert!(custom.notes.is_empty(), "{:?}", custom.notes);
         }
+    }
+
+    #[test]
+    fn value_options_skip_comments_and_extra_words() {
+        let bytes = crate::pack::tests::zip(&[(
+            "shaders/options.glsl",
+            "#define X 1 // [0 1]\n#define Y 2\n#define Z 3 4 // [3]\n#define W 4 // plain\n",
+        )]);
+        let pack = Pack::from_zip_bytes("p.zip", bytes).unwrap();
+        assert_eq!(
+            value_options(&pack),
+            BTreeMap::from([("X".to_owned(), "1".to_owned())])
+        );
+    }
+
+    #[test]
+    fn with_options_defines_on_switches() {
+        let bytes = crate::pack::tests::zip(&[(
+            "shaders/options.glsl",
+            "#define SW // [x]\n#ifdef SW\n#endif\n",
+        )]);
+        let pack = Pack::from_zip_bytes("p.zip", bytes).unwrap();
+        assert!(with_options(&pack, &crate::Macros::standard()).is_defined("SW"));
+        // Defined both on and off: ambiguous, so it keeps its default (off).
+        let bytes = crate::pack::tests::zip(&[(
+            "shaders/options.glsl",
+            "#define DUP\n//#define DUP\n#ifdef DUP\n#endif\n",
+        )]);
+        let pack = Pack::from_zip_bytes("p.zip", bytes).unwrap();
+        assert!(!with_options(&pack, &crate::Macros::standard()).is_defined("DUP"));
+        assert_eq!(chosen_file("BSL"), "BSL.txt");
+    }
+
+    #[test]
+    fn a_switch_line_is_commented_or_uncommented_to_the_chosen_value() {
+        let a = |text: &str, want: &str| {
+            apply(text, &BTreeMap::from([("SW".to_owned(), want.to_owned())]))
+        };
+        assert_eq!(a("#define SW\n", "true"), "#define SW\n");
+        assert_eq!(a("#define SW\n", "false"), "//#define SW\n");
+        assert_eq!(a("//#define SW\n", "true"), "#define SW\n");
+        assert_eq!(a("//#define SW\n", "false"), "//#define SW\n");
+    }
+
+    #[test]
+    fn malformed_declarations_are_ignored() {
+        assert!(declaration("#define A 1 // [1 2]").is_some());
+        assert!(declaration("#defineX 1").is_none());
+        assert!(declaration("#define A 1 2").is_none());
+        assert!(declaration("// const int A = 1;").is_none());
+        assert!(declaration("const float a b = 1;").is_none());
+        assert!(declaration("const float a = 1 2;").is_none());
+        assert!(declaration("const float a = ;").is_none());
     }
 }

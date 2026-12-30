@@ -3,7 +3,7 @@
 //! tables, the stations, the recipe book, brewing), and each used to list and
 //! read every file again: on a hard disk or under a virus scanner, each open
 //! costs. The first reader lists and reads the folder; later readers share
-//! those bytes for as long as one of them holds the [`Folder`], then it is
+//! those bytes for as long as one of them holds the [`crate::json_folder::Folder`], then it is
 //! gone (nothing is kept past the load).
 use std::{
     fs, io,
@@ -14,11 +14,14 @@ use std::{
 /// One file: its path inside the folder without `.json` (`a/b`, as an id has
 /// it), the file, and its bytes or the error reading it gave.
 pub struct File {
+    /// Its name.
     pub name: String,
+    /// Its path.
     pub path: PathBuf,
     bytes: Result<Box<[u8]>, (io::ErrorKind, String)>,
 }
 impl File {
+    /// Its bytes, cached.
     pub fn bytes(&self) -> io::Result<&[u8]> {
         self.bytes
             .as_deref()
@@ -28,6 +31,7 @@ impl File {
 
 /// Every `.json` file under a folder, its subfolders' too, in name order.
 pub struct Folder {
+    /// Its files.
     pub files: Vec<File>,
 }
 
@@ -85,6 +89,7 @@ fn read_uncached(dir: &Path) -> io::Result<Arc<Folder>> {
     Ok(folder)
 }
 
+/// Reads every JSON file of a directory.
 pub fn read(dir: &Path) -> io::Result<Arc<Folder>> {
     if let Some(folder) = held(dir) {
         return Ok(folder);

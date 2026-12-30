@@ -17,7 +17,9 @@ use std::time::{Duration, Instant};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Stats {
     // Includes unpublished permits, queued values and owned receive leases.
+    /// Bytes reserved now.
     pub reserved_bytes: usize,
+    /// The most ever reserved.
     pub peak_reserved_bytes: usize,
     /// Published values only; unpublished permits are not receiver-visible.
     pub queued_items: usize,
@@ -30,14 +32,18 @@ pub struct InvalidCapacity;
 /// Refusal returns ownership; callers decide whether to retry or disconnect.
 #[derive(Debug, PartialEq, Eq)]
 pub enum TrySendError<T> {
+    /// The channel is full; the value is returned.
     Full(T),
+    /// No receiver; the value is returned.
     Disconnected(T),
 }
 
 /// A nonblocking reservation refusal, before a value exists.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReserveError {
+    /// The channel is full.
     Full,
+    /// No receiver.
     Disconnected,
 }
 
@@ -275,6 +281,7 @@ impl<T> Sender<T> {
             charge: Charge { bytes, control },
         })
     }
+    /// A snapshot of the queue's pressure.
     pub fn stats(&self) -> Stats {
         self.0.lock().stats
     }
@@ -394,9 +401,11 @@ impl<T> Receiver<T> {
             state.ready_waiters -= 1;
         }
     }
+    /// A snapshot of the queue's pressure.
     pub fn stats(&self) -> Stats {
         self.0.lock().stats
     }
+    /// Takes a value if one is ready.
     pub fn try_recv(&self) -> Result<T, TryRecvError> {
         let (value, notify) = {
             let mut state = self.0.lock();
@@ -413,6 +422,7 @@ impl<T> Receiver<T> {
         }
         value
     }
+    /// Waits for a value.
     pub fn recv(&self) -> Result<T, RecvError> {
         let mut state = self.0.lock();
         loop {
@@ -432,6 +442,7 @@ impl<T> Receiver<T> {
             state.ready_waiters -= 1;
         }
     }
+    /// Waits for one up to a timeout.
     pub fn recv_timeout(&self, timeout: Duration) -> Result<T, RecvTimeoutError> {
         self.recv_timeout_owned(timeout)
             .map(|receipt| receipt.into_parts().0)

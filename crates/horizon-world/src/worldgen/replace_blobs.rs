@@ -10,6 +10,7 @@ use super::{
 use crate::registry::BlockStateId;
 use horizon_core::random::{InvalidBound, RandomSource};
 use std::{collections::BTreeSet, sync::Arc};
+/// Replaces target blocks in a Manhattan shell with one state.
 #[derive(Clone, Debug)]
 pub struct ReplaceBlobsFeature {
     targets: Arc<BTreeSet<BlockStateId>>,
@@ -17,10 +18,15 @@ pub struct ReplaceBlobsFeature {
     radius: IntProvider,
 }
 #[derive(Debug)]
+/// Failure while placing replace blobs.
 pub enum ReplaceBlobsError<E> {
+    /// The world failed.
     World(E),
+    /// A placement query failed.
     Query(PlacementQueryError),
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// The block walk exceeded its work limit.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for ReplaceBlobsError<E> {
@@ -35,6 +41,7 @@ impl<E: std::fmt::Display> std::fmt::Display for ReplaceBlobsError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for ReplaceBlobsError<E> {}
 impl ReplaceBlobsFeature {
+    /// Decodes the feature from its JSON and the feature bindings.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         Self::decode(json, bindings, 0, &mut 65536)
     }
@@ -79,6 +86,7 @@ impl ReplaceBlobsFeature {
             radius,
         })
     }
+    /// Places the blobs and returns whether it did.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

@@ -8,6 +8,7 @@ use horizon_core::{
     position::BlockPos,
 };
 
+/// Compares positions as Java does: y, then z, then x.
 pub fn compare_positions(left: BlockPos, right: BlockPos) -> i32 {
     // Vec3i.compareTo uses signed wrapping subtraction in Y/Z/X order.
     if left.y != right.y {
@@ -18,6 +19,7 @@ pub fn compare_positions(left: BlockPos, right: BlockPos) -> i32 {
         left.x.wrapping_sub(right.x)
     }
 }
+/// The supporting block under a box, if any.
 pub fn find_supporting_block<W: BlockCollisionWorld>(
     world: &mut W,
     context: CollisionContext<'_>,
@@ -43,10 +45,15 @@ pub fn find_supporting_block<W: BlockCollisionWorld>(
     Ok(selected)
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// The result of a ground check.
 pub struct GroundState {
+    /// Whether it is on the ground.
     pub on_ground: bool,
+    /// Whether it hit something sideways.
     pub horizontal_collision: bool,
+    /// Whether it is on the ground.
     pub on_ground_no_blocks: bool,
+    /// The block it stands on.
     pub supporting_block: Option<BlockPos>,
 }
 impl GroundState {

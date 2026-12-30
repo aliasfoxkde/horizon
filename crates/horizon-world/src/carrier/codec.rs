@@ -3,7 +3,7 @@
 //! Slice 1 of the moving structures design (board issue 1, "Carrier data
 //! model and bounded codec", in
 //! `docs/design/mod-api/moving-structures.md`): versioned
-//! persistence of [`Carrier`] using the crate's existing Java Edition
+//! persistence of [`crate::carrier::model::Carrier`] using the crate's existing Java Edition
 //! NBT (`horizon_core::nbt`), with no gameplay integration. The design's
 //! save contract applies: "Persist versioned cells, canonical registry
 //! names, block-entity data ... UUID, transform and simulation revision
@@ -12,10 +12,10 @@
 //! Every bound is checked before memory is committed: the NBT reader
 //! refuses declared lengths past the bytes actually present (so a
 //! declared 2³¹ list never allocates) and this module caps the input,
-//! node and depth budgets at [`limits`] before parsing, then checks the
+//! node and depth budgets at limits before parsing, then checks the
 //! cell count before the cells vector is allocated and the payload
-//! budget cell by cell while decoding. [`encode`] writes the transform's
-//! exact doubles, and [`decode`] rebuilds them without renormalizing, so
+//! budget cell by cell while decoding. [`crate::carrier::codec::encode`] writes the transform's
+//! exact doubles, and [`crate::carrier::codec::decode`] rebuilds them without renormalizing, so
 //! `decode(encode(carrier))` is bitwise exact.
 
 use super::contact::RigidTransform;

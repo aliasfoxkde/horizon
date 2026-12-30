@@ -12,43 +12,68 @@ use horizon_core::{
 };
 use std::{borrow::Cow, sync::Arc};
 
+/// One decoded material rule of a surface builder.
 #[derive(Clone, Debug)]
 pub enum MaterialRule {
+    /// One block.
     Block(BlockStateId),
+    /// Another rule.
     Reference(Arc<MaterialRule>),
     /// Density roots must be compiled for the same world and sampler context.
     OreVein {
+        /// The ore.
         ore: BlockStateId,
+        /// Its raw form.
         raw_ore: BlockStateId,
+        /// What fills between.
         filler: BlockStateId,
+        /// How likely the raw form is.
         raw_ore_chance: f32,
+        /// The vein density.
         density: Arc<dyn DensitySampler>,
+        /// The vein's ore richness.
         richness: Arc<dyn DensitySampler>,
+        /// The gap left between filler blocks.
         filler_gap: Arc<dyn DensitySampler>,
         /// Inclusive y bounds outside which `density` is never positive, so
         /// the vein places nothing there (`DensityGraph::positive_y_bounds`);
         /// `[i32::MIN, i32::MAX]` when unknown.
         positive_y: [i32; 2],
     },
+    /// The first that applies.
     Sequence(Vec<MaterialRule>),
+    /// One rule when a condition holds.
     Condition {
+        /// The condition.
         if_true: MaterialCondition,
+        /// The rule it runs.
         then_run: Box<MaterialRule>,
     },
     /// Vanilla calls this rule "bandlands"; it queries terracotta bands.
     Bandlands,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a material rule failed.
 pub enum MaterialRuleError {
+    /// The rule is unknown.
     UnknownRule,
+    /// The condition is unknown.
     UnknownCondition,
+    /// No biome provider was given.
     MissingBiomeProvider,
+    /// The biome lookup failed.
     BiomeQueryFailed,
+    /// The position has no biome.
     MissingBiome,
+    /// A condition was updated without a cached result.
     CachedConditionUnavailable,
+    /// No band provider was given.
     MissingBandProvider,
+    /// No density provider was given.
     MissingDensityProvider,
+    /// A density sample failed.
     Density(horizon_core::density::SampleError),
+    /// The band index is negative.
     InvalidBandIndex,
 }
 impl std::fmt::Display for MaterialRuleError {
@@ -487,6 +512,7 @@ pub struct SurfaceVariants {
     /// Retained budget units across `base` and every materialized band variant
     /// (AST nodes plus owned biome-mask / biome-name storage).
     retained_units: usize,
+    /// Whether it is the surface.
     pub surface: bool,
 }
 /// One band's specialised rule, as `build_surface_shared` applies it.
@@ -516,6 +542,7 @@ pub struct SurfaceFill {
     pub block: BlockStateId,
     /// The veins' first density bindings, in application order.
     pub veins: [usize; Self::MAX_VEINS],
+    /// How many veins were placed.
     pub vein_count: usize,
 }
 impl SurfaceFill {

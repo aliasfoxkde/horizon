@@ -2,27 +2,39 @@
 use horizon_core::{geometry::Vec3, position::BlockPos};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What movement emits.
 pub enum MovementEmission {
+    /// Neither.
     None,
+    /// Sounds only.
     Sounds,
+    /// Events only.
     Events,
+    /// Both.
     All,
 }
 impl MovementEmission {
+    /// Whether it plays sounds.
     pub fn sounds(self) -> bool {
         matches!(self, Self::Sounds | Self::All)
     }
+    /// Whether it sends events.
     pub fn events(self) -> bool {
         matches!(self, Self::Events | Self::All)
     }
+    /// Whether it does either.
     pub fn anything(self) -> bool {
         self != Self::None
     }
 }
 #[derive(Clone, Copy, Debug, Default)]
+/// How far an entity has moved.
 pub struct MovementDistances {
+    /// Distance walked.
     pub movement: f32,
+    /// Distance flown.
     pub flight: f32,
+    /// Where the next step happens.
     pub next_step: f32,
 }
 impl MovementDistances {
@@ -32,41 +44,70 @@ impl MovementDistances {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A movement event.
 pub enum MovementEvent {
+    /// A footstep.
     Step,
+    /// A swim.
     Swim,
+    /// A wing flap.
     Flap,
 }
+/// What movement emission asks of the world.
 pub trait MovementEmissionWorld {
+    /// Its error.
     type Error;
+    /// A block state handle.
     type State: Copy;
+    /// Its distances.
     fn distances(&self) -> MovementDistances;
+    /// Sets the walked distance.
     fn set_movement_distance(&mut self, value: f32);
+    /// Sets the flown one.
     fn set_flight_distance(&mut self, value: f32);
+    /// Sets the next step.
     fn set_next_step(&mut self, value: f32);
+    /// Its position.
     fn on_position(&mut self) -> Result<BlockPos, Self::Error>;
+    /// The block there.
     fn block_state(&mut self, p: BlockPos) -> Result<Self::State, Self::Error>;
+    /// Whether a state is air.
     fn is_air(&mut self, s: Self::State) -> Result<bool, Self::Error>;
+    /// Whether it is climbable.
     fn climbable_tag(&mut self, s: Self::State) -> Result<bool, Self::Error>;
+    /// Whether it is powder snow.
     fn is_powder_snow(&mut self, s: Self::State) -> Result<bool, Self::Error>;
+    /// Whether it is on the ground.
     fn on_ground(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it crouches.
     fn crouching(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it is on rails.
     fn on_rails(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it swims.
     fn swimming(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it is in water.
     fn in_water(&mut self) -> Result<bool, Self::Error>;
+    /// Plays the step sound.
     fn walking_step_sound(&mut self, p: BlockPos, s: Self::State) -> Result<(), Self::Error>;
     /// STEP uses current entity position and a context including this state.
     fn step_event(&mut self, s: Self::State) -> Result<(), Self::Error>;
+    /// The next step distance.
     fn next_step(&mut self) -> Result<f32, Self::Error>;
+    /// Plays the water swim sound.
     fn water_swim_sound(&mut self) -> Result<(), Self::Error>;
+    /// Sends a movement event.
     fn entity_event(&mut self, event: MovementEvent) -> Result<(), Self::Error>;
+    /// Whether it is flapping.
     fn flapping(&mut self) -> Result<bool, Self::Error>;
+    /// Called on a flap.
     fn on_flap(&mut self) -> Result<(), Self::Error>;
+    /// What it emits.
     fn movement_emission(&mut self) -> Result<MovementEmission, Self::Error>;
 }
 fn climbable<W: MovementEmissionWorld>(world: &mut W, state: W::State) -> Result<bool, W::Error> {
     Ok(world.climbable_tag(state)? || world.is_powder_snow(state)?)
 }
+/// Runs the effects of moving into a block; whether it emitted.
 pub fn block_movement_effects<W: MovementEmissionWorld>(
     world: &mut W,
     p: BlockPos,
@@ -96,6 +137,7 @@ pub fn block_movement_effects<W: MovementEmissionWorld>(
         Ok(false)
     }
 }
+/// Emits flapping for entities that flap as they move.
 pub fn process_flapping_movement<W: MovementEmissionWorld>(world: &mut W) -> Result<(), W::Error> {
     if world.flapping()? {
         world.on_flap()?;

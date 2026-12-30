@@ -4,14 +4,21 @@ use super::{DecodeError, Object, density::identifier, required};
 use crate::registry::{BlockRegistry, BlockStateId};
 use horizon_core::random::{InvalidBound, RandomSource};
 #[derive(Clone, Copy, Debug)]
+/// The block states features write.
 pub struct FeatureBlocks {
+    /// Air.
     pub air: BlockStateId,
+    /// Stone.
     pub stone: BlockStateId,
+    /// Cobblestone.
     pub cobblestone: BlockStateId,
+    /// End stone.
     pub end_stone: BlockStateId,
+    /// Obsidian.
     pub obsidian: BlockStateId,
 }
 impl FeatureBlocks {
+    /// Looks each up in a registry.
     pub fn from_registry(registry: &BlockRegistry) -> Result<Self, DecodeError> {
         let get = |name| {
             registry
@@ -27,8 +34,11 @@ impl FeatureBlocks {
         })
     }
 }
+/// What placing a feature asks of the world.
 pub trait FeatureWorld {
+    /// Its error.
     type Error;
+    /// The block at a position.
     fn block(&mut self, position: [i32; 3]) -> Result<BlockStateId, Self::Error>;
     /// Walk the column from `position` by `step` (1 or -1) while `keep`
     /// holds for the block there, reading at most `limit` blocks. Returns the
@@ -54,6 +64,7 @@ pub trait FeatureWorld {
         }
         Ok(p[1])
     }
+    /// Sets a block and returns whether it changed.
     fn set_block(
         &mut self,
         position: [i32; 3],
@@ -62,8 +73,11 @@ pub trait FeatureWorld {
     ) -> Result<bool, Self::Error>;
 }
 #[derive(Debug)]
+/// Why a feature failed.
 pub enum FeatureError<E> {
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// The world failed.
     World(E),
 }
 impl<E: std::fmt::Display> std::fmt::Display for FeatureError<E> {
@@ -81,12 +95,17 @@ impl<E> From<InvalidBound> for FeatureError<E> {
     }
 }
 #[derive(Clone, Copy, Debug)]
+/// The first block-writing features.
 pub enum BasicFeature {
+    /// The platform at the world's start.
     VoidStartPlatform,
+    /// A floating End island.
     EndIsland,
+    /// The obsidian platform at the End entrance.
     EndPlatform,
 }
 impl BasicFeature {
+    /// From its JSON.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         match identifier(&serde_json::from_str::<String>(
@@ -100,6 +119,7 @@ impl BasicFeature {
             _ => Err(DecodeError::Field("basic feature type")),
         }
     }
+    /// Places it, returning whether it should keep going.
     pub fn place<W: FeatureWorld>(
         &self,
         world: &mut W,

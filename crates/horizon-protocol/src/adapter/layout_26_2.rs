@@ -23,6 +23,7 @@ static ENABLED: AtomicBool = AtomicBool::new(true);
 pub fn set_enabled(on: bool) {
     ENABLED.store(on, Ordering::Release);
 }
+/// Whether the layer is on.
 pub fn enabled() -> bool {
     ENABLED.load(Ordering::Acquire)
 }
@@ -32,6 +33,7 @@ pub fn enabled() -> bool {
 pub enum Out {
     /// Not one of the packets this layer rewrites.
     Untouched,
+    /// Rewritten to these bytes.
     Rewritten(Vec<u8>),
     /// The client has nothing to read it as.
     Dropped,

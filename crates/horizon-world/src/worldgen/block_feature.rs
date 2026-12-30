@@ -135,6 +135,7 @@ impl MultifaceClasses {
     }
 }
 
+/// Registry, providers and tags a block feature resolves against.
 pub struct FeatureBlockBindings<'r> {
     registry: &'r BlockRegistry,
     pub(crate) simple_blocks: Option<(
@@ -179,6 +180,7 @@ impl<'r> FeatureBlockBindings<'r> {
         let blocks = Arc::new(super::tree_blocks::TreeBlocks::build(self)?);
         Ok(self.tree_blocks.get_or_init(|| blocks).clone())
     }
+    /// Its block registry.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.registry
     }
@@ -208,6 +210,7 @@ impl<'r> FeatureBlockBindings<'r> {
         Ok(self)
     }
 
+    /// Binds the physical block properties and occlusion.
     pub fn with_block_properties(
         mut self,
         properties: &BlockPropertiesRegistry<'r>,
@@ -227,6 +230,7 @@ impl<'r> FeatureBlockBindings<'r> {
         self.can_occlude = Some(properties.bind_can_occlude());
         Ok(self)
     }
+    /// Binds the biome predicates.
     pub fn with_biomes(
         mut self,
         biomes: Arc<super::biome_predicate::BiomePredicateBindings>,
@@ -235,6 +239,7 @@ impl<'r> FeatureBlockBindings<'r> {
         self
     }
 
+    /// Resolves the fluid tags.
     pub fn with_fluid_tags(
         mut self,
         tags: &BTreeMap<String, Vec<String>>,
@@ -242,6 +247,7 @@ impl<'r> FeatureBlockBindings<'r> {
         self.fluids = self.fluids.with_resolved_tags(tags)?;
         Ok(self)
     }
+    /// For a registry without tags.
     pub fn new(
         registry: &'r BlockRegistry,
         integers: BTreeSet<(String, String)>,
@@ -435,14 +441,18 @@ impl crate::holder_set::HolderLookup for BlockSetLookup<'_, '_> {
     }
 }
 #[derive(Clone, Debug)]
+/// Fills a layer of blocks, e.g. a disk.
 pub struct FillLayerFeature {
     height: i32,
     state: BlockStateId,
     air: [BlockStateId; 3],
 }
 #[derive(Debug)]
+/// Why a block feature failed.
 pub enum BlockFeatureError<E> {
+    /// The world failed.
     World(E),
+    /// A placement query failed.
     Query(PlacementQueryError),
 }
 impl<E: std::fmt::Display> std::fmt::Display for BlockFeatureError<E> {
@@ -455,6 +465,7 @@ impl<E: std::fmt::Display> std::fmt::Display for BlockFeatureError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for BlockFeatureError<E> {}
 impl FillLayerFeature {
+    /// From its JSON form.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let kind = identifier(&serde_json::from_str::<String>(
@@ -472,6 +483,7 @@ impl FillLayerFeature {
             air: bindings.air,
         })
     }
+    /// Places it at an origin, returning whether it changed anything.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,
@@ -498,10 +510,12 @@ impl FillLayerFeature {
 }
 
 #[derive(Clone, Debug)]
+/// Replaces matching blocks.
 pub struct ReplaceBlockFeature {
     targets: Vec<(super::rule_test::RuleTest, BlockStateId)>,
 }
 impl ReplaceBlockFeature {
+    /// From its JSON form.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         Self::decode(json, bindings, 0, &mut 65536)
     }
@@ -521,6 +535,7 @@ impl ReplaceBlockFeature {
         let targets = decode_targets(&object, bindings, depth, remaining)?;
         Ok(Self { targets })
     }
+    /// Places it at an origin, returning whether it changed anything.
     pub fn place<W: FeatureWorld>(
         &self,
         world: &mut W,

@@ -2,6 +2,7 @@
 //! remainder after an actual count decrease for a finite-material actor.
 use crate::item_stack_refs::StackRef;
 
+/// Converts a used stack into its remainder without a shared world.
 pub fn convert<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, E>(
     stack: StackRef<I, K, V>,
     original_count: i32,

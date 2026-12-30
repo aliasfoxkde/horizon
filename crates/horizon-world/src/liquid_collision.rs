@@ -7,10 +7,15 @@ use crate::{
 use horizon_core::{geometry::VoxelShape, position::BlockPos};
 use std::io;
 
+/// World queries needed to shape fluid collision for a standing entity.
 pub trait LiquidCollisionWorld {
+    /// The world's error type.
     type Error;
+    /// The entity's own standing shape in liquid.
     fn entity_liquid_shape(&mut self, entity: EntityIdentity) -> Result<VoxelShape, Self::Error>;
+    /// The fluid state at a position.
     fn fluid(&mut self, position: BlockPos) -> Result<FluidState, Self::Error>;
+    /// Whether the entity can stand on the fluid above it.
     fn entity_can_stand(
         &mut self,
         entity: EntityIdentity,
@@ -18,11 +23,13 @@ pub trait LiquidCollisionWorld {
     ) -> Result<bool, Self::Error>;
 }
 
+/// Fluid collision shape selection for one fluid block state.
 #[derive(Clone, Copy, Debug)]
 pub struct LiquidCollision {
     fluid: FluidState,
 }
 impl LiquidCollision {
+    /// The collision for a water or lava block state, if it is one.
     pub fn from_state(state: &BlockState) -> io::Result<Option<Self>> {
         if !matches!(state.name.as_str(), "minecraft:water" | "minecraft:lava") {
             return Ok(None);
@@ -32,6 +39,7 @@ impl LiquidCollision {
         }))
     }
 
+    /// The collision shape of this fluid for the entity in `context`.
     pub fn shape<W: LiquidCollisionWorld>(
         &self,
         world: &mut W,

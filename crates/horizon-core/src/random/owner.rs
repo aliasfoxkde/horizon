@@ -28,6 +28,7 @@ macro_rules! owner_random {
         $(#[$doc])*
         #[repr(transparent)]
         #[derive(Clone, Debug)]
+        /// This owner's random, a transparent wrapper over a `LegacyRandom`.
         pub struct $name(LegacyRandom);
 
         impl $name {

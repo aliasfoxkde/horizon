@@ -2,7 +2,7 @@
 //! MoogsStructureLib's, which their Beardifier mixins add to vanilla's
 //! density. Carried as `"horizon:enhanced_terrain_adaptation"` on a structure
 //! and on its pool elements (docs/modding/src/how-to/content-mods.md); the kernel itself is
-//! [`TerrainKernel`].
+//! [`horizon_core::density::TerrainKernel`].
 use crate::worldgen::DecodeError;
 use horizon_core::{
     density::{KernelJunction, KernelPiece, StructureBounds, TerrainKernel},
@@ -40,6 +40,7 @@ struct Band {
     heights: Option<Vec<i32>>,
 }
 impl Adaptation {
+    /// Decodes one adaptation from its JSON.
     pub fn decode(v: &Value) -> Result<Self, DecodeError> {
         let int = |v: &Value, key: &'static str| -> Result<i32, DecodeError> {
             v[key]
@@ -133,6 +134,7 @@ pub struct StructureAdaptation {
     pub inflate: bool,
 }
 impl StructureAdaptation {
+    /// Decodes a structure's adaptation and library rules from JSON.
     pub fn decode(v: &Value) -> Result<Self, DecodeError> {
         Ok(Self {
             adaptation: Arc::new(Adaptation::decode(v)?),
@@ -140,6 +142,7 @@ impl StructureAdaptation {
             inflate: v["inflate"].as_bool().unwrap_or(false),
         })
     }
+    /// The terrain kernel's radius.
     pub fn radius(&self) -> i32 {
         self.adaptation.radius()
     }

@@ -14,11 +14,15 @@ use horizon_core::geometry::{Aabb, Axis, Direction, Vec3, VoxelShape};
 use std::{collections::HashMap, io, sync::Arc};
 
 #[derive(Clone, Copy, Debug)]
+/// A shulker's interpolation between open and closed.
 pub struct ShulkerCollisionState {
+    /// The progress last tick.
     pub previous_progress: f32,
+    /// The progress now.
     pub progress: f32,
 }
 impl ShulkerCollisionState {
+    /// Its box facing a direction.
     pub fn bounding_box(self, direction: Direction) -> Aabb {
         // Native getProgress(1) retains this interpolation, including rounding.
         let progress = 0.5f32 * (self.previous_progress + (self.progress - self.previous_progress));
@@ -48,6 +52,7 @@ impl ShulkerCollisionState {
     }
 }
 
+/// What dynamic collision asks of the world.
 pub trait DynamicCollisionWorld: DynamicSupportWorld {
     /// One block-entity lookup. None denotes absence or another entity type.
     fn shulker_collision_state(
@@ -57,10 +62,15 @@ pub trait DynamicCollisionWorld: DynamicSupportWorld {
 }
 
 #[derive(Debug)]
+/// Why a collision query failed.
 pub enum CollisionQueryError<E> {
+    /// The registry data failed.
     Data(io::Error),
+    /// Dynamic support failed.
     Dynamic(DynamicSupportError<E>),
+    /// The context failed.
     Context(E),
+    /// The state has no ported collision.
     Unsupported(BlockStateId),
 }
 impl<E: std::fmt::Display> std::fmt::Display for CollisionQueryError<E> {
@@ -75,6 +85,7 @@ impl<E: std::fmt::Display> std::fmt::Display for CollisionQueryError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for CollisionQueryError<E> {}
 
+/// Collision shapes for every block state.
 pub struct BlockCollisionRegistry<'r> {
     cached: Arc<CachedCollisionRegistry<'r>>,
     dynamic: HashMap<BlockStateId, DynamicSupport>,
@@ -90,6 +101,7 @@ enum ContextualRule {
     PowderSnow,
 }
 impl<'r> BlockCollisionRegistry<'r> {
+    /// From the cached shapes.
     pub fn new(cached: Arc<CachedCollisionRegistry<'r>>) -> io::Result<Self> {
         let mut dynamic = HashMap::new();
         let mut contextual = HashMap::new();
@@ -149,6 +161,7 @@ impl<'r> BlockCollisionRegistry<'r> {
             pistons,
         })
     }
+    /// Its block registry.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.cached.registry()
     }
@@ -156,6 +169,7 @@ impl<'r> BlockCollisionRegistry<'r> {
     pub fn pistons(&self) -> Option<&PistonBlockBindings<'r>> {
         self.pistons.as_ref()
     }
+    /// Its cached shapes.
     pub fn cached_shapes(&self) -> &CachedCollisionRegistry<'r> {
         &self.cached
     }
@@ -194,6 +208,7 @@ impl<'r> BlockCollisionRegistry<'r> {
             .get(state.0 as usize)
             .is_none_or(|flags| flags & 3 != 0)
     }
+    /// The collision shape of a state at a position.
     pub fn collision_shape<W: DynamicCollisionWorld>(
         &self,
         world: &mut W,
@@ -274,6 +289,7 @@ impl ScaffoldingCollision {
         }
     }
 
+    /// The scaffolding rule of a state, if it is scaffolding.
     pub fn from_state(state: &crate::chunk::BlockState) -> io::Result<Option<Self>> {
         if state.name != "minecraft:scaffolding" {
             return Ok(None);
@@ -295,6 +311,7 @@ impl ScaffoldingCollision {
         }))
     }
 
+    /// Its shape in a context.
     pub fn shape(
         &self,
         context: &crate::collision_context::CollisionContext<'_>,

@@ -2,11 +2,15 @@
 use horizon_core::geometry::Vec3;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+/// How long fall damage stays ignored after an impulse, and where it landed.
 pub struct ImpulseContext {
+    /// Ticks the exemption still lasts.
     pub reset_grace_time: i32,
+    /// Where the impulse hit, if it did.
     pub impact_position: Option<Vec3>,
 }
 impl ImpulseContext {
+    /// Starts or clears the exemption.
     pub fn set_ignore_fall_damage(&mut self, ignore: bool, position: Option<Vec3>) {
         if ignore {
             self.apply_grace_time(40);
@@ -15,13 +19,16 @@ impl ImpulseContext {
             self.reset_grace_time = 0;
         }
     }
+    /// Extends it to at least `ticks`.
     pub fn apply_grace_time(&mut self, ticks: i32) {
         self.reset_grace_time = self.reset_grace_time.max(ticks);
     }
+    /// Clears it entirely.
     pub fn reset(&mut self) {
         self.reset_grace_time = 0;
         self.impact_position = None;
     }
+    /// Clears it once its time ran out.
     pub fn try_reset(&mut self) {
         if self.reset_grace_time == 0 {
             self.reset();
@@ -42,6 +49,7 @@ impl ImpulseContext {
             self.try_reset();
         }
     }
+    /// Whether it still lasts.
     pub fn is_in_grace_time(&self) -> bool {
         self.reset_grace_time > 0
     }
@@ -52,24 +60,36 @@ impl ImpulseContext {
             self.reset_grace_time -= 1;
         }
     }
+    /// Whether fall damage is ignored right now.
     pub fn ignores_fall_damage(&self) -> bool {
         self.impact_position.is_some()
     }
 }
+/// What fall damage asks of the world.
 pub trait LivingFallWorld {
+    /// Its error.
     type Error;
+    /// A fall sound id.
     type Sound: Copy;
+    /// The impact position, if a fall is being tracked.
     fn impact_position(&self) -> Option<Vec3>;
+    /// The entity's y coordinate.
     fn y(&self) -> f64;
+    /// Resets the fall impulse.
     fn reset_impulse(&mut self) -> Result<(), Self::Error>;
+    /// Tries to reset the fall impulse, ignoring a rejected reset.
     fn try_reset_impulse(&mut self) -> Result<(), Self::Error>;
+    /// Whether the entity is immune to fall damage.
     fn immune_to_fall_damage(&mut self) -> Result<bool, Self::Error>;
+    /// Propagates the fall to the entity's passengers.
     fn propagate_fall_to_passengers(
         &mut self,
         distance: f64,
         multiplier: f32,
     ) -> Result<(), Self::Error>;
+    /// The safe fall distance attribute.
     fn safe_fall_distance(&mut self) -> Result<f64, Self::Error>;
+    /// The fall damage multiplier attribute.
     fn fall_damage_multiplier(&mut self) -> Result<f64, Self::Error>;
     /// A host may adjust a mod block's landing damage before sounds and hurt.
     fn modify_fall_damage(&mut self, _distance: f64, damage: f32) -> Result<f32, Self::Error> {
@@ -77,11 +97,14 @@ pub trait LivingFallWorld {
     }
     /// Select the entity type's small/big fall sound. Big applies above four.
     fn fall_sound(&mut self, big: bool) -> Result<Self::Sound, Self::Error>;
+    /// Plays the fall sound.
     fn play_fall_sound(&mut self, sound: Self::Sound) -> Result<(), Self::Error>;
+    /// Plays the block fall sound.
     fn play_block_fall_sound(&mut self) -> Result<(), Self::Error>;
     /// Dispatch native Entity.hurt semantics (server-only), preserving its source.
     fn hurt(&mut self, damage: f32) -> Result<(), Self::Error>;
 }
+/// The fall damage of a living entity, after reductions and effects.
 pub fn calculate_fall_damage<W: LivingFallWorld>(
     world: &mut W,
     distance: f64,
@@ -93,6 +116,7 @@ pub fn calculate_fall_damage<W: LivingFallWorld>(
     let power = distance + 1.0e-6 - world.safe_fall_distance()?;
     Ok((power * f64::from(multiplier) * world.fall_damage_multiplier()?).floor() as i32)
 }
+/// Java's `Math.min`, preserving NaN and signed-zero semantics.
 fn java_min(a: f64, b: f64) -> f64 {
     if a.is_nan() {
         a

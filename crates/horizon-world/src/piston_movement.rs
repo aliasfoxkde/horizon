@@ -2,8 +2,11 @@
 use horizon_core::geometry::Vec3;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+/// Piston movement accumulated for an entity this tick.
 pub struct PistonMovement {
+    /// The game time of the last reset.
     pub game_time: i64,
+    /// Accumulated displacement per axis.
     pub deltas: [f64; 3],
 }
 impl PistonMovement {

@@ -223,6 +223,7 @@ fn clamped_lerp_f32(factor: f32, min: f32, max: f32) -> f32 {
     }
 }
 
+/// Speleothem clusters grown around a searched position.
 #[derive(Clone, Debug)]
 pub struct SpeleothemClusterFeature {
     speleothem: Speleothem,
@@ -508,6 +509,7 @@ impl SpeleothemClusterFeature {
     }
 }
 
+/// Large dripstone columns with stalactites and stalagmites.
 #[derive(Clone, Debug)]
 pub struct LargeDripstoneFeature {
     speleothem: Speleothem,

@@ -23,6 +23,7 @@ pub struct MaterialNoiseSources<P: PositionalRandom, S: MaterialSurfaceQueries> 
     samplers: BTreeMap<String, Arc<dyn Noise>>,
 }
 impl<P: PositionalRandom, S: MaterialSurfaceQueries> MaterialNoiseSources<P, S> {
+    /// Builds named noise sources from a seed root, surface and JSON definitions.
     pub fn from_json(
         root: P,
         surface: S,

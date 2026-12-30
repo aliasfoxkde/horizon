@@ -25,15 +25,18 @@ fn next_revision() -> u64 {
 }
 
 #[derive(Clone)]
+/// A map key for one attribute of one catalog.
 pub struct Key {
     catalog: Arc<Catalog>,
     id: AttributeId,
     hash: i32,
 }
 impl Key {
+    /// Its attribute id.
     pub fn attribute(&self) -> AttributeId {
         self.id
     }
+    /// Its id name.
     pub fn name(&self) -> &str {
         &self.catalog.attribute(self.id).name
     }
@@ -50,12 +53,14 @@ impl ObjectKey for Key {
     }
 }
 #[derive(Clone)]
+/// A shared handle to one instance.
 pub struct Handle {
     owner: Arc<()>,
     index: usize,
     hash: i32,
 }
 impl Handle {
+    /// Its slot.
     pub fn index(&self) -> usize {
         self.index
     }
@@ -72,14 +77,23 @@ impl ObjectKey for Handle {
     }
 }
 #[derive(Debug)]
+/// Why an attribute operation failed.
 pub enum Error {
+    /// The entity is not known.
     UnknownEntity,
+    /// The holder hashes do not match the catalog.
     InvalidHolderHashes,
+    /// The attribute is null.
     NullAttribute,
+    /// It is missing.
     MissingAttribute,
+    /// The modifier is missing.
     MissingModifier,
+    /// The instance lacks it.
     MissingInstanceModifier,
+    /// The instance belongs to another map.
     ForeignInstance,
+    /// A modifier id repeats.
     DuplicateModifier(String),
 }
 #[derive(Clone)]
@@ -320,6 +334,7 @@ impl<G: FnMut() -> i32> AttributeAccess<Key, Handle> for Data<G> {
 }
 /// An identity allocator that can be copied with its state, so the attributes holding it can be.
 pub trait Identities: FnMut() -> i32 + Send + Sync {
+    /// Clones the box.
     fn clone_box(&self) -> Box<dyn Identities>;
 }
 impl<F: FnMut() -> i32 + Clone + Send + Sync + 'static> Identities for F {
@@ -337,11 +352,13 @@ impl Clone for Box<dyn Identities> {
 /// registry runtime; instance hashes come from the supplied identity allocator.
 /// Supplying oracle hashes permits reproducible JVM-order differential checks.
 #[derive(Clone)]
+/// An entity's live attribute map.
 pub struct LiveAttributes<G> {
     map: AttributeMap<Key, Handle>,
     data: Data<G>,
 }
 impl<G: FnMut() -> i32> LiveAttributes<G> {
+    /// A new map for an entity.
     pub fn new(
         catalog: Arc<Catalog>,
         entity: &str,
@@ -375,6 +392,7 @@ impl<G: FnMut() -> i32> LiveAttributes<G> {
             },
         })
     }
+    /// The catalog it reads.
     pub fn catalog(&self) -> &Arc<Catalog> {
         &self.data.catalog
     }
@@ -386,28 +404,35 @@ impl<G: FnMut() -> i32> LiveAttributes<G> {
     pub fn revision(&self) -> u64 {
         self.data.revision
     }
+    /// The key of a name.
     pub fn key(&self, name: &str) -> Option<Key> {
         self.data
             .catalog
             .id(name)
             .map(|id| self.data.keys[id.index()].clone())
     }
+    /// Every key.
     pub fn keys(&self) -> &[Key] {
         &self.data.keys
     }
+    /// The instance of a key, if made.
     pub fn lookup(&self, key: Option<&Key>) -> Option<Handle> {
         self.map.instances.get(key)
     }
+    /// It, making it if needed.
     pub fn get_instance(&mut self, key: Option<Key>) -> Result<Option<Handle>, Error> {
         self.map
             .get_instance(key, |map, key| self.data.create(map, key))
     }
+    /// Whether the entity has one.
     pub fn has_attribute(&mut self, key: Option<Key>) -> Result<bool, Error> {
         self.map.has_attribute(key, &mut self.data)
     }
+    /// Whether its instance has a modifier.
     pub fn has_modifier(&mut self, key: Option<Key>, id: &str) -> Result<bool, Error> {
         self.map.has_modifier(key, id, &mut self.data)
     }
+    /// A value of an attribute, computed or otherwise.
     pub fn value(&self, key: Option<Key>, kind: ValueKind) -> Result<f64, Error> {
         if let Some(key) = key.as_ref()
             && Arc::ptr_eq(&self.data.catalog, &key.catalog)
@@ -495,6 +520,7 @@ impl<G: FnMut() -> i32> LiveAttributes<G> {
         let id = self.data.catalog.id(name).ok_or(Error::MissingAttribute)?;
         self.computed_value_by_id(id)
     }
+    /// A modifier's value.
     pub fn modifier_value(&mut self, key: Option<Key>, id: &str) -> Result<f64, Error> {
         self.map
             .modifier_value(key, id, &mut self.data)
@@ -503,36 +529,46 @@ impl<G: FnMut() -> i32> LiveAttributes<G> {
                 ModifierValueError::MissingInstanceModifier => Error::MissingInstanceModifier,
             })
     }
+    /// Resets its base to the default.
     pub fn reset_base(&mut self, key: Option<Key>) -> Result<bool, Error> {
         self.map.reset_base(key, &mut self.data)
     }
+    /// An instance by handle.
     pub fn instance(&self, handle: &Handle) -> Result<&Instance, Error> {
         self.data.node(handle).map(|n| &n.value)
     }
+    /// Its attribute id.
     pub fn attribute(&self, handle: &Handle) -> Result<&Key, Error> {
         self.data.node(handle).map(|n| &n.key)
     }
+    /// Every keyed instance.
     pub fn instances(&self) -> impl Iterator<Item = (&Handle, &Key, &Instance)> {
         self.data
             .nodes
             .iter()
             .map(|n| (&n.handle, &n.key, &n.value))
     }
+    /// Every instance entry, keyed or not.
     pub fn entries(&self) -> Vec<(Option<Key>, Option<Handle>)> {
         self.map.instances.entries()
     }
+    /// The handles updated since the last sync.
     pub fn updates(&self) -> &ObjectOpenSet<Handle> {
         &self.map.updates
     }
+    /// Them, mutably.
     pub fn updates_mut(&mut self) -> &mut ObjectOpenSet<Handle> {
         &mut self.map.updates
     }
+    /// The handles to sync to clients.
     pub fn sync(&self) -> &ObjectOpenSet<Handle> {
         &self.map.sync
     }
+    /// Them, mutably.
     pub fn sync_mut(&mut self) -> &mut ObjectOpenSet<Handle> {
         &mut self.map.sync
     }
+    /// Edits an instance, marking what changed.
     pub fn edit<R>(
         &mut self,
         handle: &Handle,
@@ -540,6 +576,7 @@ impl<G: FnMut() -> i32> LiveAttributes<G> {
     ) -> Result<R, Error> {
         self.data.edit(&mut self.map, handle, edit)
     }
+    /// Adds the modifiers of an effect.
     pub fn add_effect_modifiers(
         &mut self,
         definitions: &mut Definitions<Key>,
@@ -547,6 +584,7 @@ impl<G: FnMut() -> i32> LiveAttributes<G> {
     ) -> Result<(), effects::Error<Error>> {
         stored::add(definitions, &mut self.map, &mut self.data, amplifier)
     }
+    /// Removes them.
     pub fn remove_effect_modifiers(
         &mut self,
         definitions: &mut Definitions<Key>,

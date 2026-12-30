@@ -6,16 +6,24 @@ use horizon_core::storage::{PackedStorage, StorageError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
+/// Which heightmap a column set holds.
 pub enum HeightmapType {
+    /// The world surface during worldgen.
     WorldSurfaceWg,
+    /// The world surface.
     WorldSurface,
+    /// The ocean floor during worldgen.
     OceanFloorWg,
+    /// The ocean floor.
     OceanFloor,
+    /// Blocks that stop motion.
     MotionBlocking,
+    /// The same, ignoring leaves.
     MotionBlockingNoLeaves,
 }
 
 impl HeightmapType {
+    /// Every type.
     pub const ALL: [Self; 6] = [
         Self::WorldSurfaceWg,
         Self::WorldSurface,
@@ -25,6 +33,7 @@ impl HeightmapType {
         Self::MotionBlockingNoLeaves,
     ];
 
+    /// Its saved name.
     pub fn name(self) -> &'static str {
         match self {
             Self::WorldSurfaceWg => "WORLD_SURFACE_WG",
@@ -36,6 +45,7 @@ impl HeightmapType {
         }
     }
 
+    /// Whether it is sent to clients.
     pub fn send_to_client(self) -> bool {
         matches!(
             self,
@@ -43,10 +53,12 @@ impl HeightmapType {
         )
     }
 
+    /// Whether it is kept after worldgen.
     pub fn keep_after_worldgen(self) -> bool {
         !matches!(self, Self::WorldSurfaceWg | Self::OceanFloorWg)
     }
 
+    /// Whether a state counts as opaque for this type.
     pub fn is_opaque(self, state: impl HeightmapState) -> bool {
         match self {
             Self::WorldSurfaceWg | Self::WorldSurface => !state.is_air(),
@@ -59,27 +71,42 @@ impl HeightmapType {
     }
 }
 
+/// What a heightmap asks of a block state.
 pub trait HeightmapState: Copy {
+    /// Whether it is air.
     fn is_air(self) -> bool;
     /// Exact AIR block identity, distinct from cave/void air.
     fn is_air_block(self) -> bool;
+    /// Whether it holds fluid.
     fn has_fluid(self) -> bool;
+    /// Whether it stops motion.
     fn blocks_motion_in_heightmap(self) -> bool;
+    /// The same, ignoring leaves.
     fn blocks_motion_in_heightmap_no_leaves(self) -> bool;
 }
 
+/// What a heightmap asks of a chunk.
 pub trait HeightmapChunk {
+    /// Its state type.
     type State: HeightmapState;
+    /// Its lowest block.
     fn min_y(&self) -> i32;
+    /// Its height.
     fn height(&self) -> i32;
+    /// The highest section.
     fn highest_section_y(&self) -> i32;
+    /// The state at a local position.
     fn block_state(&self, x: i32, y: i32, z: i32) -> Self::State;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+/// Why a heightmap operation failed.
 pub enum HeightmapError {
+    /// The position is out of bounds.
     InvalidBounds,
+    /// The chunk does not match its bounds.
     MismatchedChunk,
+    /// Packed storage failed.
     Storage(StorageError),
 }
 impl From<StorageError> for HeightmapError {
@@ -95,6 +122,7 @@ impl std::fmt::Display for HeightmapError {
 impl std::error::Error for HeightmapError {}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A packed per-column height map of one type.
 pub struct Heightmap {
     kind: HeightmapType,
     min_y: i32,
@@ -126,9 +154,11 @@ impl Heightmap {
         })
     }
 
+    /// Its type.
     pub fn kind(&self) -> HeightmapType {
         self.kind
     }
+    /// Its packed words.
     pub fn raw_data(&self) -> &[u64] {
         self.data.words()
     }
@@ -149,6 +179,7 @@ impl Heightmap {
         y <= first.wrapping_sub(2) && self.check_chunk(chunk).is_ok()
     }
 
+    /// The first free y of a column.
     pub fn first_available(&self, x: i32, z: i32) -> Result<i32, HeightmapError> {
         Ok((self.data.get(Self::index(x, z))? as i32).wrapping_add(self.min_y))
     }
@@ -168,6 +199,7 @@ impl Heightmap {
         })
     }
 
+    /// The highest taken y of a column.
     pub fn highest_taken(&self, x: i32, z: i32) -> Result<i32, HeightmapError> {
         Ok(self.first_available(x, z)?.wrapping_sub(1))
     }

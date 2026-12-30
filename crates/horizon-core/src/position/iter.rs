@@ -3,6 +3,7 @@ use super::BlockPos;
 use crate::geometry::{Aabb, Axis, Vec3, floor_i32};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The box is too large to visit.
 pub struct BlockIterationTooLarge;
 impl std::fmt::Display for BlockIterationTooLarge {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -97,18 +98,22 @@ impl std::iter::FusedIterator for BlockBoxIter {}
 
 impl BlockPos {
     #[inline]
+    /// The block holding a point.
     pub fn containing(point: Vec3) -> Self {
         Self::new(floor_i32(point.x), floor_i32(point.y), floor_i32(point.z))
     }
+    /// Every block in the box between two corners.
     pub fn between_closed(a: Self, b: Self) -> Result<BlockBoxIter, BlockIterationTooLarge> {
         BlockBoxIter::new(a, b, None)
     }
+    /// The same for a box.
     pub fn between_closed_box(b: Aabb) -> Result<BlockBoxIter, BlockIterationTooLarge> {
         Self::between_closed(
             Self::containing(b.min_position()),
             Self::containing(b.max_position()),
         )
     }
+    /// In the order a movement through the box visits them.
     pub fn between_corners_in_direction(
         a: Self,
         b: Self,
@@ -116,6 +121,7 @@ impl BlockPos {
     ) -> Result<BlockBoxIter, BlockIterationTooLarge> {
         BlockBoxIter::new(a, b, Some(direction))
     }
+    /// The same for a box.
     pub fn between_box_corners_in_direction(
         b: Aabb,
         direction: Vec3,

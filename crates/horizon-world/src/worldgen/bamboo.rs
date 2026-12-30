@@ -11,6 +11,7 @@ use crate::{heightmap::HeightmapType, registry::BlockStateId};
 use horizon_core::random::{InvalidBound, RandomSource};
 use std::{collections::BTreeSet, sync::Arc};
 #[derive(Clone, Debug)]
+/// A bamboo feature configured from JSON.
 pub struct BambooFeature {
     probability: f32,
     air: [BlockStateId; 3],
@@ -21,10 +22,15 @@ pub struct BambooFeature {
     replaceable: Arc<BTreeSet<BlockStateId>>,
 }
 #[derive(Debug)]
+/// Why placing a bamboo feature stopped.
 pub enum BambooError<E> {
+    /// The world failed.
     World(E),
+    /// A placement query failed.
     Query(PlacementQueryError),
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// The work limit was reached.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for BambooError<E> {
@@ -39,6 +45,7 @@ impl<E: std::fmt::Display> std::fmt::Display for BambooError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for BambooError<E> {}
 impl BambooFeature {
+    /// Decodes the feature from its JSON definition and block bindings.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let probability = number_text(required(&object, "probability")?)?
@@ -71,6 +78,7 @@ impl BambooFeature {
                 .unwrap_or_default(),
         })
     }
+    /// Places the feature near the origin, returning whether it succeeded.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

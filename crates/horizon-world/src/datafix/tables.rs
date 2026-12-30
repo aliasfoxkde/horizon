@@ -19,6 +19,7 @@ type Pairs = &'static [(&'static str, &'static str)];
 type Strs = &'static [&'static str];
 type IntNames = &'static [(i32, &'static str)];
 
+/// The datapack flattening tables.
 pub struct Tables {
     /// `ItemStackTheFlatteningFix.MAP`: `id.damage` to the flattened item.
     pub item_flattening: Pairs,
@@ -30,13 +31,19 @@ pub struct Tables {
     pub item_ids: IntNames,
     /// `StatsCounterFix`'s tables.
     pub special_objective_criteria: Strs,
+    /// Stats ids skipped.
     pub stats_skip: Strs,
+    /// Custom stats types.
     pub stats_custom: Pairs,
+    /// Stat item keys.
     pub stats_item_keys: Pairs,
+    /// Stat entity keys.
     pub stats_entity_keys: Pairs,
+    /// Stat entities.
     pub stats_entities: Pairs,
     /// `RecipesFix.RECIPES`, `RecipesRenameningFix.RECIPES`.
     pub recipes: Pairs,
+    /// Renamed recipes.
     pub recipes_renamening: Pairs,
     /// `AdvancementsFix.RENAMES`.
     pub advancements: Pairs,
@@ -48,22 +55,27 @@ pub struct Tables {
     pub enchantments: IntNames,
     /// `RenamedCoralFix.RENAMED_IDS`, `RenamedCoralFansFix.RENAMED_IDS`.
     pub coral: Pairs,
+    /// Coral fan blocks.
     pub coral_fans: Pairs,
     /// `EntityTheRenameningFix.RENAMED_IDS`, `RENAMED_BLOCKS`.
     pub the_renamening_entities: Pairs,
+    /// Renamed blocks.
     pub the_renamening_blocks: Pairs,
     /// `EntityCodSalmonFix.RENAMED_IDS`, `RENAMED_EGG_IDS`.
     pub cod_salmon: Pairs,
+    /// Fish spawn eggs.
     pub cod_salmon_eggs: Pairs,
     /// The entity ids V1460 registers (V705 has the same ones).
     pub entities_v1460: Strs,
     /// The entity and block entity ids V99 registers.
     pub entities_v99: Strs,
+    /// Block entities at version 99.
     pub block_entities_v99: Strs,
     /// `ItemSpawnEggFix.ID_TO_ENTITY`: spawn egg damage to entity id.
     pub spawn_egg_entities: IntNames,
     /// `EntityIdFix.ID_MAP`, `BlockEntityIdFix.ID_MAP`.
     pub entity_ids: Pairs,
+    /// Block entity ids.
     pub block_entity_ids: Pairs,
     /// `V99.ITEM_TO_BLOCKENTITY`.
     pub item_to_block_entity_v99: Pairs,

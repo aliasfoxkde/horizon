@@ -17,6 +17,7 @@ use crate::{
 };
 use std::io;
 type Error<E> = <E as ArmorWorld>::Error;
+/// What player combat asks of the environment.
 pub trait CombatEnvironment<A: HealthAttributes = EntityAttributes>:
     ServerDamageEnvironment<A>
     + ServerPlayerHurtWorld<Error = <Self as ArmorWorld>::Error>
@@ -25,6 +26,7 @@ pub trait CombatEnvironment<A: HealthAttributes = EntityAttributes>:
     /// Direct death flag, read only after health fails the native <= zero test.
     fn dead_flag(&self) -> bool;
 }
+/// A server player being hurt.
 pub struct ServerPlayerCombat<'a, E, A: HealthAttributes = EntityAttributes> {
     attributes: &'a mut A,
     data: &'a mut SyncedFloats,
@@ -33,6 +35,7 @@ pub struct ServerPlayerCombat<'a, E, A: HealthAttributes = EntityAttributes> {
     environment: &'a mut E,
 }
 impl<'a, A: HealthAttributes, E: CombatEnvironment<A>> ServerPlayerCombat<'a, E, A> {
+    /// Borrows a player and its environment.
     pub fn new(
         attributes: &'a mut A,
         data: &'a mut SyncedFloats,
@@ -49,6 +52,7 @@ impl<'a, A: HealthAttributes, E: CombatEnvironment<A>> ServerPlayerCombat<'a, E,
             environment,
         })
     }
+    /// Applies a hit.
     pub fn hurt(
         &mut self,
         state: &mut HurtState<E::Source>,
@@ -72,6 +76,7 @@ impl<'a, A: HealthAttributes, E: CombatEnvironment<A>> ServerPlayerCombat<'a, E,
     ) -> Result<bool, ServerDamageError<Error<E>, A::Error>> {
         living_hurt::hurt_after_helmet(state, self, hit)
     }
+    /// Finishes the selected equipment after a hit.
     pub fn finish_selected_equipment(
         &mut self,
         state: &mut HurtState<E::Source>,
@@ -97,6 +102,7 @@ impl<'a, A: HealthAttributes, E: CombatEnvironment<A>> ServerPlayerCombat<'a, E,
             .map(Some)
             .map_err(ServerDamageError::Environment)
     }
+    /// Applies equipment effects.
     pub fn apply_equipment_inner(
         &mut self,
         container: &mut DamageContainer,

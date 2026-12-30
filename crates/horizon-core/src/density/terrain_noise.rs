@@ -5,9 +5,13 @@ use crate::{
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Which offset noise to compile.
 pub enum ShiftNoiseKind {
+    /// The plain one.
     Shift,
+    /// The one without a y shift.
     ShiftA,
+    /// The special one.
     ShiftB,
 }
 
@@ -71,19 +75,29 @@ impl DensitySampler for ShiftBSampler {
 /// codec limits and compile-context seed lookup are separate integration work.
 #[derive(Clone, Copy, Debug)]
 pub struct BlendedNoise {
+    /// Its horizontal scale.
     pub xz_scale: f64,
+    /// Its vertical scale.
     pub y_scale: f64,
+    /// Its horizontal factor.
     pub xz_factor: f64,
+    /// Its vertical factor.
     pub y_factor: f64,
+    /// How much it smears.
     pub smear_scale_multiplier: f64,
 }
 #[derive(Clone, Debug)]
+/// The noise layers blended terrain uses.
 pub struct BlendedFbmSet {
+    /// The lower limit.
     pub min_limit: NoiseStack,
+    /// The upper limit.
     pub max_limit: NoiseStack,
+    /// The main layer.
     pub main: NoiseStack,
 }
 impl BlendedNoise {
+    /// Creates the layers.
     pub fn create_fbm_set(
         &self,
         random: &mut impl RandomSource,
@@ -96,6 +110,7 @@ impl BlendedNoise {
             main: create_blended_fbm(random, -7, main_smear, 12.75)?,
         })
     }
+    /// Compiles it.
     pub fn compile(&self, random: &mut impl RandomSource) -> Result<LerpSampler, NoiseBuildError> {
         let layers = self.create_fbm_set(random)?;
         let xz_scale = 684.412 * self.xz_scale;
@@ -129,6 +144,7 @@ impl BlendedNoise {
             second: DensityValue::Sampler(max_limit),
         })
     }
+    /// Its value range.
     pub fn range(&self) -> Result<Interval, IntervalError> {
         let smear = (684.412 * self.y_scale) * self.smear_scale_multiplier;
         let mut range = Interval::exact(0.0)?;
@@ -180,13 +196,19 @@ pub fn create_blended_fbm(
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a distance is measured.
 pub enum DistanceMetric {
+    /// Straight distance.
     Euclidean,
+    /// Its square.
     EuclideanSquared,
+    /// The sum of the axis distances.
     Manhattan,
+    /// The largest axis distance.
     Chebyshev,
 }
 impl DistanceMetric {
+    /// The distance between two coordinates.
     pub fn compute2(self, x: f32, y: f32) -> f32 {
         match self {
             Self::Euclidean => ((x * x + y * y) as f64).sqrt() as f32,
@@ -195,6 +217,7 @@ impl DistanceMetric {
             Self::Chebyshev => arithmetic::java_max(x.abs(), y.abs()),
         }
     }
+    /// Between three.
     pub fn compute3(self, x: f32, y: f32, z: f32) -> f32 {
         match self {
             Self::Euclidean => ((x * x + y * y + z * z) as f64).sqrt() as f32,
@@ -207,8 +230,11 @@ impl DistanceMetric {
     }
 }
 #[derive(Clone, Copy, Debug)]
+/// The distance from a point.
 pub struct DistanceToPointSampler {
+    /// The point.
     pub point: [i32; 3],
+    /// How it is measured.
     pub metric: DistanceMetric,
 }
 impl DensitySampler for DistanceToPointSampler {

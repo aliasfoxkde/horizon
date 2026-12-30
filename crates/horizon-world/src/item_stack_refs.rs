@@ -11,6 +11,7 @@ use std::{
     rc::Rc,
 };
 #[derive(Debug)]
+/// A shared, mutable item stack.
 pub struct StackRef<I, K, V>(Rc<RefCell<ItemStackData<I, K, V>>>);
 impl<I, K, V> Clone for StackRef<I, K, V> {
     fn clone(&self) -> Self {
@@ -26,46 +27,57 @@ impl<I, K, V> PartialEq for StackRef<I, K, V> {
 }
 impl<I, K, V> Eq for StackRef<I, K, V> {}
 impl<I, K, V> StackRef<I, K, V> {
+    /// From stack data.
     pub fn new(data: ItemStackData<I, K, V>) -> Self {
         Self(Rc::new(RefCell::new(data)))
     }
+    /// Its data.
     pub fn read(&self) -> Ref<'_, ItemStackData<I, K, V>> {
         self.0.borrow()
     }
+    /// Its data, mutably.
     pub fn write(&self) -> RefMut<'_, ItemStackData<I, K, V>> {
         self.0.borrow_mut()
     }
+    /// Whether both name the same stack.
     pub fn same_reference(&self, other: &Self) -> bool {
         Rc::ptr_eq(&self.0, &other.0)
     }
 }
 #[derive(Clone, Debug)]
+/// The factory of stack references.
 pub struct ItemStacks<I, K, V> {
     air: I,
     empty: StackRef<I, K, V>,
 }
 impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> ItemStacks<I, K, V> {
+    /// For an air item.
     pub fn new(air: I) -> Self {
         Self {
             air,
             empty: StackRef::new(ItemStackData::new(air, air, 0, Prototype::new([]))),
         }
     }
+    /// An empty stack.
     pub fn empty(&self) -> StackRef<I, K, V> {
         self.empty.clone()
     }
+    /// A new stack.
     pub fn create(&self, item: I, count: i32, prototype: Prototype<K, V>) -> StackRef<I, K, V> {
         StackRef::new(ItemStackData::new(item, self.air, count, prototype))
     }
+    /// A stack for a copy result.
     pub fn resolve(&self, copy: CopyResult<ItemStackData<I, K, V>>) -> StackRef<I, K, V> {
         match copy {
             CopyResult::Empty => self.empty(),
             CopyResult::Stack(data) => StackRef::new(data),
         }
     }
+    /// A copy of a stack.
     pub fn copy(&self, stack: &StackRef<I, K, V>) -> StackRef<I, K, V> {
         self.resolve(stack.read().copy())
     }
+    /// Splits an amount off a stack.
     pub fn split(&self, stack: &StackRef<I, K, V>, amount: i32) -> StackRef<I, K, V> {
         self.resolve(stack.write().split(amount))
     }

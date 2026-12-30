@@ -1,10 +1,15 @@
 use crate::geometry::Axis;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a density volume failed.
 pub enum DensityError {
+    /// A dimension is not positive.
     NonpositiveDimensions,
+    /// A step is not positive.
     NonpositiveSteps,
+    /// The volume is too large.
     VolumeTooLarge,
+    /// The buffer is smaller than the volume.
     BufferTooShort,
 }
 impl std::fmt::Display for DensityError {
@@ -29,6 +34,7 @@ pub struct DensityVolume {
     size: usize,
 }
 impl DensityVolume {
+    /// A volume of `sizes` samples from `minimum`, `steps` blocks apart.
     pub fn new(sizes: [i32; 3], minimum: [i32; 3], steps: [i32; 3]) -> Result<Self, DensityError> {
         if sizes.iter().any(|v| *v <= 0) {
             return Err(DensityError::NonpositiveDimensions);
@@ -49,27 +55,34 @@ impl DensityVolume {
             size,
         })
     }
+    /// Its sample counts.
     pub fn sizes(self) -> [usize; 3] {
         self.sizes
     }
+    /// Its lowest corner.
     pub fn minimum(self) -> [i32; 3] {
         self.minimum
     }
+    /// Its steps.
     pub fn steps(self) -> [i32; 3] {
         self.steps
     }
+    /// How many samples it holds.
     pub fn size(self) -> usize {
         self.size
     }
+    /// Its highest corner.
     pub fn maximum(self) -> [i32; 3] {
         std::array::from_fn(|axis| self.coordinate(axis, self.sizes[axis]).wrapping_sub(1))
     }
+    /// The flat index of a sample position.
     pub fn index(self, position: [usize; 3]) -> Option<usize> {
         if (0..3).any(|i| position[i] >= self.sizes[i]) {
             return None;
         }
         Some(position[1] + (position[0] + position[2] * self.sizes[0]) * self.sizes[1])
     }
+    /// The block coordinate of one sample along an axis.
     pub fn block(self, axis: Axis, index: usize) -> Option<i32> {
         let axis = axis as usize;
         (index < self.sizes[axis]).then(|| self.coordinate(axis, index))

@@ -17,6 +17,7 @@ use crate::worldgen::{
 use horizon_core::{geometry::Direction, random::RandomSource};
 use std::sync::Arc;
 
+/// Fallen tree feature placing a trunk and its stump and log decorators.
 #[derive(Clone, Debug)]
 pub struct FallenTreeFeature {
     trunk_provider: BlockStateProvider,

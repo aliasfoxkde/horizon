@@ -457,4 +457,20 @@ mod tests {
         let code = "shared int total;\nvoid hz_main() { if (a) return; atomicAdd(total, 1); int y = total; }";
         assert!(barriers_after_atomics(code).is_none());
     }
+
+    #[test]
+    fn a_do_while_body_is_a_loop() {
+        let images = [("v".to_owned(), false)];
+        let code = "void hz_main() { int i = 0; do { vec4 a = imageLoad(v, p); \
+                    imageStore(v, p, a); i++; } while (i < 4); }";
+        assert!(snapshots(code, &images).is_empty());
+    }
+
+    #[test]
+    fn a_barrier_follows_atomics_through_a_call_chain() {
+        let code = "shared int total;\nvoid b() { atomicAdd(total, 1); }\n\
+                    void a() { b(); }\nvoid hz_main() { a(); int y = total; }";
+        let out = barriers_after_atomics(code).unwrap();
+        assert!(out.contains("a(); barrier();"), "{out}");
+    }
 }

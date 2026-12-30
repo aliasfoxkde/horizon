@@ -1,5 +1,5 @@
 //! Original MD5 implementation for vanilla's deterministic name-derived seeds.
-//! Integer algorithm and vectors: https://www.rfc-editor.org/rfc/rfc1321
+//! Integer algorithm and vectors: <https://www.rfc-editor.org/rfc/rfc1321>
 //! This is an internal seed transform, not an authentication API.
 const K: [u32; 64] = [
     0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
@@ -100,11 +100,13 @@ fn seed(digest: [u8; 16]) -> [u64; 2] {
         u64::from_be_bytes(digest[8..].try_into().unwrap()),
     ]
 }
+/// The two seed words of a name, as vanilla derives them.
 pub fn seed_from_hash(name: &str) -> [u64; 2] {
     let mut digest = Md5::new();
     digest.update(name.as_bytes());
     seed(digest.finish())
 }
+/// The same from UTF-16 code units.
 pub fn seed_from_hash_utf16(name: &[u16]) -> [u64; 2] {
     let mut digest = Md5::new();
     for point in char::decode_utf16(name.iter().copied()) {

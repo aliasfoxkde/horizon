@@ -3,17 +3,23 @@ use crate::{
     food::Difficulty,
     living_hurt::{self, HurtState, HurtWorld, PendingHurt},
 };
+/// What player hurt asks on top of living hurt.
 pub trait PlayerHurtWorld: HurtWorld {
+    /// Whether an ability makes it invulnerable.
     fn ability_invulnerable(&self) -> bool;
+    /// Whether the hit ignores that.
     fn bypasses_invulnerability(
         &mut self,
         s: &mut HurtState<Self::Source>,
     ) -> Result<bool, Self::Error>;
+    /// Removes its shoulder entities.
     fn remove_shoulders(&mut self, s: &mut HurtState<Self::Source>) -> Result<(), Self::Error>;
+    /// Whether difficulty scales the damage.
     fn scales_with_difficulty(
         &mut self,
         s: &mut HurtState<Self::Source>,
     ) -> Result<bool, Self::Error>;
+    /// The difficulty.
     fn difficulty(&mut self, s: &mut HurtState<Self::Source>) -> Result<Difficulty, Self::Error>;
 }
 fn min(a: f32, b: f32) -> f32 {
@@ -25,6 +31,7 @@ fn min(a: f32, b: f32) -> f32 {
         a.min(b)
     }
 }
+/// Applies a hit to a player, then the helmet.
 pub fn player_hurt_server<W: PlayerHurtWorld>(
     s: &mut HurtState<W::Source>,
     w: &mut W,
@@ -67,29 +74,40 @@ pub fn player_hurt_until_helmet<W: PlayerHurtWorld>(
     living_hurt::hurt_until_helmet(s, w, damage)
 }
 #[derive(Clone, Copy, Debug)]
+/// Who caused a hit.
 pub enum CausingEntity<P, A> {
+    /// Something else.
     Other,
+    /// A player.
     Player(P),
+    /// An arrow.
     Arrow(A),
 }
+/// What a server-side player hit asks on top of player hurt.
 pub trait ServerPlayerHurtWorld: PlayerHurtWorld {
+    /// A player handle.
     type Player: Copy;
+    /// An arrow handle.
     type Arrow: Copy;
+    /// Who caused the hit.
     fn causing_entity(
         &mut self,
         s: &mut HurtState<Self::Source>,
     ) -> Result<CausingEntity<Self::Player, Self::Arrow>, Self::Error>;
+    /// The player who shot an arrow.
     fn arrow_player_owner(
         &mut self,
         s: &mut HurtState<Self::Source>,
         arrow: Self::Arrow,
     ) -> Result<Option<Self::Player>, Self::Error>;
+    /// Whether PvP allows harming a player.
     fn can_harm_player(
         &mut self,
         s: &mut HurtState<Self::Source>,
         player: Self::Player,
     ) -> Result<bool, Self::Error>;
 }
+/// Applies a hit to a server player after the PvP gate.
 pub fn server_player_hurt_server<W: ServerPlayerHurtWorld>(
     s: &mut HurtState<W::Source>,
     w: &mut W,

@@ -10,15 +10,21 @@ use super::{
 use crate::registry::BlockStateId;
 use horizon_core::random::{InvalidBound, RandomSource};
 #[derive(Clone, Debug)]
+/// Places three overlapping randomized blobs of one block state.
 pub struct BlockBlobFeature {
     state: BlockStateId,
     can_place_on: BlockPredicate,
 }
 #[derive(Debug)]
+/// Failure while placing a block blob.
 pub enum BlockBlobError<E> {
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// A placement query failed.
     Query(PlacementQueryError),
+    /// The world returned an error.
     World(E),
+    /// The decode or placement work limit was reached.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for BlockBlobError<E> {
@@ -33,6 +39,7 @@ impl<E: std::fmt::Display> std::fmt::Display for BlockBlobError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for BlockBlobError<E> {}
 impl BlockBlobFeature {
+    /// Decodes a block blob feature from JSON.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         Self::decode(json, bindings, 0, &mut 65536)
     }
@@ -60,6 +67,7 @@ impl BlockBlobFeature {
             )?,
         })
     }
+    /// Places the blobs around `origin`, returning whether anything was placed.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

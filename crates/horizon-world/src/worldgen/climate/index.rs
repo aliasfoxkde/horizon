@@ -3,8 +3,11 @@ use super::{TargetPoint, quantize};
 use std::cmp::Ordering;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A closed interval of one climate coordinate.
 pub struct Parameter {
+    /// Its lowest value.
     pub min: i64,
+    /// Its highest.
     pub max: i64,
 }
 impl Parameter {
@@ -12,10 +15,12 @@ impl Parameter {
     pub const fn new(min: i64, max: i64) -> Self {
         Self { min, max }
     }
+    /// An interval of one value.
     pub fn point(value: f32) -> Self {
         let value = quantize(value);
         Self::new(value, value)
     }
+    /// One between two values, which must be ordered.
     pub fn span(min: f32, max: f32) -> Result<Self, IndexError> {
         if min > max {
             return Err(IndexError::InvertedSpan);
@@ -23,6 +28,7 @@ impl Parameter {
         Ok(Self::new(quantize(min), quantize(max)))
     }
     #[inline(always)]
+    /// How far a value is outside it, or zero.
     pub fn distance(self, value: i64) -> i64 {
         let above = value.wrapping_sub(self.max);
         if above > 0 {
@@ -39,12 +45,15 @@ impl Parameter {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// One climate entry: its intervals and a tie-break offset.
 pub struct ParameterPoint {
     /// Temperature, humidity, continentalness, erosion, depth, weirdness.
     pub coordinates: [Parameter; 6],
+    /// Ties the entry to a biome order.
     pub offset: i64,
 }
 impl ParameterPoint {
+    /// How badly it matches a target, lower being better.
     pub fn fitness(self, target: TargetPoint) -> i64 {
         self.coordinates.iter().zip(target.parameters()).fold(
             self.offset.wrapping_mul(self.offset),
@@ -54,6 +63,7 @@ impl ParameterPoint {
             },
         )
     }
+    /// Its six coordinates and the offset as intervals.
     pub fn parameter_space(self) -> [Parameter; 7] {
         std::array::from_fn(|i| {
             if i < 6 {
@@ -65,12 +75,19 @@ impl ParameterPoint {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why the climate index could not be built or searched.
 pub enum IndexError {
+    /// No entries were given.
     Empty,
+    /// There are more than 65,536.
     TooManyEntries,
+    /// The branching factor is outside 2 to 32.
     InvalidBranching,
+    /// An interval's endpoints are reversed.
     InvertedSpan,
+    /// No split could be chosen.
     NoSplit,
+    /// A search found nothing.
     NoResult,
 }
 impl std::fmt::Display for IndexError {
@@ -264,9 +281,11 @@ pub struct ClimateIndex<T> {
     links: Vec<(u32, u32)>,
 }
 impl<T> ClimateIndex<T> {
+    /// From parameter points and their values.
     pub fn new(entries: Vec<(ParameterPoint, T)>) -> Result<Self, IndexError> {
         Self::with_branching(entries, 19)
     }
+    /// With a branching factor.
     pub fn with_branching(
         entries: Vec<(ParameterPoint, T)>,
         branching: usize,
@@ -321,9 +340,11 @@ impl<T> ClimateIndex<T> {
             links,
         })
     }
+    /// Its entries.
     pub fn entries(&self) -> &[(ParameterPoint, T)] {
         &self.entries
     }
+    /// A searcher over it.
     pub fn searcher(&self) -> ClimateSearch<'_, T> {
         ClimateSearch {
             index: self,
@@ -420,11 +441,13 @@ impl<T> ClimateIndex<T> {
     }
 }
 #[derive(Debug)]
+/// A reusable climate lookup.
 pub struct ClimateSearch<'a, T> {
     index: &'a ClimateIndex<T>,
     last: Option<usize>,
 }
 impl<'a, T> ClimateSearch<'a, T> {
+    /// The closest value to a target point.
     pub fn find(&mut self, target: TargetPoint) -> Result<&'a T, IndexError> {
         let parameters = target.parameters();
         let values = AXES.map(|axis| parameters[axis]);

@@ -3,12 +3,17 @@
 use horizon_core::geometry::{Aabb, Direction, ShapeError, ShapeOp, Vec3, VoxelShape};
 use std::sync::OnceLock;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A kind of support a face can give.
 pub enum SupportType {
+    /// A full face.
     Full,
+    /// Its centre only.
     Center,
+    /// A rigid ring.
     Rigid,
 }
 impl SupportType {
+    /// Whether a shape's face supports in a direction.
     pub fn is_supporting(
         self,
         shape: &VoxelShape,
@@ -76,9 +81,11 @@ pub struct CachedBlockSupportRegistry<'r> {
     pub(crate) states: Vec<Option<[u8; 3]>>,
 }
 impl<'r> CachedBlockSupportRegistry<'r> {
+    /// From a registry report's NBT.
     pub fn from_nbt(tag: &Tag, registry: &'r BlockRegistry) -> io::Result<Self> {
         Self::from_table(BlockTable::check(tag, registry, "support")?)
     }
+    /// From a block table.
     pub fn from_table(table: BlockTable<'_, 'r>) -> io::Result<Self> {
         if table.get("Kind") != Some(&Tag::String("block_support".into())) {
             return Err(invalid("wrong cached support data kind"));
@@ -121,15 +128,19 @@ impl<'r> CachedBlockSupportRegistry<'r> {
         }
         Ok(Self { shapes, states })
     }
+    /// The registry it reads.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.shapes.registry()
     }
+    /// How many states are cached.
     pub fn cached_state_count(&self) -> usize {
         self.shapes.cached_state_count()
     }
+    /// A cached shape, or none when vanilla must be called.
     pub fn cached_shape(&self, state: BlockStateId) -> io::Result<Option<&VoxelShape>> {
         self.shapes.cached_shape(state)
     }
+    /// Whether a face is sturdy.
     pub fn is_face_sturdy(
         &self,
         state: BlockStateId,
@@ -159,9 +170,13 @@ pub struct BlockSupportRegistry<'r> {
     pub(crate) dynamic: HashMap<BlockStateId, DynamicSupport>,
 }
 #[derive(Debug)]
+/// Why a support query failed.
 pub enum SupportQueryError<E> {
+    /// Data failed.
     Data(io::Error),
+    /// Dynamic support failed.
     Dynamic(DynamicSupportError<E>),
+    /// Unsupported block state.
     Unsupported(BlockStateId),
 }
 impl<E: std::fmt::Display> std::fmt::Display for SupportQueryError<E> {
@@ -175,9 +190,11 @@ impl<E: std::fmt::Display> std::fmt::Display for SupportQueryError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for SupportQueryError<E> {}
 impl<'r> BlockSupportRegistry<'r> {
+    /// From the exported NBT.
     pub fn from_nbt(tag: &Tag, registry: &'r BlockRegistry) -> io::Result<Self> {
         Self::from_table(BlockTable::check(tag, registry, "support")?)
     }
+    /// From a block table, including dynamic support.
     pub fn from_table(table: BlockTable<'_, 'r>) -> io::Result<Self> {
         Self::from_cached(CachedBlockSupportRegistry::from_table(table)?)
     }
@@ -196,9 +213,11 @@ impl<'r> BlockSupportRegistry<'r> {
         }
         Ok(Self { cached, dynamic })
     }
+    /// Its block registry.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.cached.registry()
     }
+    /// Whether a face is sturdy, cached or dynamic.
     pub fn is_face_sturdy<W: DynamicSupportWorld>(
         &self,
         world: &mut W,

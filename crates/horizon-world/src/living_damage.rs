@@ -1,9 +1,13 @@
 //! Inner living/player damage application after the outer hurt gates.
 use crate::combat_rules;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A statistic a hit counts toward.
 pub enum DamageStat {
+    /// Damage absorbed.
     Absorbed,
+    /// Damage it dealt to absorption.
     DealtAbsorbed,
+    /// Damage taken.
     Taken,
 }
 /// What took a share of a hit before the health, as NeoForge's `DamageContainer.Reduction`
@@ -73,16 +77,27 @@ pub struct DamageContainer {
 /// mod as.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DamageValues {
+    /// The damage before anything took a share.
     pub original: f32,
+    /// What is left to apply.
     pub new_damage: f32,
+    /// How much was blocked.
     pub blocked: f32,
+    /// How much the shield took.
     pub shield_damage: f32,
+    /// The invulnerability the hit leaves.
     pub post_attack_invulnerability_ticks: i32,
+    /// Whether side effects still happen.
     pub should_cause_side_effects: bool,
+    /// Each reduction's amount.
     pub reductions: [f32; 6],
+    /// Modifiers that changed the reductions.
     pub reduction_modifiers: Vec<(Reduction, ReductionChange)>,
+    /// The damage entering the pre-application step.
     pub entered_pre: f32,
+    /// The damage inflicted.
     pub inflicted: f32,
+    /// The damage to health.
     pub health_damage: f32,
 }
 
@@ -314,7 +329,9 @@ impl DamageContainer {
 /// either needs to redo the step after it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MagicAbsorb {
+    /// The damage left.
     pub damage: f32,
+    /// How much of what was taken was the Resistance effect's.
     pub mob_effects: f32,
     /// Whether the Resistance step ran (the entity has the effect and the source does not
     /// bypass it).
@@ -325,30 +342,47 @@ pub struct MagicAbsorb {
     /// not bypass them); none when it was skipped.
     pub protection: Option<f32>,
 }
+/// World hooks needed to apply damage to a living entity.
 pub trait DamageWorld {
+    /// Its error.
     type Error;
+    /// An attacker handle.
     type Attacker: Copy;
+    /// Whether it cannot be hurt.
     fn invulnerable(&mut self) -> Result<bool, Self::Error>;
+    /// The damage after armor.
     fn after_armor(&mut self, damage: f32) -> Result<f32, Self::Error>;
     /// Whether the source bypasses armor (`#bypasses_armor`), so the armor step is skipped.
     /// Asked only when a modifier is registered for the armor reduction.
     fn bypasses_armor(&mut self) -> Result<bool, Self::Error>;
+    /// The damage after Resistance and protection.
     fn after_magic(&mut self, damage: f32) -> Result<MagicAbsorb, Self::Error>;
+    /// Its absorption.
     fn absorption(&mut self) -> Result<f32, Self::Error>;
+    /// Sets it.
     fn set_absorption(&mut self, value: f32) -> Result<(), Self::Error>;
+    /// The server-player attacker, if any.
     fn server_player_attacker(&mut self) -> Result<Option<Self::Attacker>, Self::Error>;
+    /// Awards the attacker a stat.
     fn award_attacker(
         &mut self,
         attacker: Self::Attacker,
         stat: DamageStat,
         amount: i32,
     ) -> Result<(), Self::Error>;
+    /// Awards itself one.
     fn award_self(&mut self, stat: DamageStat, amount: i32) -> Result<(), Self::Error>;
+    /// The exhaustion the source costs.
     fn source_food_exhaustion(&mut self) -> Result<f32, Self::Error>;
+    /// Applies it.
     fn cause_food_exhaustion(&mut self, amount: f32) -> Result<(), Self::Error>;
+    /// Records the damage taken.
     fn record_damage(&mut self, amount: f32) -> Result<(), Self::Error>;
+    /// Its health.
     fn health(&mut self) -> Result<f32, Self::Error>;
+    /// Sets it.
     fn set_health(&mut self, value: f32) -> Result<(), Self::Error>;
+    /// Fires the damage event.
     fn damage_event(&mut self) -> Result<(), Self::Error>;
     /// `LivingDamageEvent.Pre`: the armor and magic reductions are in `container`, and
     /// the absorption hearts have not taken their share; it may change the new damage. The
@@ -382,6 +416,7 @@ pub(crate) fn stat_amount(value: f32) -> i32 {
     }
 }
 pub(crate) const STAT_LIMIT: f32 = 3.402_823_5e37;
+/// Applies a hurt, after the native invulnerability check.
 pub fn actually_hurt<W: DamageWorld>(
     world: &mut W,
     container: &mut DamageContainer,

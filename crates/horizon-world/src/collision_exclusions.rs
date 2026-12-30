@@ -61,9 +61,11 @@ impl CollisionExclusions {
     pub fn clear(&mut self) {
         self.0.clear();
     }
+    /// Whether no box is set.
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
+    /// The boxes, in the order they were set.
     pub fn boxes(&self) -> &[Aabb] {
         &self.0
     }
@@ -110,7 +112,9 @@ pub fn cut(mut shape: VoxelShape, p: BlockPos, boxes: &[Aabb]) -> VoxelShape {
 /// A collision world whose block shapes lose their parts inside `boxes`; entity colliders and the
 /// border are `world`'s.
 pub struct Excluding<'a, W> {
+    /// The world whose block shapes are cut.
     pub world: &'a mut W,
+    /// Boxes whose volume no block shape keeps.
     pub boxes: &'a [Aabb],
 }
 

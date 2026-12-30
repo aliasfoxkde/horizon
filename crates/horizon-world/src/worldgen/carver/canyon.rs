@@ -2,23 +2,37 @@ use super::*;
 use crate::worldgen::int_range;
 
 #[derive(Clone, Debug)]
+/// The shape parameters of a canyon.
 pub struct CanyonShape {
+    /// How far apart canyons are.
     pub distance_factor: FloatProvider,
+    /// Its thickness.
     pub thickness: FloatProvider,
+    /// How smooth the width is.
     pub width_smoothness: i32,
+    /// Its horizontal radius.
     pub horizontal_radius_factor: FloatProvider,
+    /// The default vertical radius.
     pub vertical_radius_default_factor: f32,
+    /// The vertical radius at the center.
     pub vertical_radius_center_factor: f32,
+    /// Its vertical scale.
     pub y_scale: FloatProvider,
 }
 #[derive(Clone, Debug)]
+/// The canyon carver.
 pub struct CanyonCarver {
+    /// How likely it starts per chunk.
     pub probability: f32,
+    /// Where it sits vertically.
     pub y: HeightProvider,
+    /// Its vertical rotation.
     pub vertical_rotation: FloatProvider,
+    /// Its shape.
     pub shape: CanyonShape,
 }
 impl CanyonCarver {
+    /// From its JSON form.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let kind = identifier(&serde_json::from_str::<String>(
@@ -55,6 +69,7 @@ impl CanyonCarver {
             },
         })
     }
+    /// Whether it starts in a chunk.
     pub fn is_start_chunk(&self, random: &mut impl RandomSource) -> bool {
         random.next_float() <= self.probability
     }

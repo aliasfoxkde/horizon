@@ -16,53 +16,94 @@ mod context;
 pub use context::{LayerBlock, PlacementContext, PlacementQueryError};
 
 #[derive(Clone, Debug)]
+/// Where and how often a feature is placed.
 pub enum PlacementModifier {
+    /// Only in the placed feature's biomes.
     Biome,
+    /// Only where a predicate holds.
     BlockPredicate(BlockPredicate),
+    /// Scans up or down for blocks.
     EnvironmentScan {
+        /// Whether it scans up.
         upwards: bool,
+        /// The block it looks for.
         target: BlockPredicate,
+        /// Blocks it may pass through.
         allowed: BlockPredicate,
+        /// How far it scans.
         max_steps: i32,
     },
+    /// At a heightmap's height.
     Heightmap(HeightmapType),
+    /// At a heightmap's height plus a range.
     SurfaceRelative {
+        /// The heightmap.
         heightmap: HeightmapType,
+        /// The least offset.
         min: i32,
+        /// The most.
         max: i32,
     },
+    /// Below the surface water by a depth.
     SurfaceWaterDepth(i32),
+    /// A count drawn from a provider.
     Count(IntProvider),
+    /// The same for every layer.
     CountOnEveryLayer(IntProvider),
+    /// A count from a noise.
     NoiseBasedCount {
+        /// Its ratio.
         ratio: i32,
+        /// Its factor.
         factor: f64,
+        /// Its offset.
         offset: f64,
     },
+    /// One of two counts by a noise level.
     NoiseThresholdCount {
+        /// The threshold.
         level: f64,
+        /// The count below it.
         below: i32,
+        /// Above it.
         above: i32,
     },
+    /// A random offset within the block.
     InSquare,
+    /// A random offset in a box.
     Cuboid {
+        /// Its horizontal size.
         xz_size: IntProvider,
+        /// Its vertical size.
         y_size: IntProvider,
+        /// Whether edges count.
         include_edges: bool,
+        /// Whether the interior does.
         include_interior: bool,
     },
+    /// Shifted by providers.
     Offset([IntProvider; 3]),
+    /// At a height from a provider.
     HeightRange(HeightProvider),
+    /// Kept one in n.
     Rarity(i32),
+    /// Kept by chance.
     RandomChance(f32),
+    /// At fixed positions.
     Fixed(Vec<[i32; 3]>),
+    /// One of several, chosen at random.
     RandomlySelected(Vec<Self>),
 }
 #[derive(Debug)]
+/// Why placement failed.
 pub enum PlacementError<E> {
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// A world query failed.
     World(PlacementQueryError),
+    /// The output failed.
     Output(E),
+    /// The work limit was exceeded.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for PlacementError<E> {
@@ -87,6 +128,7 @@ impl<E> From<PlacementQueryError> for PlacementError<E> {
     }
 }
 impl PlacementModifier {
+    /// From its JSON.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         Self::decode(json, 0, &mut 65536)
     }
@@ -97,6 +139,7 @@ impl PlacementModifier {
     ) -> Result<Self, DecodeError> {
         Self::decode_with_blocks(json, depth, remaining, None)
     }
+    /// From its JSON, resolving block names.
     pub fn from_json_with_blocks(
         json: &str,
         blocks: &impl PredicateBlockResolver,
@@ -319,6 +362,7 @@ impl PlacementModifier {
     ) -> Result<(), PlacementError<E>> {
         self.modify_in(&mut context, random, position, emit)
     }
+    /// Applies it to positions, feeding each to `out`.
     pub fn modify_in<R: RandomSource, E>(
         &self,
         context: &mut impl PlacementContext,

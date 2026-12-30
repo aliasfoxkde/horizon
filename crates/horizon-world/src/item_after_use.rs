@@ -8,26 +8,38 @@ use crate::{
     item_template::{ItemTemplate, ValidationRules},
     use_remainder,
 };
+/// What finishing an item asks of the world.
 pub trait AfterUseWorld<I, K, V>: ValidationRules<I, K, V> {
+    /// Its error.
     type Error;
+    /// A level handle.
     type Level;
+    /// A cooldown group.
     type Group;
+    /// The remainder item, if any.
     fn remainder(&self, stack: &ItemStackData<I, K, V>) -> Option<ItemTemplate<I, K, V>>;
+    /// The cooldown, if any.
     fn cooldown(&self, stack: &ItemStackData<I, K, V>) -> Option<UseCooldown<Self::Group>>;
+    /// A prototype of an item.
     fn prototype(&self, item: I) -> Prototype<K, V>;
+    /// Finishes using the stack in a level.
     fn finish_item(
         &mut self,
         stack: StackRef<I, K, V>,
         level: Self::Level,
     ) -> Result<StackRef<I, K, V>, Self::Error>;
+    /// Whether materials are infinite.
     fn infinite_materials(&mut self) -> Result<bool, Self::Error>;
+    /// Gives an extra item.
     fn extra_item(&mut self, stack: StackRef<I, K, V>) -> Result<(), Self::Error>;
+    /// Applies a cooldown to the original stack.
     fn apply_cooldown(
         &mut self,
         component: UseCooldown<Self::Group>,
         original: StackRef<I, K, V>,
     ) -> Result<(), Self::Error>;
 }
+/// Finishes using a stack: its handler, then remainder and cooldown.
 pub fn finish<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, W: AfterUseWorld<I, K, V>>(
     stacks: &ItemStacks<I, K, V>,
     world: &mut W,
@@ -38,6 +50,7 @@ pub fn finish<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, W: AfterUseWorl
     let result = world.finish_item(stack, level)?;
     after_use(stacks, world, result, original)
 }
+/// Applies the remainder and cooldown effects.
 pub fn after_use<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, W: AfterUseWorld<I, K, V>>(
     stacks: &ItemStacks<I, K, V>,
     world: &mut W,

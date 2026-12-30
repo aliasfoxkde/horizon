@@ -6,18 +6,24 @@ use horizon_core::nbt::{Compound, JavaString, Tag};
 use indexmap::IndexMap;
 
 #[derive(Clone, Debug, PartialEq)]
+/// A JSON value for datafixers.
 pub enum Json {
+    /// Null.
     Null,
+    /// A boolean.
     Bool(bool),
     /// The literal as written (`LazilyParsedNumber`) or `Number.toString`.
     Num(String),
+    /// A string.
     Str(Vec<u16>),
+    /// An array.
     Arr(Vec<Json>),
     /// Insertion order, a repeated key replacing the value in place.
     Obj(Vec<(Vec<u16>, Json)>),
 }
 
 impl Json {
+    /// A field of an object.
     pub fn get(&self, key: &str) -> Option<&Json> {
         let key: Vec<u16> = key.encode_utf16().collect();
         match self {
@@ -32,6 +38,7 @@ impl Json {
             entries.push((key, value));
         }
     }
+    /// Builds an object.
     pub fn object(entries: Vec<(&str, Json)>) -> Json {
         let mut out = Vec::new();
         for (k, v) in entries {
@@ -39,6 +46,7 @@ impl Json {
         }
         Json::Obj(out)
     }
+    /// Builds a string.
     pub fn string(s: &str) -> Json {
         Json::Str(s.encode_utf16().collect())
     }
@@ -602,6 +610,7 @@ pub fn text_component_json(text: &[u16]) -> Vec<u16> {
         Json::Str(text.to_vec()),
     )]))
 }
+/// The UTF-16 JSON of a translatable text component.
 pub fn translatable_component_json(key: &str) -> Vec<u16> {
     to_stable_string(&Json::object(vec![("translate", Json::string(key))]))
 }

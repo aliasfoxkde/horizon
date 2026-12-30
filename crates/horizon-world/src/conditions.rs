@@ -116,6 +116,7 @@ impl LoadConditions {
         Ok(())
     }
 
+    /// Whether a mod with this id is loaded.
     pub fn mod_loaded(&self, id: &str) -> bool {
         id == "minecraft"
             || self
@@ -404,7 +405,9 @@ pub type ModLoaded<'a> = dyn Fn(&str) -> bool + 'a;
 /// tag) ask about. `None` means the load can't tell; the condition then stays
 /// unknown, as in a load that has no item facts at all.
 pub trait ItemFacts {
+    /// Whether an item id exists, if the load can tell.
     fn item_exists(&self, id: &str) -> Option<bool>;
+    /// Whether an item tag is empty, if the load can tell.
     fn item_tag_empty(&self, tag: &str) -> Option<bool>;
 }
 

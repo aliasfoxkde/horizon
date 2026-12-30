@@ -1,22 +1,34 @@
 //! Base Entity fall-distance accumulation and landing callback ordering.
 use horizon_core::{geometry::Vec3, position::BlockPos};
 
+/// What fall damage asks of the world.
 pub trait FallDamageWorld {
+    /// Its error.
     type Error;
+    /// A block state handle.
     type State: Copy;
+    /// Whether the entity is in water.
     fn is_in_water(&mut self) -> Result<bool, Self::Error>;
+    /// The current fall distance.
     fn fall_distance(&self) -> f64;
+    /// Sets the fall distance.
     fn set_fall_distance(&mut self, distance: f64);
+    /// Called when the entity falls on a block.
     fn fall_on(
         &mut self,
         state: Self::State,
         position: BlockPos,
         distance: f64,
     ) -> Result<(), Self::Error>;
+    /// The entity's position.
     fn position(&self) -> Vec3;
+    /// The supporting block, if any.
     fn supporting_block(&self) -> Option<BlockPos>;
+    /// The block state at the position.
     fn block_state(&mut self, position: BlockPos) -> Result<Self::State, Self::Error>;
+    /// Called when the entity hits the ground.
     fn hit_ground(&mut self, position: Vec3, state: Self::State) -> Result<(), Self::Error>;
+    /// Resets the fall distance.
     fn reset_fall_distance(&mut self) -> Result<(), Self::Error>;
 }
 /// LivingEntity's fluid update, landing particles and other overrides wrap this

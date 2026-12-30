@@ -10,8 +10,11 @@ use crate::{
 use std::fmt;
 
 #[derive(Debug)]
+/// Why a health change failed.
 pub enum HealthError<E, A = LookupError> {
+    /// The attribute lookup failed.
     Attribute(A),
+    /// The observer failed.
     Observer(E),
 }
 impl<E: fmt::Display, A: fmt::Debug> fmt::Display for HealthError<E, A> {
@@ -27,9 +30,13 @@ impl<E: std::error::Error + 'static, A: fmt::Debug> std::error::Error for Health
 /// The borrow keeps the attribute map fixed. Virtual dispatch that can replace
 /// the selected map belongs in a full HealthWorld implementation.
 pub trait HealthAttributes {
+    /// The attribute key.
     type Key: Clone;
+    /// Its error.
     type Error;
+    /// The health attribute key for the name.
     fn health_attribute_key(&self, name: &str) -> Option<Self::Key>;
+    /// The health attribute value for the key.
     fn health_attribute_value(&mut self, key: Self::Key) -> Result<f64, Self::Error>;
 }
 impl HealthAttributes for EntityAttributes {
@@ -52,8 +59,11 @@ impl<G: FnMut() -> i32> HealthAttributes for LiveAttributes<G> {
         self.value(Some(key), ValueKind::Computed)
     }
 }
+/// What is told when health changes.
 pub trait HealthObserver {
+    /// Its error.
     type Error;
+    /// Notified with the new health.
     fn updated(&mut self, health: &mut SyncedFloat) -> Result<(), Self::Error>;
 }
 /// A borrow of living state, without inventing spawn or save initialization.
@@ -69,6 +79,7 @@ pub struct AttributeHealth<'a, O, A: HealthAttributes = EntityAttributes> {
     max_absorption: A::Key,
 }
 impl<'a, O: HealthObserver, A: HealthAttributes> AttributeHealth<'a, O, A> {
+    /// Borrows living state, or none when the max health attributes are missing.
     pub fn new(
         attributes: &'a mut A,
         health: &'a mut SyncedFloat,
@@ -88,18 +99,23 @@ impl<'a, O: HealthObserver, A: HealthAttributes> AttributeHealth<'a, O, A> {
             max_absorption,
         })
     }
+    /// Heals by an amount.
     pub fn heal(&mut self, amount: f32) -> Result<(), HealthError<O::Error, A::Error>> {
         living_health::heal(self, amount)
     }
+    /// Sets health.
     pub fn set_health(&mut self, value: f32) -> Result<(), HealthError<O::Error, A::Error>> {
         living_health::set_health(self, value)
     }
+    /// Sets absorption.
     pub fn set_absorption(&mut self, value: f32) -> Result<(), HealthError<O::Error, A::Error>> {
         living_health::set_absorption(self, value)
     }
+    /// Whether it was hurt recently.
     pub fn is_hurt(&mut self) -> Result<bool, HealthError<O::Error, A::Error>> {
         living_health::is_hurt(self)
     }
+    /// Whether it is dead or dying.
     pub fn is_dead_or_dying(&mut self) -> Result<bool, HealthError<O::Error, A::Error>> {
         living_health::is_dead_or_dying(self)
     }

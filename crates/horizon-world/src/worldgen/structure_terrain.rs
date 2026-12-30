@@ -7,15 +7,15 @@
 //! valley, a monument on its dry land. This lets that generator say what its land
 //! is, so the starts are worked out on it.
 //!
-//! A [`Provider`] is asked about each chunk whose starts are being built, once
+//! A [`crate::worldgen::structure_terrain::Provider`] is asked about each chunk whose starts are being built, once
 //! (the starts are kept), and about `/place structure`. The first answer that
-//! isn't [`Answer::Vanilla`] is used:
+//! isn't [`crate::worldgen::structure_terrain::Answer::Vanilla`] is used:
 //!
-//! - [`Answer::Vanilla`]: the biome source and the noise heights, as always.
-//! - [`Answer::NoStructures`]: no structure starts in the chunk (pieces of a start
+//! - [`crate::worldgen::structure_terrain::Answer::Vanilla`]: the biome source and the noise heights, as always.
+//! - [`crate::worldgen::structure_terrain::Answer::NoStructures`]: no structure starts in the chunk (pieces of a start
 //!   in another chunk may still reach into it).
-//! - [`Answer::Terrain`]: the starts are built with every biome and height
-//!   question answered by that [`Terrain`]: which biomes a start finds
+//! - [`crate::worldgen::structure_terrain::Answer::Terrain`]: the starts are built with every biome and height
+//!   question answered by that [`crate::worldgen::structure_terrain::Terrain`]: which biomes a start finds
 //!   (`Structure.findGenerationPoint`'s biome check, jigsaw pieces' column checks,
 //!   the stronghold rings' biome search), the heightmaps a start and its pieces
 //!   stand on, and the noise column structures that test blocks read (monuments,
@@ -23,10 +23,10 @@
 //!   is cold enough to snow still come from the generator.
 //!
 //! With no provider registered nothing changes: a chunk whose starts are built
-//! costs one check of [`any_registered`], and no request is made.
+//! costs one check of [`crate::worldgen::structure_terrain::any_registered`], and no request is made.
 //!
 //! A chunk that already has saved starts keeps them whatever a provider answers
-//! ([`Answer::NoStructures`] only stops new starts).
+//! ([`crate::worldgen::structure_terrain::Answer::NoStructures`] only stops new starts).
 
 pub use super::anchor::WorldGenerationContext;
 use super::biome::BiomeId;
@@ -40,8 +40,11 @@ use std::sync::{Arc, Mutex, OnceLock, RwLock};
 /// A block of a provider's terrain, as structure placement tells them apart.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Block {
+    /// Air.
     Air,
+    /// Water.
     Water,
+    /// Lava.
     Lava,
     /// Anything a structure stands on (`BlockState.isSolid`).
     Solid,
@@ -92,6 +95,7 @@ impl Column {
 /// chunk: it has to be fast, take no lock the server thread holds, and give the
 /// same answer for the same position every time.
 pub trait Terrain: Send + Sync {
+    /// The terrain column at `x z`.
     fn column(&self, x: i32, z: i32) -> Column;
     /// The block at `x y z` of `column` (`column(x, z)`): overhangs, floating
     /// land. Heights scan down from the top of the level, so the highest
@@ -111,9 +115,13 @@ pub trait Terrain: Send + Sync {
 /// Which of vanilla's dimensions a request looks like, from its structures.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dimension {
+    /// The Overworld.
     Overworld,
+    /// The Nether.
     Nether,
+    /// The End.
     End,
+    /// Another dimension.
     Other,
 }
 
@@ -148,9 +156,11 @@ impl<'a> Request<'a> {
             biomes,
         }
     }
+    /// The world seed.
     pub fn seed(&self) -> i64 {
         self.seed
     }
+    /// The chunk being generated.
     pub fn chunk(&self) -> ChunkPos {
         self.chunk
     }
@@ -167,6 +177,7 @@ impl<'a> Request<'a> {
     pub fn structures(&self) -> &[&str] {
         &self.structures
     }
+    /// Whether a structure may generate here.
     pub fn can_generate(&self, structure: &str) -> bool {
         self.structures.contains(&structure)
     }
@@ -205,8 +216,11 @@ impl<'a> Request<'a> {
 /// A provider's answer for one chunk.
 #[derive(Clone)]
 pub enum Answer {
+    /// Vanilla terrain.
     Vanilla,
+    /// No structures.
     NoStructures,
+    /// A custom terrain.
     Terrain(Arc<dyn Terrain>),
 }
 
@@ -214,11 +228,14 @@ pub enum Answer {
 /// generation workers, once for each chunk's starts, which are then kept: the
 /// answer for a chunk must not change while a level is open.
 pub trait Provider: Send + Sync {
+    /// Decides the answer for the request.
     fn answer(&self, request: &Request<'_>) -> Answer;
 }
 
+/// The registered providers, in registration order.
 type Providers = Arc<Vec<(String, Arc<dyn Provider>)>>;
 
+/// The process-wide provider registry, in registration order.
 fn providers() -> &'static RwLock<Providers> {
     static PROVIDERS: OnceLock<RwLock<Providers>> = OnceLock::new();
     PROVIDERS.get_or_init(|| RwLock::new(Arc::new(Vec::new())))
@@ -247,7 +264,7 @@ pub fn unregister(id: &str) -> bool {
     removed
 }
 
-/// Whether any provider is registered: with none, every answer is [`Answer::Vanilla`].
+/// Whether any provider is registered: with none, every answer is [`crate::worldgen::structure_terrain::Answer::Vanilla`].
 pub fn any_registered() -> bool {
     !providers()
         .read()
@@ -264,7 +281,7 @@ pub fn registered() -> Vec<String> {
     list.iter().map(|(id, _)| id.clone()).collect()
 }
 
-/// The first answer that isn't [`Answer::Vanilla`].
+/// The first answer that isn't [`crate::worldgen::structure_terrain::Answer::Vanilla`].
 pub fn answer(request: &Request<'_>) -> Answer {
     // A copy of the list, so a provider may register while it answers.
     let list = providers()
@@ -318,7 +335,7 @@ impl BiomeNames {
 }
 
 /// The generator's start context, with the biome and height questions answered
-/// by a [`Terrain`].
+/// by a [`crate::worldgen::structure_terrain::Terrain`].
 pub(super) struct LandContext<'a> {
     inner: &'a mut dyn StartContext,
     terrain: Arc<dyn Terrain>,
@@ -351,6 +368,7 @@ impl<'a> LandContext<'a> {
             heights: HashMap::new(),
         }
     }
+    /// The cached terrain column at `x z`.
     fn column(&mut self, x: i32, z: i32) -> Column {
         if let Some(column) = self.columns.get(&(x, z)) {
             return *column;
@@ -362,10 +380,12 @@ impl<'a> LandContext<'a> {
         self.columns.insert((x, z), column);
         column
     }
+    /// The block at `x y z`.
     fn block(&mut self, x: i32, y: i32, z: i32) -> Block {
         let column = self.column(x, z);
         self.terrain.block(x, y, z, &column)
     }
+    /// The biome at the center of the quart cell.
     fn quart_biome(&mut self, [qx, qy, qz]: [i32; 3]) -> BiomeId {
         let (x, y, z) = (qx * 4 + 2, qy * 4 + 2, qz * 4 + 2);
         let column = self.column(x, z);
@@ -382,12 +402,15 @@ impl<'a> LandContext<'a> {
 }
 
 impl JigsawContext for LandContext<'_> {
+    /// The minimum build height.
     fn min_y(&self) -> i32 {
         self.min_y
     }
+    /// The maximum build height.
     fn max_y(&self) -> i32 {
         self.max_y
     }
+    /// The base column height for the heightmap kind, cached per column.
     fn base_height(&mut self, x: i32, z: i32, kind: HeightmapType) -> i32 {
         let floor = matches!(
             kind,
@@ -409,6 +432,7 @@ impl JigsawContext for LandContext<'_> {
         self.heights.insert((x, z, floor), height);
         height
     }
+    /// Whether any quart biome in the column's y range is valid.
     fn column_has_valid_biome(&mut self, x: i32, z: i32, min_y: i32, max_y: i32) -> bool {
         let (qmin, qmax) = (min_y >> 2, max_y >> 2);
         if qmin > qmax {
@@ -422,26 +446,33 @@ impl JigsawContext for LandContext<'_> {
 }
 
 impl StartContext for LandContext<'_> {
+    /// Whether the chunk was generated before structure starts were saved.
     fn is_old_chunk(&self, chunk: ChunkPos) -> bool {
         self.inner.is_old_chunk(chunk)
     }
+    /// The saved structure starts for the chunk.
     fn saved_starts(&self, chunk: ChunkPos) -> Vec<super::blending::SavedStart> {
         self.inner.saved_starts(chunk)
     }
+    /// The level seed.
     fn seed(&self) -> i64 {
         self.inner.seed()
     }
+    /// The world sea level.
     fn sea_level(&self) -> i32 {
         self.inner.sea_level()
     }
+    /// The generator minimum build height.
     fn generator_min_y(&self) -> i32 {
         self.inner.generator_min_y()
     }
+    /// The base column of counting blocks for the heightmap kind.
     fn base_column(&mut self, x: i32, z: i32, kind: HeightmapType) -> Vec<bool> {
         (self.min_y..=self.max_y)
             .map(|y| Self::counts(kind, self.block(x, y, z)))
             .collect()
     }
+    /// The base columns for several heightmap kinds at once.
     fn base_columns_by(
         &mut self,
         x: i32,
@@ -461,6 +492,7 @@ impl StartContext for LandContext<'_> {
             })
             .collect()
     }
+    /// Fills the noise column target with the terrain blocks at `x z`.
     fn noise_column_into(&mut self, x: i32, z: i32, column: &mut dyn NoiseColumnTarget) {
         column.resize(self.min_y, (self.max_y - self.min_y + 1) as usize);
         for (index, y) in (self.min_y..=self.max_y).enumerate() {
@@ -473,21 +505,26 @@ impl StartContext for LandContext<'_> {
             column.set(index, block);
         }
     }
+    /// Whether it is cold enough to snow at the position in the biome.
     fn cold_enough_to_snow(&mut self, biome: BiomeId, pos: [i32; 3]) -> bool {
         self.inner.cold_enough_to_snow(biome, pos)
     }
+    /// The world generation context.
     fn generation(&self) -> WorldGenerationContext {
         self.inner.generation()
     }
+    /// The biome at the quart.
     fn noise_biome(&mut self, quart: [i32; 3]) -> BiomeId {
         self.quart_biome(quart)
     }
+    /// The biomes at the quarts.
     fn noise_biomes(&mut self, quarts: &[[i32; 3]]) -> Vec<BiomeId> {
         quarts
             .iter()
             .map(|&quart| self.quart_biome(quart))
             .collect()
     }
+    /// Sets the valid biomes for the column.
     fn set_valid_biomes(&mut self, biomes: Option<&BTreeSet<BiomeId>>) {
         self.valid = biomes.cloned();
         self.inner.set_valid_biomes(biomes);

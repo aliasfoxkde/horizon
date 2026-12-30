@@ -1,7 +1,7 @@
 //! Opening an older world as 26.3 does: the file fixes of `FileFixerUpper`
 //! (`net.minecraft.util.filefix`, from DataVersion 4772 on) that move the
 //! files into the 26.x layout, then level.dat brought to the current version,
-//! and the upgrades vanilla runs as it reads each file ([`upgrade_world`]
+//! and the upgrades vanilla runs as it reads each file ([`crate::datafix::files::upgrade_world`]
 //! does them all at once, as a converter).
 use super::dynamic::{as_bool, as_int, as_str, int_list, remove, set, string};
 use super::json::{self, Json};
@@ -762,7 +762,7 @@ const SERVER_SAVED_DATA: [&str; 4] = [
 /// Names the files an adoption is still copying, so a stop part way is finished by the next open.
 const ADOPTING_MARKER: &str = ".adopting";
 
-/// A world saved by Paper 26.x keeps [`SERVER_SAVED_DATA`] only under the Overworld's
+/// A world saved by Paper 26.x keeps `SERVER_SAVED_DATA` only under the Overworld's
 /// `dimensions/minecraft/overworld/data/minecraft`, where vanilla reads them from the root
 /// `data/minecraft`. When the root has none of the four, copy those the Overworld has
 /// to the root, so the seed, rules and clocks come with the world. The Overworld's files
@@ -1580,7 +1580,7 @@ pub fn upgrade_world(base: &Path) -> io::Result<i32> {
     upgrade_world_with(base, &UpgradeProgress::new())
 }
 
-/// [`upgrade_world`] reporting to `progress`, which also carries the player's
+/// [`crate::datafix::files::upgrade_world`] reporting to `progress`, which also carries the player's
 /// cancel (`FileFixerProgressScreen`'s button).
 pub fn upgrade_world_with(base: &Path, progress: &UpgradeProgress) -> io::Result<i32> {
     let (version, pending) = fix_world_files_deferred(base, progress)?;

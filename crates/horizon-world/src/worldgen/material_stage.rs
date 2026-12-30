@@ -34,31 +34,52 @@ pub(crate) fn release_scratch() {
     });
 }
 
+/// What surface building reads.
 pub struct SurfaceInputs<'a, R: RandomSource, S: MaterialSurfaceQueries> {
+    /// The generation context.
     pub generation: WorldGenerationContext,
+    /// The density volume it fills.
     pub noise_volume: DensityVolume,
+    /// The positional root.
     pub root: R::Positional,
+    /// The surface queries.
     pub surface: S,
+    /// The preliminary surface density.
     pub preliminary_surface: Arc<dyn DensitySampler>,
+    /// The sampling context.
     pub density_context: &'a mut SamplerContext,
     /// Inclusive generation write bounds, contained within the chunk.
     pub write_min_y: i32,
+    /// Its highest.
     pub write_max_y: i32,
 }
+/// What the top material rule reads.
 pub struct TopMaterialInputs<'a, R: RandomSource, S: MaterialSurfaceQueries> {
+    /// The vertical bounds.
     pub generation: WorldGenerationContext,
+    /// The positional random source.
     pub root: R::Positional,
+    /// The surface queries.
     pub surface: S,
+    /// The preliminary surface density.
     pub preliminary_surface: Arc<dyn DensitySampler>,
+    /// The density sampling context.
     pub density_context: &'a mut SamplerContext,
 }
 #[derive(Debug)]
+/// Why surface building failed.
 pub enum SurfaceError {
+    /// The terrain failed.
     Terrain(TerrainError),
+    /// A material rule failed.
     Rule(MaterialRuleError),
+    /// A resource failed to decode.
     Decode(DecodeError),
+    /// The bounds are invalid.
     InvalidBounds,
+    /// The volume is invalid.
     InvalidVolume,
+    /// It ran past its iteration bound.
     IterationLimit,
 }
 impl std::fmt::Display for SurfaceError {

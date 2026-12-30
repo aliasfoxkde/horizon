@@ -23,8 +23,10 @@ use {
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+/// A block state's registry index.
 pub struct BlockStateId(pub u32);
 
+/// Every block state of the game.
 pub struct BlockRegistry {
     /// Game-owned, immutable mod worker metadata for this numeric registry snapshot.
     /// Filled at resource resolution before any worker can use it; never shared across registries.
@@ -106,6 +108,7 @@ fn named_state_key<'a>(name: &str, properties: impl Iterator<Item = (&'a str, &'
     hasher.finish()
 }
 impl BlockRegistry {
+    /// From the exported NBT.
     pub fn from_nbt(tag: &Tag) -> io::Result<Self> {
         if tag.get("DataVersion") != Some(&Tag::Int(DATA_VERSION)) {
             return Err(invalid("block registry DataVersion mismatch"));
@@ -227,15 +230,19 @@ impl BlockRegistry {
             saved_states: RwLock::new(FxHashMap::default()),
         })
     }
+    /// How many states it holds.
     pub fn len(&self) -> usize {
         self.data.states.len()
     }
+    /// Whether it holds none.
     pub fn is_empty(&self) -> bool {
         self.data.states.is_empty()
     }
+    /// A state by id.
     pub fn state(&self, id: BlockStateId) -> Option<&BlockState> {
         self.data.states.get(id.0 as usize)
     }
+    /// The id of a state.
     pub fn id(&self, state: &BlockState) -> Option<BlockStateId> {
         self.data.id(state)
     }
@@ -289,6 +296,7 @@ impl BlockRegistry {
         }
         id
     }
+    /// The default state of a block.
     pub fn default_state(&self, name: &str) -> Option<BlockStateId> {
         self.data.defaults.get(name).copied()
     }
@@ -385,12 +393,15 @@ impl<'t, 'r> BlockTable<'t, 'r> {
         }
         .checked(what)
     }
+    /// The underlying NBT.
     pub fn tag(&self) -> &'t Tag {
         self.tag
     }
+    /// A field of it.
     pub fn get(&self, key: &str) -> Option<&'t Tag> {
         self.tag.get(key)
     }
+    /// The registry it checks against.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.registry
     }

@@ -1,22 +1,37 @@
 //! Player-specific swimming and ability-flight behavior around living travel.
 use horizon_core::{geometry::Vec3, position::BlockPos};
+/// What player travel asks of the world.
 pub trait PlayerTravelWorld {
+    /// Its error.
     type Error;
+    /// Whether it rides something.
     fn is_passenger(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it swims.
     fn is_swimming(&mut self) -> Result<bool, Self::Error>;
+    /// Where it looks.
     fn look_angle(&mut self) -> Result<Vec3, Self::Error>;
+    /// Whether it jumps.
     fn jumping(&self) -> bool;
+    /// Where it is.
     fn position(&self) -> Vec3;
+    /// Whether a position holds no fluid.
     fn fluid_is_empty(&mut self, position: BlockPos) -> Result<bool, Self::Error>;
+    /// Its velocity.
     fn velocity(&self) -> Vec3;
+    /// Sets it.
     fn set_velocity(&mut self, velocity: Vec3) -> Result<(), Self::Error>;
     /// Virtual getAbilities(), as distinct from direct abilities-field reads.
     fn query_flying_ability(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it may fly, read directly.
     fn flying_ability(&self) -> bool;
+    /// Its flying speed.
     fn ability_flying_speed(&mut self) -> Result<f32, Self::Error>;
+    /// Whether it sprints.
     fn sprinting(&mut self) -> Result<bool, Self::Error>;
+    /// The living travel step.
     fn living_travel(&mut self, input: Vec3) -> Result<(), Self::Error>;
 }
+/// The player travel step.
 pub fn travel<W: PlayerTravelWorld>(world: &mut W, input: Vec3) -> Result<(), W::Error> {
     if world.is_passenger()? {
         return world.living_travel(input);
@@ -53,6 +68,7 @@ pub fn travel<W: PlayerTravelWorld>(world: &mut W, input: Vec3) -> Result<(), W:
     }
     Ok(())
 }
+/// The flying speed, or the walking one when not flying.
 pub fn flying_speed<W: PlayerTravelWorld>(world: &mut W) -> Result<f32, W::Error> {
     if world.flying_ability() && !world.is_passenger()? {
         let sprinting = world.sprinting()?;
@@ -66,6 +82,7 @@ pub fn flying_speed<W: PlayerTravelWorld>(world: &mut W) -> Result<f32, W::Error
         })
     }
 }
+/// Whether fluids affect it.
 pub fn affected_by_fluids<W: PlayerTravelWorld>(world: &W) -> bool {
     !world.flying_ability()
 }

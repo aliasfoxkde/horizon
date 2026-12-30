@@ -6,7 +6,9 @@ use std::collections::{BTreeMap, HashMap};
 /// A POI identity scoped to one prepared snapshot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PoiIdentity {
+    /// A vanilla POI type.
     Vanilla(PoiType),
+    /// A custom POI id.
     Custom(u32),
 }
 impl From<PoiType> for PoiIdentity {
@@ -15,18 +17,21 @@ impl From<PoiType> for PoiIdentity {
     }
 }
 impl PoiIdentity {
+    /// Whether villagers can work there.
     pub fn is_job(self) -> bool {
         match self {
             Self::Vanilla(p) => p.is_job(),
             Self::Custom(_) => true,
         }
     }
+    /// How many entities it holds.
     pub fn max_tickets(self) -> usize {
         match self {
             Self::Vanilla(p) => p.max_tickets(),
             Self::Custom(_) => 1,
         }
     }
+    /// How far it is searched.
     pub fn valid_range(self) -> i32 {
         match self {
             Self::Vanilla(p) => p.valid_range(),
@@ -52,17 +57,20 @@ impl PoiSnapshot {
         }
         Ok(snapshot)
     }
+    /// The POI of a name.
     pub fn resolve(&self, name: &str) -> Option<PoiIdentity> {
         PoiType::from_id(name)
             .map(PoiIdentity::Vanilla)
             .or_else(|| self.by_name.get(name).copied().map(PoiIdentity::Custom))
     }
+    /// The name of a POI.
     pub fn name(&self, poi: PoiIdentity) -> Option<&str> {
         match poi {
             PoiIdentity::Vanilla(p) => Some(p.id()),
             PoiIdentity::Custom(i) => self.names.get(i as usize).map(String::as_str),
         }
     }
+    /// The POI of a block state, if declared.
     pub fn custom(&self, state: &BlockState) -> Option<PoiIdentity> {
         if self.states.is_empty() {
             None
@@ -70,11 +78,13 @@ impl PoiSnapshot {
             self.states.get(state).copied()
         }
     }
+    /// The POI of a block state, vanilla first.
     pub fn classify(&self, state: &BlockState) -> Option<PoiIdentity> {
         saved_poi(state)
             .map(PoiIdentity::Vanilla)
             .or_else(|| self.custom(state))
     }
+    /// Declares a custom POI for some states.
     pub fn add(
         &mut self,
         name: &str,

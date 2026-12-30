@@ -10,6 +10,7 @@ use super::{
 use crate::registry::BlockStateId;
 use serde_json::value::RawValue;
 
+/// End gateway feature placing bedrock and gateway blocks.
 #[derive(Clone, Debug)]
 pub struct EndGatewayFeature {
     exit: Option<[i32; 3]>,
@@ -19,9 +20,13 @@ pub struct EndGatewayFeature {
     gateway: BlockStateId,
 }
 #[derive(Debug)]
+/// Failure while placing an end gateway.
 pub enum EndGatewayError<E> {
+    /// The world failed.
     World(E),
+    /// A placement query failed.
     Query(PlacementQueryError),
+    /// The block walk exceeded its work limit.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for EndGatewayError<E> {
@@ -35,6 +40,7 @@ impl<E: std::fmt::Display> std::fmt::Display for EndGatewayError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for EndGatewayError<E> {}
 impl EndGatewayFeature {
+    /// Decodes the feature from its JSON and the feature bindings.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let exact = serde_json::from_str(required(&object, "exact")?.get())?;
@@ -65,6 +71,7 @@ impl EndGatewayFeature {
             gateway: get("minecraft:end_gateway")?,
         })
     }
+    /// Places the gateway and returns whether it did.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

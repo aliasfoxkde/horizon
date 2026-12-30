@@ -13,13 +13,21 @@ use {
 /// receive the live storage so reentrant mutations remain visible to the next
 /// operation. Random handles identify streams independently of actor changes.
 pub trait ConsumeHooks<H: JavaKey + Clone, S, Set>: EffectHooks<H> {
+    /// A random handle.
     type Random: Copy;
+    /// A random source.
     type Rng: RandomSource;
+    /// A sound category.
     type SoundCategory;
+    /// The random handle.
     fn get_random(&mut self, storage: &mut ActiveEffects<H>) -> Result<Self::Random, Self::Error>;
+    /// The random source for the handle.
     fn random_source(&mut self, random: Self::Random) -> &mut Self::Rng;
+    /// The effect set as effect handles.
     fn effect_set(&self, set: &Set) -> Vec<H>;
+    /// The block position.
     fn block_position(&mut self, storage: &mut ActiveEffects<H>) -> Result<BlockPos, Self::Error>;
+    /// The sound category.
     fn sound_category(
         &mut self,
         storage: &mut ActiveEffects<H>,
@@ -35,8 +43,11 @@ pub trait ConsumeHooks<H: JavaKey + Clone, S, Set>: EffectHooks<H> {
     ) -> Result<(), Self::Error>;
 }
 
+/// Consuming an item over active effects and a world.
 pub struct StoredConsume<'a, H, W> {
+    /// The effects to consume over.
     pub effects: &'a mut ActiveEffects<H>,
+    /// The world.
     pub world: &'a mut W,
 }
 impl<H: JavaKey + Clone, S, Set, W: ConsumeHooks<H, S, Set>> EffectWorld<H, S, Set>

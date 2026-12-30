@@ -23,14 +23,17 @@ pub(super) fn identifier(name: &str) -> Result<String, DecodeError> {
     Ok(format!("{namespace}:{path}"))
 }
 #[derive(Clone, Debug)]
+/// A named condition.
 pub struct MaterialConditionReference {
     name: String,
     value: Arc<MaterialCondition>,
 }
 impl MaterialConditionReference {
+    /// Its name.
     pub fn name(&self) -> &str {
         &self.name
     }
+    /// The condition it names.
     pub fn value(&self) -> &MaterialCondition {
         &self.value
     }
@@ -42,9 +45,11 @@ pub struct MaterialBiomeTag {
     members: Arc<[String]>,
 }
 impl MaterialBiomeTag {
+    /// Its name.
     pub fn name(&self) -> &str {
         &self.name
     }
+    /// Its biome names.
     pub fn members(&self) -> &[String] {
         &self.members
     }
@@ -55,6 +60,7 @@ struct BiomeCatalog {
     tags: BTreeMap<String, Arc<[String]>>,
 }
 #[derive(Clone, Debug, Default)]
+/// Every loaded condition.
 pub struct MaterialConditionRegistry {
     values: BTreeMap<String, Arc<MaterialCondition>>,
     biomes: Option<Arc<BiomeCatalog>>,
@@ -127,6 +133,7 @@ impl MaterialConditionRegistry {
             biomes: loader.biomes,
         })
     }
+    /// Decodes one condition against the registry.
     pub fn decode(&self, json: &str) -> Result<MaterialCondition, DecodeError> {
         let raw: Box<RawValue> = serde_json::from_str(json)?;
         Loader {
@@ -136,6 +143,7 @@ impl MaterialConditionRegistry {
         }
         .node(&raw, 0)
     }
+    /// A condition by name.
     pub fn get(&self, name: &str) -> Option<MaterialConditionReference> {
         let name = identifier(name).ok()?;
         self.values
@@ -149,6 +157,7 @@ impl MaterialConditionRegistry {
     pub(crate) fn contains(&self, name: &str) -> bool {
         self.values.contains_key(name)
     }
+    /// Every condition by name.
     pub fn entries(&self) -> impl Iterator<Item = (&str, &MaterialCondition)> {
         self.values
             .iter()
@@ -307,6 +316,7 @@ impl Loader {
     }
 }
 impl MaterialCondition {
+    /// Decodes one condition without a registry.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         MaterialConditionRegistry::default().decode(json)
     }

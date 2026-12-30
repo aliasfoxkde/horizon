@@ -6,27 +6,40 @@ use crate::{
     item_stack_refs::{ItemStacks, StackRef},
 };
 #[derive(Debug)]
+/// Why a container operation failed.
 pub enum ContainerError<E> {
+    /// The slot is out of range.
     Index,
-    Callback(E),
+    /// A hook failed.
+    Callback(
+        /// Its error.
+        E,
+    ),
 }
+/// A container result.
 pub type ContainerResult<T, E> = Result<T, ContainerError<E>>;
 #[derive(Debug)]
+/// A container of shared stack references.
 pub struct SimpleContainer<I, K, V> {
     items: Vec<StackRef<I, K, V>>,
     stacks: ItemStacks<I, K, V>,
 }
+/// What the container asks of its owner.
 pub trait ContainerHooks<I, K, V> {
+    /// Its error.
     type Error;
     /// Native getMaxStackSize(), normally 99; called before the item's limit.
     fn max_stack_size(
         &mut self,
         container: &mut SimpleContainer<I, K, V>,
     ) -> Result<i32, Self::Error>;
+    /// The most of an item one slot holds.
     fn item_max_stack_size(&self, stack: &StackRef<I, K, V>) -> i32;
+    /// Told when it changed.
     fn changed(&mut self, container: &mut SimpleContainer<I, K, V>) -> Result<(), Self::Error>;
 }
 impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> SimpleContainer<I, K, V> {
+    /// With room for `size` empty stacks.
     pub fn new(size: usize, stacks: ItemStacks<I, K, V>) -> Self {
         Self {
             items: vec![stacks.empty(); size],
@@ -37,18 +50,23 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> SimpleContainer<I, K, V>
     pub fn from_items(items: Vec<StackRef<I, K, V>>, stacks: ItemStacks<I, K, V>) -> Self {
         Self { items, stacks }
     }
+    /// Its stacks.
     pub fn items(&self) -> &[StackRef<I, K, V>] {
         &self.items
     }
+    /// Them, to change.
     pub fn items_mut(&mut self) -> &mut [StackRef<I, K, V>] {
         &mut self.items
     }
+    /// How many slots it has.
     pub fn size(&self) -> usize {
         self.items.len()
     }
+    /// Whether every slot is empty.
     pub fn is_empty(&self) -> bool {
         self.items.iter().all(|s| s.read().is_empty())
     }
+    /// The stack in a slot, empty when out of range.
     pub fn get(&self, index: i32) -> StackRef<I, K, V> {
         usize::try_from(index)
             .ok()
@@ -56,6 +74,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> SimpleContainer<I, K, V>
             .cloned()
             .unwrap_or_else(|| self.stacks.empty())
     }
+    /// How many of an item it holds.
     pub fn count_item(&self, item: I) -> i32 {
         self.items.iter().fold(0_i32, |total, s| {
             let s = s.read();
@@ -66,6 +85,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> SimpleContainer<I, K, V>
             }
         })
     }
+    /// Whether a stack fits.
     pub fn can_add<H: ContainerHooks<I, K, V>>(
         &self,
         stack: &StackRef<I, K, V>,
@@ -87,6 +107,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> SimpleContainer<I, K, V>
             .map_err(ContainerError::Callback)?;
         Ok(container.min(hooks.item_max_stack_size(stack)))
     }
+    /// Puts a stack in a slot.
     pub fn set<H: ContainerHooks<I, K, V>>(
         &mut self,
         index: i32,
@@ -102,6 +123,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> SimpleContainer<I, K, V>
         stack.write().limit_size(limit);
         hooks.changed(self).map_err(ContainerError::Callback)
     }
+    /// Takes one out.
     pub fn remove<H: ContainerHooks<I, K, V>>(
         &mut self,
         index: i32,
@@ -119,6 +141,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> SimpleContainer<I, K, V>
         }
         Ok(result)
     }
+    /// Removes an entry without a callback.
     pub fn remove_no_update<E>(
         &mut self,
         index: i32,
@@ -133,6 +156,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> SimpleContainer<I, K, V>
             Ok(std::mem::replace(slot, self.stacks.empty()))
         }
     }
+    /// Removes entries of a type.
     pub fn remove_type<H: ContainerHooks<I, K, V>>(
         &mut self,
         item: I,
@@ -157,6 +181,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> SimpleContainer<I, K, V>
         }
         Ok(result)
     }
+    /// Empties it.
     pub fn clear<H: ContainerHooks<I, K, V>>(
         &mut self,
         hooks: &mut H,
@@ -164,6 +189,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> SimpleContainer<I, K, V>
         self.items.fill(self.stacks.empty());
         hooks.changed(self).map_err(ContainerError::Callback)
     }
+    /// Removes several entries.
     pub fn remove_all<H: ContainerHooks<I, K, V>>(
         &mut self,
         hooks: &mut H,
@@ -177,6 +203,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> SimpleContainer<I, K, V>
         self.clear(hooks)?;
         Ok(result)
     }
+    /// Adds an entry.
     pub fn add<H: ContainerHooks<I, K, V>>(
         &mut self,
         stack: &StackRef<I, K, V>,

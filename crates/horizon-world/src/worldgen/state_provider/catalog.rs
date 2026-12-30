@@ -3,6 +3,7 @@ use super::{BlockStateProvider, DecodeError, StateProviderBindings, identifier};
 use serde_json::value::RawValue;
 use std::collections::BTreeMap;
 
+/// Immutable snapshot of named state-provider resources.
 pub struct StateProviderCatalog {
     resources: BTreeMap<String, Box<RawValue>>,
 }

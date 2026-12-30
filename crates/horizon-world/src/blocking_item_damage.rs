@@ -4,10 +4,15 @@ use crate::{
     item_durability::{self, DurabilityWorld},
 };
 
+/// What blocking durability needs of the world.
 pub trait BlockingItemDamageWorld: DurabilityWorld {
+    /// The level type.
     type Level: Copy;
+    /// Whether the holder is a player.
     fn is_player(&self) -> bool;
+    /// Whether it is one on the server.
     fn is_server_player(&self) -> bool;
+    /// Whether the level runs on a client.
     fn level_is_client(
         &mut self,
         stack: &mut Self::Stack,
@@ -15,9 +20,11 @@ pub trait BlockingItemDamageWorld: DurabilityWorld {
     ) -> Result<bool, Self::Error>;
     /// Implementations capture the stack's current item type before awarding it.
     fn award_item_used(&mut self, stack: &mut Self::Stack) -> Result<(), Self::Error>;
+    /// Whether the stack's level runs on a server.
     fn entity_level_is_server(&mut self, stack: &mut Self::Stack) -> Result<bool, Self::Error>;
 }
 
+/// Damages a blocking item by the damage it took.
 pub fn hurt<W: BlockingItemDamageWorld>(
     stack: &mut W::Stack,
     world: &mut W,

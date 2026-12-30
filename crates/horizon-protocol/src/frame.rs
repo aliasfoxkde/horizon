@@ -217,7 +217,9 @@ impl Inflater {
 
 /// A frame's packet body: where it starts in the frame, or inflated.
 pub enum Body {
+    /// Where it starts in the frame.
     Plain(usize),
+    /// Inflated.
     Inflated(Vec<u8>),
 }
 

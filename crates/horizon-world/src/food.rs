@@ -1,16 +1,26 @@
 //! Hunger, saturation, exhaustion and server-side natural regeneration.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How hard the game is.
 pub enum Difficulty {
+    /// Nothing hits or starves.
     Peaceful,
+    /// Easy.
     Easy,
+    /// Normal.
     Normal,
+    /// Hard, which starves to death.
     Hard,
 }
 #[derive(Clone, Copy, Debug)]
+/// One player's hunger.
 pub struct FoodData {
+    /// Its food level, up to 20.
     pub food: i32,
+    /// Its saturation, spent before food.
     pub saturation: f32,
+    /// Its exhaustion, which spends the rest.
     pub exhaustion: f32,
+    /// The regeneration timer.
     pub timer: i32,
 }
 impl Default for FoodData {
@@ -45,22 +55,28 @@ fn clamp(v: f32, lo: f32, hi: f32) -> f32 {
     if v < lo { lo } else { min(v, hi) }
 }
 impl FoodData {
+    /// Eats a food, adding its nutrition and modified saturation.
     pub fn eat(&mut self, nutrition: i32, saturation_modifier: f32) {
         self.eat_properties(nutrition, nutrition as f32 * saturation_modifier * 2.0);
     }
+    /// Eats one with exact values.
     pub fn eat_properties(&mut self, nutrition: i32, saturation: f32) {
         self.food = nutrition.wrapping_add(self.food).clamp(0, 20);
         self.saturation = clamp(saturation + self.saturation, 0.0, self.food as f32);
     }
+    /// Adds exhaustion, capped at 40.
     pub fn add_exhaustion(&mut self, value: f32) {
         self.exhaustion = min(self.exhaustion + value, 40.0);
     }
+    /// Whether it can sprint or regenerate.
     pub fn has_enough_food(&self) -> bool {
         self.food as f32 > 6.0
     }
+    /// Whether it is below full.
     pub fn needs_food(&self) -> bool {
         self.food < 20
     }
+    /// One tick of exhaustion, starving and regeneration.
     pub fn tick<W: FoodWorld>(&mut self, world: &mut W) -> Result<(), W::Error> {
         let level = world.level(self)?;
         let difficulty = world.difficulty(level, self)?;
@@ -108,21 +124,29 @@ impl FoodData {
 /// World hooks preserve short-circuit query order. Callbacks can mutate food
 /// state; errors retain earlier writes and effects. The level is captured once.
 pub trait FoodWorld {
+    /// Its error.
     type Error;
+    /// A level handle.
     type Level: Copy;
+    /// The level for the food data.
     fn level(&mut self, food: &mut FoodData) -> Result<Self::Level, Self::Error>;
+    /// The difficulty.
     fn difficulty(
         &mut self,
         level: Self::Level,
         food: &mut FoodData,
     ) -> Result<Difficulty, Self::Error>;
+    /// Whether natural regeneration is enabled.
     fn natural_regeneration(
         &mut self,
         level: Self::Level,
         food: &mut FoodData,
     ) -> Result<bool, Self::Error>;
+    /// Whether the entity is hurt.
     fn is_hurt(&mut self, food: &mut FoodData) -> Result<bool, Self::Error>;
+    /// Heals the entity.
     fn heal(&mut self, food: &mut FoodData, amount: f32) -> Result<(), Self::Error>;
+    /// The entity's health.
     fn health(&mut self, food: &mut FoodData) -> Result<f32, Self::Error>;
     /// Resolve the player's starvation damage source and dispatch hurtServer on
     /// the captured level; the native boolean hurt result is ignored.

@@ -4,7 +4,9 @@
 
 /// Block states: 26684 in 1.21.1, 35723 pinned.
 pub const OLD_STATES: u32 = 26684;
+/// Number of block states in the pinned 26.3.
 pub const PINNED_STATES: u32 = 35723;
+/// Runs mapping 1.21.1 block state ids to pinned ids.
 #[rustfmt::skip]
 pub const BLOCK_STATE_UP: &[(u16, u16, u16)] = &[
     (0, 0, 22), (22, 26, 1), (23, 28, 16), (39, 46, 40), (79, 88, 72), (151, 163, 3), (154, 169, 26), (180, 198, 6),
@@ -23,6 +25,7 @@ pub const BLOCK_STATE_UP: &[(u16, u16, u16)] = &[
     (23844, 31981, 64), (23908, 32109, 128), (24036, 32301, 64), (24100, 32237, 64), (24164, 32365, 128), (24292, 32557, 64), (24356, 32493, 64), (24420, 32621, 128),
     (24548, 32813, 64), (24612, 32749, 64), (24676, 32877, 48), (24724, 33373, 24), (24748, 33566, 20), (24768, 33565, 1), (24769, 33606, 74), (24843, 33712, 1841),
 ];
+/// Runs mapping pinned block state ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const BLOCK_STATE_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 22), (26, 22, 1), (28, 23, 16), (46, 39, 40), (88, 79, 72), (163, 151, 3), (169, 154, 26), (198, 180, 6),
@@ -67,6 +70,7 @@ pub const ITEM_UP: &[(u16, u16, u16)] = &[
     (1187, 1482, 2), (1189, 973, 1), (1190, 1484, 1), (1191, 1490, 12), (1203, 1504, 13), (1216, 1525, 47), (1263, 1573, 64), (1327, 1653, 5),
     (1332, 1373, 1),
 ];
+/// Runs mapping pinned `minecraft:item` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const ITEM_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 26), (53, 26, 17), (71, 43, 1), (73, 44, 11), (85, 55, 1), (87, 56, 34), (121, 93, 3), (124, 112, 4),
@@ -101,6 +105,7 @@ pub const ENTITY_TYPE_UP: &[(u16, u16, u16)] = &[
     (75, 99, 7), (82, 108, 1), (83, 110, 13), (96, 124, 1), (97, 123, 1), (98, 125, 3), (101, 130, 3), (104, 134, 22),
     (126, 157, 4),
 ];
+/// Runs mapping pinned `minecraft:entity_type` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const ENTITY_TYPE_DOWN: &[(u16, u16, u16)] = &[
     (2, 0, 6), (10, 6, 2), (14, 8, 2), (16, 11, 4), (21, 15, 2), (25, 18, 3), (29, 21, 2), (32, 23, 1),
@@ -114,6 +119,7 @@ pub const ENTITY_TYPE_DOWN: &[(u16, u16, u16)] = &[
 pub const PARTICLE_TYPE_UP: &[(u16, u16, u16)] = &[
     (0, 0, 4), (4, 11, 1), (5, 13, 29), (34, 47, 12), (46, 62, 63),
 ];
+/// Runs mapping pinned `minecraft:particle_type` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const PARTICLE_TYPE_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 4), (11, 4, 1), (13, 5, 29), (47, 34, 12), (62, 46, 63),
@@ -133,6 +139,7 @@ pub const SOUND_EVENT_UP: &[(u16, u16, u16)] = &[
     (1140, 1346, 32), (1172, 1387, 18), (1190, 1406, 41), (1231, 1459, 66), (1297, 1536, 77), (1374, 1619, 143), (1517, 1763, 32), (1549, 1796, 3),
     (1552, 1807, 3), (1556, 1810, 2), (1558, 1803, 2), (1560, 1812, 1), (1561, 1849, 32), (1593, 1882, 1), (1594, 1884, 3), (1597, 1899, 14),
 ];
+/// Runs mapping pinned `minecraft:sound_event` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const SOUND_EVENT_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 74), (75, 74, 4), (81, 78, 27), (117, 105, 105), (223, 210, 5), (229, 215, 6), (236, 221, 3), (240, 224, 1),
@@ -153,6 +160,7 @@ pub const DATA_COMPONENT_TYPE_UP: &[(u16, u16, u16)] = &[
     (0, 0, 5), (5, 6, 1), (6, 9, 1), (7, 11, 7), (16, 19, 5), (21, 27, 2), (23, 45, 1), (24, 47, 1),
     (26, 48, 6), (32, 55, 9), (41, 65, 2), (43, 68, 12), (55, 81, 2),
 ];
+/// Runs mapping pinned `minecraft:data_component_type` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const DATA_COMPONENT_TYPE_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 5), (6, 5, 1), (9, 6, 1), (11, 7, 7), (19, 16, 5), (27, 21, 2), (45, 23, 1), (47, 24, 1),
@@ -177,6 +185,7 @@ pub const BLOCK_UP: &[(u16, u16, u16)] = &[
     (978, 1170, 2), (980, 1173, 1), (981, 1172, 1), (982, 1174, 2), (984, 1177, 1), (985, 1176, 1), (986, 1178, 2), (988, 1181, 1),
     (989, 1180, 1), (990, 1182, 16), (1006, 1214, 1), (1007, 1223, 1), (1008, 1222, 1), (1009, 1225, 7), (1016, 1234, 44),
 ];
+/// Runs mapping pinned `minecraft:block` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const BLOCK_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 20), (22, 20, 1), (24, 21, 9), (34, 30, 1), (36, 31, 22), (59, 53, 1), (61, 54, 9), (71, 63, 2),
@@ -200,6 +209,7 @@ pub const BLOCK_DOWN: &[(u16, u16, u16)] = &[
 pub const BLOCK_ENTITY_TYPE_UP: &[(u16, u16, u16)] = &[
     (0, 0, 10), (10, 11, 14), (25, 25, 14), (39, 40, 5),
 ];
+/// Runs mapping pinned `minecraft:block_entity_type` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const BLOCK_ENTITY_TYPE_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 10), (11, 10, 14), (25, 25, 14), (40, 39, 5),
@@ -209,6 +219,7 @@ pub const BLOCK_ENTITY_TYPE_DOWN: &[(u16, u16, u16)] = &[
 pub const ATTRIBUTE_UP: &[(u16, u16, u16)] = &[
     (0, 1, 5), (5, 7, 2), (7, 10, 1), (8, 12, 5), (13, 18, 9), (22, 28, 8), (30, 37, 1),
 ];
+/// Runs mapping pinned `minecraft:attribute` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const ATTRIBUTE_DOWN: &[(u16, u16, u16)] = &[
     (1, 0, 5), (7, 5, 2), (10, 7, 1), (12, 8, 5), (18, 13, 9), (28, 22, 8), (37, 30, 1),
@@ -218,6 +229,7 @@ pub const ATTRIBUTE_DOWN: &[(u16, u16, u16)] = &[
 pub const RECIPE_SERIALIZER_UP: &[(u16, u16, u16)] = &[
     (0, 0, 2), (3, 6, 1), (5, 7, 4), (10, 11, 2), (14, 13, 7), (21, 21, 1), (22, 5, 1),
 ];
+/// Runs mapping pinned `minecraft:recipe_serializer` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const RECIPE_SERIALIZER_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 2), (5, 22, 1), (6, 3, 1), (7, 5, 4), (11, 10, 2), (13, 14, 7), (21, 21, 1),
@@ -226,6 +238,7 @@ pub const RECIPE_SERIALIZER_DOWN: &[(u16, u16, u16)] = &[
 #[rustfmt::skip]
 pub const SLOT_DISPLAY_UP: &[(u16, u16, u16)] = &[
 ];
+/// Runs mapping pinned `minecraft:slot_display` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const SLOT_DISPLAY_DOWN: &[(u16, u16, u16)] = &[
 ];
@@ -233,6 +246,7 @@ pub const SLOT_DISPLAY_DOWN: &[(u16, u16, u16)] = &[
 #[rustfmt::skip]
 pub const RECIPE_DISPLAY_UP: &[(u16, u16, u16)] = &[
 ];
+/// Runs mapping pinned `minecraft:recipe_display` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const RECIPE_DISPLAY_DOWN: &[(u16, u16, u16)] = &[
 ];
@@ -240,6 +254,7 @@ pub const RECIPE_DISPLAY_DOWN: &[(u16, u16, u16)] = &[
 #[rustfmt::skip]
 pub const RECIPE_BOOK_CATEGORY_UP: &[(u16, u16, u16)] = &[
 ];
+/// Runs mapping pinned `minecraft:recipe_book_category` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const RECIPE_BOOK_CATEGORY_DOWN: &[(u16, u16, u16)] = &[
 ];
@@ -247,6 +262,7 @@ pub const RECIPE_BOOK_CATEGORY_DOWN: &[(u16, u16, u16)] = &[
 #[rustfmt::skip]
 pub const CONSUME_EFFECT_TYPE_UP: &[(u16, u16, u16)] = &[
 ];
+/// Runs mapping pinned `minecraft:consume_effect_type` ids back to 1.21.1 ids.
 #[rustfmt::skip]
 pub const CONSUME_EFFECT_TYPE_DOWN: &[(u16, u16, u16)] = &[
 ];

@@ -3,11 +3,13 @@
 use std::{cell::OnceCell, rc::Rc};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A fraction of a bundle's weight.
 pub struct Fraction {
     numerator: i32,
     denominator: i32,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The arithmetic overflowed or divided by zero.
 pub struct ExcessiveWeight;
 fn gcd(a: i32, b: i32) -> i32 {
     let (mut a, mut b) = (i64::from(a).abs(), i64::from(b).abs());
@@ -18,20 +20,25 @@ fn gcd(a: i32, b: i32) -> i32 {
     a as i32
 }
 impl Fraction {
+    /// Its numerator.
     pub fn numerator(self) -> i32 {
         self.numerator
     }
+    /// Its denominator.
     pub fn denominator(self) -> i32 {
         self.denominator
     }
+    /// Zero.
     pub const ZERO: Self = Self {
         numerator: 0,
         denominator: 1,
     };
+    /// One.
     pub const ONE: Self = Self {
         numerator: 1,
         denominator: 1,
     };
+    /// From a numerator and a nonzero denominator, normalized to positive.
     pub fn new(mut numerator: i32, mut denominator: i32) -> Result<Self, ExcessiveWeight> {
         if denominator == 0 {
             return Err(ExcessiveWeight);
@@ -45,6 +52,7 @@ impl Fraction {
             denominator,
         })
     }
+    /// Their sum, or an error if it overflows.
     pub fn checked_add(self, other: Self) -> Result<Self, ExcessiveWeight> {
         if self.numerator == 0 {
             return Ok(other);
@@ -84,6 +92,7 @@ impl Fraction {
             })
         }
     }
+    /// Their product, or an error if it overflows.
     pub fn checked_multiply(self, other: Self) -> Result<Self, ExcessiveWeight> {
         if self.numerator == 0 || other.numerator == 0 {
             return Ok(Self::ZERO);
@@ -109,28 +118,37 @@ struct Data<T> {
     weight: OnceCell<Result<Fraction, ExcessiveWeight>>,
 }
 #[derive(Debug)]
+/// A bundle's weight, computed once and shared.
 pub struct BundleWeight<T>(Rc<Data<T>>);
 impl<T> Clone for BundleWeight<T> {
     fn clone(&self) -> Self {
         Self(self.0.clone())
     }
 }
+/// How an item type weighs in a bundle.
 pub trait ItemWeights<T> {
+    /// The item's count.
     fn count(&self, item: &T) -> i32;
+    /// The item's maximum stack size.
     fn max_stack_size(&self, item: &T) -> i32;
+    /// Whether the item has bees.
     fn has_bees(&self, item: &T) -> bool;
+    /// The item's bundle weight, if it is a bundle.
     fn bundle(&self, item: &T) -> Option<BundleWeight<T>>;
 }
 impl<T> BundleWeight<T> {
+    /// From the items in it.
     pub fn new(items: Vec<T>) -> Self {
         Self(Rc::new(Data {
             items,
             weight: OnceCell::new(),
         }))
     }
+    /// Its items.
     pub fn items(&self) -> &[T] {
         &self.0.items
     }
+    /// Its total weight, cached after the first call.
     pub fn weight(&self, view: &impl ItemWeights<T>) -> Result<Fraction, ExcessiveWeight> {
         *self.0.weight.get_or_init(|| self.compute(view))
     }
@@ -158,9 +176,17 @@ impl<T> BundleWeight<T> {
 /// components. Bundle weight is evaluated only after all its item sizes pass.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ContentsError {
-    Size { count: i32, maximum: i32 },
+    /// A stack size exceeds its maximum.
+    Size {
+        /// The count.
+        count: i32,
+        /// The maximum.
+        maximum: i32,
+    },
+    /// The weight is excessive.
     Weight(ExcessiveWeight),
 }
+/// Checks each item's weight is in range.
 pub fn validate_sizes<T>(items: &[T], view: &impl ItemWeights<T>) -> Result<(), ContentsError> {
     for item in items {
         let count = view.count(item);
@@ -171,6 +197,7 @@ pub fn validate_sizes<T>(items: &[T], view: &impl ItemWeights<T>) -> Result<(), 
     }
     Ok(())
 }
+/// Checks the total fits a bundle.
 pub fn validate_contents<T>(
     container: Option<&[T]>,
     bundle: Option<&BundleWeight<T>>,

@@ -39,17 +39,20 @@ const FADE_UNIT: f64 = 0.1;
 /// A value: up to 16 components (matrices only as names, for `m.column.row`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Val {
+    /// The components.
     pub v: [f64; 16],
     /// Components: 1 for a scalar.
     pub n: usize,
 }
 
 impl Val {
+    /// A scalar value.
     pub fn scalar(x: f64) -> Self {
         let mut v = [0.0; 16];
         v[0] = x;
         Self { v, n: 1 }
     }
+    /// A vector of the given components.
     pub fn vector(c: &[f64]) -> Self {
         let mut v = [0.0; 16];
         v[..c.len()].copy_from_slice(c);
@@ -1743,5 +1746,75 @@ mod tests {
             ")".repeat(30)
         ));
         assert!(c.notes.is_empty(), "{:?}", c.notes);
+    }
+
+    #[test]
+    fn comparisons_and_more_math_functions() {
+        let mut c = custom(
+            "uniform.bool.a = 1 <= 2\n\
+             uniform.bool.b = 2 >= 2\n\
+             uniform.bool.c = 1 == 1\n\
+             uniform.bool.d = 1 != 2\n\
+             uniform.float.e = atan(1, 1) + atan(1) + atan2(1, 1)\n\
+             uniform.float.f = torad(180) + todeg(3.141592653589793)\n\
+             uniform.float.g = exp(0) + exp2(0) + exp10(0) + log(1) + log2(1) + log10(1)\n\
+             uniform.float.h = sign(-2) + edge(1, 0)\n",
+        );
+        let out = c.eval(0.0, &|_| None);
+        assert_eq!(out[..4], [Val::scalar(1.0); 4]);
+        assert!(out[4..].iter().all(|v| v.x().is_finite()), "{out:?}");
+        assert_eq!(out[7].x(), -1.0, "sign(-2) + edge(1, 0)");
+    }
+
+    #[test]
+    fn more_math_functions_and_random_ranges() {
+        let mut c = custom(
+            "uniform.float.m = cos(0) + tan(0) + asin(0) + acos(1) + atan(1, 1) + \
+             log(8, 2) + sqrt(9) + pow(2, 3) + fmod(5, 2) + mix(0, 10, 0.5) + \
+             smooth(1, 0.5, 2) + smooth(0.5, 2) + min() + max()\n\
+             uniform.float.r1 = random()\n\
+             uniform.float.r2 = random(1, 2)\n\
+             uniform.float.r3 = randomInt()\n\
+             uniform.float.r4 = randomInt(1, 2)\n",
+        );
+        let out = c.eval(0.0, &|_| None);
+        assert!(out[0].x().is_finite(), "{out:?}");
+        assert!((0.0..1.0).contains(&out[1].x()));
+        assert!((1.0..2.0).contains(&out[2].x()));
+        assert_eq!(out[3].x(), out[3].x().floor());
+        assert_eq!(out[4].x(), 1.0);
+    }
+
+    #[test]
+    fn expression_errors_and_odd_functions() {
+        let mut c = custom(
+            "uniform.float.c = bogus(1)\n\
+             uniform.float.d = (1\n\
+             uniform.float.e = 1e\n\
+             uniform.float.f = @\n\
+             uniform.float.g = min(1 2)\n",
+        );
+        let out = c.eval(0.0, &|_| None);
+        assert_eq!(out[0].x(), 0.0, "an unknown function gives 0");
+        for needle in ["bogus", "missing `)`", "bad number", "unexpected"] {
+            assert!(
+                c.notes.iter().any(|n| n.contains(needle)),
+                "no {needle} in {:?}",
+                c.notes
+            );
+        }
+        let open = "(".repeat(NESTING + 1);
+        let close = ")".repeat(NESTING + 1);
+        let mut deep = custom(&format!("uniform.float.d = {open}1{close}\n"));
+        deep.eval(0.0, &|_| None);
+        assert!(
+            deep.notes.iter().any(|n| n.contains("nested too deeply")),
+            "{:?}",
+            deep.notes
+        );
+        let mut i = custom("uniform.bool.flag = in(2, 1, 2)\n");
+        assert_eq!(i.eval(0.0, &|_| None)[0].x(), 1.0);
+        let mut v = custom("uniform.vec4.v = vec4(1, 2, 3, 4)\n");
+        assert_eq!(v.eval(0.0, &|_| None)[0].v[..4], [1.0, 2.0, 3.0, 4.0]);
     }
 }

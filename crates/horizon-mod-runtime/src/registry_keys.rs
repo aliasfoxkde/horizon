@@ -3,26 +3,42 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::{LazyLock, RwLock};
 
 #[derive(Clone, Default)]
+/// What mods asked to register.
 pub struct Requests {
+    /// The game rules.
     pub game_rules: Names,
+    /// The blocks.
     pub blocks: Names,
+    /// The fluids.
     pub fluids: Names,
+    /// Fluids declared with a name.
     pub declared_fluids: HashMap<String, &'static str>,
+    /// The items.
     pub items: Names,
+    /// The effects.
     pub effects: Names,
+    /// The particles.
     pub particles: Names,
+    /// The block entity types.
     pub block_entity_types: Names,
+    /// The entity types.
     pub entity_types: Names,
+    /// The game events.
     pub game_events: Names,
 }
 
 #[derive(Clone, Default)]
+/// Requests for one registry, with their slots.
 pub struct Names {
+    /// The requests.
     pub entries: Vec<Request>,
+    /// Each name's slot.
     pub slots: HashMap<String, u32>,
     /// Typed identifier lookup without formatting a string on metadata reads.
     pub identifiers: BTreeMap<horizon_core::identifier::Identifier, u32>,
+    /// Each UTF-16 name's slot.
     pub utf16_slots: HashMap<Vec<u16>, u32>,
+    /// The world's fluid ids.
     pub world_fluids: Vec<Option<u32>>,
     /// Slots in the completed registry's registration order, when a completion
     /// recorded one. Empty while the table holds only mod requests.
@@ -30,12 +46,16 @@ pub struct Names {
 }
 
 #[derive(Clone)]
+/// One name a mod asked for.
 pub struct Request {
+    /// Its registry name.
     pub id: String,
+    /// The mods that requested it.
     pub mods: Vec<&'static str>,
 }
 
 impl Names {
+    /// Asks for a name, returning its slot.
     pub fn request(&mut self, mod_id: &'static str, id: &str) -> Result<u32, String> {
         // Match the registry boundary's identifier classification, including the default namespace.
         let id = if id.contains(':') {
@@ -83,6 +103,7 @@ impl Names {
         Ok(slot)
     }
 
+    /// The name of a slot.
     pub fn id(&self, slot: u32) -> Option<&str> {
         self.entries
             .get(slot as usize)
@@ -121,6 +142,7 @@ impl Names {
         Ok(names)
     }
 
+    /// Resolves every entry, collecting the failures.
     pub fn resolve<T, E>(
         &self,
         mut resolve: impl FnMut(&str) -> Option<T>,
@@ -154,7 +176,9 @@ pub enum ParticleKind {
 
 /// One immutable load result: identities and their resolved providers publish together.
 pub struct Particles {
+    /// The requested names.
     pub names: Names,
+    /// Each slot's kind.
     pub kinds: Vec<ParticleKind>,
     /// Reverse vanilla-provider lookup, built once with the forward table.
     pub vanilla_slots: HashMap<u32, u32>,
@@ -258,8 +282,11 @@ pub fn dimension_id(slot: u32) -> Option<&'static str> {
 /// The resolved effect slots. Effects remain fixed for the process, as does their registry.
 #[derive(Default)]
 pub struct Effects {
+    /// The requested names.
     pub names: Names,
+    /// Each slot's registry index.
     pub indices: Vec<usize>,
+    /// Each slot's key.
     pub keys: Vec<u32>,
 }
 
@@ -267,11 +294,19 @@ pub struct Effects {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EffectResolutionError {
     /// A requesting mod named an effect absent from the registry.
-    UnknownEffect { mod_id: &'static str, id: String },
+    UnknownEffect {
+        /// The mod that asked.
+        mod_id: &'static str,
+        /// The effect it named.
+        id: String,
+    },
     /// The resolver returned an index outside the supplied registry.
     InvalidIndex {
+        /// The effect's name.
         id: String,
+        /// The bad index.
         index: usize,
+        /// How large the registry was.
         registry_len: usize,
     },
 }
@@ -389,6 +424,60 @@ mod item_tag_tests {
         assert_eq!(order, ["test:zebra", "minecraft:air", "test:apple"]);
         // Completion still numbers slots in its historical sorted order.
         assert_eq!(names.order, [2, 0, 1]);
+    }
+
+    #[test]
+    fn completion_reports_unknown_requests_for_each_requester() {
+        let mut names = Names::default();
+        names.request("mymod", "test:missing").unwrap();
+        names.request("othermod", "test:missing").unwrap();
+        let errors = match names.complete(["minecraft:air"], |owner, id| (owner, id.to_owned())) {
+            Ok(_) => panic!("unknown requests were accepted"),
+            Err(errors) => errors,
+        };
+        assert_eq!(
+            errors,
+            [
+                ("mymod", "test:missing".to_owned()),
+                ("othermod", "test:missing".to_owned())
+            ]
+        );
+    }
+
+    #[test]
+    fn particle_resolution_separates_vanilla_and_custom() {
+        let mut requested = Names::default();
+        requested.request("mymod", "test:spark").unwrap();
+        requested.request("mymod", "minecraft:flame").unwrap();
+        let particles = resolve_particles(&requested, ["minecraft:flame", "test:spark"], |id| {
+            match id {
+                "minecraft:flame" => Some(ParticleKind::Vanilla(3)),
+                "test:spark" => Some(ParticleKind::Custom),
+                _ => None,
+            }
+        })
+        .unwrap();
+        // Requested names keep their slots; the vanilla lookup points back at one.
+        assert_eq!(particles.kinds, [ParticleKind::Custom, ParticleKind::Vanilla(3)]);
+        assert_eq!(particles.vanilla_slots.get(&3), Some(&1));
+    }
+
+    #[test]
+    fn particle_resolution_refuses_unresolved_providers() {
+        let mut requested = Names::default();
+        requested.request("mymod", "test:spark").unwrap();
+        let errors = match resolve_particles(&requested, ["test:spark"], |_| None) {
+            Ok(_) => panic!("an unresolved particle was accepted"),
+            Err(errors) => errors,
+        };
+        // The requester is reported, and so is the completion's own pass.
+        assert_eq!(
+            errors,
+            [
+                "mod mymod requested unknown particle test:spark",
+                "mod horizon requested unknown particle test:spark"
+            ]
+        );
     }
 
     #[test]

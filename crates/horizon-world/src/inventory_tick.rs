@@ -4,15 +4,20 @@ use {
     crate::{item_stack_refs::StackRef, player_inventory::PlayerInventory},
     horizon_core::equipment_slot::EquipmentSlot,
 };
+/// World hooks needed to tick an inventory's items.
 pub trait InventoryTickWorld<I, K, V> {
+    /// Error returned by the world hooks.
     type Error;
+    /// The level handle passed to item ticks.
     type Level: Copy;
+    /// The level the inventory belongs to.
     fn level(
         &mut self,
         inventory: &mut PlayerInventory<I, K, V>,
     ) -> Result<Self::Level, Self::Error>;
     /// This is a ServerLevel type test, not Level.isClientSide().
     fn is_server_level(&self, level: Self::Level) -> bool;
+    /// Runs one item's server-side tick behavior.
     fn item_tick(
         &mut self,
         inventory: &mut PlayerInventory<I, K, V>,
@@ -22,6 +27,7 @@ pub trait InventoryTickWorld<I, K, V> {
         slot: Option<EquipmentSlot>,
     ) -> Result<(), Self::Error>;
 }
+/// Ticks one stack: decrements pop time, then dispatches on the server.
 pub fn tick_stack<
     I: Copy + Eq,
     K: Clone + Eq,
@@ -46,6 +52,7 @@ pub fn tick_stack<
     }
     Ok(())
 }
+/// Ticks the 36 ordinary inventory slots.
 pub fn tick_inventory<
     I: Copy + Eq,
     K: Clone + Eq,
@@ -65,6 +72,7 @@ pub fn tick_inventory<
     }
     Ok(())
 }
+/// Ticks every equipped item slot.
 pub fn tick_equipment<
     I: Copy + Eq,
     K: Clone + Eq,

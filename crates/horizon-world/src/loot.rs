@@ -9,6 +9,7 @@
 //! need an entity, tool or damage source fail when the context has none, as
 //! they do for containers.
 mod fill;
+/// Loot table queries.
 pub mod query;
 #[path = "loot_query.rs"]
 mod query_context;
@@ -40,6 +41,7 @@ use {
 pub struct PackOverlay<'a> {
     /// Immutable enabled package IDs for this owning server data load.
     pub conditions: &'a crate::conditions::LoadConditions,
+    /// The resource files: name and bytes.
     pub files: &'a [(String, Vec<Vec<u8>>)],
     /// The `pack.mcmeta` filters of the packs, all above the resource root:
     /// each hides the root's files it matches ([`PackOverlay::hides`]).
@@ -71,6 +73,7 @@ impl<'a> PackOverlay<'a> {
     }
     /// Whether the packs leave the resource root as it is: no files over it
     /// and no filter hiding any of its own.
+    /// Whether the table has no entries.
     pub fn is_empty(&self) -> bool {
         self.files.is_empty() && self.hidden.is_empty()
     }
@@ -148,7 +151,9 @@ pub fn native_invoke_loot_condition(
 /// The tool a loot context names: its item id and enchantments.
 #[derive(Clone)]
 pub struct LootTool {
+    /// The item id.
     pub item: String,
+    /// Its enchantments and levels.
     pub enchantments: Vec<(String, i32)>,
 }
 
@@ -314,10 +319,15 @@ pub fn current_native_loot_place() -> Option<Arc<LootPlace>> {
 /// One generated item stack.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LootStack {
+    /// The item id.
     pub item: String,
+    /// How many.
     pub count: i32,
+    /// How damaged.
     pub damage: i32,
+    /// Its enchantments and levels.
     pub enchantments: Vec<(String, i32)>,
+    /// Its potion, if any.
     pub potion: Option<String>,
     /// Set by exploration_map (the map_id component of a found map).
     pub map: bool,
@@ -339,9 +349,13 @@ pub struct LootStack {
 pub struct ExplorationMap {
     /// A structure tag, without `#`.
     pub destination: String,
+    /// The map decoration.
     pub decoration: String,
+    /// Its zoom.
     pub zoom: u8,
+    /// How far it searches.
     pub search_radius: i32,
+    /// Whether existing chunks are skipped.
     pub skip_existing_chunks: bool,
 }
 impl ExplorationMap {
@@ -381,6 +395,7 @@ impl LootStack {
             components: Vec::new(),
         }
     }
+    /// Whether it holds nothing.
     pub fn is_empty(&self) -> bool {
         self.count <= 0 || self.item == "minecraft:air"
     }
@@ -448,6 +463,7 @@ pub struct LootEntity {
     pub living: bool,
     /// `Entity.isOnFire` (fire-immune entities never are).
     pub on_fire: bool,
+    /// Whether it is a baby.
     pub baby: bool,
     /// The entity it rides (`getVehicle`).
     pub vehicle: Option<Box<LootEntity>>,
@@ -477,6 +493,7 @@ pub struct LootEntity {
     pub equipment: Vec<(String, LootStack)>,
 }
 impl LootEntity {
+    /// A living entity of a kind.
     pub fn new(kind: &str) -> Self {
         Self {
             kind: kind.to_owned(),
@@ -484,6 +501,7 @@ impl LootEntity {
             ..Self::default()
         }
     }
+    /// The non-empty stack in a slot.
     pub fn item(&self, slot: &str) -> Option<&LootStack> {
         self.equipment
             .iter()
@@ -504,7 +522,9 @@ pub struct LootDamage {
 /// The parameters of `LivingEntity.dropFromLootTable`.
 #[derive(Clone, Debug, Default)]
 pub struct EntityLootParams {
+    /// The dying entity.
     pub this: LootEntity,
+    /// The damage that killed it.
     pub damage: Option<LootDamage>,
     /// `LAST_DAMAGE_PLAYER`: set when a player killed the entity.
     pub player: Option<LootEntity>,
@@ -829,7 +849,7 @@ use loot_conditions::overlay_map;
 mod predicates;
 pub use predicates::load_predicates;
 
-/// Loot tables by id. Each is kept as its JSON text and read into a [`Value`]
+/// Loot tables by id. Each is kept as its JSON text and read into a `Value`
 /// the first time it is rolled: of vanilla's ~1,450 tables a game rolls a
 /// few, and as `Value`s they took ~7 MB for 0.6 MB of JSON. Every table was
 /// read whole when it loaded, so reading it again cannot fail.
@@ -840,6 +860,7 @@ impl LootTables {
     pub fn get(&self, id: &str) -> Option<&Value> {
         self.0.get(id).map(LazyJson::get)
     }
+    /// Whether a table exists.
     pub fn contains_key(&self, id: &str) -> bool {
         self.0.contains_key(id)
     }
@@ -847,9 +868,11 @@ impl LootTables {
     pub fn ids(&self) -> impl Iterator<Item = &str> {
         self.0.keys().map(String::as_str)
     }
+    /// How many tables it has.
     pub fn len(&self) -> usize {
         self.0.len()
     }
+    /// Whether it holds nothing.
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
@@ -1104,6 +1127,7 @@ impl LootData {
         Ok(())
     }
 
+    /// Whether a table exists.
     pub fn has_table(&self, table: &str) -> bool {
         self.tables.contains_key(table)
     }
@@ -1111,9 +1135,11 @@ impl LootData {
     pub fn random_sequence(&self, table: &str) -> Option<&str> {
         self.tables.get(table)?["random_sequence"].as_str()
     }
+    /// An item's maximum stack size.
     pub fn max_stack(&self, item: &str) -> i32 {
         self.facts(item).max_stack
     }
+    /// Its maximum damage.
     pub fn max_damage(&self, item: &str) -> i32 {
         self.facts(item).max_damage
     }

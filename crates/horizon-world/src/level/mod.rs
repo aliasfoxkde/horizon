@@ -3,19 +3,19 @@
 //! placement (`getStateForPlacement`) and interaction (`useWithoutItem`).
 //!
 //! The library is client-agnostic. A game owns its chunk storage and exposes
-//! it through [`LevelAccess`]; it also owns one [`Ticks`] per level (scheduled
+//! it through [`crate::level::LevelAccess`]; it also owns one [`crate::level::ticks::Ticks`] per level (scheduled
 //! tick queues, the in-flight neighbour-update queue and the random-tick LCG).
-//! [`Behaviours`] holds immutable tables loaded once from the pinned client
+//! [`crate::level::Behaviours`] holds immutable tables loaded once from the pinned client
 //! resources (`block-behaviours.json`, `gameplay-facts.json`,
 //! `block-tags.json`, `cached-collision.nbt`; see
 //! `crates/horizon-prepare`).
-//! Hot-path block tags are resolved with the tables; [`Behaviours::tag`]
+//! Hot-path block tags are resolved with the tables; [`crate::level::Behaviours::tag`]
 //! still looks up arbitrary tags by name.
 //!
 //! # Driving a level
 //!
 //! Per server tick, in vanilla order (`ServerLevel.tick`). The tick's
-//! `handlingTick` ([`Ticks::begin_handling_tick`]) stays up from its first
+//! `handlingTick` ([`crate::level::ticks::Ticks::begin_handling_tick`]) stays up from its first
 //! block tick to its last block event (ServerLevel.java:360 sets it, :412
 //! clears it), so raise it once per tick, before the phases below, and lower
 //! it after the block events: a piston that loses its signal in any of them
@@ -24,34 +24,34 @@
 //! PistonBaseBlock.java:108). The entities and the block entities tick below
 //! :412, outside it, as in vanilla.
 //!
-//! 1. [`Behaviours::tick_scheduled`] runs due block ticks then fluid ticks
+//! 1. [`crate::level::Behaviours::tick_scheduled`] runs due block ticks then fluid ticks
 //!    (`blockTicks.tick(time, 65536, ...)`, then `fluidTicks`).
-//! 2. For every ticking chunk, [`Behaviours::tick_chunk_random`] performs
+//! 2. For every ticking chunk, [`crate::level::Behaviours::tick_chunk_random`] performs
 //!    `ServerLevel.tickChunk`'s random ticks: for each non-empty section,
 //!    `randomTickSpeed` (game rule, default 3) positions are drawn with
 //!    `Level.getBlockRandomPos` and randomly-ticking block and fluid states are
 //!    ticked. The caller says which sections are randomly ticking when each is
 //!    reached (vanilla counts randomly-ticking states per section);
-//!    [`Behaviours::random_tick`] ticks a single position.
-//! 3. [`Behaviours::run_block_events`] runs queued block events (pistons),
-//!    then (after entities) [`Behaviours::tick_block_entities`] advances
-//!    moving pistons ([`Ticks::moving_pistons`]).
-//! 4. Player actions call [`Behaviours::place_block`] /
-//!    [`Behaviours::use_without_item`] / [`Behaviours::destroy_block`].
+//!    [`crate::level::Behaviours::random_tick`] ticks a single position.
+//! 3. [`crate::level::Behaviours::run_block_events`] runs queued block events (pistons),
+//!    then (after entities) [`crate::level::Behaviours::tick_block_entities`] advances
+//!    moving pistons ([`crate::level::ticks::Ticks::moving_pistons`]).
+//! 4. Player actions call [`crate::level::Behaviours::place_block`] /
+//!    [`crate::level::Behaviours::use_without_item`] / [`crate::level::Behaviours::destroy_block`].
 //!
 //! A caller with nothing to do between the block ticks and the block events
-//! runs them in one go with [`Behaviours::tick_level_blocks`].
+//! runs them in one go with [`crate::level::Behaviours::tick_level_blocks`].
 //!
-//! Every block mutation goes through [`Behaviours::set_block`] with vanilla's
-//! update flags ([`flags`]). The library writes storage only through
-//! [`LevelAccess::set_raw`]; the caller updates heightmaps, light, block
+//! Every block mutation goes through [`crate::level::Behaviours::set_block`] with vanilla's
+//! update flags ([`crate::level::flags`]). The library writes storage only through
+//! [`crate::level::LevelAccess::set_raw`]; the caller updates heightmaps, light, block
 //! entities and render meshes for the written position.
 //!
 //! Side effects the library cannot perform (sounds, particles, item drops,
 //! spawning falling-block or TNT entities, growing trees) are reported as
-//! [`LevelEvent`]s through [`LevelAccess::emit`], in vanilla call order.
+//! [`crate::level::LevelEvent`]s through [`crate::level::LevelAccess::emit`], in vanilla call order.
 //!
-//! Randomness is drawn from [`LevelAccess::random`] (vanilla `level.random`, a
+//! Randomness is drawn from [`crate::level::LevelAccess::random`] (vanilla `level.random`, a
 //! `LegacyRandomSource`) in the same order as vanilla.
 //!
 //! # Integration sketch
@@ -126,14 +126,19 @@ use std::{
 };
 
 pub use block_maps::BlockMaps;
+/// Vanilla block classes recognised by Horizon's behaviour port.
 pub mod classes;
+/// Behaviour tables built once from the pinned client resources.
 pub mod data;
+/// O(1) block-state property access over the pinned registry.
 pub mod states;
+/// Per-level mutable simulation state: scheduled block and fluid ticks plus the
 pub mod ticks;
 
 mod block_maps;
 mod bonemeal;
 mod buckets;
+/// Who or what is changing blocks on this thread right now, for the mods' `block_changed_by`.
 pub mod change_cause;
 mod creaking;
 mod falling;
@@ -142,20 +147,27 @@ mod fluids;
 mod growth;
 mod hooks;
 mod interact;
+/// Pistons: `PistonBaseBlock` (signal checks, block events, `moveBlocks`),
 pub mod pistons;
 mod place;
+/// `PortalShape`: the obsidian frame search used by nether portal blocks.
 pub mod portal;
+/// Nether portal travel: `PortalForcer` (finding and building exit portals),
 pub mod portal_travel;
 mod query;
 pub(crate) use query::data_2d;
+/// The 48 update contexts of vanilla `Orientation` and `ExperimentalRedstoneUtils`.
 pub mod orientation;
 mod rails;
 pub use rails::RailShape;
 mod redstone;
+/// What vanilla's `BlockEntity.preRemoveSideEffects` does when a block with a
 pub mod removal;
+/// Sculk: the sensor's phases, the shrieker and catalyst blocks, and the
 pub mod sculk;
 mod shapes;
 mod shelf;
+/// The shared inputs of [`crate::level::Signals`], without a storage write or a random source.
 pub mod signal_access;
 mod signals;
 mod speleothem;
@@ -237,22 +249,35 @@ pub use states::{BlockId, PropKey, StateTable};
 pub use tick::{Precipitation, PrecipitationKind, RandomTickMask, RandomTickMaskUpdate};
 pub use ticks::Ticks;
 
-/// `Block.UPDATE_*` flags accepted by [`Behaviours::set_block`].
+/// `Block.UPDATE_*` flags accepted by [`crate::level::Behaviours::set_block`].
 pub mod flags {
+    /// Notifies its neighbours.
     pub const UPDATE_NEIGHBORS: i32 = 1;
+    /// Sends it to clients.
     pub const UPDATE_CLIENTS: i32 = 2;
+    /// Updates without sending it.
     pub const UPDATE_INVISIBLE: i32 = 4;
     /// Read only by a client's level, which rebuilds the section at once.
     pub const UPDATE_IMMEDIATE: i32 = 8;
+    /// Only updates shapes already known changed.
     pub const UPDATE_KNOWN_SHAPE: i32 = 16;
+    /// Does not drop what it replaces.
     pub const UPDATE_SUPPRESS_DROPS: i32 = 32;
+    /// Moves it with a piston.
     pub const UPDATE_MOVE_BY_PISTON: i32 = 64;
+    /// Skips wire shape updates.
     pub const UPDATE_SKIP_SHAPE_UPDATE_ON_WIRE: i32 = 128;
+    /// Skips block entity side effects.
     pub const UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS: i32 = 256;
+    /// Skips the place hook.
     pub const UPDATE_SKIP_ON_PLACE: i32 = 512;
+    /// Nothing.
     pub const UPDATE_NONE: i32 = 260;
+    /// Neighbours and clients.
     pub const UPDATE_ALL: i32 = 3;
+    /// The same, immediately.
     pub const UPDATE_ALL_IMMEDIATE: i32 = 11;
+    /// Every update without side effects.
     pub const UPDATE_SKIP_ALL_SIDEEFFECTS: i32 = 816;
     /// `Block.UPDATE_LIMIT`, the recursion budget of shape updates.
     pub const UPDATE_LIMIT: i32 = 512;
@@ -305,16 +330,25 @@ pub fn sea_level_of(level: LevelKey) -> i32 {
 /// Game rules consulted by block behaviour (vanilla defaults).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GameRules {
+    /// Whether water converts to a source.
     pub water_source_conversion: bool,
+    /// The same for lava.
     pub lava_source_conversion: bool,
+    /// How many random ticks a section gets.
     pub random_tick_speed: i32,
+    /// Whether blocks drop.
     pub block_drops: bool,
+    /// Whether mobs change blocks.
     pub mob_griefing: bool,
+    /// How high snow piles.
     pub max_snow_accumulation_height: i32,
+    /// Whether mobs spawn.
     pub spawn_mobs: bool,
+    /// Whether monsters do.
     pub spawn_monsters: bool,
     /// `fire_spread_radius_around_player`: -1 spreads everywhere.
     pub fire_spread_radius_around_player: i32,
+    /// Whether vines spread.
     pub spread_vines: bool,
     /// `tnt_explodes`: off, `TntBlock.prime` lights no fuse.
     pub tnt_explodes: bool,
@@ -363,34 +397,51 @@ pub enum LevelEvent {
     /// extinguished, 1009 fire extinguished, 1502 redstone torch burnout,
     /// 2009 dripping water/sponge, 1033/1034 ... per `LevelEvent.java`).
     LevelEvent {
+        /// The vanilla event id.
         id: i32,
+        /// Where.
         pos: BlockPos,
+        /// Its data.
         data: i32,
+        /// The player excluded, if any.
         source: Option<LevelEventPlayer>,
     },
     /// `Level.playSound(null, pos, sound, BLOCKS, volume, pitch)`.
     Sound {
+        /// Where.
         pos: BlockPos,
+        /// The sound id.
         sound: Arc<str>,
+        /// Its volume.
         volume: f32,
+        /// Its pitch.
         pitch: f32,
     },
     /// A placed template's container whose data has a `LootTable`
     /// (`RandomizableContainer.tryLoadLootTable`): the caller keeps the table
     /// and rolls it, as for a container a command gives one.
     ContainerLootTable {
+        /// Where.
         pos: BlockPos,
+        /// The container's data.
         tag: horizon_core::nbt::Tag,
     },
     /// `Block.dropResources(state, level, pos)`: the caller evaluates the
     /// block's loot table (no tool, no breaker) and pops the items.
-    DropResources { pos: BlockPos, state: BlockStateId },
+    DropResources {
+        /// Where.
+        pos: BlockPos,
+        /// The block's state.
+        state: BlockStateId,
+    },
     /// `FallingBlockEntity.fall`: the block at `pos` was already replaced by its
     /// fluid's legacy block; the caller spawns and simulates a falling-block
-    /// entity carrying `state` and calls [`Behaviours::falling_block_landed`]
+    /// entity carrying `state` and calls [`crate::level::Behaviours::falling_block_landed`]
     /// (or drops the item) when it lands.
     FallingBlock {
+        /// Where.
         pos: BlockPos,
+        /// The block's state.
         state: BlockStateId,
         /// Tip damage configured by `SpeleothemBlock.spawnFallingStalactite`.
         hurt_per_distance: Option<f32>,
@@ -399,16 +450,22 @@ pub enum LevelEvent {
     /// The caller runs the grower's configured feature and, on success,
     /// replaces the sapling (vanilla leaves the sapling on failure).
     GrowTree {
+        /// Where.
         pos: BlockPos,
+        /// The sapling's state.
         state: BlockStateId,
+        /// The grower's id.
         grower: Arc<str>,
     },
     /// A configured feature placement request from a bonemealed or random-ticked
     /// block (huge mushrooms, fungi). The block was already removed when vanilla
     /// does so before placing; on failure the caller restores `state`.
     PlaceFeature {
+        /// Where.
         pos: BlockPos,
+        /// The block's state, to restore on failure.
         state: BlockStateId,
+        /// The feature's id.
         feature: Arc<str>,
     },
     /// `TntBlock.prime`: spawn primed TNT at `pos`, pushed along `rot`
@@ -416,7 +473,12 @@ pub enum LevelEvent {
     /// happens, after the rule check). The primed sound and
     /// game event follow as their own events. Only a prime that succeeded is
     /// announced; each caller removes the block as vanilla's does.
-    PrimeTnt { pos: BlockPos, rot: f64 },
+    PrimeTnt {
+        /// Where.
+        pos: BlockPos,
+        /// The push rotation, in radians.
+        rot: f64,
+    },
     /// Block-entity or entity side effects the caller implements: `"dispense"`
     /// (dispenser/dropper/crafter scheduled tick), `"brushable"` (a suspicious
     /// block's scheduled tick: `checkReset`), `"hatch"` (frogspawn
@@ -426,8 +488,11 @@ pub enum LevelEvent {
     /// `"golem"` (a carved pumpkin was placed; the caller builds the golem
     /// its blocks complete).
     BlockEvent {
+        /// Where.
         pos: BlockPos,
+        /// The block's state.
         state: BlockStateId,
+        /// What the caller does.
         kind: &'static str,
     },
     /// A queued block event that reached a block entity
@@ -435,22 +500,32 @@ pub enum LevelEvent {
     /// `BlockEntity.triggerEvent(a, b)` (`ClientboundBlockEventPacket`), as
     /// for a bell's ring (event 1, the struck direction).
     BlockEntityEvent {
+        /// Where.
         pos: BlockPos,
+        /// The block's state.
         state: BlockStateId,
+        /// One event argument.
         a: i32,
+        /// The other.
         b: i32,
     },
-    /// A player-side effect of [`Behaviours::use_without_item`].
+    /// A player-side effect of [`crate::level::Behaviours::use_without_item`].
     Player {
+        /// Where.
         pos: BlockPos,
+        /// The block's state.
         state: BlockStateId,
+        /// The effect.
         effect: PlayerEffect,
     },
     /// `Level.gameEvent` (vibration system), by vanilla identifier, with the
     /// affected block state when the event carries one.
     GameEvent {
+        /// Where.
         pos: BlockPos,
+        /// The vanilla event id.
         event: &'static str,
+        /// The affected state, if any.
         state: Option<BlockStateId>,
         /// Vanilla posts it with no source entity even while a player acts: a
         /// neighbour or shape update (`NoteBlock.neighborChanged`'s
@@ -466,9 +541,13 @@ pub enum LevelEvent {
     /// centre (`Vec3.atCenterOf(pos)`) towards `target`, drawn for `duration`
     /// ticks in `color` (RGB).
     TrailParticle {
+        /// Where it starts.
         pos: BlockPos,
+        /// Where it points.
         target: [f64; 3],
+        /// Its colour.
         color: u32,
+        /// How long it shows, in ticks.
         duration: i32,
     },
 }
@@ -524,6 +603,7 @@ pub trait LevelAccess: BlockEntityNeighbors {
     fn allow_fluid_tick(&self, _pos: BlockPos, _fluid: &'static str) -> bool {
         true
     }
+    /// Whether a fluid's level may change.
     fn allow_fluid_level_change(
         &self,
         _pos: BlockPos,
@@ -548,9 +628,11 @@ pub trait LevelAccess: BlockEntityNeighbors {
     ) -> crate::fluid::ModFluidRules {
         registered
     }
+    /// Whether a block may ignite.
     fn allow_block_ignite(&self, _pos: BlockPos, _cause: &'static str) -> bool {
         true
     }
+    /// Whether a block may burn.
     fn allow_block_burn(&self, _pos: BlockPos) -> bool {
         true
     }
@@ -571,6 +653,7 @@ pub trait LevelAccess: BlockEntityNeighbors {
     }
     /// A crop-like block grew (NeoForge's `CommonHooks.fireCropGrowPost`).
     fn crop_grow_post(&mut self, _pos: BlockPos, _original: BlockStateId) {}
+    /// Whether leaves may decay.
     fn allow_leaves_decay(&self, _pos: BlockPos) -> bool {
         true
     }
@@ -578,16 +661,20 @@ pub trait LevelAccess: BlockEntityNeighbors {
     fn has_water_ticket(&self, _pos: BlockPos) -> bool {
         false
     }
+    /// Whether farmland's moisture may change.
     fn allow_moisture_change(&self, _pos: BlockPos, _from: i32, _to: i32) -> bool {
         true
     }
+    /// Observes a sponge absorbing water.
     fn observe_sponge_absorb(&self, _pos: BlockPos) {}
     /// A feature grew from `source` (a sapling or a fungus) and changed `placed`, in order. The
     /// blocks are already in the world; nothing is answered. Asked only when the feature placed.
     fn structure_grow(&self, _source: BlockPos, _placed: &[[i32; 3]]) {}
+    /// Whether a block may fade.
     fn allow_block_fade(&self, _pos: BlockPos, _from: BlockStateId, _to: BlockStateId) -> bool {
         true
     }
+    /// Whether a block may form.
     fn allow_block_form(&self, _pos: BlockPos, _from: BlockStateId, _to: BlockStateId) -> bool {
         true
     }
@@ -625,6 +712,7 @@ pub trait LevelAccess: BlockEntityNeighbors {
     ) -> bool {
         true
     }
+    /// Whether a bell may ring.
     fn allow_bell_ring(&self, _pos: BlockPos) -> bool {
         true
     }
@@ -640,6 +728,7 @@ pub trait LevelAccess: BlockEntityNeighbors {
     ) -> Arc<data::Sounds> {
         sounds
     }
+    /// Whether a cauldron's level may change.
     fn allow_cauldron_level_change(
         &self,
         _pos: BlockPos,
@@ -778,7 +867,7 @@ pub trait LevelAccess: BlockEntityNeighbors {
     /// `BonemealableBlock.isBonemealSuccess` for the block `state` at `pos`,
     /// after `is_valid_bonemeal_target` said yes: whether it grows this time.
     /// Vanilla draws the level's random here, so a mod's draws through
-    /// [`LevelAccess::random`] stay in vanilla's order. The default says no.
+    /// [`crate::level::LevelAccess::random`] stay in vanilla's order. The default says no.
     fn is_bonemeal_success(&mut self, _pos: BlockPos, _state: BlockStateId) -> bool {
         false
     }
@@ -968,11 +1057,13 @@ pub trait LevelAccess: BlockEntityNeighbors {
     fn set_raw(&mut self, pos: BlockPos, state: BlockStateId) -> Option<BlockStateId>;
     /// Notify clients of a completed block write, when `UPDATE_CLIENTS` is set.
     fn send_block_updated(&mut self, _pos: BlockPos) {}
+    /// Whether a position's chunk is loaded.
     fn is_loaded(&self, pos: BlockPos) -> bool;
     /// Inclusive minimum and exclusive maximum build height.
     fn min_y(&self) -> i32 {
         -64
     }
+    /// The highest block.
     fn max_y(&self) -> i32 {
         320
     }
@@ -988,10 +1079,13 @@ pub trait LevelAccess: BlockEntityNeighbors {
     }
     /// Vanilla `level.random` (a `LegacyRandomSource`).
     fn random(&mut self) -> &mut LegacyRandom;
+    /// The game time.
     fn game_time(&self) -> i64;
+    /// The light at a position.
     fn block_light(&self, _pos: BlockPos) -> i32 {
         0
     }
+    /// The sky light there.
     fn sky_light(&self, _pos: BlockPos) -> i32 {
         15
     }
@@ -1003,15 +1097,19 @@ pub trait LevelAccess: BlockEntityNeighbors {
     fn sun_angle(&self, _pos: BlockPos) -> f32 {
         0.0
     }
+    /// Whether it rains.
     fn is_raining(&self) -> bool {
         false
     }
+    /// Whether it thunders.
     fn is_thundering(&self) -> bool {
         false
     }
+    /// Whether it rains at a position.
     fn is_raining_at(&self, _pos: BlockPos) -> bool {
         false
     }
+    /// The level's dimension.
     fn dimension(&self) -> Dimension {
         Dimension::Overworld
     }
@@ -1032,6 +1130,7 @@ pub trait LevelAccess: BlockEntityNeighbors {
     fn dimension_type(&self) -> &DimensionFacts {
         DimensionFacts::of_level(self.level_key())
     }
+    /// Its game rules.
     fn game_rules(&self) -> GameRules {
         GameRules::default()
     }
@@ -1300,6 +1399,7 @@ pub trait LevelAccess: BlockEntityNeighbors {
     fn is_ticking_chunk(&self, _chunk: ChunkPos) -> bool {
         true
     }
+    /// Emits a side effect.
     fn emit(&mut self, _event: LevelEvent) {}
     /// `LevelChunk.setBlockState` replaced a block that had a block entity by
     /// another block: run `BlockEntity.preRemoveSideEffects` when
@@ -1372,6 +1472,7 @@ pub trait LevelAccess: BlockEntityNeighbors {
     /// placed at `pos` (`BlockEntity.loadWithComponents`): a bee nest a grown
     /// tree placed gets its bees. Levels without block entities drop it.
     fn load_block_entity(&mut self, _pos: BlockPos, _nbt: horizon_core::nbt::Compound) {}
+    /// Spawns a feature's blocks from NBT.
     fn create_feature_spawner(&mut self, _pos: BlockPos, _nbt: horizon_core::nbt::Compound) {}
     /// Biome identifier at `pos` (`minecraft:plains`), for features placed by
     /// block behaviour (bone meal flowers). None when unknown.
@@ -1397,11 +1498,17 @@ pub fn raw_brightness<L: LevelAccess + ?Sized>(level: &L, pos: BlockPos, sky_dar
 /// Access only the gameplay fields needed by level behaviour tables.
 /// Both the JSON fallback and the client's typed decoder implement this.
 pub trait GameplayStateSource {
+    /// A named flag.
     fn flag(&self, name: &str) -> bool;
+    /// A named unsigned value.
     fn unsigned(&self, name: &str) -> u64;
+    /// A named number.
     fn number(&self, name: &str) -> f64;
+    /// Named text.
     fn text(&self, name: &str) -> &str;
+    /// A named sound number.
     fn sound_number(&self, name: &str) -> f64;
+    /// A named sound id.
     fn sound_id(&self, name: &str) -> &str;
 }
 
@@ -1430,17 +1537,22 @@ impl HotTags {
     }
 }
 
-/// Immutable vanilla block-behaviour tables. Build once with [`Behaviours::load`].
+/// Immutable vanilla block-behaviour tables. Build once with [`crate::level::Behaviours::load`].
 pub struct Behaviours {
+    /// The state table.
     pub table: StateTable,
+    /// The properties.
     pub props: Props,
+    /// Named states.
     pub named: Named,
+    /// The block tags.
     pub tags: Tags,
     all_tags: HashMap<String, Arc<data::BlockSet>>,
     hot_tags: HotTags,
     facts: Vec<StateFacts>,
     shapes: Vec<VoxelShape>,
     shape_info: Vec<data::ShapeInfo>,
+    /// The fluid tags.
     pub fluid_tags: data::FluidTags,
     fluid_definitions: HashMap<String, crate::fluid_definitions::FluidDefinition>,
     blocks: Vec<BlockData>,
@@ -1479,6 +1591,7 @@ impl Behaviours {
         data::load_with_gameplay(registry, resources_dir, behaviour, gameplay)
     }
 
+    /// Loads a registry, reading behaviour overrides from JSON.
     pub fn load_with_behaviour_json(
         registry: &BlockRegistry,
         resources_dir: &Path,
@@ -1494,15 +1607,19 @@ impl Behaviours {
     pub fn set_cache_dir(dir: std::path::PathBuf) {
         data::set_cache_dir(dir);
     }
+    /// A state's facts.
     pub fn facts(&self, state: BlockStateId) -> &StateFacts {
         &self.facts[state.0 as usize]
     }
+    /// A block's data.
     pub fn block_data(&self, block: BlockId) -> &BlockData {
         &self.blocks[block.0 as usize]
     }
+    /// A state's block data.
     pub fn data(&self, state: BlockStateId) -> &BlockData {
         self.block_data(self.table.block(state))
     }
+    /// A state's block.
     pub fn block(&self, state: BlockStateId) -> BlockId {
         self.table.block(state)
     }
@@ -1518,6 +1635,7 @@ impl Behaviours {
             .filter(|state| self.data(*state).is(classes::Class::Vegetation))
             .collect()
     }
+    /// The item bound to a name.
     pub fn item_binding(&self, item: &str) -> Option<&ItemBinding> {
         self.items.get(item)
     }
@@ -1532,9 +1650,11 @@ impl Behaviours {
     pub fn potted_block(&self, plant: BlockId) -> Option<BlockId> {
         self.potted_by_content.get(&plant).copied()
     }
+    /// A tag's blocks.
     pub fn tag(&self, name: &str) -> Option<&data::BlockSet> {
         self.all_tags.get(name).map(|s| &**s)
     }
+    /// A state's fluid.
     pub fn fluid(&self, state: BlockStateId) -> FluidState {
         self.facts(state).fluid
     }
@@ -1560,15 +1680,19 @@ impl Behaviours {
     pub(crate) fn has_flag(&self, state: BlockStateId, flag: u32) -> bool {
         self.facts(state).flags & flag != 0
     }
+    /// Whether it is air.
     pub fn is_air(&self, state: BlockStateId) -> bool {
         self.has_flag(state, data::state_flags::AIR)
     }
+    /// Whether it is solid.
     pub fn is_solid(&self, state: BlockStateId) -> bool {
         self.has_flag(state, data::state_flags::SOLID)
     }
+    /// Whether it can be replaced.
     pub fn is_replaceable(&self, state: BlockStateId) -> bool {
         self.has_flag(state, data::state_flags::REPLACEABLE)
     }
+    /// Whether it random-ticks.
     pub fn is_randomly_ticking(&self, state: BlockStateId) -> bool {
         self.has_flag(state, data::state_flags::RANDOM_TICKS)
     }
@@ -1580,13 +1704,15 @@ impl Behaviours {
     pub fn is_face_sturdy(&self, state: BlockStateId, direction: Direction) -> bool {
         self.facts(state).sturdy & (1 << direction as u32) != 0
     }
+    /// Whether a face is sturdy at its centre.
     pub fn is_face_sturdy_center(&self, state: BlockStateId, direction: Direction) -> bool {
         self.facts(state).sturdy & (1 << (6 + direction as u32)) != 0
     }
+    /// Whether a face is sturdy against a rigid shape.
     pub fn is_face_sturdy_rigid(&self, state: BlockStateId, direction: Direction) -> bool {
         self.facts(state).sturdy & (1 << (12 + direction as u32)) != 0
     }
-    /// Tick type ID of a fluid for [`Ticks::schedule_fluid`].
+    /// Tick type ID of a fluid for [`crate::level::ticks::Ticks::schedule_fluid`].
     pub fn fluid_kind(&self, state: BlockStateId) -> FluidKind {
         self.fluid(state).kind()
     }
@@ -1927,7 +2053,7 @@ impl Behaviours {
     }
     /// Entity collision with a block (`entityInside`) for the entity-sensing
     /// blocks: pressure plates, tripwires and buttons hit by arrows are
-    /// re-evaluated through [`LevelAccess::count_entities`].
+    /// re-evaluated through [`crate::level::LevelAccess::count_entities`].
     pub fn entity_inside<L: LevelAccess + ?Sized>(
         &self,
         level: &mut L,
@@ -2038,6 +2164,7 @@ impl Behaviours {
     ) -> bool {
         self.sim(level, ticks).has_neighbor_signal(pos)
     }
+    /// The strongest neighbour signal into a position.
     pub fn best_neighbor_signal<L: LevelAccess + ?Sized>(
         &self,
         level: &mut L,

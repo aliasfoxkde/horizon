@@ -27,79 +27,130 @@ pub use cache::shared as snapshots;
 
 /// Per-state flags read from vanilla accessors over an empty level.
 pub mod state_flags {
+    /// It is solid.
     pub const SOLID: u32 = 1;
+    /// It is air.
     pub const AIR: u32 = 1 << 1;
+    /// It conducts redstone.
     pub const CONDUCTOR: u32 = 1 << 2;
+    /// It is a signal source.
     pub const SIGNAL_SOURCE: u32 = 1 << 3;
+    /// It gives an analog output.
     pub const ANALOG_OUTPUT: u32 = 1 << 4;
+    /// It has no collision.
     pub const COLLISION_EMPTY: u32 = 1 << 5;
+    /// It suffocates entities.
     pub const SUFFOCATING: u32 = 1 << 6;
+    /// It can be replaced.
     pub const REPLACEABLE: u32 = 1 << 7;
+    /// It random-ticks.
     pub const RANDOM_TICKS: u32 = 1 << 8;
+    /// It renders solid.
     pub const SOLID_RENDER: u32 = 1 << 9;
+    /// It is liquid.
     pub const LIQUID: u32 = 1 << 10;
+    /// It has a block entity.
     pub const BLOCK_ENTITY: u32 = 1 << 11;
+    /// Lava can ignite it.
     pub const IGNITED_BY_LAVA: u32 = 1 << 12;
+    /// It can occlude light.
     pub const CAN_OCCLUDE: u32 = 1 << 13;
+    /// Its collision is a full cube.
     pub const FULL_COLLISION: u32 = 1 << 14;
+    /// It passes skylight down.
     pub const SKYLIGHT_DOWN: u32 = 1 << 15;
+    /// Breaking it needs a tool.
     pub const REQUIRES_TOOL: u32 = 1 << 16;
+    /// Its shape occludes.
     pub const SHAPE_OCCLUSION: u32 = 1 << 17;
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What a piston does to a block.
 pub enum PushReaction {
+    /// Pushed and pulled.
     PushPull,
+    /// Pushed only.
     Push,
+    /// Destroyed.
     Popped,
+    /// Not moved.
     Immoveable,
+    /// Moves, but its entity does not.
     IgnoreEntity,
 }
 
 #[derive(Clone, Debug)]
+/// Per-state facts cached from vanilla accessors.
 pub struct StateFacts {
+    /// The [`state_flags`] bits.
     pub flags: u32,
     /// isFaceSturdy bits: support type (FULL, CENTER, RIGID) * 6 + direction.
     pub sturdy: u32,
     /// getSignal / getDirectSignal over an empty level, 4 bits per direction.
     pub weak: u32,
+    /// The strong signal it gives.
     pub strong: u32,
+    /// Its default fluid.
     pub fluid: FluidState,
+    /// Light it emits.
     pub emission: u8,
+    /// How much light it blocks.
     pub dampening: u8,
+    /// How hard it is.
     pub hardness: f32,
     /// Original properties reaction, retained when a reload removes an override.
     pub push: PushReaction,
     pub(crate) resolved_push: super::piston_reactions::CachedReaction,
+    /// Its note-block instrument.
     pub instrument: u8,
     /// Index into `Behaviours::shapes`, or -1 for an uncached (dynamic) shape.
     pub shape: i32,
 }
 
 #[derive(Clone, Debug)]
+/// What a block's states open as.
 pub struct SetType {
+    /// Its name.
     pub name: Box<str>,
+    /// Whether a hand opens it.
     pub can_open_by_hand: bool,
+    /// Whether a wind charge does.
     pub can_open_by_wind_charge: bool,
+    /// Whether arrows open it.
     pub arrows: bool,
     /// true: MOBS sensitivity (living entities only); false: EVERYTHING.
     pub mobs_only: bool,
+    /// The door opening.
     pub door_open: Arc<str>,
+    /// The door closing.
     pub door_close: Arc<str>,
+    /// The trapdoor opening.
     pub trapdoor_open: Arc<str>,
+    /// The trapdoor closing.
     pub trapdoor_close: Arc<str>,
+    /// A plate pressed.
     pub plate_on: Arc<str>,
+    /// It released.
     pub plate_off: Arc<str>,
+    /// A button pressed.
     pub button_on: Arc<str>,
+    /// It released.
     pub button_off: Arc<str>,
 }
 
 #[derive(Clone, Debug)]
+/// The sounds block states make.
 pub struct Sounds {
+    /// Its volume.
     pub volume: f32,
+    /// Its pitch.
     pub pitch: f32,
+    /// The place sound.
     pub place: Arc<str>,
+    /// The break sound.
     pub break_: Arc<str>,
+    /// The fall sound.
     pub fall: Arc<str>,
 }
 
@@ -157,11 +208,17 @@ pub(crate) fn analyse_shape(shape: &VoxelShape) -> io::Result<ShapeInfo> {
 /// Fluid tags as masks over `FluidKind::mask`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FluidTags {
+    /// Water's support type.
     pub water: u8,
+    /// Lava's.
     pub lava: u8,
+    /// How frogspawn is supported.
     pub supports_frogspawn: u8,
+    /// How lily pads are.
     pub supports_lily_pad: u8,
+    /// How sugar cane is supported beside it.
     pub supports_sugar_cane_adjacently: u8,
+    /// Whether a bubble column can occupy it.
     pub bubble_column_can_occupy: u8,
 }
 
@@ -169,9 +226,11 @@ pub struct FluidTags {
 #[derive(Clone, Debug, Default)]
 pub struct BlockSet(Vec<u64>);
 impl BlockSet {
+    /// With room for blocks.
     pub fn with_capacity(blocks: usize) -> Self {
         Self(vec![0; blocks.div_ceil(64)])
     }
+    /// Adds a block.
     pub fn insert(&mut self, block: BlockId) {
         let i = block.0 as usize;
         if i / 64 >= self.0.len() {
@@ -179,6 +238,7 @@ impl BlockSet {
         }
         self.0[i / 64] |= 1 << (i % 64);
     }
+    /// Whether it holds one.
     pub fn contains(&self, block: BlockId) -> bool {
         let i = block.0 as usize;
         self.0.get(i / 64).is_some_and(|w| w & (1 << (i % 64)) != 0)
@@ -186,19 +246,30 @@ impl BlockSet {
 }
 
 #[derive(Clone, Debug)]
+/// One block's cached data.
 pub struct BlockData {
+    /// Its class.
     pub class: Class,
     /// Recognised classes of the Java class chain, most derived first; ported
     /// overrides dispatch along it so `super` calls reach the next override.
     pub chain: Vec<Class>,
+    /// Its classes.
     pub classes: ClassSet,
+    /// Its interface bits.
     pub interfaces: u16,
+    /// What it opens as.
     pub set_type: Option<Arc<SetType>>,
+    /// The gate opening sound.
     pub gate_open: Option<Arc<str>>,
+    /// Closing.
     pub gate_close: Option<Arc<str>>,
+    /// The open sound.
     pub open_sound: Option<Arc<str>>,
+    /// The close sound.
     pub close_sound: Option<Arc<str>>,
+    /// How long a button stays pressed.
     pub ticks_to_stay_pressed: i32,
+    /// The most it weighs.
     pub max_weight: i32,
     /// Block-valued configuration: concrete (powder), fruit (stems), potted
     /// content, dead coral, stair base, candle (candle cakes), required nylium.
@@ -208,26 +279,41 @@ pub struct BlockData {
     /// Support blocks (stems, plants); a content mod's connecting block's
     /// `connects_to` (a `PipeBlock` alone in its chain).
     pub support_tag: Option<Arc<BlockSet>>,
+    /// A second support tag.
     pub support_tag2: Option<Arc<BlockSet>>,
+    /// The feature it grows.
     pub feature: Option<Arc<str>>,
+    /// How likely it grows.
     pub grow_probability: f64,
+    /// Which way it grows.
     pub growth_direction: Direction,
     /// Declared head/body pair for a custom growing-plant family.
     pub growing_plant_head: Option<BlockId>,
+    /// The plant it grows as.
     pub growing_plant_body: Option<BlockId>,
+    /// Whether that is kelp.
     pub growing_plant_kelp: bool,
+    /// Whether it schedules fluid ticks.
     pub schedule_fluid_ticks: bool,
+    /// How weather affects it.
     pub weather: u8,
+    /// Its odds to ignite.
     pub ignite_odds: i32,
+    /// Its odds to burn.
     pub burn_odds: i32,
+    /// Its sounds.
     pub sounds: Arc<Sounds>,
+    /// The item it drops.
     pub item: Arc<str>,
+    /// Whether its shape changes.
     pub dynamic_shape: bool,
 }
 impl BlockData {
+    /// Whether it is of a class.
     pub fn is(&self, class: Class) -> bool {
         self.class == class || self.classes.contains(class)
     }
+    /// Whether it implements an interface.
     pub fn implements(&self, interface: Interface) -> bool {
         self.interfaces & interface.mask() != 0
     }
@@ -236,24 +322,36 @@ impl BlockData {
 /// Item-to-block placement bindings (BlockItem and its subclasses).
 #[derive(Clone, Debug)]
 pub struct ItemBinding {
+    /// The block it places.
     pub block: BlockId,
+    /// Its wall block.
     pub wall_block: Option<BlockId>,
     /// StandingAndWallBlockItem.attachmentDirection (DOWN for torches/signs, UP for hanging signs).
     pub attachment: Option<Direction>,
+    /// What kind of item it is.
     pub kind: ItemKind,
     /// GameMasterBlockItem (command/structure/jigsaw blocks): only placeable
     /// by players that can use game master blocks.
     pub game_master: bool,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How an item places a block.
 pub enum ItemKind {
+    /// A plain block.
     Block,
+    /// A two-block plant.
     DoubleHigh,
+    /// A standing block with a wall variant.
     StandingAndWall,
+    /// Scaffolding.
     Scaffolding,
+    /// A bucket placed on water.
     PlaceOnWater,
+    /// A hanging sign.
     HangingSign,
+    /// A bucket of a solid.
     SolidBucket,
+    /// Anything else.
     Other,
 }
 
@@ -261,7 +359,8 @@ macro_rules! named_blocks {
     ($($field:ident = $name:literal,)*) => {
         /// Blocks referenced by identity in vanilla code (`Blocks.X`).
         #[derive(Clone, Copy, Debug)]
-        pub struct Named { $(pub $field: BlockId,)* }
+        pub struct Named { $(/// A named block.
+        pub $field: BlockId,)* }
         impl Named {
             pub(super) fn resolve(table: &StateTable) -> io::Result<Self> {
                 Ok(Self { $($field: table.block_by_name(concat!("minecraft:", $name)).ok_or_else(|| invalid(concat!("missing block ", $name)))?,)* })
@@ -402,7 +501,8 @@ macro_rules! tags {
     ($($field:ident = $name:literal,)*) => {
         /// Block tags consulted by ported behaviour.
         #[derive(Clone, Debug, Default)]
-        pub struct Tags { $(pub $field: Arc<BlockSet>,)* }
+        pub struct Tags { $(/// The tag.
+        pub $field: Arc<BlockSet>,)* }
         impl Tags {
             pub(super) fn resolve(all: &HashMap<String, Arc<BlockSet>>) -> Self {
                 Self { $($field: all.get(concat!("minecraft:", $name)).cloned().unwrap_or_default(),)* }
@@ -493,7 +593,9 @@ tags! {
 macro_rules! props {
     ($($field:ident = $name:literal,)*) => {
         #[derive(Clone, Copy, Debug)]
-        pub struct Props { $(pub $field: PropKey,)* }
+        /// Property keys by name.
+        pub struct Props { $(/// The property.
+        pub $field: PropKey,)* }
         impl Props {
             pub(super) fn resolve(table: &mut StateTable) -> Self {
                 Self { $($field: table.key($name),)* }

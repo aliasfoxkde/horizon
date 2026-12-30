@@ -15,11 +15,13 @@ const DIRECTIONS: [Direction; 5] = [
     Direction::East,
 ];
 #[derive(Clone, Debug)]
+/// Places a vine block with the faces attached to neighboring blocks.
 pub struct VinesFeature {
     air: [BlockStateId; 3],
     states: [BlockStateId; 5],
 }
 impl VinesFeature {
+    /// Resolves the vine block states from the feature bindings.
     pub fn new(bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let registry = bindings.registry();
         let default = registry
@@ -41,6 +43,7 @@ impl VinesFeature {
             states,
         })
     }
+    /// Places the vine at `p` if the position is air, returning whether it did.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

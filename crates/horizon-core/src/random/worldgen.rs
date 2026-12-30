@@ -3,9 +3,12 @@ use super::{InvalidBound, LegacyRandom, PositionalRandom, RandomSource, Xoroshir
 use crate::position::BlockPos;
 
 mod sealed {
+    /// Seals `WorldgenSource` so only this module's sources implement it.
     pub trait Sealed {}
 }
+/// A random source that samples bits the way world generation does.
 pub trait WorldgenSource: RandomSource + sealed::Sealed {
+    /// The next `count` bits of the worldgen stream, as a signed int.
     #[doc(hidden)]
     fn worldgen_bits(&mut self, count: i32) -> i32;
 }
@@ -24,6 +27,7 @@ impl WorldgenSource for XoroshiroRandom {
 }
 
 #[derive(Clone, Debug)]
+/// The world-generation random adapter.
 pub struct WorldgenRandom<R: WorldgenSource> {
     source: R,
     count: i32,
@@ -32,6 +36,7 @@ pub struct WorldgenRandom<R: WorldgenSource> {
     gaussian: Option<f64>,
 }
 impl<R: WorldgenSource> WorldgenRandom<R> {
+    /// Over a source.
     pub fn new(source: R) -> Self {
         Self {
             source,
@@ -48,15 +53,18 @@ impl<R: WorldgenSource> WorldgenRandom<R> {
             gaussian: None,
         }
     }
+    /// How many draws it made.
     pub fn count(&self) -> i32 {
         self.count
     }
+    /// The next `bits` bits.
     pub fn next_bits(&mut self, bits: i32) -> i32 {
         if self.wrapped {
             self.count = self.count.wrapping_add(1);
         }
         self.source.worldgen_bits(bits)
     }
+    /// Seeds for a decoration at a chunk, returning the mixed seed.
     pub fn set_decoration_seed(&mut self, seed: i64, x: i32, z: i32) -> i64 {
         self.set_seed(seed);
         let a = self.next_long() | 1;
@@ -68,18 +76,21 @@ impl<R: WorldgenSource> WorldgenRandom<R> {
         self.set_seed(mixed);
         mixed
     }
+    /// Seeds for a feature.
     pub fn set_feature_seed(&mut self, seed: i64, index: i32, step: i32) {
         self.set_seed(
             seed.wrapping_add(index as i64)
                 .wrapping_add(step.wrapping_mul(10000) as i64),
         );
     }
+    /// Seeds for a large feature at a chunk.
     pub fn set_large_feature_seed(&mut self, seed: i64, x: i32, z: i32) {
         self.set_seed(seed);
         let a = self.next_long();
         let b = self.next_long();
         self.set_seed((x as i64).wrapping_mul(a) ^ (z as i64).wrapping_mul(b) ^ seed);
     }
+    /// The same with a salt.
     pub fn set_large_feature_with_salt(&mut self, seed: i64, x: i32, z: i32, salt: i32) {
         self.set_seed(
             (x as i64)
@@ -173,6 +184,7 @@ impl<R: WorldgenSource> RandomSource for WorldgenRandom<R> {
     }
 }
 #[derive(Clone, Debug)]
+/// Positional forking for the world-generation adapter.
 pub struct WorldgenPositional<P: PositionalRandom>(P);
 impl<P: PositionalRandom> PositionalRandom for WorldgenPositional<P>
 where
@@ -192,6 +204,7 @@ where
         WorldgenRandom::plain(self.0.from_hash_of_utf16(name))
     }
 }
+/// The random that decides whether a chunk spawns slimes.
 pub fn slime_chunk_random(x: i32, z: i32, seed: i64, salt: i64) -> LegacyRandom {
     let mixed = seed
         .wrapping_add(x.wrapping_mul(x).wrapping_mul(4987142) as i64)

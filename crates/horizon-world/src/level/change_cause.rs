@@ -1,9 +1,9 @@
 //! Who or what is changing blocks on this thread right now, for the mods' `block_changed_by`.
 //!
 //! The places that start a change (a player's action, an entity's tick, an explosion, a scheduled
-//! or random block tick, a piston's move, a command, a mod's write) run inside a [`scope`] naming
-//! the cause; a block write reads the innermost one ([`current`]). The game turns scopes on only
-//! while a mod listens ([`set_active`]): otherwise a scope costs one thread-local read and builds
+//! or random block tick, a piston's move, a command, a mod's write) run inside a [`crate::level::change_cause::scope`] naming
+//! the cause; a block write reads the innermost one ([`crate::level::change_cause::current`]). The game turns scopes on only
+//! while a mod listens ([`crate::level::change_cause::set_active`]): otherwise a scope costs one thread-local read and builds
 //! nothing.
 
 use std::cell::{Cell, RefCell};
@@ -15,10 +15,17 @@ pub enum ChangeCause {
     Player(u128),
     /// An entity's tick (an enderman, a ravager, a sheep, a villager, a wither, a silverfish, a
     /// falling block...): its type id and UUID.
-    Entity { kind: String, uuid: u128 },
+    Entity {
+        /// The entity type id.
+        kind: String,
+        /// The entity UUID.
+        uuid: u128,
+    },
     /// An explosion: the type id and UUID of its source entity, when it has one.
     Explosion {
+        /// The source entity type id, if any.
         kind: Option<String>,
+        /// The source entity UUID, if any.
         uuid: Option<u128>,
     },
     /// Fire burning or spreading, lava setting fire.

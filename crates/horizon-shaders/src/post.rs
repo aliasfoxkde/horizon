@@ -23,7 +23,9 @@ use crate::{GbuffersInputs, Macros, Pack, Preprocessed, Program, Properties, Tar
 /// `indirect.<pass>`: three unsigned work-group counts in a storage buffer (3.2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct IndirectDispatch {
+    /// The SSBO index.
     pub buffer: u32,
+    /// The byte offset, four-byte aligned.
     pub offset: u64,
 }
 
@@ -47,9 +49,13 @@ pub enum Group {
     Setup,
     /// Composite-style work before shadow rendering.
     Begin,
+    /// Work preparing the shadow pass.
     Prepare,
+    /// Deferred shading.
     Deferred,
+    /// Post-processing.
     Composite,
+    /// The last pass.
     Final,
     /// A gbuffers program: the game draws its geometry with it, before deferred.
     Gbuffers,
@@ -84,16 +90,27 @@ const SHADOW_SAMPLERS: [&str; 9] = [
 /// A blend factor of `blend.<program>` (3.2), as GL names it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Factor {
+    /// 0.
     Zero,
+    /// 1.
     One,
+    /// The source colour.
     SrcColor,
+    /// 1 minus the source colour.
     OneMinusSrcColor,
+    /// The destination colour.
     DstColor,
+    /// 1 minus the destination colour.
     OneMinusDstColor,
+    /// The source alpha.
     SrcAlpha,
+    /// 1 minus the source alpha.
     OneMinusSrcAlpha,
+    /// The destination alpha.
     DstAlpha,
+    /// 1 minus the destination alpha.
     OneMinusDstAlpha,
+    /// min(source alpha, 1 - destination alpha).
     SrcAlphaSaturate,
 }
 
@@ -263,10 +280,12 @@ const GROUPS: [(Group, &str); 6] = [
 /// pack of ours (#10490): colour 0.25 × 0.5 over the disc's 1.0 read 1.125, alpha 0.5.
 pub const STARS_BLEND: Blend = [Factor::SrcAlpha, Factor::One, Factor::One, Factor::Zero];
 
+/// One loaded post-processing program.
 #[derive(Clone)]
 pub struct PostProgram {
     /// The program's name (`composite3`).
     pub name: String,
+    /// The group it runs in.
     pub group: Group,
     /// The vertex and fragment stages; `None` for a program of compute stages only.
     pub program: Option<Program>,
@@ -303,7 +322,9 @@ pub struct PostProgram {
 /// pixels (integers).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum BufferSize {
+    /// A share of the render size.
     Relative([f32; 2]),
+    /// Pixels.
     Absolute([u32; 2]),
 }
 
@@ -339,16 +360,23 @@ impl BufferSize {
 /// `bufferObject.<n>`: an SSBO's size in bytes, or bytes per pixel of the render size scaled.
 #[derive(Clone, Debug, PartialEq)]
 pub enum BufferObject {
+    /// A size in bytes.
     Bytes(u64),
+    /// Bytes per pixel of the render size, scaled.
     PerPixel {
+        /// Bytes per pixel.
         bytes: u64,
+        /// The render-size scale (x, y).
         scale: [f32; 2],
     },
     /// A fixed size with the bytes a file of the pack holds, read on load: the documented
     /// `bufferObject.<n> = <size> <file>` form, the file's path inside `shaders`.
     File {
+        /// The file's size in bytes.
         bytes: u64,
+        /// The file's path inside `shaders`.
         path: String,
+        /// The file's bytes.
         data: Vec<u8>,
     },
 }
@@ -405,8 +433,11 @@ impl BufferObject {
 /// `image.<name>`: an image of the pack's, read and written as `name`, sampled as `sampler`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CustomImage {
+    /// Its GLSL name.
     pub name: String,
+    /// The sampler's name, when it has one.
     pub sampler: Option<String>,
+    /// The internal format.
     pub format: crate::Format,
     /// The internal format's GLSL name (`r32i`), for declarations without a format.
     pub qualifier: String,
@@ -416,9 +447,12 @@ pub struct CustomImage {
     pub clear: bool,
 }
 
+/// A size of an image: a share of the render size or pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ImageSize {
+    /// A share of the render size.
     Relative([f32; 2]),
+    /// Pixels.
     Absolute([u32; 2]),
     /// Three sizes: a 3D image, whatever its depth.
     Volume([u32; 3]),
@@ -475,20 +509,27 @@ impl CustomImage {
     }
 }
 
+/// How shadow-map culling is done.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ShadowCulling {
+    /// Cull to what casts a shadow into view.
     On,
+    /// Draw everything within the shadow distance.
     Off,
+    /// Cull within `voxelDistance` of the player.
     Reversed,
 }
 
+/// A pack's loaded post-processing programs and settings.
 #[derive(Clone)]
 pub struct Post {
     /// The folder the programs came from: `""` for `shaders` itself, else `world0`...
     pub folder: String,
+    /// Every program loaded, in draw order.
     pub programs: Vec<PostProgram>,
     /// The flips of the virtual `deferred_pre` and `composite_pre` (6.1.6).
     pub deferred_pre: Vec<(u32, bool)>,
+    /// The flips of the virtual `composite_pre`.
     pub composite_pre: Vec<(u32, bool)>,
     /// What draws solid and cutout terrain, when the game asked for it and one loads; when
     /// terrain draws in two parts, solid terrain only.
@@ -507,6 +548,7 @@ pub struct Post {
     /// dimension's folder (#10455). A program that is there but doesn't load still leaves its
     /// terrain to the game.
     pub terrain_undrawn: bool,
+    /// Whether the water has no program to draw it.
     pub water_undrawn: bool,
     /// What draws the sky (disc, sunset, stars, void) before terrain.
     pub sky: Option<PostProgram>,
@@ -528,6 +570,7 @@ pub struct Post {
     pub particles_translucent: Option<PostProgram>,
     /// What draws beacon and End gateway beams (after deferred, blended).
     pub beacon_beam: Option<PostProgram>,
+    /// What draws the block-breaking overlay.
     pub damaged_block: Option<PostProgram>,
     /// What draws the game's clouds.
     pub clouds: Option<PostProgram>,
@@ -547,6 +590,7 @@ pub struct Post {
     /// When it runs: what draws solid and cutout terrain from the light (`shadow`), and
     /// translucent terrain (`shadow_water` or `shadow`), into the shadow buffers (2.4).
     pub shadow: Option<PostProgram>,
+    /// What draws translucent terrain into the shadow buffers.
     pub shadow_water: Option<PostProgram>,
     /// `shadow_water` without the boats' water patches (`GbuffersInputs::water_patches`), for a
     /// GPU that refuses it with them: their vertex output is one more than a pack writing as
@@ -556,6 +600,7 @@ pub struct Post {
     /// What draws entities (`shadow_entities` or `shadow`) and block entities (`shadow_block` or
     /// `shadow`) from the light, unless `shadowEntities`/`shadowBlockEntities` is false.
     pub shadow_entities: Option<PostProgram>,
+    /// What draws block entities from the light.
     pub shadow_block: Option<PostProgram>,
     /// `shadowEntities=false` with `shadowPlayer=true`: of the entities, only the player casts.
     pub shadow_only_player: bool,
@@ -586,6 +631,7 @@ pub struct Post {
     /// `shadow.culling`: `false` draws everything within the shadow distance, every face, not
     /// only what casts a shadow into view; `reversed` within `voxelDistance` of the player.
     pub shadow_culling: ShadowCulling,
+    /// The pack's configuration.
     pub config: Config,
     /// Programs skipped and why, as `program: message` or `file:line: message`.
     pub notes: Vec<String>,
@@ -697,8 +743,11 @@ pub fn dimension_folder_named(pack: &Pack, id: &str, legacy_id: i32) -> String {
 /// when the game can draw it with a pack.
 #[derive(Clone, Debug, Default)]
 pub struct GameInputs {
+    /// Terrain and blocks.
     pub terrain: Option<GbuffersInputs>,
+    /// The sky.
     pub sky: Option<GbuffersInputs>,
+    /// The sun and moon.
     pub celestial: Option<GbuffersInputs>,
     /// Entities and block entities (one vertex format).
     pub entities: Option<GbuffersInputs>,
@@ -745,6 +794,7 @@ fn buffer_object_file(pack: &Pack, object: BufferObject) -> Result<BufferObject,
     })
 }
 
+/// Loads a pack's post-processing programs and settings, given what the game can draw.
 pub fn load_post(
     pack: &Pack,
     folder: &str,
@@ -2431,6 +2481,49 @@ mod tests {
         assert!(CustomImage::parse("r", "none RGBA RGBA8 BYTE false true 0.5").is_none());
     }
 
+    #[test]
+    fn a_broken_compute_program_and_bad_indirect_are_noted() {
+        let vsh = "#version 430\nvoid main() { gl_Position = vec4(0.0); }\n";
+        let fsh = "#version 430\nlayout(location = 0) out vec4 color;\n\
+                   void main() { color = vec4(1.0); }\n";
+        let good = "#version 430\nlayout(local_size_x = 1) in;\nvoid main() {}\n";
+        let run = |properties: &str, csh: &str| {
+            let pack = Pack::from_zip_bytes(
+                "compute.zip",
+                crate::pack::tests::zip(&[
+                    ("shaders/shaders.properties", properties),
+                    ("shaders/composite.vsh", vsh),
+                    ("shaders/composite.fsh", fsh),
+                    ("shaders/composite.csh", csh),
+                ]),
+            )
+            .unwrap();
+            let mut macros = Macros::standard();
+            let (properties, _) = crate::read_properties(&pack, &mut macros);
+            load_post(&pack, "", &properties, &macros, &GameInputs::default())
+        };
+        // A request outside the SSBOs and unaligned notes and skips before preprocessing.
+        let post = run("indirect.composite = 9 0\n", "#version 430\nvoid main() {}\n");
+        assert!(
+            post.notes.iter().any(|n| n.contains("invalid indirect request")),
+            "{:?}",
+            post.notes
+        );
+        // A preprocess error skips it.
+        let post = run("", "#version 430\n#bogus\nvoid main() {}\n");
+        assert!(post.notes.iter().any(|n| n.contains("skipped")), "{:?}", post.notes);
+        // It preprocesses, but the dispatch does not translate (no entry point).
+        let post = run("", "#version 430\nvoid other() {}\n");
+        assert!(post.notes.iter().any(|n| n.contains("skipped")), "{:?}", post.notes);
+        // A valid request is kept.
+        let post = run("indirect.composite = 3 8\n", good);
+        assert!(
+            !post.notes.iter().any(|n| n.contains("invalid indirect")),
+            "{:?}",
+            post.notes
+        );
+    }
+
     /// A pack's 1D image and its sampler: the image is loaded, its `uimage1D` declaration
     /// gets the image's format, and the program reading both translates.
     #[test]
@@ -3418,6 +3511,111 @@ blend.composite1.colortex3 = ONE ONE ONE ONE
         assert!(post.notes.iter().any(|n| n == note), "{:?}", post.notes);
     }
 
+    #[test]
+    fn a_geometry_program_with_preprocess_errors_is_skipped() {
+        let files = [
+            ("gbuffers_terrain.vsh".to_owned(), TERRAIN_VSH),
+            ("gbuffers_terrain.gsh".to_owned(), "#bogus\nvoid main() {}"),
+            ("gbuffers_terrain.fsh".to_owned(), TERRAIN_FSH),
+        ];
+        let post = terrain_files(&files, "geometryPrograms = true\n", false);
+        assert!(
+            post.notes.iter().any(|n| n.contains("skipped")),
+            "{:?}",
+            post.notes
+        );
+    }
+
+    #[test]
+    fn a_program_with_preprocess_errors_is_skipped() {
+        let files = [
+            ("gbuffers_terrain.vsh".to_owned(), "void main() {}"),
+            ("gbuffers_terrain.fsh".to_owned(), "#bogus\nvoid main() {}"),
+        ];
+        let post = terrain_files(&files, "", false);
+        assert!(
+            post.notes.iter().any(|n| n.contains("skipped")),
+            "{:?}",
+            post.notes
+        );
+    }
+
+    #[test]
+    fn a_damaged_block_program_gets_a_default_blend() {
+        let full = "#version 430\nvoid main() { gl_Position = vec4(0.0); }\n";
+        let pack = Pack::from_zip_bytes(
+            "dmg.zip",
+            crate::pack::tests::zip(&[
+                ("shaders/gbuffers_damagedblock.vsh", full),
+                (
+                    "shaders/gbuffers_damagedblock.fsh",
+                    "#version 430\nlayout(location = 0) out vec4 color;\n\
+                     void main() { color = vec4(1.0); }\n",
+                ),
+            ]),
+        )
+        .unwrap();
+        let game = crate::GbuffersInputs {
+            declarations: "layout(location = 0) in vec3 hz_v_pos;".into(),
+            body: "    hz_Vertex = vec4(hz_v_pos, 1.0);\n    hz_Color = vec4(1.0);\n".into(),
+            ..Default::default()
+        };
+        let inputs = GameInputs {
+            entities: Some(game),
+            ..Default::default()
+        };
+        let post = load_post(
+            &pack,
+            "",
+            &Properties::default(),
+            &Macros::standard(),
+            &inputs,
+        );
+        let p = post.damaged_block.as_ref().unwrap();
+        assert_eq!(
+            p.blend,
+            Some([Factor::DstColor, Factor::SrcColor, Factor::One, Factor::Zero])
+        );
+    }
+
+    #[test]
+    fn an_alpha_test_property_replaces_the_default() {
+        let [_, solid, cutout] = TERRAIN_PROGRAMS;
+        let files = [
+            (format!("{solid}.vsh"), TERRAIN_VSH),
+            (format!("{solid}.fsh"), TERRAIN_FSH),
+            (format!("{cutout}.vsh"), TERRAIN_VSH),
+            (format!("{cutout}.fsh"), TERRAIN_FSH),
+        ];
+        let post = terrain_files(&files, "alphaTest.gbuffers_terrain = > 0.25\n", true);
+        assert!(
+            post.terrain.is_some() && post.terrain_cutout.is_some(),
+            "{:?}",
+            post.notes
+        );
+    }
+
+    #[test]
+    fn bad_properties_are_noted() {
+        let post = terrain_files(
+            &[("final.fsh".to_owned(), "")],
+            "bufferObject.x = nope\nimage.bad = one\nsize.buffer.NOPE = 2 2\n\
+             size.buffer.colortex0 = 2 2\nshadow.culling = reversed\n",
+            false,
+        );
+        assert!(matches!(post.shadow_culling, ShadowCulling::Reversed));
+        assert_eq!(post.sizes[0], Some(BufferSize::Absolute([2, 2])));
+        let off = terrain_files(&[("final.fsh".to_owned(), "")], "shadow.culling = false\n", false);
+        assert!(matches!(off.shadow_culling, ShadowCulling::Off));
+        for needle in ["not a buffer object", "not an image", "not a buffer and a size"] {
+            assert!(
+                post.notes.iter().any(|n| n.contains(needle)),
+                "no {needle} in {:?}",
+                post.notes
+            );
+        }
+    }
+
     /// When the other part has a program that fails to load, the part that loaded doesn't draw
     /// alone: the game draws all terrain (#9176's review).
     #[test]
@@ -3827,5 +4025,112 @@ mod shadow_image_demand_tests {
     #[test]
     fn line_images_request_shadow_buffers_and_respect_disable() {
         check_image_demand(true);
+    }
+
+    #[test]
+    fn blend_factors_and_indirect_dispatch_parse() {
+        for (word, f) in [
+            ("ZERO", Factor::Zero),
+            ("ONE", Factor::One),
+            ("SRC_COLOR", Factor::SrcColor),
+            ("ONE_MINUS_SRC_COLOR", Factor::OneMinusSrcColor),
+            ("DST_COLOR", Factor::DstColor),
+            ("ONE_MINUS_DST_COLOR", Factor::OneMinusDstColor),
+            ("SRC_ALPHA", Factor::SrcAlpha),
+            ("ONE_MINUS_SRC_ALPHA", Factor::OneMinusSrcAlpha),
+            ("DST_ALPHA", Factor::DstAlpha),
+            ("ONE_MINUS_DST_ALPHA", Factor::OneMinusDstAlpha),
+            ("SRC_ALPHA_SATURATE", Factor::SrcAlphaSaturate),
+        ] {
+            assert_eq!(Factor::parse(word), Some(f), "{word}");
+        }
+        assert_eq!(Factor::parse("NOPE"), None);
+        assert_eq!(
+            IndirectDispatch::parse("3 8"),
+            Some(IndirectDispatch {
+                buffer: 3,
+                offset: 8
+            })
+        );
+        // Out of range, unaligned, extra word, missing offset, and an offset that would wrap.
+        for bad in [
+            "9 0",
+            "0 3",
+            "0 0 0",
+            "0",
+            "0 18446744073709551612",
+        ] {
+            assert_eq!(IndirectDispatch::parse(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn dimension_folders_follow_the_mappings() {
+        let pack = Pack::from_zip_bytes(
+            "d.zip",
+            crate::pack::tests::zip(&[(
+                "shaders/dimension.properties",
+                "not.a.dimension = x\n\
+                 dimension.overworld = overworld\n\
+                 dimension.the_nether = minecraft:the_nether\n\
+                 dimension.fallback = *\n",
+            )]),
+        )
+        .unwrap();
+        assert_eq!(
+            dimension_folder_named(&pack, "minecraft:overworld", 0),
+            "overworld"
+        );
+        assert_eq!(
+            dimension_folder_named(&pack, "minecraft:the_nether", 0),
+            "the_nether"
+        );
+        assert_eq!(dimension_folder_named(&pack, "unknown", 0), "fallback");
+        // No properties: the legacy world folder, when the pack has one.
+        let plain = Pack::from_zip_bytes(
+            "p.zip",
+            crate::pack::tests::zip(&[("shaders/world2/final.fsh", "")]),
+        )
+        .unwrap();
+        assert_eq!(dimension_folder_named(&plain, "unknown", 2), "world2");
+        assert_eq!(dimension_folder_named(&plain, "unknown", 3), "");
+    }
+
+    #[test]
+    fn buffer_objects_parse_and_report_their_source() {
+        let b = BufferObject::parse("4").unwrap();
+        assert_eq!(b.size([100, 100]), 16, "at least 16");
+        assert_eq!(b.file(), None);
+        assert_eq!(b.initial_data(), None);
+        let p = BufferObject::parse("4 true 0.5 0.25").unwrap();
+        assert_eq!(p.size([100, 200]), 4 * 50 * 50);
+        let f = BufferObject::parse("8 custom/buffer.bin").unwrap();
+        assert_eq!(f.size([1, 1]), 16);
+        assert_eq!(f.file(), Some("custom/buffer.bin"));
+        assert_eq!(f.initial_data(), Some(&[][..]));
+        assert_eq!(BufferObject::parse("4 true 0.5"), None);
+    }
+
+    #[test]
+    fn buffer_sizes_and_image_extents() {
+        assert_eq!(BufferSize::parse("1 2 3"), None);
+        assert_eq!(BufferSize::parse("2 3"), Some(BufferSize::Absolute([2, 3])));
+        assert_eq!(
+            BufferSize::parse("0.5 1.5"),
+            Some(BufferSize::Relative([0.5, 1.5]))
+        );
+        let image = |size| CustomImage {
+            name: "i".to_owned(),
+            sampler: None,
+            format: crate::Format::RGBA8,
+            qualifier: "rgba8".to_owned(),
+            size,
+            clear: false,
+        };
+        assert_eq!(image(ImageSize::Relative([0.5, 0.5])).extent([100, 200]), [50, 100, 1]);
+        assert_eq!(image(ImageSize::Relative([0.0, 0.0])).extent([100, 200]), [1, 1, 1]);
+        assert_eq!(image(ImageSize::Absolute([3, 4])).extent([1, 1]), [3, 4, 1]);
+        assert_eq!(image(ImageSize::Volume([3, 4, 5])).extent([1, 1]), [3, 4, 5]);
+        assert_eq!(image(ImageSize::Line(7)).extent([1, 1]), [7, 1, 1]);
     }
 }

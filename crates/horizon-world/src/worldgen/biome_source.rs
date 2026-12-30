@@ -1,8 +1,10 @@
 //! Fixed, checkerboard and End biome-source queries. Registry codecs are separate.
 mod codec;
+/// Region selectors.
 pub mod region_selector;
 #[cfg(test)]
 mod region_selector_tests;
+/// Regions.
 pub mod regions;
 mod runtime;
 pub use codec::{BiomeSet, BiomeSourceCatalog, BiomeSourceDefinition};
@@ -10,16 +12,21 @@ use horizon_core::density::{DensitySampler, SampleError, SamplerContext};
 pub use runtime::{BiomeSourceError, BiomeSourceResolver, ResolvedBiomeSource};
 
 #[derive(Clone, Debug)]
+/// A source of one biome.
 pub struct FixedBiomeSource<T> {
+    /// The biome.
     pub biome: T,
 }
 impl<T> FixedBiomeSource<T> {
+    /// It, wherever asked.
     pub fn noise_biome(&self, _quart: [i32; 3]) -> &T {
         &self.biome
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a checkerboard source failed.
 pub enum CheckerboardError {
+    /// It has no biomes.
     EmptyBiomes,
 }
 impl std::fmt::Display for CheckerboardError {
@@ -29,6 +36,7 @@ impl std::fmt::Display for CheckerboardError {
 }
 impl std::error::Error for CheckerboardError {}
 #[derive(Clone, Debug)]
+/// Biomes in a checkerboard pattern.
 pub struct CheckerboardBiomeSource<T> {
     biomes: Vec<T>,
     scale: i32,
@@ -39,6 +47,7 @@ impl<T> CheckerboardBiomeSource<T> {
     pub fn new(biomes: Vec<T>, scale: i32) -> Result<Self, CheckerboardError> {
         Ok(Self { biomes, scale })
     }
+    /// The biome at a quart position.
     pub fn noise_biome(&self, quart: [i32; 3]) -> Result<&T, CheckerboardError> {
         if self.biomes.is_empty() {
             return Err(CheckerboardError::EmptyBiomes);
@@ -54,11 +63,17 @@ impl<T> CheckerboardBiomeSource<T> {
     }
 }
 #[derive(Clone, Debug)]
+/// The End's biomes by terrain.
 pub struct EndBiomeSource<T> {
+    /// The center island.
     pub center: T,
+    /// The highlands.
     pub highlands: T,
+    /// The midlands.
     pub midlands: T,
+    /// The outer islands.
     pub islands: T,
+    /// The barrens.
     pub barrens: T,
 }
 impl<T> EndBiomeSource<T> {

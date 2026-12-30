@@ -12,78 +12,132 @@ use horizon_core::nbt::Tag;
 pub(super) mod flat;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// A data type the fixes walk.
 pub enum Ty {
+    /// The level data.
     Level,
     /// `LIGHTWEIGHT_LEVEL`: the level data apart from its typed fields (the same value).
     LightweightLevel,
+    /// A player.
     Player,
+    /// A chunk.
     Chunk,
+    /// A chunk's entities.
     EntityChunk,
+    /// A chunk's points of interest.
     PoiChunk,
+    /// A block entity.
     BlockEntity,
+    /// An entity with its passengers.
     EntityTree,
+    /// An entity.
     Entity,
+    /// An item stack.
     ItemStack,
+    /// Its data components.
     DataComponents,
+    /// A text component.
     TextComponent,
+    /// A villager trade.
     VillagerTrade,
     /// `UNTAGGED_SPAWNER`: the spawner fields of a spawner block entity or minecart.
     UntaggedSpawner,
+    /// A particle.
     Particle,
+    /// A block state.
     BlockState,
+    /// One flattened to a string.
     FlatBlockState,
+    /// A block name.
     BlockName,
+    /// An item name.
     ItemName,
+    /// An entity name.
     EntityName,
+    /// A biome name.
     Biome,
+    /// A recipe.
     Recipe,
+    /// A structure feature.
     StructureFeature,
+    /// A game event name.
     GameEventName,
+    /// The advancements.
     Advancements,
+    /// The statistics.
     Stats,
+    /// The hotbar.
     Hotbar,
+    /// A scoreboard objective.
     Objective,
+    /// A team.
     Team,
+    /// The world generation settings.
     WorldGenSettings,
+    /// The saved boss events.
     SavedCustomBossEvents,
+    /// Saved map data.
     SavedMapData,
+    /// The saved scoreboard.
     SavedScoreboard,
+    /// Saved world generation settings.
     SavedWorldGenSettings,
+    /// Saved structure indices.
     SavedStructureFeatureIndices,
     /// Saved data that has no typed fields (`DSL.remainder`).
     SavedRemainder,
     /// Each saved data kind still needs its own identity for fixes that target it.
+    /// The saved dragon fight.
     SavedEnderDragonFight,
+    /// The saved game rules.
     SavedGameRules,
+    /// Saved tickets.
     SavedTickets,
+    /// Saved raids.
     SavedRaids,
+    /// Saved random sequences.
     SavedRandomSequences,
+    /// The saved world border.
     SavedWorldBorder,
+    /// The saved weather.
     SavedWeather,
+    /// Saved world clocks.
     SavedWorldClocks,
+    /// The saved wandering trader.
     SavedWanderingTrader,
+    /// Saved scheduled events.
     SavedScheduledEvents,
+    /// The saved map index.
     SavedMapIndex,
+    /// Saved command storage.
     SavedCommandStorage,
+    /// Saved stopwatches.
     SavedStopwatches,
+    /// The options file.
     Options,
+    /// A debug profile.
     DebugProfile,
 }
 
 /// A schema key: `version * 10 + sub`.
 pub type Key = u32;
+/// A schema key from a version and subversion.
 pub const fn key(version: u32, sub: u32) -> Key {
     version * 10 + sub
 }
 
+/// Walks a tag, applying a fix at a target type.
 pub struct Walker<'f> {
     /// The schema the data is read with.
     pub k: Key,
+    /// The type the fix targets.
     pub target: Ty,
+    /// The fix itself.
     pub f: &'f mut dyn FnMut(&mut Tag),
 }
 
 impl Walker<'_> {
+    /// Walks one value, applying the fix when it is the target.
     pub fn walk(&mut self, ty: Ty, v: &mut Tag) {
         self.children(ty, v);
         if ty == self.target {

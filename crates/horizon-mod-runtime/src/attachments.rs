@@ -1,10 +1,12 @@
 //! Typed native-mod data attached to server-owned holders.
 #[doc(hidden)]
+/// The type index.
 pub mod index;
 #[doc(hidden)]
 mod index_key;
 mod lifetime;
 #[doc(hidden)]
+/// Change observers.
 pub mod observer;
 mod query;
 mod resident;
@@ -136,10 +138,15 @@ pub fn attachment_compound(tag: Option<&Tag>) -> Result<Option<&Compound>, Attac
 #[non_exhaustive]
 // no wire: runtime-owned selector; mod_api supplies its explicit tagged Wire codec.
 pub enum Holder {
+    /// An entity.
     Entity(u32),
+    /// A player.
     Player(u128),
+    /// A block entity.
     BlockEntity([i32; 3]),
+    /// A chunk.
     Chunk([i32; 2]),
+    /// The level itself.
     Level,
     /// A detached player's map, available only during its clone hook.
     OriginalPlayer(u64),
@@ -159,6 +166,7 @@ pub enum AttachmentAccess {
 
 /// The game's access to each holder's map: every [`AttachmentStore`] answers through it.
 pub trait AttachmentHost {
+    /// The holder's map, asking for the access it needs.
     fn attachments(
         &mut self,
         holder: Holder,
@@ -175,7 +183,9 @@ pub type AttachmentValue = Arc<dyn Any + Send + Sync>;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 // no wire: runtime-owned policy; mod_api supplies its explicit field-wise Wire codec.
 pub struct AttachmentPolicy {
+    /// Whether it copies on death.
     pub copy_on_death: bool,
+    /// Whether it syncs to clients.
     pub sync: bool,
 }
 
@@ -184,8 +194,11 @@ pub struct AttachmentPolicy {
 #[derive(Clone, Debug, PartialEq)]
 // no wire: runtime-owned saved form; mod_api supplies its explicit NBT-aware Wire codec.
 pub struct AttachmentForm {
+    /// Its saved form.
     pub encoded: Option<Compound>,
+    /// Its type's policy.
     pub policy: AttachmentPolicy,
+    /// Why it is stored.
     pub write: AttachmentWrite,
 }
 
@@ -355,17 +368,24 @@ impl<H: AttachmentHost + ?Sized> AttachmentStore for H {
 /// The optional on-disk representation of an attachment.
 // no wire: host-local encoder/decoder function pointers, not cross-target values.
 pub struct AttachmentCodec<T> {
+    /// Writes a value.
     pub encode: fn(&T) -> Result<Compound, AttachmentError>,
+    /// Reads one.
     pub decode: fn(&Compound) -> Result<T, AttachmentError>,
 }
 
 /// A mod-defined attachment key and its value's behavior.
 // no wire: host-local key with callback pointers; attachment calls cross by namespace/name and codec.
 pub struct AttachmentType<T: 'static> {
+    /// Its namespace.
     pub namespace: &'static str,
+    /// Its name.
     pub name: &'static str,
+    /// Its default value.
     pub default: fn() -> T,
+    /// How it is saved, if it is.
     pub codec: Option<AttachmentCodec<T>>,
+    /// Whether it copies on death.
     pub copy_on_death: bool,
     /// Send the value to the clients that see the holder; needs a codec.
     pub sync: bool,
@@ -395,8 +415,11 @@ impl<T> AttachmentType<T> {
 /// One attachment's new state for a client; `None` means removed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AttachmentSync {
+    /// Its namespace.
     pub namespace: JavaString,
+    /// Its name.
     pub name: JavaString,
+    /// Its new saved value; none removes it.
     pub value: Option<Compound>,
 }
 

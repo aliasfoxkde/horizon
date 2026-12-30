@@ -6,10 +6,15 @@ const LINEAR_SCAN_LIMIT: usize = 16;
 const EMPTY_BUFFER: Option<Vec<f32>> = None;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a spline could not be made.
 pub enum SplineError {
+    /// It has no points.
     EmptyPoints,
+    /// It nests too deeply.
     NestingTooDeep,
+    /// A coordinate has no sampler.
     MissingCoordinate,
+    /// A constant is NaN.
     NanConstant,
 }
 impl std::fmt::Display for SplineError {
@@ -25,15 +30,23 @@ impl std::fmt::Display for SplineError {
 impl std::error::Error for SplineError {}
 
 #[derive(Clone, Debug)]
+/// One point of a multipoint spline.
 pub struct SplinePoint<C = usize> {
+    /// Where it applies.
     pub location: f32,
+    /// Its value there.
     pub value: CubicSpline<C>,
+    /// Its slope there.
     pub derivative: f32,
 }
 #[derive(Clone, Debug)]
+/// A spline of several points.
 pub struct MultipointSpline<C = usize> {
+    /// The coordinate this spline varies over.
     pub(super) coordinate: C,
+    /// Its points, in the order they were given.
     pub(super) points: Vec<SplinePoint<C>>,
+    /// How deeply its point splines nest.
     pub(super) depth: usize,
 }
 /// An immutable spline definition. Coordinate indices are resolved against a
@@ -41,10 +54,13 @@ pub struct MultipointSpline<C = usize> {
 /// equal locations; codec ordering constraints belong to serialized definitions.
 #[derive(Clone, Debug)]
 pub enum CubicSpline<C = usize> {
+    /// One value everywhere.
     Constant(f32),
+    /// Interpolated between points.
     Multipoint(Arc<MultipointSpline<C>>),
 }
 impl<C: Copy> CubicSpline<C> {
+    /// A spline over a coordinate.
     pub fn multipoint(coordinate: C, points: Vec<SplinePoint<C>>) -> Result<Self, SplineError> {
         let depth = points
             .iter()
@@ -668,6 +684,7 @@ fn fill_coordinate(
 }
 
 #[derive(Clone, Debug)]
+/// A compiled spline.
 pub struct SplineSampler {
     compiled: CompiledSpline,
     coordinates: Box<[Arc<dyn DensitySampler>]>,
@@ -690,6 +707,7 @@ impl SplineSampler {
             coordinates,
         })
     }
+    /// How many coordinates it reads.
     pub fn coordinate_count(&self) -> usize {
         self.coordinates.len()
     }

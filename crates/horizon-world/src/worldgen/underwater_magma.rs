@@ -8,6 +8,7 @@ use crate::{block_properties::BoundOcclusionFaces, registry::BlockStateId};
 use horizon_core::{geometry::Direction, random::RandomSource};
 use std::{collections::BTreeSet, sync::Arc};
 #[derive(Clone, Debug)]
+/// Replaces occluded water-column floor cells with magma.
 pub struct UnderwaterMagmaFeature {
     search: i32,
     radius: i32,
@@ -18,10 +19,15 @@ pub struct UnderwaterMagmaFeature {
     faces: BoundOcclusionFaces,
 }
 #[derive(Debug)]
+/// Failure while placing underwater magma.
 pub enum UnderwaterMagmaError<E> {
+    /// The world returned an error.
     World(E),
+    /// A registry lookup failed.
     Registry(std::io::Error),
+    /// The scanned water column was invalid.
     InvalidColumn,
+    /// The placement work limit was reached.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for UnderwaterMagmaError<E> {
@@ -36,6 +42,7 @@ impl<E: std::fmt::Display> std::fmt::Display for UnderwaterMagmaError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for UnderwaterMagmaError<E> {}
 impl UnderwaterMagmaFeature {
+    /// Decodes the underwater magma feature from JSON.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let probability = number_text(required(
@@ -73,6 +80,7 @@ impl UnderwaterMagmaFeature {
                 .ok_or(DecodeError::Field("magma occlusion bindings"))?,
         })
     }
+    /// Places magma around `origin`, returning whether anything was placed.
     pub fn place<W: FeatureWorld>(
         &self,
         world: &mut W,

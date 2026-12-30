@@ -11,8 +11,11 @@ use crate::{
 /// (a list of typed component values, with no patch removal count).
 #[derive(Clone, Debug, PartialEq)]
 pub struct NetCost {
+    /// The item.
     pub item: i32,
+    /// How many.
     pub count: i32,
+    /// The component values it requires.
     pub components: Vec<(i32, Component)>,
 }
 impl From<Stack> for NetCost {
@@ -38,17 +41,28 @@ impl From<NetCost> for Stack {
 /// MerchantOffer.STREAM_CODEC.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NetOffer {
+    /// What it costs.
     pub cost_a: NetCost,
+    /// What is given.
     pub result: Stack,
+    /// A second cost, if any.
     pub cost_b: Option<NetCost>,
+    /// Whether it is sold out.
     pub out_of_stock: bool,
+    /// How often it was used.
     pub uses: i32,
+    /// How often it may be.
     pub max_uses: i32,
+    /// The experience it gives.
     pub xp: i32,
+    /// The price added by demand.
     pub special_price: i32,
+    /// How much demand multiplies the price.
     pub price_multiplier: f32,
+    /// How much it sold.
     pub demand: i32,
 }
+/// The offers codec.
 pub struct Offers;
 impl Codec<Vec<NetOffer>> for Offers {
     fn read(r: &mut Reader) -> Result<Vec<NetOffer>> {

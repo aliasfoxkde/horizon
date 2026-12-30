@@ -2,25 +2,44 @@
 use crate::registry::BlockStateId;
 use horizon_core::{geometry::Vec3, position::BlockPos};
 
+/// What a resting movement saw.
 pub struct RestitutionInput {
+    /// The block hit.
     pub block: BlockStateId,
+    /// Whether it hit along x.
     pub collided_x: bool,
+    /// Along z.
     pub collided_z: bool,
+    /// Whether it hit vertically.
     pub vertical_collision: bool,
+    /// Whether something was below.
     pub collision_below: bool,
+    /// Whether it is living.
     pub living: bool,
+    /// The movement after collision.
     pub resolved_movement: Vec3,
+    /// Its fall distance.
     pub fall_distance: f64,
 }
+/// What restitution asks of the world.
 pub trait RestitutionWorld {
+    /// Its error.
     type Error;
+    /// Whether bouncing is suppressed.
     fn suppressing_bounce(&mut self) -> Result<bool, Self::Error>;
+    /// Its bounciness.
     fn entity_bounciness(&mut self) -> Result<f64, Self::Error>;
+    /// Its velocity.
     fn velocity(&mut self) -> Result<Vec3, Self::Error>;
+    /// Its gravity.
     fn effective_gravity(&mut self) -> Result<f64, Self::Error>;
+    /// Whether a block suppresses bouncing.
     fn block_suppresses_bounce(&mut self, block: BlockStateId) -> Result<bool, Self::Error>;
+    /// Its restitution.
     fn block_bounce_restitution(&mut self, block: BlockStateId) -> Result<f32, Self::Error>;
+    /// The air drag.
     fn air_drag(&mut self) -> Result<f32, Self::Error>;
+    /// The block under it.
     fn movement_support_position(&mut self) -> Result<BlockPos, Self::Error>;
     /// `Block.bounceOn`: the entity bounced off `block`; `movement` is what the bounce leaves
     /// it, and the answer is what it keeps (a block part may change it).
@@ -31,9 +50,11 @@ pub trait RestitutionWorld {
         fall_distance: f64,
         movement: Vec3,
     ) -> Result<Vec3, Self::Error>;
+    /// Sends the bounce event.
     fn bounce_event(&mut self) -> Result<(), Self::Error>;
     /// Native field write after bounce callbacks and before setting velocity.
     fn mark_position_for_sync(&mut self);
+    /// Sets its velocity.
     fn set_velocity(&mut self, velocity: Vec3) -> Result<(), Self::Error>;
 }
 fn java_max(a: f64, b: f64) -> f64 {

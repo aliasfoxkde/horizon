@@ -8,13 +8,20 @@ use {
     horizon_core::java_hash_map::{CursorError, JavaKey},
 };
 
+/// What ticking active effects asks of the world.
 pub trait TickHooks<H: JavaKey + Clone>: EffectHooks<H> {
+    /// Its random source.
     type Rng: RandomSource;
+    /// A particle type.
     type Particle: Clone;
     /// Runtime ServerLevel class test, distinct from Level.isClientSide.
+    /// Whether a level is a server level.
     fn is_server_level(&self, level: Self::Level) -> bool;
+    /// Whether an error is a concurrent modification. Native advancement can repeat the previous element. It is identified by its message, and there is no exact sector-int overflow equivalent.
     fn is_concurrent_modification(&self, error: &Self::Error) -> bool;
+    /// The actor's tick count.
     fn actor_tick_count(&self) -> i32;
+    /// Whether an effect applies this tick.
     fn should_apply(
         &mut self,
         storage: &mut ActiveEffects<H>,
@@ -22,6 +29,7 @@ pub trait TickHooks<H: JavaKey + Clone>: EffectHooks<H> {
         time: i32,
         amplifier: i32,
     ) -> Result<bool, Self::Error>;
+    /// Applies one, returning whether it did.
     fn apply_tick(
         &mut self,
         storage: &mut ActiveEffects<H>,
@@ -29,11 +37,13 @@ pub trait TickHooks<H: JavaKey + Clone>: EffectHooks<H> {
         level: Self::Level,
         amplifier: i32,
     ) -> Result<bool, Self::Error>;
+    /// How many ticks to advance.
     fn advance_ticks(
         &mut self,
         storage: &mut ActiveEffects<H>,
         effect: H,
     ) -> Result<i32, Self::Error>;
+    /// How long to show.
     fn duration_ticks(
         &mut self,
         storage: &mut ActiveEffects<H>,
@@ -41,15 +51,23 @@ pub trait TickHooks<H: JavaKey + Clone>: EffectHooks<H> {
         blending_in: bool,
     ) -> Result<i32, Self::Error>;
     /// Synced-data reads are direct and retain the selected particle list.
+    /// The particles to draw.
     fn particles(&self) -> Vec<Self::Particle>;
+    /// Whether they are ambient.
     fn ambient(&self) -> bool;
+    /// Whether the entity is invisible.
     fn invisible(&mut self, storage: &mut ActiveEffects<H>) -> Result<bool, Self::Error>;
     /// Direct actor random field access, without calling getRandom.
+    /// Its random source.
     fn random_source(&mut self) -> &mut Self::Rng;
+    /// A random x around the entity.
     fn random_x(&mut self, storage: &mut ActiveEffects<H>, scale: f64) -> Result<f64, Self::Error>;
+    /// A random y.
     fn random_y(&mut self, storage: &mut ActiveEffects<H>) -> Result<f64, Self::Error>;
+    /// A random z.
     fn random_z(&mut self, storage: &mut ActiveEffects<H>, scale: f64) -> Result<f64, Self::Error>;
     /// Native particle velocity is (1, 1, 1).
+    /// Adds a particle.
     fn add_particle(
         &mut self,
         storage: &mut ActiveEffects<H>,
@@ -60,8 +78,11 @@ pub trait TickHooks<H: JavaKey + Clone>: EffectHooks<H> {
 }
 
 #[derive(Debug)]
+/// Why ticking failed.
 pub enum TickError<E> {
+    /// The effect iterator failed.
     Iterator(CursorError),
+    /// A callback failed.
     Callback(E),
 }
 struct InstanceTick<'a, H, W> {
@@ -115,6 +136,7 @@ impl<H: JavaKey + Clone, W: TickHooks<H>> BlendWorld<H> for InstanceTick<'_, H, 
 }
 
 impl<H: JavaKey + Clone> ActiveEffects<H> {
+    /// Ticks every active effect, catching native iterator failures.
     pub fn tick<W: TickHooks<H>>(&mut self, world: &mut W) -> Result<(), TickError<W::Error>> {
         let level = world.level(self).map_err(TickError::Callback)?;
         if world.is_server_level(level) {

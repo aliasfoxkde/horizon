@@ -22,6 +22,7 @@ impl<K, V> Table<K, V> {
 /// invalidation when its entry iterator removes that entry.
 #[derive(Clone)]
 pub struct Entry(Rc<Cell<i32>>);
+/// An iterator over a map's entries.
 pub struct Cursor<K> {
     position: i32,
     last: i32,
@@ -31,15 +32,20 @@ pub struct Cursor<K> {
     entry: Option<Entry>,
 }
 impl<K> Cursor<K> {
+    /// Whether more entries follow.
     pub fn has_next(&self) -> bool {
         self.remaining != 0
     }
 }
 #[derive(Debug)]
+/// Why a traversal failed.
 pub enum TraversalError<E> {
+    /// The cursor was misused.
     Cursor(CursorError),
+    /// The callback failed.
     Callback(E),
 }
+/// A map with stable indices, like fastutil's open map.
 pub struct ObjectOpenMap<K, V> {
     table: Arc<RwLock<Table<K, V>>>,
     size: i32,
@@ -69,9 +75,11 @@ fn mixed(hash: i32) -> usize {
     (h ^ (h >> 16)) as usize
 }
 impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
+    /// How many entries it holds.
     pub fn len(&self) -> i32 {
         self.size
     }
+    /// Whether it holds none.
     pub fn is_empty(&self) -> bool {
         self.size == 0
     }
@@ -90,11 +98,13 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
         }
         p
     }
+    /// Whether it has a key.
     pub fn contains_key(&self, key: Option<&K>) -> bool {
         key.map_or(self.null, |k| {
             self.table.read().unwrap().keys[self.find(k)].is_some()
         })
     }
+    /// The value of a key.
     pub fn get(&self, key: Option<&K>) -> Option<V> {
         let p = key.map_or(self.n(), |k| self.find(k));
         let table = self.table.read().unwrap();
@@ -104,6 +114,7 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
             None
         }
     }
+    /// Every entry, in index order.
     pub fn entries(&self) -> Vec<(Option<K>, Option<V>)> {
         let table = self.table.read().unwrap();
         let n = table.keys.len() - 1;
@@ -118,6 +129,7 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
         }
         entries
     }
+    /// Inserts or replaces, returning the old value.
     pub fn put(&mut self, key: Option<K>, value: Option<V>) -> Option<V> {
         let p = key.as_ref().map_or(self.n(), |k| self.find(k));
         let existing = if key.is_some() {
@@ -207,6 +219,7 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
             hole = p;
         }
     }
+    /// Removes a key, returning its value.
     pub fn remove(&mut self, key: Option<&K>) -> Option<V> {
         if !self.contains_key(key) {
             return None;
@@ -227,6 +240,7 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
         }
         old
     }
+    /// Removes every entry.
     pub fn clear(&mut self) {
         if self.size == 0 {
             return;
@@ -237,6 +251,7 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
         table.keys.fill(None);
         table.values.fill(None);
     }
+    /// An iterator over it.
     pub fn cursor(&self) -> Cursor<K> {
         Cursor {
             position: self.n() as i32,
@@ -247,6 +262,7 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
             entry: None,
         }
     }
+    /// The next entry, advancing the cursor.
     pub fn next_entry(&self, c: &mut Cursor<K>) -> Result<Entry, CursorError> {
         if !c.has_next() {
             return Err(CursorError::NoSuchElement);
@@ -295,6 +311,7 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
         c.entry = Some(entry.clone());
         Ok(entry)
     }
+    /// The key of an entry.
     pub fn entry_key(&self, e: &Entry) -> Result<Option<K>, CursorError> {
         self.table
             .read()
@@ -304,6 +321,7 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
             .cloned()
             .ok_or(CursorError::IndexOutOfBounds)
     }
+    /// Its value.
     pub fn entry_value(&self, e: &Entry) -> Result<Option<V>, CursorError> {
         self.table
             .read()
@@ -313,6 +331,7 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
             .cloned()
             .ok_or(CursorError::IndexOutOfBounds)
     }
+    /// Sets it.
     pub fn set_entry_value(
         &mut self,
         e: &Entry,
@@ -328,6 +347,7 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
             value,
         ))
     }
+    /// Removes the cursor's entry.
     pub fn remove_current(&mut self, c: &mut Cursor<K>) -> Result<(), CursorError> {
         if c.last == -1 {
             return Err(CursorError::NoCurrentEntry);
@@ -362,6 +382,7 @@ impl<K: ObjectKey + Clone, V: Clone> ObjectOpenMap<K, V> {
         }
         Ok(())
     }
+    /// Visits every entry.
     pub fn for_each<E>(
         &mut self,
         mut action: impl FnMut(&mut Self, Option<K>, Option<V>) -> Result<(), E>,

@@ -92,11 +92,15 @@ pub(crate) fn sample_optional<W: FeatureWorld + PlacementContext>(
 
 /// Decoding context shared by every tree component.
 pub(crate) struct TreeDecoder<'a, 'r> {
+    /// The block bindings.
     pub bindings: &'a FeatureBlockBindings<'r>,
+    /// The decode depth.
     pub depth: usize,
+    /// The decode budget left.
     pub remaining: &'a mut usize,
 }
 impl TreeDecoder<'_, '_> {
+    /// Decodes a state provider.
     pub fn provider(&mut self, raw: &RawValue) -> Result<BlockStateProvider, DecodeError> {
         let (providers, catalog, _) = self
             .bindings
@@ -105,6 +109,7 @@ impl TreeDecoder<'_, '_> {
             .ok_or(DecodeError::Field("tree provider bindings"))?;
         catalog.provider_with_budget(raw.get(), providers, self.depth + 1, self.remaining)
     }
+    /// Decodes an integer provider.
     pub fn int_provider(
         &mut self,
         raw: &RawValue,
@@ -118,6 +123,7 @@ impl TreeDecoder<'_, '_> {
         }
         Ok(value)
     }
+    /// Decodes a block set.
     pub fn block_set(&self, raw: &RawValue) -> Result<Arc<BTreeSet<BlockStateId>>, DecodeError> {
         super::block_predicate::PredicateBlockResolver::predicate_block_set(
             self.bindings,
@@ -436,6 +442,7 @@ impl RootPlacer {
 }
 
 #[derive(Clone, Debug)]
+/// A tree feature.
 pub struct TreeFeature {
     trunk_provider: BlockStateProvider,
     trunk_placer: TrunkPlacer,
@@ -465,7 +472,9 @@ pub(crate) struct Sets {
     decorations: PosSet,
 }
 pub(crate) struct Run<'a, W, R> {
+    /// The world to place in.
     pub world: &'a mut W,
+    /// The random source.
     pub random: &'a mut R,
     sets: Sets,
     /// Fallen trees write decorations without recording them.

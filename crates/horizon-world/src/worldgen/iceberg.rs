@@ -14,6 +14,7 @@ use horizon_core::random::RandomSource;
 use std::sync::Arc;
 
 #[derive(Clone, Debug)]
+/// Places an iceberg of ice, packed ice and blue ice.
 pub struct IcebergFeature {
     state: BlockStateId,
     blocks: Arc<TreeBlocks>,

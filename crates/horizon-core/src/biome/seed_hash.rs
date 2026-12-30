@@ -64,3 +64,18 @@ pub(super) fn hash(seed: i64) -> i64 {
         first[0], first[1], first[2], first[3], second[0], second[1], second[2], second[3],
     ])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hashes_match_sha_256_of_the_little_endian_seed() {
+        // Expected values from an independent SHA-256 (hashlib) over the seed's
+        // eight little-endian bytes, read back as a little-endian i64.
+        assert_eq!(hash(0), 0x7a0b81a1f57055af);
+        assert_eq!(hash(1), -0x59c0be2bc95e6084);
+        assert_eq!(hash(-1), 0x5dce615644aea312);
+        assert_eq!(hash(123456789), -0x4bc13c34fd0418fd);
+    }
+}

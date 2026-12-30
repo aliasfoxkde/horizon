@@ -14,14 +14,20 @@ use std::{
 mod resources;
 pub use resources::{resource_files, resource_tags};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+/// An index into the damage-type catalog.
 pub struct DamageTypeId(usize);
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How difficulty scales a damage type's amount.
 pub enum Scaling {
+    /// Never.
     Never,
+    /// When a living non-player caused it.
     LivingNonPlayer,
+    /// Always.
     Always,
 }
 impl Scaling {
+    /// Its saved name.
     pub fn name(self) -> &'static str {
         match self {
             Self::Never => "never",
@@ -31,15 +37,23 @@ impl Scaling {
     }
 }
 #[derive(Clone, Debug)]
+/// One damage type's definition.
 pub struct Definition {
+    /// Its id.
     pub name: String,
+    /// Its message's translation key.
     pub message_id: String,
+    /// The exhaustion it costs.
     pub exhaustion: f32,
+    /// How difficulty scales it.
     pub scaling: Scaling,
+    /// Its effects, as the saved string.
     pub effects: String,
+    /// How its death message is chosen.
     pub death_message_type: String,
 }
 #[derive(Clone, Debug)]
+/// Every damage type and tag.
 pub struct Catalog {
     definitions: Vec<Definition>,
     ids: BTreeMap<String, DamageTypeId>,
@@ -127,25 +141,31 @@ impl Catalog {
                 .collect(),
         })
     }
+    /// The id of a name.
     pub fn id(&self, name: &str) -> Option<DamageTypeId> {
         self.ids.get(name).copied()
     }
+    /// A definition, by id.
     pub fn definition(&self, id: DamageTypeId) -> Option<&Definition> {
         let definition = self.definitions.get(id.0)?;
         (self.ids.get(&definition.name) == Some(&id)).then_some(definition)
     }
+    /// Every entry.
     pub fn entries(&self) -> impl Iterator<Item = (DamageTypeId, &Definition)> {
         self.definitions.iter().enumerate().filter_map(|(i, d)| {
             let id = DamageTypeId(i);
             (self.ids.get(&d.name) == Some(&id)).then_some((id, d))
         })
     }
+    /// Its tag names.
     pub fn tags(&self) -> impl Iterator<Item = &str> {
         self.tags.keys().map(String::as_str)
     }
+    /// Whether a type is in a tag.
     pub fn in_tag(&self, id: DamageTypeId, tag: &str) -> bool {
         self.tags.get(tag).is_some_and(|v| v.contains(&id))
     }
+    /// A source of a type, with its entities.
     pub fn source<E: Copy + Eq>(
         &self,
         id: DamageTypeId,
@@ -164,17 +184,28 @@ impl Catalog {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What kind of entity a source involves.
 pub enum EntityKind {
+    /// Something else.
     Other,
+    /// A living one.
     Living,
+    /// A player.
     Player,
 }
+/// What damage sources ask of the world.
 pub trait SourceWorld {
+    /// Its error.
     type Error;
+    /// An entity handle.
     type Entity: Copy + Eq;
+    /// What it holds.
     type Weapon;
+    /// An entity's kind.
     fn kind(&self, entity: Self::Entity) -> EntityKind;
+    /// What it holds.
     fn weapon(&mut self, entity: Self::Entity) -> Result<Option<Self::Weapon>, Self::Error>;
+    /// Where it is.
     fn position(&mut self, entity: Self::Entity) -> Result<[f64; 3], Self::Error>;
     /// Virtual getEntity dispatch is used by the creative-source predicate;
     /// difficulty scaling deliberately reads the stored causing entity instead.
@@ -182,9 +213,11 @@ pub trait SourceWorld {
         &mut self,
         stored: Option<Self::Entity>,
     ) -> Result<Option<Self::Entity>, Self::Error>;
+    /// Whether a player is creative.
     fn instabuild(&mut self, player: Self::Entity) -> Result<bool, Self::Error>;
 }
 #[derive(Clone, Copy, Debug)]
+/// One hit's source: its type and the entities behind it.
 pub struct DamageSource<'a, E> {
     catalog: &'a Catalog,
     id: DamageTypeId,
@@ -193,18 +226,23 @@ pub struct DamageSource<'a, E> {
     position: Option<[f64; 3]>,
 }
 impl<E: Copy + Eq> DamageSource<'_, E> {
+    /// Its type's definition.
     pub fn definition(&self) -> &Definition {
         &self.catalog.definitions[self.id.0]
     }
+    /// Its type id.
     pub fn type_id(&self) -> DamageTypeId {
         self.id
     }
+    /// Whether it is of a named type.
     pub fn is_type(&self, name: &str) -> bool {
         self.definition().name == name
     }
+    /// Whether its type is in a tag.
     pub fn in_tag(&self, tag: &str) -> bool {
         self.catalog.in_tag(self.id, tag)
     }
+    /// Whether it bypasses a reduction.
     pub fn bypasses(&self, kind: crate::damage_reduction::Bypass) -> bool {
         use crate::damage_reduction::Bypass;
         self.in_tag(match kind {
@@ -214,6 +252,7 @@ impl<E: Copy + Eq> DamageSource<'_, E> {
             Bypass::Enchantments => "minecraft:bypasses_enchantments",
         })
     }
+    /// Whether it carries a hurt tag.
     pub fn hurt_tag(&self, tag: crate::living_hurt::HurtTag) -> bool {
         use crate::living_hurt::HurtTag;
         self.in_tag(match tag {
@@ -225,6 +264,7 @@ impl<E: Copy + Eq> DamageSource<'_, E> {
             HurtTag::NoKnockback => "minecraft:no_knockback",
         })
     }
+    /// Whether it carries an immunity tag.
     pub fn immunity_tag(&self, tag: crate::damage_immunity::ImmunityTag) -> bool {
         use crate::damage_immunity::ImmunityTag;
         self.in_tag(match tag {
@@ -235,21 +275,27 @@ impl<E: Copy + Eq> DamageSource<'_, E> {
             ImmunityTag::Freezing => "minecraft:is_freezing",
         })
     }
+    /// The entity directly responsible.
     pub fn direct_entity(&self) -> Option<E> {
         self.direct
     }
+    /// The one that caused it.
     pub fn causing_entity(&self) -> Option<E> {
         self.causing
     }
+    /// Whether it came directly from its entity.
     pub fn is_direct(&self) -> bool {
         self.direct == self.causing
     }
+    /// Where it happened, if known.
     pub fn position_raw(&self) -> Option<[f64; 3]> {
         self.position
     }
+    /// The exhaustion it costs.
     pub fn food_exhaustion(&self) -> f32 {
         self.definition().exhaustion
     }
+    /// Whether its amount scales with difficulty.
     pub fn scales_with_difficulty<W: SourceWorld<Entity = E>>(&self, w: &W) -> bool {
         match self.definition().scaling {
             Scaling::Never => false,
@@ -259,6 +305,7 @@ impl<E: Copy + Eq> DamageSource<'_, E> {
                 .is_some_and(|e| w.kind(e) == EntityKind::Living),
         }
     }
+    /// The weapon behind it, if any.
     pub fn weapon<W: SourceWorld<Entity = E>>(
         &self,
         w: &mut W,
@@ -268,6 +315,7 @@ impl<E: Copy + Eq> DamageSource<'_, E> {
             None => Ok(None),
         }
     }
+    /// Where it happened, from its entity if needed.
     pub fn position<W: SourceWorld<Entity = E>>(
         &self,
         w: &mut W,
@@ -280,6 +328,7 @@ impl<E: Copy + Eq> DamageSource<'_, E> {
             None => Ok(None),
         }
     }
+    /// Whether a creative player caused it.
     pub fn creative_player<W: SourceWorld<Entity = E>>(&self, w: &mut W) -> Result<bool, W::Error> {
         match w.causing_entity(self.causing)? {
             Some(e) if w.kind(e) == EntityKind::Player => w.instabuild(e),

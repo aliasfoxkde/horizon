@@ -15,12 +15,13 @@ use core::arch::x86::*;
 #[cfg(target_arch = "x86_64")]
 use core::arch::x86_64::*;
 
-use crate::{Isa, Simd, WithSimd, private};
+use crate::{private, Isa, Simd, WithSimd};
 
 // ============================================================================
 // SSE2 (4×f32 — x86_64 baseline)
 // ============================================================================
 
+/// The SSE2 proof token.
 #[derive(Clone, Copy, Debug)]
 pub struct Sse2Token {
     _private: (),
@@ -29,6 +30,7 @@ pub struct Sse2Token {
 impl private::Sealed for Sse2Token {}
 
 impl Sse2Token {
+    /// The token when the CPU has SSE2 (the x86-64 baseline).
     #[inline]
     pub fn try_new() -> Option<Self> {
         #[cfg(target_feature = "sse2")]
@@ -115,6 +117,7 @@ impl Simd for Sse2Token {
 // SSE4.1 (4×f32)
 // ============================================================================
 
+/// The SSE4.1 proof token.
 #[derive(Clone, Copy, Debug)]
 pub struct Sse41Token {
     _private: (),
@@ -123,6 +126,7 @@ pub struct Sse41Token {
 impl private::Sealed for Sse41Token {}
 
 impl Sse41Token {
+    /// The token when the CPU has SSE4.1.
     #[inline]
     pub fn try_new() -> Option<Self> {
         is_x86_feature_detected!("sse4.1").then_some(Self { _private: () })
@@ -200,6 +204,7 @@ impl Simd for Sse41Token {
 // AVX2 (8×f32 — Highway `TwoTablesLookupLanes`)
 // ============================================================================
 
+/// The AVX2 proof token.
 #[derive(Clone, Copy, Debug)]
 pub struct Avx2Token {
     _private: (),
@@ -208,6 +213,7 @@ pub struct Avx2Token {
 impl private::Sealed for Avx2Token {}
 
 impl Avx2Token {
+    /// The token when the CPU has AVX2, BMI1 and BMI2.
     #[inline]
     pub fn try_new() -> Option<Self> {
         // Require `bmi1` and `bmi2` alongside AVX2 so bitmask loops (`trailing_zeros`,
@@ -309,6 +315,7 @@ impl Simd for Avx2Token {
 // AVX-512F (16×f32 — single-instruction `_mm512_permutexvar_ps` LUT)
 // ============================================================================
 
+/// The AVX-512F proof token.
 #[derive(Clone, Copy, Debug)]
 pub struct Avx512FToken {
     _private: (),
@@ -317,6 +324,7 @@ pub struct Avx512FToken {
 impl private::Sealed for Avx512FToken {}
 
 impl Avx512FToken {
+    /// The token when the CPU has AVX-512F, AVX2, BMI1 and BMI2.
     #[inline]
     pub fn try_new() -> Option<Self> {
         // Deliberately excludes `fma` (strict IEEE-754 bit-exactness) and `popcnt` / `lzcnt`

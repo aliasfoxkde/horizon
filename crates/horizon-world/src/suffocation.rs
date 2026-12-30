@@ -12,11 +12,17 @@ use std::{
 };
 
 #[derive(Clone, Copy, Debug)]
+/// How a block suffocates.
 pub enum SuffocationDefinition {
+    /// Tagged full collision.
     TaggedFullCollision,
+    /// Always suffocates.
     Always,
+    /// Never suffocates.
     Never,
+    /// Not an extended piston.
     NotExtendedPiston,
+    /// A closed shulker.
     ClosedShulker,
 }
 #[derive(Clone, Copy, Debug)]
@@ -26,11 +32,13 @@ enum Rule {
     Shulker,
 }
 
+/// /// Suffocation behavior for every block state.
 pub struct SuffocationRegistry<'r> {
     collisions: Arc<BlockCollisionRegistry<'r>>,
     rules: Vec<Rule>,
 }
 impl<'r> SuffocationRegistry<'r> {
+    /// /// The collision registry it uses.
     pub fn collisions(&self) -> &BlockCollisionRegistry<'r> {
         &self.collisions
     }
@@ -94,6 +102,7 @@ impl<'r> SuffocationRegistry<'r> {
         Ok(Self { collisions, rules })
     }
 
+    /// /// Whether a box suffocates an entity.
     pub fn is_suffocating<W: DynamicCollisionWorld>(
         &self,
         world: &mut W,

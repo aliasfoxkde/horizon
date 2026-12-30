@@ -16,6 +16,7 @@ fn offset(p: [i32; 3], d: [i32; 3]) -> [i32; 3] {
     std::array::from_fn(|i| p[i].wrapping_add(d[i]))
 }
 #[derive(Clone, Debug)]
+/// Grows a recursive chorus plant with connection-state refreshes.
 pub struct ChorusPlantFeature {
     air: [BlockStateId; 3],
     support: Arc<BTreeSet<BlockStateId>>,
@@ -24,8 +25,11 @@ pub struct ChorusPlantFeature {
     flower: BlockStateId,
 }
 #[derive(Debug)]
+/// Failure while growing a chorus plant.
 pub enum ChorusPlantError<E> {
+    /// The world returned an error.
     World(E),
+    /// A random bound was invalid.
     Random(InvalidBound),
 }
 impl<E: std::fmt::Display> std::fmt::Display for ChorusPlantError<E> {
@@ -38,6 +42,7 @@ impl<E: std::fmt::Display> std::fmt::Display for ChorusPlantError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for ChorusPlantError<E> {}
 impl ChorusPlantFeature {
+    /// Resolves the chorus block states from the feature bindings.
     pub fn new(bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let registry = bindings.registry();
         let get = |name| {
@@ -92,6 +97,7 @@ impl ChorusPlantFeature {
             flower,
         })
     }
+    /// Grows a chorus plant at `origin`, returning whether anything was placed.
     pub fn place<W: FeatureWorld>(
         &self,
         world: &mut W,

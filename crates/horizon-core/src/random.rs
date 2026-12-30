@@ -22,6 +22,7 @@ pub mod trace {
         static ON: Cell<bool> = const { Cell::new(false) };
         static LOG: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
     }
+    /// Turns tracing on or off.
     pub fn set(on: bool) {
         ON.with(|c| c.set(on));
     }
@@ -57,6 +58,7 @@ pub mod trace {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A bound that is not positive.
 pub struct InvalidBound;
 
 impl std::fmt::Display for InvalidBound {
@@ -67,32 +69,46 @@ impl std::fmt::Display for InvalidBound {
 
 impl std::error::Error for InvalidBound {}
 
+/// A random source, as vanilla draws from it.
 pub trait RandomSource: Sized {
+    /// The positional source it forks.
     type Positional: PositionalRandom<Source = Self>;
+    /// Reseeds it.
     fn set_seed(&mut self, seed: i64);
+    /// The next int.
     fn next_int(&mut self) -> i32;
+    /// The next int below a bound.
     fn next_int_bound(&mut self, bound: i32) -> Result<i32, InvalidBound>;
+    /// The next long.
     fn next_long(&mut self) -> i64;
+    /// The next boolean.
     fn next_boolean(&mut self) -> bool;
+    /// The next float.
     fn next_float(&mut self) -> f32;
+    /// The next double.
     fn next_double(&mut self) -> f64;
     /// MarsagliaPolarGaussian over this source; the cached second value is
     /// part of the source state (reset by `set_seed` where vanilla resets it).
     fn next_gaussian(&mut self) -> f64;
+    /// Forks a positional source.
     fn fork_positional(&mut self) -> Self::Positional;
+    /// Forks a plain source.
     fn fork(&mut self) -> Self
     where
         Self: Sized;
 
+    /// Draws and drops `count` ints.
     fn consume_count(&mut self, count: i32) {
         for _ in 0..count {
             self.next_int();
         }
     }
+    /// The next int in an inclusive range.
     fn next_int_between_inclusive(&mut self, min: i32, max: i32) -> Result<i32, InvalidBound> {
         self.next_int_bound(max.wrapping_sub(min).wrapping_add(1))
             .map(|v| v.wrapping_add(min))
     }
+    /// The next int in a half-open range.
     fn next_int_between(&mut self, origin: i32, bound: i32) -> Result<i32, InvalidBound> {
         if origin >= bound {
             return Err(InvalidBound);
@@ -100,15 +116,18 @@ pub trait RandomSource: Sized {
         self.next_int_bound(bound.wrapping_sub(origin))
             .map(|v| v.wrapping_add(origin))
     }
+    /// A triangular draw around a mean.
     fn triangle(&mut self, mean: f64, deviation: f64) -> f64 {
         mean + deviation * (self.next_double() - self.next_double())
     }
+    /// A triangular draw around a mean, in single precision.
     fn triangle_float(&mut self, mean: f32, deviation: f32) -> f32 {
         mean + deviation * (self.next_float() - self.next_float())
     }
 }
 
 #[derive(Debug)]
+/// Java's linear congruential generator.
 pub struct LegacyRandom {
     state: u64,
     gaussian: Option<f64>,
@@ -149,6 +168,7 @@ impl LegacyRandom {
     const MULTIPLIER: u64 = 0x5_deec_e66d;
     const MASK: u64 = (1 << 48) - 1;
 
+    /// From a seed.
     pub fn new(seed: i64) -> Self {
         Self {
             state: (seed as u64 ^ Self::MULTIPLIER) & Self::MASK,
@@ -260,6 +280,7 @@ impl RandomSource for LegacyRandom {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+/// Vanilla's xoroshiro128++ generator.
 pub struct XoroshiroRandom {
     lo: u64,
     hi: u64,
@@ -270,6 +291,7 @@ impl XoroshiroRandom {
     const GOLDEN_RATIO: u64 = 0x9e37_79b9_7f4a_7c15;
     const SILVER_RATIO: u64 = 0x6a09_e667_f3bc_c909;
 
+    /// From a seed.
     pub fn new(seed: i64) -> Self {
         let lo = seed as u64 ^ Self::SILVER_RATIO;
         Self::from_state(
@@ -283,6 +305,7 @@ impl XoroshiroRandom {
         (self.lo, self.hi)
     }
 
+    /// From its two state words.
     pub fn from_state(lo: u64, hi: u64) -> Self {
         if lo | hi == 0 {
             Self {
@@ -377,6 +400,7 @@ pub fn marsaglia_polar(cache: &mut Option<f64>, mut next_double: impl FnMut() ->
     }
 }
 
+/// The stafford13 mix of a value.
 pub const fn mix_stafford13(mut value: u64) -> u64 {
     value = (value ^ (value >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
     value = (value ^ (value >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);

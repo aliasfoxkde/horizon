@@ -36,12 +36,14 @@ fn template(
 }
 
 #[derive(Clone, Debug)]
+/// Places structure templates.
 pub struct TemplateFeature {
     templates: WeightedList<(Arc<StructureTemplate>, Vec<Rotation>)>,
     processors: ProcessorList,
     resources: Arc<StructureResources>,
 }
 impl TemplateFeature {
+    /// From its JSON form.
     pub fn decode(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let resources = resources(bindings)?;
         let value: Value = serde_json::from_str(json)?;
@@ -74,6 +76,7 @@ impl TemplateFeature {
             resources,
         })
     }
+    /// Places it at an origin.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,
@@ -113,6 +116,7 @@ impl TemplateFeature {
 }
 
 #[derive(Clone, Debug)]
+/// Places fossils.
 pub struct FossilFeature {
     fossils: Vec<(Arc<StructureTemplate>, Arc<StructureTemplate>)>,
     fossil_processors: ProcessorList,
@@ -121,6 +125,7 @@ pub struct FossilFeature {
     resources: Arc<StructureResources>,
 }
 impl FossilFeature {
+    /// From its JSON form.
     pub fn decode(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let resources = resources(bindings)?;
         let value: Value = serde_json::from_str(json)?;
@@ -152,6 +157,7 @@ impl FossilFeature {
             resources,
         })
     }
+    /// Places it at an origin.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

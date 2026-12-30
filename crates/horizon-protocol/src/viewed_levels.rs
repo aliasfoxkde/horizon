@@ -84,7 +84,12 @@ pub enum Level {
     /// Before [`REVISION_4`]: the level's index in the Login packet's `levels`.
     Index(i32),
     /// From [`REVISION_4`]: a slot and the epoch of the `open` that bound it.
-    Bound { slot: i32, epoch: i32 },
+    Bound {
+        /// Its slot.
+        slot: i32,
+        /// The epoch of the open that bound it.
+        epoch: i32,
+    },
 }
 
 impl Level {
@@ -249,7 +254,9 @@ pub fn answer(max_levels: u8) -> Vec<u8> {
 /// view. The default is no answer: none.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Answer {
+    /// The revision it speaks.
     pub revision: u8,
+    /// How many levels besides its own it can view.
     pub max_levels: u8,
 }
 
@@ -293,20 +300,31 @@ pub enum Message<'a> {
     /// The client makes a world for `level`, of at most `columns` columns: from revision 4 the
     /// server's cap, before it [`LEGACY_COLUMNS`].
     Open {
+        /// The level opened.
         level: Level,
+        /// The most columns it has.
         columns: u32,
+        /// Where the player spawns.
         spawn: SpawnInfo,
     },
     /// Packets of `level`, in order: each its play clientbound id and the bytes after it, for
     /// `play::Clientbound::decode`. Every one is level-scoped and read exactly by its codec.
     Run {
+        /// The level they belong to.
         level: Level,
+        /// Each packet's id and bytes.
         packets: Vec<(i32, &'a [u8])>,
     },
     /// Every chunk of `level` was forgotten: the client drops the world.
-    Close { level: Level },
+    Close {
+        /// The level closed.
+        level: Level,
+    },
     /// From revision 4, right after a travel's Respawn: the level left is bound to `level`.
-    Swap { level: Level },
+    Swap {
+        /// The level left.
+        level: Level,
+    },
 }
 
 impl<'a> Message<'a> {

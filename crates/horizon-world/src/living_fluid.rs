@@ -4,32 +4,53 @@ use crate::move_gate::MoveGate;
 use horizon_core::geometry::Vec3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A fluid tag travel checks.
 pub enum TravelFluidTag {
+    /// Lava.
     Lava,
+    /// Fluid an entity can float in.
     EntityFloatable,
 }
 
 /// The tunable inputs to the existing water and lava travel steps.
 pub struct FluidTravelValues {
+    /// How fast it speeds up.
     pub acceleration: f32,
+    /// Its horizontal drag.
     pub horizontal_drag: f64,
+    /// Its vertical drag.
     pub vertical_drag: f64,
+    /// Whether falling adjusts it.
     pub falling_adjustment: bool,
+    /// Extra gravity it feels.
     pub extra_gravity_factor: f64,
+    /// The impulse climbing gives, if any.
     pub climb_impulse: Option<f64>,
 }
 
+/// What living fluid movement asks of the world.
 pub trait LivingFluidWorld: LivingAirWorld {
+    /// Whether it is in water.
     fn in_water(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it sprints.
     fn sprinting(&mut self) -> Result<bool, Self::Error>;
+    /// The water's slowdown.
     fn water_slow_down(&mut self) -> Result<f32, Self::Error>;
+    /// How well it moves in water.
     fn water_movement_efficiency(&mut self) -> Result<f64, Self::Error>;
+    /// Whether it has dolphin's grace.
     fn dolphins_grace(&mut self) -> Result<bool, Self::Error>;
+    /// How high the fluid is.
     fn fluid_height(&mut self, tag: TravelFluidTag) -> Result<f64, Self::Error>;
+    /// How deep it must be to jump out.
     fn fluid_jump_threshold(&mut self) -> Result<f64, Self::Error>;
+    /// Whether a spot is free.
     fn is_free(&mut self, offset: Vec3) -> Result<bool, Self::Error>;
+    /// Whether it is a vehicle.
     fn is_vehicle(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it may float while ridden.
     fn can_float_while_ridden(&mut self) -> Result<bool, Self::Error>;
+    /// Whether fluid travel is listened for.
     fn fluid_travel_listened(&self) -> bool {
         false
     }
@@ -38,6 +59,7 @@ pub trait LivingFluidWorld: LivingAirWorld {
     fn edit_fluid_travel(&mut self, _lava_deep: Option<bool>, _values: &mut FluidTravelValues) {}
 }
 
+/// Moves with falling adjusted.
 pub fn fluid_falling_adjusted_movement<W: LivingFluidWorld>(
     world: &mut W,
     gravity: f64,
@@ -56,6 +78,7 @@ pub fn fluid_falling_adjusted_movement<W: LivingFluidWorld>(
     }
     Ok(velocity)
 }
+/// Jumps out of a fluid.
 pub fn jump_out_of_fluid<W: LivingFluidWorld>(world: &mut W, old_y: f64) -> Result<(), W::Error> {
     let mut velocity = world.velocity();
     if world.horizontal_collision() {
@@ -71,6 +94,7 @@ pub fn jump_out_of_fluid<W: LivingFluidWorld>(world: &mut W, old_y: f64) -> Resu
     }
     Ok(())
 }
+/// One tick of water travel.
 pub fn travel_in_water<W: LivingFluidWorld>(
     world: &mut W,
     gate: &mut MoveGate,
@@ -119,6 +143,7 @@ pub fn travel_in_water<W: LivingFluidWorld>(
     add_extra_gravity(world, gravity, values.extra_gravity_factor)?;
     jump_out_of_fluid(world, old_y)
 }
+/// One of lava travel.
 pub fn travel_in_lava<W: LivingFluidWorld>(
     world: &mut W,
     gate: &mut MoveGate,
@@ -203,6 +228,7 @@ fn add_extra_gravity<W: LivingFluidWorld>(
     Ok(())
 }
 
+/// Floats while ridden.
 pub fn float_in_liquid_while_ridden<W: LivingFluidWorld>(
     world: &mut W,
     tag: TravelFluidTag,
@@ -220,6 +246,7 @@ pub fn float_in_liquid_while_ridden<W: LivingFluidWorld>(
     }
     Ok(())
 }
+/// Travel in whichever fluid it is in.
 pub fn travel_in_fluid<W: LivingFluidWorld>(
     world: &mut W,
     gate: &mut MoveGate,

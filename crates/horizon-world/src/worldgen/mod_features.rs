@@ -44,6 +44,7 @@ pub trait ModFeature: Send + Sync {
 pub trait ModFeatureWorld {
     /// The block registry the world's state ids belong to; `None` where the world has none.
     fn registry(&self) -> Option<&BlockRegistry>;
+    /// The block state at `position`.
     fn block(&mut self, position: [i32; 3]) -> Option<BlockStateId>;
     /// Whether the block at `position` is in the block tag `tag` (`minecraft:logs`).
     fn block_in_tag(&mut self, position: [i32; 3], tag: &str) -> Option<bool>;
@@ -51,21 +52,31 @@ pub trait ModFeatureWorld {
     fn ensure_can_write(&mut self, position: [i32; 3]) -> bool;
     /// `setBlock` with `flags`.
     fn set_block(&mut self, position: [i32; 3], state: BlockStateId, flags: i32) -> bool;
+    /// The heightmap height at the column.
     fn height(&mut self, kind: HeightmapType, x: i32, z: i32) -> Option<i32>;
+    /// The world seed.
     fn seed(&mut self) -> Option<i64>;
+    /// The world minimum build height.
     fn min_y(&mut self) -> Option<i32>;
+    /// The world maximum build height.
     fn max_y(&mut self) -> Option<i32>;
 }
 
 /// The placed feature's random, in vanilla's draws.
 pub trait ModFeatureRandom {
+    /// `nextInt()`.
     fn next_int(&mut self) -> i32;
     /// `nextInt(bound)`; 0 for a bound below 1.
     fn next_int_bound(&mut self, bound: i32) -> i32;
+    /// `nextLong()`.
     fn next_long(&mut self) -> i64;
+    /// `nextFloat()`.
     fn next_float(&mut self) -> f32;
+    /// `nextDouble()`.
     fn next_double(&mut self) -> f64;
+    /// `nextBoolean()`.
     fn next_boolean(&mut self) -> bool;
+    /// `nextGaussian()`.
     fn next_gaussian(&mut self) -> f64;
 }
 

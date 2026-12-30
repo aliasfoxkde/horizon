@@ -18,9 +18,13 @@ use horizon_core::{
 /// duration of a scan. The chunk-local block-entity provider is deliberately
 /// distinct from the global world used for contextual collision shapes.
 pub trait CollisionChunks: DynamicCollisionWorld {
+    /// A resident chunk handle.
     type Chunk: Copy;
+    /// The collision world of one chunk.
     type ChunkWorld: DynamicCollisionWorld<Error = Self::Error>;
+    /// The resident collision chunk at a position, if loaded.
     fn collision_chunk(&mut self, position: ChunkPos) -> Result<Option<Self::Chunk>, Self::Error>;
+    /// The block state at a position within a chunk.
     fn block_state(
         &mut self,
         chunk: Self::Chunk,
@@ -31,11 +35,13 @@ pub trait CollisionChunks: DynamicCollisionWorld {
     fn chunk_world(&mut self, chunk: Self::Chunk) -> &mut Self::ChunkWorld;
 }
 
+/// A collision world over a suffocation registry binding and chunk provider.
 pub struct RegistryCollisionWorld<'a, 'r, W> {
     binding: &'a SuffocationRegistry<'r>,
     world: &'a mut W,
 }
 impl<'a, 'r, W> RegistryCollisionWorld<'a, 'r, W> {
+    /// Binds the registry and world, requiring canonical shape identities.
     pub fn new(binding: &'a SuffocationRegistry<'r>, world: &'a mut W) -> std::io::Result<Self> {
         if !binding
             .collisions()

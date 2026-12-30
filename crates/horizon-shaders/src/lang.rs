@@ -5,6 +5,7 @@ use std::collections::HashMap;
 
 use crate::Pack;
 
+/// The pack's language entries.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Lang(HashMap<String, String>);
 
@@ -46,6 +47,7 @@ impl Lang {
         }
     }
 
+    /// The text for `key`.
     pub fn get(&self, key: &str) -> Option<&str> {
         self.0.get(key).map(String::as_str)
     }
@@ -77,5 +79,14 @@ mod tests {
         assert_eq!(de.get("option.A"), Some("Alpha"));
         let none = Pack::from_zip_bytes("Q.zip", zip(&[("shaders/final.fsh", "")])).unwrap();
         assert_eq!(Lang::load(&none, "en_us"), Lang::default());
+    }
+
+    #[test]
+    fn parsing_skips_comments_and_keeps_the_last_value() {
+        let lang = Lang::parse("# a comment\n  a = 1 \nb=two=words\n\nno equals\nb=last\n");
+        assert_eq!(lang.get("a"), Some("1"));
+        assert_eq!(lang.get("b"), Some("last"));
+        assert_eq!(lang.get("no equals"), None);
+        assert_eq!(Lang::default().get("x"), None);
     }
 }

@@ -61,6 +61,7 @@ fn mark_above<W: FeatureWorld + PlacementContext>(
 }
 
 #[derive(Clone, Debug)]
+/// Places a lake of fluid with a barrier and replacement predicates.
 pub struct LakeFeature {
     fluid: BlockStateProvider,
     barrier: BlockStateProvider,
@@ -265,6 +266,7 @@ pub(crate) fn dungeon_spawner_nbt(entity: &str) -> horizon_core::nbt::Compound {
     nbt
 }
 #[derive(Clone, Debug)]
+/// Places a monster room (dungeon) with a spawner.
 pub struct MonsterRoomFeature {
     blocks: Arc<TreeBlocks>,
 }
@@ -432,6 +434,7 @@ impl MonsterRoomFeature {
 }
 
 #[derive(Clone, Debug)]
+/// Places a layered geode with its crack and inner placements.
 pub struct GeodeFeature {
     filling: BlockStateProvider,
     inner: BlockStateProvider,

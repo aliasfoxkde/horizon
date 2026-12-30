@@ -7,16 +7,24 @@ pub use ellipsoid::{
 /// A contiguous carved interval in a local chunk column.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CarvingColumn {
+    /// Its x.
     pub x: i32,
+    /// Its z.
     pub z: i32,
+    /// Its lowest y.
     pub min_y: i32,
+    /// Its highest.
     pub max_y: i32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why carving failed.
 pub enum CarvingMaskError {
+    /// The bounds are invalid.
     InvalidBounds,
+    /// The index is negative.
     NegativeIndex,
+    /// It is past the bit capacity.
     Capacity,
 }
 impl std::fmt::Display for CarvingMaskError {
@@ -42,6 +50,7 @@ pub struct CarvingMask {
     used_words: usize,
 }
 impl CarvingMask {
+    /// An empty mask from the lowest to the highest y.
     pub fn new(min_y: i32, max_y: i32) -> Result<Self, CarvingMaskError> {
         let height = i64::from(max_y) - i64::from(min_y) + 1;
         if !(1..=4064).contains(&height) {
@@ -55,15 +64,19 @@ impl CarvingMask {
             used_words: 0,
         })
     }
+    /// Its lowest y.
     pub fn min_y(&self) -> i32 {
         self.min_y
     }
+    /// Its highest.
     pub fn max_y(&self) -> i32 {
         self.max_y
     }
+    /// Whether nothing was carved.
     pub fn is_empty(&self) -> bool {
         self.used_words == 0
     }
+    /// Marks a block carved.
     pub fn carve(&mut self, x: i32, y: i32, z: i32) -> Result<(), CarvingMaskError> {
         let index = y
             .wrapping_sub(self.min_y)

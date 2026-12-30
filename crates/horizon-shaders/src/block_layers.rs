@@ -6,9 +6,11 @@ use crate::Properties;
 /// The terrain pass and alpha handling requested by a pack.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RenderLayer {
+    /// Opaque geometry.
     Solid,
     /// Both `cutout` and `cutout_mipped` use the terrain atlas's mipmaps.
     Cutout,
+    /// Translucent geometry, drawn after opaque.
     Translucent,
 }
 
@@ -23,10 +25,12 @@ struct Selection {
 #[derive(Clone, Debug, Default)]
 pub struct BlockLayers {
     selections: Vec<Selection>,
+    /// Why entries were skipped.
     pub notes: Vec<String>,
 }
 
 impl BlockLayers {
+    /// The block layers of a pack's properties.
     pub fn parse(properties: &Properties) -> Self {
         let mut out = Self::default();
         for entry in &properties.entries {
@@ -170,6 +174,72 @@ mod tests {
         assert_eq!(
             BlockLayers::default().layer("example:panel", |_| None),
             None
+        );
+    }
+
+    #[test]
+    fn invalid_selections_are_rejected() {
+        assert!(selection("example:panel").is_some());
+        assert_eq!(
+            selection("panel").map(|(name, _)| name),
+            Some("minecraft:panel".to_owned())
+        );
+        assert!(selection("example:").is_none());
+        assert!(selection(":panel").is_none());
+        assert!(selection("EXAMPLE:panel").is_none());
+        assert!(selection("example:PANEL").is_none());
+        assert!(selection("example:panel:half").is_none());
+        assert!(selection("example:panel:=upper").is_none());
+        assert!(selection("example:panel:half=").is_none());
+        assert!(selection("example:panel:half=a,,b").is_none());
+        assert!(selection("example:panel:half=a=b").is_none());
+        let (name, filters) = selection("example:panel:half=upper,lower:wet=false").unwrap();
+        assert_eq!(name, "example:panel");
+        assert_eq!(
+            filters,
+            vec![
+                ("half".to_owned(), vec!["upper".to_owned(), "lower".to_owned()]),
+                ("wet".to_owned(), vec!["false".to_owned()]),
+            ]
+        );
+    }
+
+    #[test]
+    fn invalid_layer_tokens_are_noted() {
+        let p = Properties::parse(
+            "block.1=example:panel\n\
+             layer.solid=example:panel:bad!token\n\
+             layer.cutout=example:\n",
+            &Macros::standard(),
+        );
+        let layers = BlockLayers::parse(&p);
+        assert_eq!(layers.notes.len(), 2);
+    }
+
+    #[test]
+    fn a_later_more_specific_selection_wins() {
+        let p = Properties::parse(
+            "block.7=example:panel\n\
+             layer.translucent=glass example:panel:half=upper:wet=false\n\
+             layer.cutout=example:leaf:snowy=true\n",
+            &Macros::standard(),
+        );
+        let layers = BlockLayers::parse(&p);
+        let pick = |name, half, wet| {
+            layers.layer(name, |key| match key {
+                "half" => Some(half),
+                "wet" => Some(wet),
+                _ => None,
+            })
+        };
+        assert_eq!(
+            pick("example:panel", "upper", "false"),
+            Some(RenderLayer::Translucent)
+        );
+        assert_eq!(
+            pick("example:leaf", "upper", "false"),
+            None,
+            "an unhandled filter does not match"
         );
     }
 }

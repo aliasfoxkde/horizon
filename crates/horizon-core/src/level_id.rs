@@ -22,3 +22,29 @@ pub fn valid_level_id(id: &str) -> bool {
     id.split_once(':')
         .is_some_and(|(namespace, path)| valid_level_namespace(namespace) && valid_level_path(path))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn traversal_names_are_refused() {
+        for id in [
+            "minecraft:../overworld",
+            "minecraft:..",
+            "..:overworld",
+            "minecraft:a//b",
+        ] {
+            assert!(!valid_level_id(id), "{id}");
+        }
+        for id in [
+            "minecraft:overworld",
+            "test:dimensions/nether",
+            "a.b-c_d:path.with.dots",
+        ] {
+            assert!(valid_level_id(id), "{id}");
+        }
+        assert!(!valid_level_id("overworld"));
+        assert!(!valid_level_id("minecraft:"));
+    }
+}

@@ -245,9 +245,11 @@ fn der(input: &[u8]) -> Result<(u8, &[u8], &[u8])> {
 const RSA_ENCRYPTION: &[u8] = &[0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A public key.
 pub struct RsaPublicKey {
     /// Modulus and exponent, big-endian without leading zeros.
     pub modulus: Vec<u8>,
+    /// The public exponent, big-endian without leading zeros.
     pub exponent: Vec<u8>,
 }
 
@@ -375,7 +377,9 @@ impl RsaPublicKey {
 /// `SHA256withRSA`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SignatureHash {
+    /// SHA-1.
     Sha1,
+    /// SHA-256.
     Sha256,
 }
 
@@ -540,6 +544,7 @@ pub(crate) fn der_integer(magnitude: &[u8]) -> Vec<u8> {
 /// The server's key pair (Crypt.generateKeyPair), or a player's chat key
 /// pair from the services (Crypt.stringToPemRsaPrivateKey).
 pub struct RsaPrivateKey {
+    /// The matching public key.
     pub public: RsaPublicKey,
     /// The private exponent, big-endian.
     exponent: Vec<u8>,
@@ -702,6 +707,7 @@ impl RsaPrivateKey {
 pub(crate) mod tests {
     use super::*;
 
+    /// Decodes a hex string.
     pub fn hex(s: &str) -> Vec<u8> {
         let s = if s.len() % 2 == 1 {
             format!("0{s}")
@@ -716,7 +722,9 @@ pub(crate) mod tests {
 
     /// A 1024-bit test key made with `openssl genrsa 1024`.
     pub const TEST_SPKI: &str = "30819f300d06092a864886f70d010101050003818d0030818902818100ab026074f92450a8f726f3895bb11176ca8f065f3100cd4143bac4f7d3674edcff95b41a0525d2365a549c106ec6685881b392177420fd31ff5c144ff11ba24311e751cd2c6b5d1817b6af6686a43c95d61243613005e6945b6093cd95223cec5e8856826da9d2ee1b323362ac1cebeab3659cbc45319a9b540dda816a4798ff0203010001";
+    /// The test key's modulus.
     pub const TEST_N: &str = "ab026074f92450a8f726f3895bb11176ca8f065f3100cd4143bac4f7d3674edcff95b41a0525d2365a549c106ec6685881b392177420fd31ff5c144ff11ba24311e751cd2c6b5d1817b6af6686a43c95d61243613005e6945b6093cd95223cec5e8856826da9d2ee1b323362ac1cebeab3659cbc45319a9b540dda816a4798ff";
+    /// Its private exponent.
     pub const TEST_D: &str = "172bcb460e3c0d71d78b3f946d082105a78c99a06c535f7c6860f62f5e45b139e0a7b82f8e630188bbd49b10def1a351dac12a1a6371d4dce16ce893ac67c2247b9ee13e3a840abaf9ea685304558f1a93c4f354193f5713c3e53bd10dd275300db36e764fc081549afbd30cd00c31e6eb726720337a963913d96b50e4d8fd1";
     /// SHA256withRSA signature of "hello" with the test key (openssl pkeyutl), for chat signing.
     pub const TEST_SIG_HELLO: &str = "0bc8716622e44f9bf72432045e91bf1b40a96aae3c402fa86262b83758db1c90d2ed16b9fa86f29af175f2e6eedb864bf8da2667a7ada2bf5433fba36c1951af0c356e45bd5f90fb905b9a08f33a0666c4968ccffbf32fda643d736deec66f82c75fe4a8075c7f2b8a6c0ca630e0ffe4805a1f1d672506b82fc188510fb4ef80";

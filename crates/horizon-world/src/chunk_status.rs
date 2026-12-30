@@ -8,27 +8,41 @@ use {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(u8)]
+/// How far a chunk's generation has come.
 pub enum ChunkStatus {
     #[default]
+    /// Nothing yet.
     Empty,
+    /// Structure starts placed.
     StructureStarts,
+    /// Their references resolved.
     StructureReferences,
+    /// Biomes filled.
     Biomes,
+    /// Terrain shaped.
     Terrain,
+    /// Features placed.
     Features,
+    /// Light data prepared.
     InitializeLight,
+    /// Light computed.
     Light,
+    /// Spawn positions set.
     Spawn,
+    /// Everything done.
     Full,
 }
 impl ChunkStatus {
+    /// How many chunks away structures may reach.
     pub const MAX_STRUCTURE_DISTANCE: i32 = 8;
+    /// The heightmaps kept once generation ends.
     pub const FINAL_HEIGHTMAPS: [HeightmapType; 4] = [
         HeightmapType::WorldSurface,
         HeightmapType::OceanFloor,
         HeightmapType::MotionBlocking,
         HeightmapType::MotionBlockingNoLeaves,
     ];
+    /// Every status, in order.
     pub const ALL: [Self; 10] = [
         Self::Empty,
         Self::StructureStarts,
@@ -41,12 +55,15 @@ impl ChunkStatus {
         Self::Spawn,
         Self::Full,
     ];
+    /// Its index in that order.
     pub fn index(self) -> usize {
         self as usize
     }
+    /// The status before it.
     pub fn parent(self) -> Self {
         Self::ALL[self.index().saturating_sub(1)]
     }
+    /// Its identifier.
     pub fn name(self) -> &'static str {
         match self {
             Self::Empty => "minecraft:empty",
@@ -77,6 +94,7 @@ impl ChunkStatus {
     pub fn by_name(name: &str) -> Self {
         Self::parse(name).unwrap_or_default()
     }
+    /// From its saved string.
     pub fn from_nbt(tag: &Tag) -> io::Result<Self> {
         let Tag::String(name) = tag else {
             return Err(invalid("chunk status is not a string"));
@@ -87,12 +105,15 @@ impl ChunkStatus {
                 .map_err(|error| invalid(error.to_string()))?,
         )
     }
+    /// This status as its saved string tag.
     pub fn to_nbt(self) -> Tag {
         Tag::String(self.name().into())
     }
+    /// Whether this is the full level chunk status.
     pub fn is_level_chunk(self) -> bool {
         self == Self::Full
     }
+    /// The heightmaps kept at this status.
     pub fn heightmaps(self) -> &'static [HeightmapType] {
         if self >= Self::Terrain {
             &Self::FINAL_HEIGHTMAPS

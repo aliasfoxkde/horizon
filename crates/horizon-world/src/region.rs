@@ -34,12 +34,17 @@ thread_local! {
 const RETAINED_DECODE_BYTES: usize = 1 << 20;
 
 #[derive(Clone, Debug)]
+/// A chunk as stored in a region file.
 pub struct ChunkRecord {
+    /// Its compression.
     pub compression: Compression,
+    /// The compressed bytes.
     pub compressed: Vec<u8>,
+    /// When it was written.
     pub timestamp: u32,
 }
 impl ChunkRecord {
+    /// Compresses an NBT chunk.
     pub fn from_nbt(
         root: &NamedTag,
         compression: Compression,
@@ -126,6 +131,7 @@ impl Seek for Disk {
     }
 }
 
+/// An open region file.
 pub struct RegionFile {
     file: Disk,
     path: PathBuf,
@@ -157,7 +163,7 @@ pub struct RegionFile {
     /// the file holds before a `.mcc` is matched to it.
     commit_unfinished: Option<Commit>,
     /// Whether this handle took over an unfinished commit from a handle
-    /// closed before it ([`UNCOMMITTED`]).
+    /// closed before it (`UNCOMMITTED`).
     inherited_commit: bool,
     /// Opened for writing. Only such a handle takes over a header a closed
     /// one left unfinished, or leaves one: a read-only handle reads through
@@ -202,6 +208,7 @@ enum Commit {
     Flush,
 }
 
+/// Parses a chunk position from a region file path.
 pub fn position_from_path(path: &Path) -> io::Result<ChunkPos> {
     let name = path
         .file_name()
@@ -351,7 +358,7 @@ fn read_record(
     }))
 }
 /// `folder` and its missing ancestors created, one at a time, each one made
-/// added to `names` ([`NEW_NAMES`], held from each folder's creation to its
+/// added to `names` (`NEW_NAMES`, held from each folder's creation to its
 /// entry, so a sibling region that opens a file in it and syncs finds the
 /// entry). One another process makes meanwhile is theirs to sync.
 fn create_folders(names: &mut BTreeSet<PathBuf>, folder: &Path) -> io::Result<()> {
@@ -413,9 +420,11 @@ fn remove_if_exists(path: &Path) -> io::Result<()> {
 }
 
 impl RegionFile {
+    /// The region's chunk position.
     pub fn position(&self) -> ChunkPos {
         self.position
     }
+    /// Opens one for reading.
     pub fn open(path: impl AsRef<Path>) -> io::Result<Self> {
         let path = path.as_ref().to_owned();
         let file = File::open(&path)?;
@@ -426,7 +435,7 @@ impl RegionFile {
     /// by `sync`), creating an empty region with `create`, and the folders
     /// it goes in that are missing. The first `sync` of a region in them
     /// makes the names of the file and of those folders durable
-    /// ([`NEW_NAMES`]).
+    /// (`NEW_NAMES`).
     pub fn open_writable(path: impl AsRef<Path>, create: bool) -> io::Result<Self> {
         let path = path.as_ref().to_owned();
         let mut options = OpenOptions::new();
@@ -565,6 +574,7 @@ impl RegionFile {
     /// power cut before the next `sync` pairs the new bytes with the old
     /// stub. The new stub is written before the `.mcc` is replaced, so a
     /// write that fails leaves the chunk as it was.
+    /// Writes a chunk.
     pub fn write(&mut self, chunk: ChunkPos, record: &ChunkRecord) -> io::Result<()> {
         let i = slot(self.position, chunk)?;
         if record.compressed.len() > MAX_COMPRESSED {
@@ -724,9 +734,9 @@ impl RegionFile {
     /// header write.
     ///
     /// A file `open_writable` created, and the folders it made for it, have
-    /// their names synced too ([`NEW_NAMES`]), so they are as durable as the
+    /// their names synced too (`NEW_NAMES`), so they are as durable as the
     /// chunks. Sectors that could not be synced drop the batch
-    /// ([`discard_staged`](Self::discard_staged)) rather than being synced
+    /// (`discard_staged`) rather than being synced
     /// again.
     pub fn sync(&mut self) -> io::Result<()> {
         if !self.header_staged {
@@ -811,7 +821,7 @@ impl RegionFile {
         }
     }
 
-    /// The parent of each name in [`NEW_NAMES`] that the file is or is in,
+    /// The parent of each name in `NEW_NAMES` that the file is or is in,
     /// outermost first; and the file's folder, if a `.mcc` was renamed into
     /// it since it last was synced.
     fn sync_folder(&mut self) -> io::Result<()> {
@@ -891,6 +901,7 @@ impl RegionFile {
         (self.offsets[i] != 0).then_some(self.timestamps[i])
     }
 
+    /// Every stored chunk with its timestamp.
     pub fn chunks(&self) -> impl Iterator<Item = (ChunkPos, u32)> + '_ {
         self.offsets
             .iter()
@@ -1004,7 +1015,7 @@ impl Drop for RegionFile {
     /// one with only `.mcc` removals left over retries them. An error here
     /// has no caller to go to; a writer that must know syncs. A header
     /// written but not made durable is left to the next handle on the file
-    /// ([`UNCOMMITTED`]).
+    /// (`UNCOMMITTED`).
     fn drop(&mut self) {
         if self.header_staged {
             if self.sync().is_err()
@@ -1035,6 +1046,7 @@ pub struct RegionHeader {
     timestamps: [u32; 1024],
 }
 impl RegionHeader {
+    /// Reads a region's header.
     pub fn read(path: impl AsRef<Path>) -> io::Result<Self> {
         let path = path.as_ref().to_owned();
         let position = position_from_path(&path)?;
@@ -1081,6 +1093,7 @@ pub struct RegionWriter {
     failed: bool,
 }
 impl RegionWriter {
+    /// Creates a region file for writing.
     pub fn create(destination: impl AsRef<Path>) -> io::Result<Self> {
         let destination = destination.as_ref().to_owned();
         let position = position_from_path(&destination)?;
@@ -1128,6 +1141,7 @@ impl RegionWriter {
         Ok(writer)
     }
 
+    /// Writes one chunk record, marking the writer failed on error.
     pub fn write(&mut self, chunk: ChunkPos, record: &ChunkRecord) -> io::Result<()> {
         if self.failed {
             return Err(invalid("region writer failed previously"));
@@ -1188,6 +1202,7 @@ impl RegionWriter {
         &self.externals
     }
 
+    /// Writes the header and closes it.
     pub fn finish(mut self) -> io::Result<()> {
         if self.failed {
             return Err(invalid("cannot publish a failed region writer"));

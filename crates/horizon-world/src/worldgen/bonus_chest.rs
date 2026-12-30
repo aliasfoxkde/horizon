@@ -7,6 +7,7 @@ use super::{
 };
 use crate::{heightmap::HeightmapType, registry::BlockStateId};
 use horizon_core::random::{InvalidBound, RandomSource};
+/// Spawn bonus chest feature placing a chest and torches.
 #[derive(Clone, Debug)]
 pub struct BonusChestFeature {
     air: [BlockStateId; 3],
@@ -14,9 +15,13 @@ pub struct BonusChestFeature {
     torch: BlockStateId,
 }
 #[derive(Debug)]
+/// Failure while placing the bonus chest.
 pub enum BonusChestError<E> {
+    /// The world failed.
     World(E),
+    /// A placement query failed.
     Query(PlacementQueryError),
+    /// A random bound was invalid.
     Random(InvalidBound),
 }
 impl<E: std::fmt::Display> std::fmt::Display for BonusChestError<E> {
@@ -30,6 +35,7 @@ impl<E: std::fmt::Display> std::fmt::Display for BonusChestError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for BonusChestError<E> {}
 impl BonusChestFeature {
+    /// Binds the chest, torch and air states from the feature bindings.
     pub fn new(bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let get = |name| {
             bindings
@@ -43,6 +49,7 @@ impl BonusChestFeature {
             torch: get("minecraft:torch")?,
         })
     }
+    /// Places the chest and returns whether it did.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

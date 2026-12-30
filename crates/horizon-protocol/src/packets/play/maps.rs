@@ -22,12 +22,18 @@ MapDecoration {
 /// MapItemSavedData.MapPatch: an empty patch is a zero width.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MapPatch {
+    /// Its left column.
     pub start_x: i32,
+    /// Its top row.
     pub start_y: i32,
+    /// Its width.
     pub width: i32,
+    /// Its height.
     pub height: i32,
+    /// Its colours, row by row.
     pub colors: Vec<u8>,
 }
+/// The optional map patch codec.
 pub struct MapPatchOpt;
 impl Codec<Option<MapPatch>> for MapPatchOpt {
     fn read(r: &mut Reader) -> Result<Option<MapPatch>> {

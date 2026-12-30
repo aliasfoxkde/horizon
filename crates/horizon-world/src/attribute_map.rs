@@ -5,54 +5,68 @@ use crate::{
 };
 
 #[derive(Clone, Copy, Debug)]
+/// Which value a query reads.
 pub enum ValueKind {
+    /// The computed value, with modifiers.
     Computed,
+    /// The base value alone.
     Base,
 }
 #[derive(Debug)]
+/// Why a modifier value failed.
 pub enum ModifierValueError<E> {
     /// Cached instances dereference getModifier's result; suppliers instead
     /// report their own missing-attribute/modifier error.
     MissingInstanceModifier,
+    /// The world failed.
     World(E),
 }
+/// What attribute queries ask of the world.
 pub trait QueryWorld<H, I> {
+    /// Its error.
     type Error;
+    /// Whether a supplier has an attribute.
     fn supplier_has_attribute(
         &mut self,
         map: &mut AttributeMap<H, I>,
         key: Option<H>,
     ) -> Result<bool, Self::Error>;
+    /// Whether it has a modifier.
     fn supplier_has_modifier(
         &mut self,
         map: &mut AttributeMap<H, I>,
         key: Option<H>,
         id: &str,
     ) -> Result<bool, Self::Error>;
+    /// Its value.
     fn supplier_value(
         &mut self,
         map: &mut AttributeMap<H, I>,
         key: Option<H>,
         kind: ValueKind,
     ) -> Result<f64, Self::Error>;
+    /// A modifier's amount.
     fn supplier_modifier_value(
         &mut self,
         map: &mut AttributeMap<H, I>,
         key: Option<H>,
         id: &str,
     ) -> Result<f64, Self::Error>;
+    /// An instance's value.
     fn instance_value(
         &mut self,
         map: &mut AttributeMap<H, I>,
         instance: I,
         kind: ValueKind,
     ) -> Result<f64, Self::Error>;
+    /// Its modifier amount, if any.
     fn instance_modifier(
         &mut self,
         map: &mut AttributeMap<H, I>,
         instance: I,
         id: &str,
     ) -> Result<Option<f64>, Self::Error>;
+    /// Sets its base value.
     fn set_instance_base(
         &mut self,
         map: &mut AttributeMap<H, I>,
@@ -66,8 +80,11 @@ pub trait QueryWorld<H, I> {
 /// never inserted into `instances`.
 #[derive(Clone)]
 pub struct AttributeMap<H, I> {
+    /// The instances, by key.
     pub instances: ObjectOpenMap<H, I>,
+    /// Instances whose values need recomputing.
     pub updates: ObjectOpenSet<I>,
+    /// Instances that need sending.
     pub sync: ObjectOpenSet<I>,
 }
 impl<H, I> Default for AttributeMap<H, I> {
@@ -80,6 +97,7 @@ impl<H, I> Default for AttributeMap<H, I> {
     }
 }
 impl<H: ObjectKey + Clone, I: ObjectKey + Clone> AttributeMap<H, I> {
+    /// Whether the attribute exists for the key, creating nothing.
     pub fn has_attribute<W: QueryWorld<H, I>>(
         &mut self,
         key: Option<H>,
@@ -91,6 +109,7 @@ impl<H: ObjectKey + Clone, I: ObjectKey + Clone> AttributeMap<H, I> {
             world.supplier_has_attribute(self, key)
         }
     }
+    /// Whether the key has the named modifier.
     pub fn has_modifier<W: QueryWorld<H, I>>(
         &mut self,
         key: Option<H>,
@@ -119,6 +138,7 @@ impl<H: ObjectKey + Clone, I: ObjectKey + Clone> AttributeMap<H, I> {
             world.supplier_value(self, key, kind)
         }
     }
+    /// The named modifier's amount for the key.
     pub fn modifier_value<W: QueryWorld<H, I>>(
         &mut self,
         key: Option<H>,
@@ -136,6 +156,7 @@ impl<H: ObjectKey + Clone, I: ObjectKey + Clone> AttributeMap<H, I> {
                 .map_err(ModifierValueError::World)
         }
     }
+    /// Restores the instance's base value from the supplier prototype.
     pub fn reset_base<W: QueryWorld<H, I>>(
         &mut self,
         key: Option<H>,

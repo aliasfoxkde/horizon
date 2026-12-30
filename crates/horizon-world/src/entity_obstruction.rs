@@ -6,15 +6,24 @@ use horizon_core::geometry::{Aabb, ShapeError, ShapeOp, VoxelShape};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EntityIdentity(pub u64);
 #[derive(Clone, Copy, Debug)]
+/// An entity that may obstruct a shape.
 pub struct ObstructionEntity {
+    /// Its identity.
     pub identity: EntityIdentity,
+    /// The vehicle at the root of its tree.
     pub root_vehicle: EntityIdentity,
+    /// Its box.
     pub bounds: Aabb,
+    /// Whether it was removed.
     pub removed: bool,
+    /// Whether it is a spectator.
     pub spectator: bool,
+    /// Whether it blocks building.
     pub blocks_building: bool,
 }
+/// What obstruction asks of the world.
 pub trait EntityObstructionWorld {
+    /// Its error.
     type Error;
     /// Preserve native query order. Implementations may return a broad-phase
     /// superset: exclusion, spectator and exact AABB filters are enforced below.
@@ -25,8 +34,11 @@ pub trait EntityObstructionWorld {
     ) -> Result<Vec<ObstructionEntity>, Self::Error>;
 }
 #[derive(Debug)]
+/// Why an obstruction query failed.
 pub enum ObstructionError<E> {
+    /// The world failed.
     World(E),
+    /// A shape operation failed.
     Shape(ShapeError),
 }
 impl<E: std::fmt::Display> std::fmt::Display for ObstructionError<E> {
@@ -39,6 +51,7 @@ impl<E: std::fmt::Display> std::fmt::Display for ObstructionError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for ObstructionError<E> {}
 
+/// Whether no entity obstructs a shape.
 pub fn is_unobstructed<W: EntityObstructionWorld>(
     world: &mut W,
     excluded: Option<&ObstructionEntity>,

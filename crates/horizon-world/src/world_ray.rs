@@ -6,29 +6,46 @@ use horizon_core::{
 };
 use std::fmt;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What a ray tests blocks against.
 pub enum RayBlockMode {
+    /// Against collision shapes.
     Collider,
+    /// Against outline shapes.
     Outline,
+    /// Against visual shapes.
     Visual,
+    /// Against shapes that reset fall damage.
     FallDamageResetting,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What a ray tests fluids against.
 pub enum RayFluidMode {
+    /// No fluids.
     None,
+    /// Only source fluids.
     SourceOnly,
+    /// Any fluid.
     Any,
+    /// Only water.
     Water,
 }
 #[derive(Clone, Copy, Debug, PartialEq)]
+/// What a ray found.
 pub struct RayResult {
+    /// The block hit.
     pub hit: BlockHit,
+    /// Whether nothing was hit.
     pub miss: bool,
 }
 #[derive(Debug)]
+/// Why a ray failed.
 pub enum RayError<E> {
+    /// Traversing failed.
     Traversal(TraversalError),
+    /// The world failed.
     World(E),
 }
+impl<E> RayError<E> {}
 impl<E: fmt::Display> fmt::Display for RayError<E> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -40,28 +57,41 @@ impl<E: fmt::Display> fmt::Display for RayError<E> {
 impl<E: std::error::Error + 'static> std::error::Error for RayError<E> {}
 /// Block/shape providers retain the captured collision context for the query.
 /// State handles must remain valid when later provider calls change the world.
+/// What a ray asks of the world.
 pub trait RayWorld {
+    /// Its error.
     type Error;
+    /// A block state handle.
     type Block: Copy;
+    /// A fluid state handle.
     type Fluid: Copy;
+    /// The block at a position.
     fn block_state(&mut self, p: BlockPos) -> Result<Self::Block, Self::Error>;
+    /// The fluid there.
     fn fluid_state(&mut self, p: BlockPos) -> Result<Self::Fluid, Self::Error>;
+    /// A block's shape.
     fn block_shape(
         &mut self,
         state: Self::Block,
         p: BlockPos,
         mode: RayBlockMode,
     ) -> Result<VoxelShape, Self::Error>;
+    /// Its interaction shape.
     fn interaction_shape(
         &mut self,
         state: Self::Block,
         p: BlockPos,
     ) -> Result<VoxelShape, Self::Error>;
+    /// Whether the fluid is a source.
     fn fluid_is_source(&mut self, state: Self::Fluid) -> Result<bool, Self::Error>;
+    /// Whether the fluid is empty.
     fn fluid_is_empty(&mut self, state: Self::Fluid) -> Result<bool, Self::Error>;
+    /// Whether the fluid is water.
     fn fluid_is_water(&mut self, state: Self::Fluid) -> Result<bool, Self::Error>;
+    /// The fluid's shape.
     fn fluid_shape(&mut self, state: Self::Fluid, p: BlockPos) -> Result<VoxelShape, Self::Error>;
 }
+/// Clips a segment, preferring interaction shapes.
 pub fn clip_with_interaction<W: RayWorld>(
     world: &mut W,
     start: Vec3,
@@ -149,22 +179,35 @@ pub fn clip_world<W: RayWorld>(
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A portal that resets falls.
 pub enum ResetPortal {
+    /// An end gateway.
     EndGateway,
+    /// An end portal.
     EndPortal,
+    /// A Nether portal.
     NetherPortal,
 }
+/// What fall-reset shape checks ask of the world.
 pub trait FallResetWorld {
+    /// Its error.
     type Error;
+    /// A block handle.
     type Block: Copy;
+    /// Whether a block resets fall damage.
     fn fall_reset_tag(&mut self, state: Self::Block) -> Result<bool, Self::Error>;
+    /// Whether an entity is a player.
     fn entity_is_player(&mut self, entity: EntityIdentity) -> Result<bool, Self::Error>;
+    /// Whether a block is a portal.
     fn is_portal(&mut self, state: Self::Block, portal: ResetPortal) -> Result<bool, Self::Error>;
+    /// Whether this is the server level.
     fn is_server_level(&self) -> bool;
+    /// The player's portal delay.
     fn players_nether_portal_delay(&mut self) -> Result<i32, Self::Error>;
 }
 /// Supply an entity only when the native context is an EntityCollisionContext
 /// containing one. Player testing is entity type identity, not a class check.
+/// The shape that resets a fall, if the block has one.
 pub fn fall_reset_shape<W: FallResetWorld>(
     world: &mut W,
     state: W::Block,

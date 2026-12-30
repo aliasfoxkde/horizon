@@ -20,6 +20,7 @@ pub struct Wood {
     fence: &'static str,
     keep: &'static [&'static str],
 }
+/// The oak mineshaft wood set.
 pub const NORMAL: Wood = Wood {
     log: "minecraft:oak_log",
     planks: "minecraft:oak_planks",
@@ -31,6 +32,7 @@ pub const NORMAL: Wood = Wood {
         "minecraft:iron_chain",
     ],
 };
+/// The dark oak mineshaft wood set used in badlands.
 pub const MESA: Wood = Wood {
     log: "minecraft:dark_oak_log",
     planks: "minecraft:dark_oak_planks",
@@ -59,6 +61,7 @@ enum Kind {
     Stairs,
 }
 #[derive(Debug)]
+/// One mineshaft piece: a room, corridor, crossing or stairs.
 pub struct MineshaftPiece {
     kind: Kind,
     frame: PieceFrame,

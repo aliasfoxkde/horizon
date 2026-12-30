@@ -10,16 +10,23 @@ use crate::{
 /// entity's current attributes. Map and instance accessors are direct storage
 /// reads; virtual entity methods remain explicit dispatch points.
 pub trait LiveAttributeWorld: UpdateWorld<Key> {
+    /// An identity generator.
     type Identity: FnMut() -> i32;
+    /// The attribute map.
     fn get_attributes(&mut self) -> Result<Self::Attributes, Self::Error>;
+    /// Reads the live attributes.
     fn live_attributes(&self, map: Self::Attributes) -> &LiveAttributes<Self::Identity>;
+    /// Mutably reads the live attributes.
     fn live_attributes_mut(&mut self, map: Self::Attributes)
     -> &mut LiveAttributes<Self::Identity>;
     /// Resolve the queued instance itself, including an instance from another
     /// map if a caller has explicitly placed it in this map's pending set.
     fn instance_attribute(&self, instance: Option<Handle>) -> Result<Key, Self::Error>;
+    /// Maps an attribute error to the world error.
     fn attribute_error(error: Error) -> Self::Error;
+    /// Maps a cursor error to the world error.
     fn cursor_error(error: CursorError) -> Self::Error;
+    /// Dispatches an attribute update.
     fn dispatch_attribute_updated(&mut self, attribute: Key) -> Result<(), Self::Error>
     where
         Self: Sized,

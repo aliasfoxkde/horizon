@@ -15,6 +15,7 @@ pub struct InteractionShapes<'r> {
     shapes: CachedCollisionRegistry<'r>,
 }
 impl<'r> InteractionShapes<'r> {
+    /// Decodes a complete interaction shape table bound to the registry.
     pub fn from_nbt(tag: &Tag, registry: &'r BlockRegistry) -> io::Result<Self> {
         if tag.get("kind") != Some(&Tag::String("interaction".into())) {
             return Err(invalid("not an interaction shape table"));
@@ -27,9 +28,11 @@ impl<'r> InteractionShapes<'r> {
         }
         Ok(Self { shapes })
     }
+    /// The block registry these shapes are bound to.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.shapes.registry()
     }
+    /// The interaction shape for a block state.
     pub fn shape(&self, state: BlockStateId) -> io::Result<&VoxelShape> {
         self.shapes
             .cached_shape(state)?

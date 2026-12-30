@@ -4,34 +4,52 @@
 #![allow(missing_docs)]
 use crate::{Direction, State};
 
+/// Packet ids for the handshake state.
 pub mod handshake {
+    /// Serverbound packet ids for the handshake state.
     pub mod serverbound {
+        /// Packet id of the handshake serverbound packet `intention`.
         pub const INTENTION: i32 = 0;
         /// Packet names indexed by id.
         pub const NAMES: &[&str] = &["intention"];
     }
 }
+/// Packet ids for the status state.
 pub mod status {
+    /// Clientbound packet ids for the status state.
     pub mod clientbound {
+        /// Packet id of the status clientbound packet `status_response`.
         pub const STATUS_RESPONSE: i32 = 0;
+        /// Packet id of the status clientbound packet `pong_response`.
         pub const PONG_RESPONSE: i32 = 1;
         /// Packet names indexed by id.
         pub const NAMES: &[&str] = &["status_response", "pong_response"];
     }
+    /// Serverbound packet ids for the status state.
     pub mod serverbound {
+        /// Packet id of the status serverbound packet `status_request`.
         pub const STATUS_REQUEST: i32 = 0;
+        /// Packet id of the status serverbound packet `ping_request`.
         pub const PING_REQUEST: i32 = 1;
         /// Packet names indexed by id.
         pub const NAMES: &[&str] = &["status_request", "ping_request"];
     }
 }
+/// Packet ids for the login state.
 pub mod login {
+    /// Clientbound packet ids for the login state.
     pub mod clientbound {
+        /// Packet id of the login clientbound packet `login_disconnect`.
         pub const LOGIN_DISCONNECT: i32 = 0;
+        /// Packet id of the login clientbound packet `hello`.
         pub const HELLO: i32 = 1;
+        /// Packet id of the login clientbound packet `login_finished`.
         pub const LOGIN_FINISHED: i32 = 2;
+        /// Packet id of the login clientbound packet `login_compression`.
         pub const LOGIN_COMPRESSION: i32 = 3;
+        /// Packet id of the login clientbound packet `custom_query`.
         pub const CUSTOM_QUERY: i32 = 4;
+        /// Packet id of the login clientbound packet `cookie_request`.
         pub const COOKIE_REQUEST: i32 = 5;
         /// Packet names indexed by id.
         pub const NAMES: &[&str] = &[
@@ -43,11 +61,17 @@ pub mod login {
             "cookie_request",
         ];
     }
+    /// Serverbound packet ids for the login state.
     pub mod serverbound {
+        /// Packet id of the login serverbound packet `hello`.
         pub const HELLO: i32 = 0;
+        /// Packet id of the login serverbound packet `key`.
         pub const KEY: i32 = 1;
+        /// Packet id of the login serverbound packet `custom_query_answer`.
         pub const CUSTOM_QUERY_ANSWER: i32 = 2;
+        /// Packet id of the login serverbound packet `login_acknowledged`.
         pub const LOGIN_ACKNOWLEDGED: i32 = 3;
+        /// Packet id of the login serverbound packet `cookie_response`.
         pub const COOKIE_RESPONSE: i32 = 4;
         /// Packet names indexed by id.
         pub const NAMES: &[&str] = &[
@@ -59,28 +83,51 @@ pub mod login {
         ];
     }
 }
+/// Packet ids for the configuration state.
 pub mod configuration {
+    /// Clientbound packet ids for the configuration state.
     pub mod clientbound {
+        /// Packet id of the configuration clientbound packet `cookie_request`.
         pub const COOKIE_REQUEST: i32 = 0;
+        /// Packet id of the configuration clientbound packet `custom_payload`.
         pub const CUSTOM_PAYLOAD: i32 = 1;
+        /// Packet id of the configuration clientbound packet `disconnect`.
         pub const DISCONNECT: i32 = 2;
+        /// Packet id of the configuration clientbound packet `finish_configuration`.
         pub const FINISH_CONFIGURATION: i32 = 3;
+        /// Packet id of the configuration clientbound packet `keep_alive`.
         pub const KEEP_ALIVE: i32 = 4;
+        /// Packet id of the configuration clientbound packet `ping`.
         pub const PING: i32 = 5;
+        /// Packet id of the configuration clientbound packet `reset_chat`.
         pub const RESET_CHAT: i32 = 6;
+        /// Packet id of the configuration clientbound packet `registry_data`.
         pub const REGISTRY_DATA: i32 = 7;
+        /// Packet id of the configuration clientbound packet `resource_pack_pop`.
         pub const RESOURCE_PACK_POP: i32 = 8;
+        /// Packet id of the configuration clientbound packet `resource_pack_push`.
         pub const RESOURCE_PACK_PUSH: i32 = 9;
+        /// Packet id of the configuration clientbound packet `post_effects`.
         pub const POST_EFFECTS: i32 = 10;
+        /// Packet id of the configuration clientbound packet `store_cookie`.
         pub const STORE_COOKIE: i32 = 11;
+        /// Packet id of the configuration clientbound packet `transfer`.
         pub const TRANSFER: i32 = 12;
+        /// Packet id of the configuration clientbound packet `update_enabled_features`.
         pub const UPDATE_ENABLED_FEATURES: i32 = 13;
+        /// Packet id of the configuration clientbound packet `update_tags`.
         pub const UPDATE_TAGS: i32 = 14;
+        /// Packet id of the configuration clientbound packet `select_known_packs`.
         pub const SELECT_KNOWN_PACKS: i32 = 15;
+        /// Packet id of the configuration clientbound packet `custom_report_details`.
         pub const CUSTOM_REPORT_DETAILS: i32 = 16;
+        /// Packet id of the configuration clientbound packet `server_links`.
         pub const SERVER_LINKS: i32 = 17;
+        /// Packet id of the configuration clientbound packet `clear_dialog`.
         pub const CLEAR_DIALOG: i32 = 18;
+        /// Packet id of the configuration clientbound packet `show_dialog`.
         pub const SHOW_DIALOG: i32 = 19;
+        /// Packet id of the configuration clientbound packet `code_of_conduct`.
         pub const CODE_OF_CONDUCT: i32 = 20;
         /// Packet names indexed by id.
         pub const NAMES: &[&str] = &[
@@ -107,16 +154,27 @@ pub mod configuration {
             "code_of_conduct",
         ];
     }
+    /// Serverbound packet ids for the configuration state.
     pub mod serverbound {
+        /// Packet id of the configuration serverbound packet `client_information`.
         pub const CLIENT_INFORMATION: i32 = 0;
+        /// Packet id of the configuration serverbound packet `cookie_response`.
         pub const COOKIE_RESPONSE: i32 = 1;
+        /// Packet id of the configuration serverbound packet `custom_payload`.
         pub const CUSTOM_PAYLOAD: i32 = 2;
+        /// Packet id of the configuration serverbound packet `finish_configuration`.
         pub const FINISH_CONFIGURATION: i32 = 3;
+        /// Packet id of the configuration serverbound packet `keep_alive`.
         pub const KEEP_ALIVE: i32 = 4;
+        /// Packet id of the configuration serverbound packet `pong`.
         pub const PONG: i32 = 5;
+        /// Packet id of the configuration serverbound packet `resource_pack`.
         pub const RESOURCE_PACK: i32 = 6;
+        /// Packet id of the configuration serverbound packet `select_known_packs`.
         pub const SELECT_KNOWN_PACKS: i32 = 7;
+        /// Packet id of the configuration serverbound packet `custom_click_action`.
         pub const CUSTOM_CLICK_ACTION: i32 = 8;
+        /// Packet id of the configuration serverbound packet `accept_code_of_conduct`.
         pub const ACCEPT_CODE_OF_CONDUCT: i32 = 9;
         /// Packet names indexed by id.
         pub const NAMES: &[&str] = &[
@@ -133,151 +191,297 @@ pub mod configuration {
         ];
     }
 }
+/// Packet ids for the play state.
 pub mod play {
+    /// Clientbound packet ids for the play state.
     pub mod clientbound {
+        /// Packet id of the play clientbound packet `bundle_delimiter`.
         pub const BUNDLE_DELIMITER: i32 = 0;
+        /// Packet id of the play clientbound packet `add_entity`.
         pub const ADD_ENTITY: i32 = 1;
+        /// Packet id of the play clientbound packet `animate`.
         pub const ANIMATE: i32 = 2;
+        /// Packet id of the play clientbound packet `award_stats`.
         pub const AWARD_STATS: i32 = 3;
+        /// Packet id of the play clientbound packet `block_changed_ack`.
         pub const BLOCK_CHANGED_ACK: i32 = 4;
+        /// Packet id of the play clientbound packet `block_destruction`.
         pub const BLOCK_DESTRUCTION: i32 = 5;
+        /// Packet id of the play clientbound packet `block_entity_data`.
         pub const BLOCK_ENTITY_DATA: i32 = 6;
+        /// Packet id of the play clientbound packet `block_event`.
         pub const BLOCK_EVENT: i32 = 7;
+        /// Packet id of the play clientbound packet `block_update`.
         pub const BLOCK_UPDATE: i32 = 8;
+        /// Packet id of the play clientbound packet `boss_event`.
         pub const BOSS_EVENT: i32 = 9;
+        /// Packet id of the play clientbound packet `change_difficulty`.
         pub const CHANGE_DIFFICULTY: i32 = 10;
+        /// Packet id of the play clientbound packet `chunk_batch_finished`.
         pub const CHUNK_BATCH_FINISHED: i32 = 11;
+        /// Packet id of the play clientbound packet `chunk_batch_start`.
         pub const CHUNK_BATCH_START: i32 = 12;
+        /// Packet id of the play clientbound packet `chunks_biomes`.
         pub const CHUNKS_BIOMES: i32 = 13;
+        /// Packet id of the play clientbound packet `clear_titles`.
         pub const CLEAR_TITLES: i32 = 14;
+        /// Packet id of the play clientbound packet `command_suggestions`.
         pub const COMMAND_SUGGESTIONS: i32 = 15;
+        /// Packet id of the play clientbound packet `commands`.
         pub const COMMANDS: i32 = 16;
+        /// Packet id of the play clientbound packet `container_close`.
         pub const CONTAINER_CLOSE: i32 = 17;
+        /// Packet id of the play clientbound packet `container_set_content`.
         pub const CONTAINER_SET_CONTENT: i32 = 18;
+        /// Packet id of the play clientbound packet `container_set_data`.
         pub const CONTAINER_SET_DATA: i32 = 19;
+        /// Packet id of the play clientbound packet `container_set_slot`.
         pub const CONTAINER_SET_SLOT: i32 = 20;
+        /// Packet id of the play clientbound packet `cookie_request`.
         pub const COOKIE_REQUEST: i32 = 21;
+        /// Packet id of the play clientbound packet `cooldown`.
         pub const COOLDOWN: i32 = 22;
+        /// Packet id of the play clientbound packet `custom_chat_completions`.
         pub const CUSTOM_CHAT_COMPLETIONS: i32 = 23;
+        /// Packet id of the play clientbound packet `custom_payload`.
         pub const CUSTOM_PAYLOAD: i32 = 24;
+        /// Packet id of the play clientbound packet `damage_event`.
         pub const DAMAGE_EVENT: i32 = 25;
+        /// Packet id of the play clientbound packet `debug/block_value`.
         pub const DEBUG_BLOCK_VALUE: i32 = 26;
+        /// Packet id of the play clientbound packet `debug/chunk_value`.
         pub const DEBUG_CHUNK_VALUE: i32 = 27;
+        /// Packet id of the play clientbound packet `debug/entity_value`.
         pub const DEBUG_ENTITY_VALUE: i32 = 28;
+        /// Packet id of the play clientbound packet `debug/event`.
         pub const DEBUG_EVENT: i32 = 29;
+        /// Packet id of the play clientbound packet `debug_sample`.
         pub const DEBUG_SAMPLE: i32 = 30;
+        /// Packet id of the play clientbound packet `delete_chat`.
         pub const DELETE_CHAT: i32 = 31;
+        /// Packet id of the play clientbound packet `disconnect`.
         pub const DISCONNECT: i32 = 32;
+        /// Packet id of the play clientbound packet `disguised_chat`.
         pub const DISGUISED_CHAT: i32 = 33;
+        /// Packet id of the play clientbound packet `entity_event`.
         pub const ENTITY_EVENT: i32 = 34;
+        /// Packet id of the play clientbound packet `entity_position_sync`.
         pub const ENTITY_POSITION_SYNC: i32 = 35;
+        /// Packet id of the play clientbound packet `explode`.
         pub const EXPLODE: i32 = 36;
+        /// Packet id of the play clientbound packet `add_transient_block`.
         pub const ADD_TRANSIENT_BLOCK: i32 = 37;
+        /// Packet id of the play clientbound packet `forget_level_chunk`.
         pub const FORGET_LEVEL_CHUNK: i32 = 38;
+        /// Packet id of the play clientbound packet `game_event`.
         pub const GAME_EVENT: i32 = 39;
+        /// Packet id of the play clientbound packet `game_rule_values`.
         pub const GAME_RULE_VALUES: i32 = 40;
+        /// Packet id of the play clientbound packet `game_test_highlight_pos`.
         pub const GAME_TEST_HIGHLIGHT_POS: i32 = 41;
+        /// Packet id of the play clientbound packet `mount_screen_open`.
         pub const MOUNT_SCREEN_OPEN: i32 = 42;
+        /// Packet id of the play clientbound packet `hurt_animation`.
         pub const HURT_ANIMATION: i32 = 43;
+        /// Packet id of the play clientbound packet `initialize_border`.
         pub const INITIALIZE_BORDER: i32 = 44;
+        /// Packet id of the play clientbound packet `keep_alive`.
         pub const KEEP_ALIVE: i32 = 45;
+        /// Packet id of the play clientbound packet `level_chunk_with_light`.
         pub const LEVEL_CHUNK_WITH_LIGHT: i32 = 46;
+        /// Packet id of the play clientbound packet `level_event`.
         pub const LEVEL_EVENT: i32 = 47;
+        /// Packet id of the play clientbound packet `level_particles`.
         pub const LEVEL_PARTICLES: i32 = 48;
+        /// Packet id of the play clientbound packet `light_update`.
         pub const LIGHT_UPDATE: i32 = 49;
+        /// Packet id of the play clientbound packet `login`.
         pub const LOGIN: i32 = 50;
+        /// Packet id of the play clientbound packet `low_disk_space_warning`.
         pub const LOW_DISK_SPACE_WARNING: i32 = 51;
+        /// Packet id of the play clientbound packet `map_item_data`.
         pub const MAP_ITEM_DATA: i32 = 52;
+        /// Packet id of the play clientbound packet `merchant_offers`.
         pub const MERCHANT_OFFERS: i32 = 53;
+        /// Packet id of the play clientbound packet `move_entity_pos`.
         pub const MOVE_ENTITY_POS: i32 = 54;
+        /// Packet id of the play clientbound packet `move_entity_pos_rot`.
         pub const MOVE_ENTITY_POS_ROT: i32 = 55;
+        /// Packet id of the play clientbound packet `move_minecart_along_track`.
         pub const MOVE_MINECART_ALONG_TRACK: i32 = 56;
+        /// Packet id of the play clientbound packet `move_entity_rot`.
         pub const MOVE_ENTITY_ROT: i32 = 57;
+        /// Packet id of the play clientbound packet `move_vehicle`.
         pub const MOVE_VEHICLE: i32 = 58;
+        /// Packet id of the play clientbound packet `open_book`.
         pub const OPEN_BOOK: i32 = 59;
+        /// Packet id of the play clientbound packet `open_screen`.
         pub const OPEN_SCREEN: i32 = 60;
+        /// Packet id of the play clientbound packet `open_sign_editor`.
         pub const OPEN_SIGN_EDITOR: i32 = 61;
+        /// Packet id of the play clientbound packet `ping`.
         pub const PING: i32 = 62;
+        /// Packet id of the play clientbound packet `pong_response`.
         pub const PONG_RESPONSE: i32 = 63;
+        /// Packet id of the play clientbound packet `place_ghost_recipe`.
         pub const PLACE_GHOST_RECIPE: i32 = 64;
+        /// Packet id of the play clientbound packet `player_abilities`.
         pub const PLAYER_ABILITIES: i32 = 65;
+        /// Packet id of the play clientbound packet `player_chat`.
         pub const PLAYER_CHAT: i32 = 66;
+        /// Packet id of the play clientbound packet `player_combat_end`.
         pub const PLAYER_COMBAT_END: i32 = 67;
+        /// Packet id of the play clientbound packet `player_combat_enter`.
         pub const PLAYER_COMBAT_ENTER: i32 = 68;
+        /// Packet id of the play clientbound packet `player_combat_kill`.
         pub const PLAYER_COMBAT_KILL: i32 = 69;
+        /// Packet id of the play clientbound packet `player_info_remove`.
         pub const PLAYER_INFO_REMOVE: i32 = 70;
+        /// Packet id of the play clientbound packet `player_info_update`.
         pub const PLAYER_INFO_UPDATE: i32 = 71;
+        /// Packet id of the play clientbound packet `player_look_at`.
         pub const PLAYER_LOOK_AT: i32 = 72;
+        /// Packet id of the play clientbound packet `player_position`.
         pub const PLAYER_POSITION: i32 = 73;
+        /// Packet id of the play clientbound packet `player_rotation`.
         pub const PLAYER_ROTATION: i32 = 74;
+        /// Packet id of the play clientbound packet `recipe_book_add`.
         pub const RECIPE_BOOK_ADD: i32 = 75;
+        /// Packet id of the play clientbound packet `recipe_book_remove`.
         pub const RECIPE_BOOK_REMOVE: i32 = 76;
+        /// Packet id of the play clientbound packet `recipe_book_settings`.
         pub const RECIPE_BOOK_SETTINGS: i32 = 77;
+        /// Packet id of the play clientbound packet `remove_entities`.
         pub const REMOVE_ENTITIES: i32 = 78;
+        /// Packet id of the play clientbound packet `remove_mob_effect`.
         pub const REMOVE_MOB_EFFECT: i32 = 79;
+        /// Packet id of the play clientbound packet `reset_score`.
         pub const RESET_SCORE: i32 = 80;
+        /// Packet id of the play clientbound packet `resource_pack_pop`.
         pub const RESOURCE_PACK_POP: i32 = 81;
+        /// Packet id of the play clientbound packet `resource_pack_push`.
         pub const RESOURCE_PACK_PUSH: i32 = 82;
+        /// Packet id of the play clientbound packet `post_effects`.
         pub const POST_EFFECTS: i32 = 83;
+        /// Packet id of the play clientbound packet `respawn`.
         pub const RESPAWN: i32 = 84;
+        /// Packet id of the play clientbound packet `rotate_head`.
         pub const ROTATE_HEAD: i32 = 85;
+        /// Packet id of the play clientbound packet `section_blocks_update`.
         pub const SECTION_BLOCKS_UPDATE: i32 = 86;
+        /// Packet id of the play clientbound packet `select_advancements_tab`.
         pub const SELECT_ADVANCEMENTS_TAB: i32 = 87;
+        /// Packet id of the play clientbound packet `server_data`.
         pub const SERVER_DATA: i32 = 88;
+        /// Packet id of the play clientbound packet `set_action_bar_text`.
         pub const SET_ACTION_BAR_TEXT: i32 = 89;
+        /// Packet id of the play clientbound packet `set_border_center`.
         pub const SET_BORDER_CENTER: i32 = 90;
+        /// Packet id of the play clientbound packet `set_border_lerp_size`.
         pub const SET_BORDER_LERP_SIZE: i32 = 91;
+        /// Packet id of the play clientbound packet `set_border_size`.
         pub const SET_BORDER_SIZE: i32 = 92;
+        /// Packet id of the play clientbound packet `set_border_warning_delay`.
         pub const SET_BORDER_WARNING_DELAY: i32 = 93;
+        /// Packet id of the play clientbound packet `set_border_warning_distance`.
         pub const SET_BORDER_WARNING_DISTANCE: i32 = 94;
+        /// Packet id of the play clientbound packet `set_camera`.
         pub const SET_CAMERA: i32 = 95;
+        /// Packet id of the play clientbound packet `set_chunk_cache_center`.
         pub const SET_CHUNK_CACHE_CENTER: i32 = 96;
+        /// Packet id of the play clientbound packet `set_chunk_cache_radius`.
         pub const SET_CHUNK_CACHE_RADIUS: i32 = 97;
+        /// Packet id of the play clientbound packet `set_cursor_item`.
         pub const SET_CURSOR_ITEM: i32 = 98;
+        /// Packet id of the play clientbound packet `set_default_spawn_position`.
         pub const SET_DEFAULT_SPAWN_POSITION: i32 = 99;
+        /// Packet id of the play clientbound packet `set_display_objective`.
         pub const SET_DISPLAY_OBJECTIVE: i32 = 100;
+        /// Packet id of the play clientbound packet `set_entity_data`.
         pub const SET_ENTITY_DATA: i32 = 101;
+        /// Packet id of the play clientbound packet `set_entity_link`.
         pub const SET_ENTITY_LINK: i32 = 102;
+        /// Packet id of the play clientbound packet `set_entity_motion`.
         pub const SET_ENTITY_MOTION: i32 = 103;
+        /// Packet id of the play clientbound packet `set_equipment`.
         pub const SET_EQUIPMENT: i32 = 104;
+        /// Packet id of the play clientbound packet `set_experience`.
         pub const SET_EXPERIENCE: i32 = 105;
+        /// Packet id of the play clientbound packet `set_health`.
         pub const SET_HEALTH: i32 = 106;
+        /// Packet id of the play clientbound packet `set_held_slot`.
         pub const SET_HELD_SLOT: i32 = 107;
+        /// Packet id of the play clientbound packet `set_objective`.
         pub const SET_OBJECTIVE: i32 = 108;
+        /// Packet id of the play clientbound packet `set_passengers`.
         pub const SET_PASSENGERS: i32 = 109;
+        /// Packet id of the play clientbound packet `set_player_inventory`.
         pub const SET_PLAYER_INVENTORY: i32 = 110;
+        /// Packet id of the play clientbound packet `set_player_team`.
         pub const SET_PLAYER_TEAM: i32 = 111;
+        /// Packet id of the play clientbound packet `set_score`.
         pub const SET_SCORE: i32 = 112;
+        /// Packet id of the play clientbound packet `set_simulation_distance`.
         pub const SET_SIMULATION_DISTANCE: i32 = 113;
+        /// Packet id of the play clientbound packet `set_subtitle_text`.
         pub const SET_SUBTITLE_TEXT: i32 = 114;
+        /// Packet id of the play clientbound packet `set_time`.
         pub const SET_TIME: i32 = 115;
+        /// Packet id of the play clientbound packet `set_title_text`.
         pub const SET_TITLE_TEXT: i32 = 116;
+        /// Packet id of the play clientbound packet `set_titles_animation`.
         pub const SET_TITLES_ANIMATION: i32 = 117;
+        /// Packet id of the play clientbound packet `sound_entity`.
         pub const SOUND_ENTITY: i32 = 118;
+        /// Packet id of the play clientbound packet `sound`.
         pub const SOUND: i32 = 119;
+        /// Packet id of the play clientbound packet `start_configuration`.
         pub const START_CONFIGURATION: i32 = 120;
+        /// Packet id of the play clientbound packet `stop_sound`.
         pub const STOP_SOUND: i32 = 121;
+        /// Packet id of the play clientbound packet `store_cookie`.
         pub const STORE_COOKIE: i32 = 122;
+        /// Packet id of the play clientbound packet `swing_animation`.
         pub const SWING_ANIMATION: i32 = 123;
+        /// Packet id of the play clientbound packet `system_chat`.
         pub const SYSTEM_CHAT: i32 = 124;
+        /// Packet id of the play clientbound packet `tab_list`.
         pub const TAB_LIST: i32 = 125;
+        /// Packet id of the play clientbound packet `tag_query`.
         pub const TAG_QUERY: i32 = 126;
+        /// Packet id of the play clientbound packet `take_item_entity`.
         pub const TAKE_ITEM_ENTITY: i32 = 127;
+        /// Packet id of the play clientbound packet `teleport_entity`.
         pub const TELEPORT_ENTITY: i32 = 128;
+        /// Packet id of the play clientbound packet `test_instance_block_status`.
         pub const TEST_INSTANCE_BLOCK_STATUS: i32 = 129;
+        /// Packet id of the play clientbound packet `ticking_state`.
         pub const TICKING_STATE: i32 = 130;
+        /// Packet id of the play clientbound packet `ticking_step`.
         pub const TICKING_STEP: i32 = 131;
+        /// Packet id of the play clientbound packet `transfer`.
         pub const TRANSFER: i32 = 132;
+        /// Packet id of the play clientbound packet `update_advancements`.
         pub const UPDATE_ADVANCEMENTS: i32 = 133;
+        /// Packet id of the play clientbound packet `update_attributes`.
         pub const UPDATE_ATTRIBUTES: i32 = 134;
+        /// Packet id of the play clientbound packet `update_mob_effect`.
         pub const UPDATE_MOB_EFFECT: i32 = 135;
+        /// Packet id of the play clientbound packet `update_recipes`.
         pub const UPDATE_RECIPES: i32 = 136;
+        /// Packet id of the play clientbound packet `update_tags`.
         pub const UPDATE_TAGS: i32 = 137;
+        /// Packet id of the play clientbound packet `projectile_power`.
         pub const PROJECTILE_POWER: i32 = 138;
+        /// Packet id of the play clientbound packet `custom_report_details`.
         pub const CUSTOM_REPORT_DETAILS: i32 = 139;
+        /// Packet id of the play clientbound packet `server_links`.
         pub const SERVER_LINKS: i32 = 140;
+        /// Packet id of the play clientbound packet `waypoint`.
         pub const WAYPOINT: i32 = 141;
+        /// Packet id of the play clientbound packet `clear_dialog`.
         pub const CLEAR_DIALOG: i32 = 142;
+        /// Packet id of the play clientbound packet `show_dialog`.
         pub const SHOW_DIALOG: i32 = 143;
         /// Packet names indexed by id.
         pub const NAMES: &[&str] = &[
@@ -427,75 +631,145 @@ pub mod play {
             "show_dialog",
         ];
     }
+    /// Serverbound packet ids for the play state.
     pub mod serverbound {
+        /// Packet id of the play serverbound packet `accept_teleportation`.
         pub const ACCEPT_TELEPORTATION: i32 = 0;
+        /// Packet id of the play serverbound packet `attack`.
         pub const ATTACK: i32 = 1;
+        /// Packet id of the play serverbound packet `block_entity_tag_query`.
         pub const BLOCK_ENTITY_TAG_QUERY: i32 = 2;
+        /// Packet id of the play serverbound packet `bundle_item_selected`.
         pub const BUNDLE_ITEM_SELECTED: i32 = 3;
+        /// Packet id of the play serverbound packet `change_difficulty`.
         pub const CHANGE_DIFFICULTY: i32 = 4;
+        /// Packet id of the play serverbound packet `change_game_mode`.
         pub const CHANGE_GAME_MODE: i32 = 5;
+        /// Packet id of the play serverbound packet `chat_ack`.
         pub const CHAT_ACK: i32 = 6;
+        /// Packet id of the play serverbound packet `chat_command`.
         pub const CHAT_COMMAND: i32 = 7;
+        /// Packet id of the play serverbound packet `chat_command_signed`.
         pub const CHAT_COMMAND_SIGNED: i32 = 8;
+        /// Packet id of the play serverbound packet `chat`.
         pub const CHAT: i32 = 9;
+        /// Packet id of the play serverbound packet `chat_session_update`.
         pub const CHAT_SESSION_UPDATE: i32 = 10;
+        /// Packet id of the play serverbound packet `chunk_batch_received`.
         pub const CHUNK_BATCH_RECEIVED: i32 = 11;
+        /// Packet id of the play serverbound packet `client_command`.
         pub const CLIENT_COMMAND: i32 = 12;
+        /// Packet id of the play serverbound packet `client_tick_end`.
         pub const CLIENT_TICK_END: i32 = 13;
+        /// Packet id of the play serverbound packet `client_information`.
         pub const CLIENT_INFORMATION: i32 = 14;
+        /// Packet id of the play serverbound packet `command_suggestion`.
         pub const COMMAND_SUGGESTION: i32 = 15;
+        /// Packet id of the play serverbound packet `configuration_acknowledged`.
         pub const CONFIGURATION_ACKNOWLEDGED: i32 = 16;
+        /// Packet id of the play serverbound packet `container_button_click`.
         pub const CONTAINER_BUTTON_CLICK: i32 = 17;
+        /// Packet id of the play serverbound packet `container_click`.
         pub const CONTAINER_CLICK: i32 = 18;
+        /// Packet id of the play serverbound packet `container_close`.
         pub const CONTAINER_CLOSE: i32 = 19;
+        /// Packet id of the play serverbound packet `container_slot_state_changed`.
         pub const CONTAINER_SLOT_STATE_CHANGED: i32 = 20;
+        /// Packet id of the play serverbound packet `cookie_response`.
         pub const COOKIE_RESPONSE: i32 = 21;
+        /// Packet id of the play serverbound packet `custom_payload`.
         pub const CUSTOM_PAYLOAD: i32 = 22;
+        /// Packet id of the play serverbound packet `debug_subscription_request`.
         pub const DEBUG_SUBSCRIPTION_REQUEST: i32 = 23;
+        /// Packet id of the play serverbound packet `edit_book`.
         pub const EDIT_BOOK: i32 = 24;
+        /// Packet id of the play serverbound packet `entity_tag_query`.
         pub const ENTITY_TAG_QUERY: i32 = 25;
+        /// Packet id of the play serverbound packet `interact`.
         pub const INTERACT: i32 = 26;
+        /// Packet id of the play serverbound packet `jigsaw_generate`.
         pub const JIGSAW_GENERATE: i32 = 27;
+        /// Packet id of the play serverbound packet `keep_alive`.
         pub const KEEP_ALIVE: i32 = 28;
+        /// Packet id of the play serverbound packet `lock_difficulty`.
         pub const LOCK_DIFFICULTY: i32 = 29;
+        /// Packet id of the play serverbound packet `move_player_pos`.
         pub const MOVE_PLAYER_POS: i32 = 30;
+        /// Packet id of the play serverbound packet `move_player_pos_rot`.
         pub const MOVE_PLAYER_POS_ROT: i32 = 31;
+        /// Packet id of the play serverbound packet `move_player_rot`.
         pub const MOVE_PLAYER_ROT: i32 = 32;
+        /// Packet id of the play serverbound packet `move_player_status_only`.
         pub const MOVE_PLAYER_STATUS_ONLY: i32 = 33;
+        /// Packet id of the play serverbound packet `move_vehicle`.
         pub const MOVE_VEHICLE: i32 = 34;
+        /// Packet id of the play serverbound packet `paddle_boat`.
         pub const PADDLE_BOAT: i32 = 35;
+        /// Packet id of the play serverbound packet `pick_item_from_block`.
         pub const PICK_ITEM_FROM_BLOCK: i32 = 36;
+        /// Packet id of the play serverbound packet `pick_item_from_entity`.
         pub const PICK_ITEM_FROM_ENTITY: i32 = 37;
+        /// Packet id of the play serverbound packet `ping_request`.
         pub const PING_REQUEST: i32 = 38;
+        /// Packet id of the play serverbound packet `place_recipe`.
         pub const PLACE_RECIPE: i32 = 39;
+        /// Packet id of the play serverbound packet `player_abilities`.
         pub const PLAYER_ABILITIES: i32 = 40;
+        /// Packet id of the play serverbound packet `player_action`.
         pub const PLAYER_ACTION: i32 = 41;
+        /// Packet id of the play serverbound packet `player_command`.
         pub const PLAYER_COMMAND: i32 = 42;
+        /// Packet id of the play serverbound packet `player_input`.
         pub const PLAYER_INPUT: i32 = 43;
+        /// Packet id of the play serverbound packet `player_loaded`.
         pub const PLAYER_LOADED: i32 = 44;
+        /// Packet id of the play serverbound packet `pong`.
         pub const PONG: i32 = 45;
+        /// Packet id of the play serverbound packet `punch`.
         pub const PUNCH: i32 = 46;
+        /// Packet id of the play serverbound packet `recipe_book_change_settings`.
         pub const RECIPE_BOOK_CHANGE_SETTINGS: i32 = 47;
+        /// Packet id of the play serverbound packet `recipe_book_seen_recipe`.
         pub const RECIPE_BOOK_SEEN_RECIPE: i32 = 48;
+        /// Packet id of the play serverbound packet `rename_item`.
         pub const RENAME_ITEM: i32 = 49;
+        /// Packet id of the play serverbound packet `resource_pack`.
         pub const RESOURCE_PACK: i32 = 50;
+        /// Packet id of the play serverbound packet `seen_advancements`.
         pub const SEEN_ADVANCEMENTS: i32 = 51;
+        /// Packet id of the play serverbound packet `select_trade`.
         pub const SELECT_TRADE: i32 = 52;
+        /// Packet id of the play serverbound packet `set_beacon`.
         pub const SET_BEACON: i32 = 53;
+        /// Packet id of the play serverbound packet `set_carried_item`.
         pub const SET_CARRIED_ITEM: i32 = 54;
+        /// Packet id of the play serverbound packet `set_command_block`.
         pub const SET_COMMAND_BLOCK: i32 = 55;
+        /// Packet id of the play serverbound packet `set_command_minecart`.
         pub const SET_COMMAND_MINECART: i32 = 56;
+        /// Packet id of the play serverbound packet `set_creative_mode_slot`.
         pub const SET_CREATIVE_MODE_SLOT: i32 = 57;
+        /// Packet id of the play serverbound packet `set_game_rule`.
         pub const SET_GAME_RULE: i32 = 58;
+        /// Packet id of the play serverbound packet `set_jigsaw_block`.
         pub const SET_JIGSAW_BLOCK: i32 = 59;
+        /// Packet id of the play serverbound packet `set_structure_block`.
         pub const SET_STRUCTURE_BLOCK: i32 = 60;
+        /// Packet id of the play serverbound packet `set_test_block`.
         pub const SET_TEST_BLOCK: i32 = 61;
+        /// Packet id of the play serverbound packet `sign_update`.
         pub const SIGN_UPDATE: i32 = 62;
+        /// Packet id of the play serverbound packet `spectator_action`.
         pub const SPECTATOR_ACTION: i32 = 63;
+        /// Packet id of the play serverbound packet `teleport_to_entity`.
         pub const TELEPORT_TO_ENTITY: i32 = 64;
+        /// Packet id of the play serverbound packet `test_instance_block_action`.
         pub const TEST_INSTANCE_BLOCK_ACTION: i32 = 65;
+        /// Packet id of the play serverbound packet `use_item_on`.
         pub const USE_ITEM_ON: i32 = 66;
+        /// Packet id of the play serverbound packet `use_item`.
         pub const USE_ITEM: i32 = 67;
+        /// Packet id of the play serverbound packet `custom_click_action`.
         pub const CUSTOM_CLICK_ACTION: i32 = 68;
         /// Packet names indexed by id.
         pub const NAMES: &[&str] = &[

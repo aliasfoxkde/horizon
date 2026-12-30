@@ -14,6 +14,7 @@ use crate::registry::BlockStateId;
 use horizon_core::{geometry::Direction, random::RandomSource};
 
 #[derive(Clone, Debug)]
+/// Places scattered ore with a per-block discard chance on air exposure.
 pub struct ScatteredOreFeature {
     targets: BlockReplacements,
     size: i32,
@@ -21,6 +22,7 @@ pub struct ScatteredOreFeature {
     air: [BlockStateId; 3],
 }
 impl ScatteredOreFeature {
+    /// Decodes a scattered ore feature from JSON.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         Self::decode(json, bindings, 0, &mut 65536)
     }
@@ -52,6 +54,7 @@ impl ScatteredOreFeature {
             air: bindings.air,
         })
     }
+    /// Places scattered ore around `origin`, returning whether anything was placed.
     pub fn place<W: FeatureWorld>(
         &self,
         world: &mut W,
@@ -118,6 +121,7 @@ pub struct OreFeature {
     heights: Option<Vec<(i32, i32)>>,
 }
 impl OreFeature {
+    /// Decodes an ore feature from JSON.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         Self::decode(json, bindings, 0, &mut 65536)
     }
@@ -156,6 +160,7 @@ impl OreFeature {
             heights,
         })
     }
+    /// Places ore around `origin`, returning whether anything was placed.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

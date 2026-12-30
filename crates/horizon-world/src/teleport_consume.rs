@@ -1,8 +1,11 @@
 //! Random teleport consumable: candidate draws, bounds and success effects.
 use horizon_core::{geometry::Vec3, position::BlockPos, random::RandomSource};
 #[derive(Clone, Copy, Debug)]
+/// A random-teleport consumable.
 pub struct TeleportConsume {
+    /// How wide it may teleport.
     pub diameter: f32,
+    /// Whether it draws directional particles.
     pub directional_particles: bool,
 }
 impl PartialEq for TeleportConsume {
@@ -12,19 +15,31 @@ impl PartialEq for TeleportConsume {
             && self.directional_particles == other.directional_particles
     }
 }
+/// What a random teleport asks of the world.
 pub trait TeleportConsumeWorld {
+    /// Its error.
     type Error;
+    /// A level handle.
     type Level: Copy;
+    /// A random handle.
     type Random: Copy;
+    /// The random source.
     type Source: RandomSource;
+    /// Its position.
     fn position_field(&self) -> Vec3;
+    /// The level random.
     fn get_random(&mut self) -> Result<Self::Random, Self::Error>;
+    /// It as a source.
     fn random_source(&mut self, random: Self::Random) -> &mut Self::Source;
+    /// The lowest block.
     fn min_y(&mut self, level: Self::Level) -> Result<i32, Self::Error>;
-    /// Native execution casts the supplied level to ServerLevel here.
+    /// Its logical height. Native execution casts the supplied level to ServerLevel here.
     fn logical_height(&mut self, level: Self::Level) -> Result<i32, Self::Error>;
+    /// Whether it rides something.
     fn is_passenger(&mut self) -> Result<bool, Self::Error>;
+    /// Dismounts it.
     fn stop_riding(&mut self) -> Result<(), Self::Error>;
+    /// Where it is.
     fn position(&mut self) -> Result<Vec3, Self::Error>;
     /// Horizon's mods (NeoForge's `EntityTeleportEvent.ItemConsumption`): before
     /// each attempt, after the user stopped riding. They may move `target`;
@@ -38,6 +53,7 @@ pub trait TeleportConsumeWorld {
     /// Level TELEPORT event, old position, context containing this actor.
     fn teleport_event(&mut self, level: Self::Level, old_position: Vec3)
     -> Result<(), Self::Error>;
+    /// Whether it is a fox.
     fn is_fox(&self) -> bool;
     /// Fox sound/NEUTRAL when fox=true; chorus-fruit sound/PLAYERS otherwise.
     /// Native excluded entity is null and default volume/pitch are one.
@@ -47,6 +63,7 @@ pub trait TeleportConsumeWorld {
         position: Vec3,
         fox: bool,
     ) -> Result<(), Self::Error>;
+    /// Its block position.
     fn block_position(&mut self) -> Result<BlockPos, Self::Error>;
     /// Native level event 2017, at the origin, carrying the packed offset.
     fn directional_particles(
@@ -55,7 +72,9 @@ pub trait TeleportConsumeWorld {
         origin: BlockPos,
         offset: i32,
     ) -> Result<(), Self::Error>;
+    /// Resets its fall distance.
     fn reset_fall_distance(&mut self) -> Result<(), Self::Error>;
+    /// Clears its impulse.
     fn reset_impulse(&mut self) -> Result<(), Self::Error>;
 }
 fn clamp(v: f64, low: f64, high: f64) -> f64 {
@@ -74,6 +93,7 @@ fn packed_offset(a: BlockPos, b: BlockPos) -> i32 {
     (axis(a.x, b.x) << 16) | (axis(a.y, b.y) << 8) | axis(a.z, b.z)
 }
 impl TeleportConsume {
+    /// Runs it: draws candidates in bounds until one teleports.
     pub fn apply<W: TeleportConsumeWorld>(
         &self,
         world: &mut W,

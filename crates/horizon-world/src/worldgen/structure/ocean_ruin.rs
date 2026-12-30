@@ -53,9 +53,13 @@ pub fn next_int(random: &mut impl RandomSource, min: i32, max: i32) -> i32 {
     }
 }
 
+/// Ocean ruin piece selection probabilities.
 pub struct OceanRuinConfig {
+    /// Whether the ruin uses the warm (sand) palette.
     pub warm: bool,
+    /// Chance of a large ruin.
     pub large_probability: f32,
+    /// Chance of a clustered ruin.
     pub cluster_probability: f32,
 }
 pub(super) fn processors(

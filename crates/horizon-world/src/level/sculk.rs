@@ -14,6 +14,7 @@ use horizon_core::{geometry::Direction, position::BlockPos, random::RandomSource
 
 /// `SculkSensorBlock.ACTIVE_TICKS` (calibrated sensors use 10).
 pub const SENSOR_ACTIVE_TICKS: i32 = 30;
+/// How long a calibrated sensor stays active.
 pub const CALIBRATED_ACTIVE_TICKS: i32 = 10;
 /// `SculkSensorBlock.COOLDOWN_TICKS`.
 pub const SENSOR_COOLDOWN_TICKS: i32 = 10;
@@ -34,14 +35,19 @@ const MAX_CURSOR_DISTANCE: i32 = 1024;
 /// One `SculkSpreader.ChargeCursor`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChargeCursor {
+    /// Where it is.
     pub pos: BlockPos,
+    /// Its charge.
     pub charge: i32,
+    /// Its update delay.
     pub update_delay: i32,
+    /// Its decay delay.
     pub decay_delay: i32,
     /// The faces of the block the cursor last moved onto, if any.
     pub facings: Option<Vec<Direction>>,
 }
 impl ChargeCursor {
+    /// At a position with a charge.
     pub fn new(pos: BlockPos, charge: i32) -> Self {
         Self {
             pos,
@@ -55,6 +61,7 @@ impl ChargeCursor {
 /// A catalyst's `SculkSpreader` (the level configuration).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SculkSpreader {
+    /// Its charge cursors.
     pub cursors: Vec<ChargeCursor>,
 }
 impl SculkSpreader {
@@ -66,6 +73,7 @@ impl SculkSpreader {
             charge -= current;
         }
     }
+    /// Adds one.
     pub fn add_cursor(&mut self, cursor: ChargeCursor) {
         if self.cursors.len() < MAX_CURSORS {
             self.cursors.push(cursor);

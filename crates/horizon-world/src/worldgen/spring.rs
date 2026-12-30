@@ -14,6 +14,7 @@ use crate::{
 };
 use std::{collections::BTreeSet, sync::Arc};
 #[derive(Clone, Debug)]
+/// A spring feature placing a fluid block amid optional stone rocks.
 pub struct SpringFeature {
     state: BlockStateId,
     fluid: FluidKind,
@@ -24,6 +25,7 @@ pub struct SpringFeature {
     air: [BlockStateId; 3],
 }
 impl SpringFeature {
+    /// Decodes the feature from its JSON definition and block bindings.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let fluid = FluidState::from_json(required(&object, "state")?.get())
@@ -53,6 +55,7 @@ impl SpringFeature {
             air: bindings.air,
         })
     }
+    /// Places the spring near the origin, returning whether it succeeded.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

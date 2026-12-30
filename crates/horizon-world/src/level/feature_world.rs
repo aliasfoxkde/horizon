@@ -19,7 +19,9 @@ use crate::{
 use horizon_core::{geometry::Direction, position::BlockPos, random::RandomSource};
 
 pub(crate) struct LevelFeatureWorld<'s, 'a, L: LevelAccess + ?Sized> {
+    /// The level simulation features are placed into.
     pub sim: &'s mut Sim<'a, L>,
+    /// The live feature registry.
     pub features: &'s LiveFeatures,
     /// The entities a structure template placed (`add_entity`), for the caller
     /// to spawn.

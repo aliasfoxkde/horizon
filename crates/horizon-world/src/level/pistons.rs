@@ -17,15 +17,22 @@ use {
     horizon_core::java_hash_map::{JavaHashMap, JavaKey},
 };
 
-/// `PistonMovingBlockEntity` state, owned by [`Ticks::moving_pistons`].
+/// `PistonMovingBlockEntity` state, owned by [`crate::level::ticks::Ticks::moving_pistons`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MovingPiston {
+    /// The state being moved.
     pub moved_state: BlockStateId,
+    /// Which way it moves.
     pub direction: Direction,
+    /// Whether it extends.
     pub extending: bool,
+    /// Whether it is the source of the move.
     pub source: bool,
+    /// Its progress.
     pub progress: f32,
+    /// Its progress last tick.
     pub progress_o: f32,
+    /// The game time it last ticked.
     pub last_ticked: i64,
     /// `PistonMovingBlockEntity.deathTicks`: on a client the entity waits
     /// five ticks past progress 1.0 before placing the block itself.
@@ -45,6 +52,7 @@ impl MovingPiston {
             previous_progress: self.progress_o,
         }
     }
+    /// The direction the block actually moves.
     pub fn movement_direction(&self) -> Direction {
         if self.extending {
             self.direction
@@ -76,9 +84,13 @@ pub(crate) fn dropped_state(
 /// `BlockEventData`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct BlockEventData {
+    /// Where it happened.
     pub pos: BlockPos,
+    /// The block.
     pub block: BlockId,
+    /// The first parameter.
     pub param_a: i32,
+    /// The second.
     pub param_b: i32,
     /// Hook-selected instrument and note, never decoded from raw event parameters.
     pub note_override: Option<(u8, i32)>,
@@ -949,7 +961,7 @@ impl Behaviours {
     /// `ServerLevel.tick`'s block phases for a caller with nothing to do
     /// between them: the scheduled block and fluid ticks, then the block
     /// events, inside the tick's `handlingTick`
-    /// ([`Ticks::begin_handling_tick`] … [`Ticks::end_handling_tick`],
+    /// ([`crate::level::ticks::Ticks::begin_handling_tick`] … [`crate::level::ticks::Ticks::end_handling_tick`],
     /// ServerLevel.java:360 sets it, :394-396 runs the ticks, :409 the
     /// events, :412 clears it). The game splits the same span to apply each
     /// scheduled tick's side effects (level events, spilled items) before the
@@ -962,7 +974,7 @@ impl Behaviours {
     }
     /// `ServerLevel.runBlockEvents`: run queued block events (piston moves).
     /// Call once per tick after scheduled and random ticks, inside the level
-    /// tick's `handlingTick` ([`Ticks::begin_handling_tick`]): vanilla runs
+    /// tick's `handlingTick` ([`crate::level::ticks::Ticks::begin_handling_tick`]): vanilla runs
     /// these events at ServerLevel.java:409, between :360 and :412.
     pub fn run_block_events<L: LevelAccess + ?Sized>(&self, level: &mut L, ticks: &mut Ticks) {
         let mut reschedule = Vec::new();
@@ -1054,7 +1066,7 @@ impl Behaviours {
         triggered
     }
     /// `ClientLevel.tickBlockEntities` for moving pistons: the client copy of
-    /// [`Behaviours::tick_block_entities`], without the server's
+    /// [`crate::level::Behaviours::tick_block_entities`], without the server's
     /// ticking-chunk gate (a client ticks every loaded block entity). One
     /// whose block was replaced is dropped (`TickingBlockEntity.isRemoved`).
     pub fn client_tick_block_entities<L: LevelAccess + ?Sized>(

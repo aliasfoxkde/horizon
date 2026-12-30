@@ -221,12 +221,15 @@ impl Update {
 }
 
 impl<L: LevelAccess + ?Sized> Sim<'_, L> {
+    /// The fluid at a position.
     pub fn fluid_at(&self, pos: BlockPos) -> FluidState {
         self.b.fluid(self.state(pos))
     }
+    /// Its legacy random source.
     pub fn random(&mut self) -> &mut LegacyRandom {
         self.level.random()
     }
+    /// Emits a level event.
     pub fn emit(&mut self, event: LevelEvent) {
         self.level.emit(event);
     }
@@ -256,10 +259,12 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
         self.sourceless(|sim| sim.game_event(pos, "minecraft:prime_fuse"));
         true
     }
+    /// Runs a level event.
     pub fn level_event(&mut self, id: i32, pos: BlockPos, data: i32) {
         self.level_event_from(None, id, pos, data);
     }
 
+    /// Runs one from a position.
     pub fn level_event_from(
         &mut self,
         source: Option<super::LevelEventPlayer>,
@@ -274,6 +279,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
             source,
         });
     }
+    /// Plays a sound.
     pub fn sound(&mut self, pos: BlockPos, sound: &std::sync::Arc<str>, volume: f32, pitch: f32) {
         self.level.emit(LevelEvent::Sound {
             pos,
@@ -319,9 +325,11 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
         self.ticks.sourceless -= 1;
         out
     }
+    /// The block of a state.
     pub fn block_of(&self, state: BlockStateId) -> BlockId {
         self.b.table.block(state)
     }
+    /// Whether a position is inside it.
     pub fn is_in_valid_bounds(&self, pos: BlockPos) -> bool {
         pos.y >= self.level.min_y()
             && pos.y < self.level.max_y()
@@ -330,9 +338,11 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
     }
 
     // ---- scheduled ticks ----
+    /// Schedules a block tick, returning what happened.
     pub fn schedule_tick(&mut self, pos: BlockPos, block: BlockId, delay: i32) -> ScheduleResult {
         self.schedule_tick_priority(pos, block, delay, TickPriority::Normal)
     }
+    /// Schedules one with a priority.
     pub fn schedule_tick_priority(
         &mut self,
         pos: BlockPos,
@@ -343,6 +353,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
         let time = self.level.game_time();
         self.ticks.schedule_block(time, pos, block, delay, priority)
     }
+    /// Schedules a fluid tick.
     pub fn schedule_fluid_tick(
         &mut self,
         pos: BlockPos,
@@ -354,12 +365,15 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
     }
 
     // ---- Level.setBlock ----
+    /// Sets a block with update flags, returning whether it changed.
     pub fn set_block(&mut self, pos: BlockPos, state: BlockStateId, flags: i32) -> bool {
         self.set_block_limit(pos, state, flags, flags::UPDATE_LIMIT)
     }
+    /// Sets it and updates neighbors.
     pub fn set_block_and_update(&mut self, pos: BlockPos, state: BlockStateId) -> bool {
         self.set_block(pos, state, flags::UPDATE_ALL)
     }
+    /// Sets it within a limit.
     pub fn set_block_limit(
         &mut self,
         pos: BlockPos,
@@ -550,6 +564,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
             self.level_event(2001, pos, state.0 as i32);
         }
     }
+    /// Drops a block's resources.
     pub fn drop_resources(&mut self, state: BlockStateId, pos: BlockPos) {
         // `MovingPistonBlock.getDrops`: a moving piston's loot is the loot of
         // the block it carries.
@@ -631,6 +646,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
     }
 
     // ---- neighbour updater ----
+    /// Updates the neighbors of a position.
     pub fn update_neighbors_at(&mut self, pos: BlockPos, block: BlockId) {
         // Mods are asked here and in the skipping variant, but not in the
         // oriented one.
@@ -640,6 +656,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
         let orientation = self.initial_orientation(None, None);
         self.update_neighbors_at_oriented(pos, block, orientation);
     }
+    /// The same, respecting orientation.
     pub fn update_neighbors_at_oriented(
         &mut self,
         pos: BlockPos,
@@ -654,10 +671,12 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
             index: 0,
         });
     }
+    /// The same, skipping a direction.
     pub fn update_neighbors_at_except(&mut self, pos: BlockPos, block: BlockId, skip: Direction) {
         let orientation = self.initial_orientation(None, None);
         self.update_neighbors_at_except_oriented(pos, block, skip, orientation);
     }
+    /// Both at once.
     pub fn update_neighbors_at_except_oriented(
         &mut self,
         pos: BlockPos,
@@ -677,9 +696,11 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
             index,
         });
     }
+    /// Tells neighbors a block changed.
     pub fn neighbor_changed_at(&mut self, pos: BlockPos, block: BlockId) {
         self.neighbor_changed_at_oriented(pos, block, None);
     }
+    /// The same, respecting orientation.
     pub fn neighbor_changed_at_oriented(
         &mut self,
         pos: BlockPos,
@@ -692,6 +713,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
             orientation,
         });
     }
+    /// The full neighbor-changed update.
     pub fn neighbor_changed_full(
         &mut self,
         state: BlockStateId,
@@ -701,6 +723,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
     ) {
         self.neighbor_changed_full_oriented(state, pos, block, None, moved);
     }
+    /// The same, respecting orientation.
     pub fn neighbor_changed_full_oriented(
         &mut self,
         state: BlockStateId,
@@ -717,6 +740,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
             moved,
         });
     }
+    /// Tells neighbors a shape changed.
     pub fn neighbor_shape_changed(
         &mut self,
         direction: Direction,
@@ -850,6 +874,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
 }
 
 impl<L: super::signal_access::SignalAccess + ?Sized> Signals<'_, L> {
+    /// The block state at a position.
     pub fn state(&self, pos: BlockPos) -> BlockStateId {
         self.level.block_state(pos)
     }
@@ -857,6 +882,7 @@ impl<L: super::signal_access::SignalAccess + ?Sized> Signals<'_, L> {
 
 /// `Sim` reads these through its [`Signals`], so there is one implementation of each.
 impl<L: LevelAccess + ?Sized> Sim<'_, L> {
+    /// The block state at a position, read through the level's signals.
     pub fn state(&self, pos: BlockPos) -> BlockStateId {
         self.signals().state(pos)
     }

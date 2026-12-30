@@ -1,28 +1,50 @@
 //! Structure templates, processors and placement shared by template features
 //! and structure pieces.
+/// End cities.
 pub mod end_city;
+/// Enhanced terrain structures.
 pub mod enhanced_terrain;
+/// Structure features.
 pub mod features;
+/// Formations.
 pub mod formations;
+/// Nether fortresses.
 pub mod fortress;
+/// Jigsaw assembly.
 pub mod jigsaw;
+/// Legacy piece generators.
 pub mod legacy;
+/// Woodland mansions.
 pub mod mansion;
+/// Mineshafts.
 pub mod mineshaft;
+/// Mod structure types.
 pub mod mod_types;
+/// Ocean monuments.
 pub mod monument;
+/// Nether fossils.
 pub mod nether_fossil;
+/// Ocean ruins.
 pub mod ocean_ruin;
+/// Pieces limited by count.
 pub mod piece_limited;
+/// Block processors.
 pub mod processor;
+/// Ruined portals.
 pub mod ruined_portal;
 pub(crate) mod saved_legacy;
 pub(crate) mod saved_templates;
+/// Simple structure types.
 pub mod simple;
+/// Structure starts.
 pub mod start;
+/// Checks on starts.
 pub mod start_checks;
+/// Strongholds.
 pub mod stronghold;
+/// Structure templates.
 pub mod template;
+/// Temples.
 pub mod temple;
 
 use horizon_core::geometry::Direction;
@@ -33,6 +55,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{Arc, OnceLock, RwLock},
 };
+/// Block entity transforms.
 pub mod block_entity_transform;
 
 pub use template::{BlockInfo, EntityInfo, JigsawInfo, StructureTemplate, save_nbt};
@@ -42,19 +65,26 @@ use {
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// A quarter-turn rotation.
 pub enum Rotation {
+    /// Not rotated.
     None,
+    /// A quarter turn.
     Clockwise90,
+    /// Half a turn.
     Clockwise180,
+    /// Three quarters.
     Counterclockwise90,
 }
 impl Rotation {
+    /// Every rotation.
     pub const ALL: [Self; 4] = [
         Self::None,
         Self::Clockwise90,
         Self::Clockwise180,
         Self::Counterclockwise90,
     ];
+    /// From its saved name.
     pub fn from_name(name: &str) -> Option<Self> {
         Some(match name {
             "none" => Self::None,
@@ -68,6 +98,7 @@ impl Rotation {
     pub fn random(random: &mut impl horizon_core::random::RandomSource) -> Self {
         Self::ALL[random.next_int_bound(4).unwrap_or(0) as usize]
     }
+    /// A direction turned by it.
     pub fn rotate_direction(self, direction: Direction) -> Direction {
         if matches!(direction, Direction::Up | Direction::Down) {
             return direction;
@@ -90,6 +121,7 @@ impl Rotation {
             Self::Counterclockwise90 => "counterclockwise_90",
         }
     }
+    /// This rotation applied after another.
     pub fn get_rotated(self, other: Self) -> Self {
         Self::ALL[(self as usize + other as usize) % 4]
     }
@@ -104,9 +136,13 @@ impl Rotation {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// A mirror.
 pub enum Mirror {
+    /// Not mirrored.
     None,
+    /// Mirrored across x.
     LeftRight,
+    /// Mirrored across z.
     FrontBack,
 }
 impl Mirror {
@@ -132,6 +168,7 @@ pub struct StateTransforms {
     entity_types: HashMap<BlockStateId, Arc<str>>,
 }
 impl StateTransforms {
+    /// Reads a template's NBT, with its state count.
     pub fn from_json(json: &str, states: usize) -> Result<Self, super::DecodeError> {
         let value: serde_json::Value = serde_json::from_str(json)?;
         let arr = |key: &'static str| {
@@ -196,6 +233,7 @@ impl StateTransforms {
     pub fn entity_type(&self, state: BlockStateId) -> Option<&Arc<str>> {
         self.entity_types.get(&state)
     }
+    /// A state rotated.
     pub fn rotate(&self, state: BlockStateId, rotation: Rotation) -> BlockStateId {
         match rotation {
             Rotation::None => state,
@@ -217,6 +255,7 @@ impl StateTransforms {
     ) -> BlockStateId {
         crate::native_worldgen_hooks::rotate(state, pos, rotation, self.rotate(state, rotation))
     }
+    /// A state mirrored.
     pub fn mirror(&self, state: BlockStateId, mirror: Mirror) -> BlockStateId {
         match mirror {
             Mirror::None => state,
@@ -226,9 +265,11 @@ impl StateTransforms {
                 .map_or(state, |t| BlockStateId(t[m as usize - 1])),
         }
     }
+    /// Whether a state is a full block.
     pub fn full_block(&self, state: BlockStateId) -> bool {
         self.full.get(state.0 as usize).copied().unwrap_or(false)
     }
+    /// Whether it is a loot container.
     pub fn loot_container(&self, state: BlockStateId) -> bool {
         self.loot.contains(&state)
     }
@@ -349,9 +390,12 @@ impl std::fmt::Debug for LazyTemplate {
 /// Lazily loaded templates (`structure/<namespace>/<path>.nbt`, gzip NBT) and
 /// processor lists, shared by all generators of one resource bundle.
 pub struct StructureResources {
+    /// The block registry.
     pub registry: &'static BlockRegistry,
+    /// The state transforms.
     pub transforms: Arc<StateTransforms>,
     templates: Arc<TemplateStore>,
+    /// Processor lists, by name.
     pub processor_lists: BTreeMap<String, String>,
     jigsaw_states: BTreeMap<BlockStateId, bool>,
     pub(crate) waterlogged: HashMap<BlockStateId, BlockStateId>,
@@ -367,6 +411,7 @@ impl std::fmt::Debug for StructureResources {
     }
 }
 impl StructureResources {
+    /// Loads from a resource bundle.
     pub fn new(
         registry: &'static BlockRegistry,
         transforms: StateTransforms,
@@ -449,6 +494,7 @@ impl StructureResources {
         let mut kept = self.saved_elements.write().unwrap();
         Ok(kept.entry(key).or_insert(decoded).clone())
     }
+    /// Shares templates from another resource set.
     pub fn with_templates(
         mut self,
         resources: BTreeMap<String, horizon_assets::resource_source::Resource>,
@@ -495,9 +541,11 @@ impl StructureResources {
     pub fn source_fluid(&self, state: BlockStateId) -> bool {
         self.sources.contains(&state)
     }
+    /// Whether a jigsaw state faces horizontally.
     pub fn jigsaw_horizontal(&self, state: BlockStateId) -> Option<bool> {
         self.jigsaw_states.get(&state).copied()
     }
+    /// The processors of a list.
     pub fn processor_list(
         &self,
         json: &str,
@@ -505,6 +553,7 @@ impl StructureResources {
     ) -> Result<ProcessorList, super::DecodeError> {
         ProcessorList::decode(json, self, bindings)
     }
+    /// Whether a state is a jigsaw block.
     pub fn is_jigsaw(&self, state: BlockStateId) -> bool {
         self.jigsaw_states.contains_key(&state)
     }

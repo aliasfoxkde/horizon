@@ -10,38 +10,59 @@ use horizon_core::nbt::Tag;
 /// `ClientboundBossEventPacket` (`boss_event`).
 #[derive(Clone, Debug, PartialEq)]
 pub enum BossAction {
+    /// A new bar.
     Add {
+        /// Its name.
         name: Tag,
+        /// Its progress.
         progress: f32,
         /// `BossBarColor` ordinal.
         color: i32,
         /// `BossBarOverlay` ordinal.
         overlay: i32,
+        /// Whether the sky darkens.
         darken: bool,
+        /// Whether its music plays.
         music: bool,
+        /// Whether fog shows.
         fog: bool,
     },
+    /// The bar is gone.
     Remove,
+    /// Its progress changed.
     UpdateProgress {
+        /// The new progress.
         progress: f32,
     },
+    /// Its name changed.
     UpdateName {
+        /// The new name.
         name: Tag,
     },
+    /// Its colours changed.
     UpdateStyle {
+        /// The new colour.
         color: i32,
+        /// The new overlay.
         overlay: i32,
     },
+    /// Its flags changed.
     UpdateProperties {
+        /// Whether the sky darkens.
         darken: bool,
+        /// Whether its music plays.
         music: bool,
+        /// Whether fog shows.
         fog: bool,
     },
 }
 
 #[derive(Clone, Debug, PartialEq)]
+/// A boss bar change.
 pub struct BossEvent {
+    /// The boss bar.
     pub id: u128,
+    /// What changed.
     pub action: BossAction,
 }
 fn boss_flags(darken: bool, music: bool, fog: bool) -> u8 {
@@ -184,9 +205,13 @@ packet!(
 /// adds and changes carry the display name, render type (0 integer,
 /// 1 hearts) and number format.
 #[derive(Clone, Debug, PartialEq)]
+/// An objective change.
 pub struct SetObjective {
+    /// Its name.
     pub name: String,
+    /// What the packet does.
     pub method: i8,
+    /// Its display name, render type and number format, when it has one.
     pub display: Option<(Tag, i32, Option<NumberFormat>)>,
 }
 impl Codec<SetObjective> for SetObjective {
@@ -219,8 +244,11 @@ impl Codec<SetObjective> for SetObjective {
 /// `ClientboundSetPlayerTeamPacket.Parameters`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TeamParameters {
+    /// Its display name.
     pub display_name: Tag,
+    /// Its prefix.
     pub prefix: Tag,
+    /// Its suffix.
     pub suffix: Tag,
     /// `Team.Visibility` id.
     pub name_tag_visibility: i32,
@@ -234,10 +262,15 @@ pub struct TeamParameters {
 /// ClientboundSetPlayerTeamPacket: method 0 adds (parameters and players),
 /// 1 removes, 2 changes (parameters), 3 joins and 4 leaves (players).
 #[derive(Clone, Debug, PartialEq)]
+/// A team change.
 pub struct SetPlayerTeam {
+    /// The team's name.
     pub name: String,
+    /// What the packet does.
     pub method: i8,
+    /// Its parameters, when it sets them.
     pub parameters: Option<TeamParameters>,
+    /// The players it joins or leaves.
     pub players: Vec<String>,
 }
 impl Codec<SetPlayerTeam> for SetPlayerTeam {

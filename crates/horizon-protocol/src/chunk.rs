@@ -10,6 +10,7 @@ use horizon_core::nbt::Tag;
 
 /// Blocks: 16^3 entries; biomes: 4^3 entries per section.
 pub const BLOCKS: usize = 4096;
+/// Biome entries in a section.
 pub const BIOMES: usize = 64;
 
 /// Which palette Strategy a container uses.
@@ -52,6 +53,7 @@ pub fn storage_get(data: &[i64], bits: u8, i: usize) -> u32 {
     data.get(cell)
         .map_or(0, |&l| ((l as u64 >> offset) & ((1u64 << bits) - 1)) as u32)
 }
+/// The longs a packed storage of `entries` values needs.
 pub fn storage_len(bits: u8, entries: usize) -> usize {
     if bits == 0 || bits > 32 {
         0
@@ -80,9 +82,11 @@ pub struct Paletted {
     pub bits: u8,
     /// Palette entries (registry ids); empty for the global palette.
     pub palette: Vec<i32>,
+    /// The packed entries.
     pub data: Vec<i64>,
 }
 impl Paletted {
+    /// Reads one.
     pub fn read(r: &mut Reader, strategy: Strategy, global_bits: u8) -> Result<Self> {
         Self::read_layout(r, strategy, global_bits, false)
     }
@@ -133,6 +137,7 @@ impl Paletted {
             data,
         })
     }
+    /// Writes one.
     pub fn write(&self, w: &mut Writer) {
         w.u8(self.bits);
         if !self.palette.is_empty() {
@@ -273,12 +278,17 @@ impl Paletted {
 /// LevelChunkSection.write.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Section {
+    /// How many blocks it holds.
     pub non_empty: i16,
+    /// How many fluid blocks.
     pub fluids: i16,
+    /// Its block states.
     pub states: Paletted,
+    /// Its biomes.
     pub biomes: Paletted,
 }
 impl Section {
+    /// Reads one.
     pub fn read(r: &mut Reader, block_bits: u8, biome_bits: u8) -> Result<Self> {
         Ok(Self {
             non_empty: r.i16()?,
@@ -287,6 +297,7 @@ impl Section {
             biomes: Paletted::read(r, Strategy::Biomes, biome_bits)?,
         })
     }
+    /// Writes it.
     pub fn write(&self, w: &mut Writer) {
         w.i16(self.non_empty);
         w.i16(self.fluids);
@@ -334,6 +345,7 @@ impl ChunkData {
             .map(|_| Section::read(&mut r, block_bits, biome_bits))
             .collect()
     }
+    /// Encode sections to their buffer.
     pub fn from_sections(sections: &[Section]) -> Vec<u8> {
         let mut w = Writer::new();
         for s in sections {

@@ -46,32 +46,58 @@ fn clamp(value: f32, min: f32, max: f32) -> f32 {
 /// Graph compilation is implemented separately.
 #[derive(Clone, Copy, Debug)]
 pub enum UnaryOp {
+    /// Absolute value.
     Abs,
+    /// Negation.
     Negate,
+    /// Square.
     Square,
+    /// Cube.
     Cube,
+    /// Square root.
     Sqrt,
+    /// Logarithm.
     Log,
+    /// Raised to a constant power.
     PowerBase(f64),
+    /// A constant raised to it.
     PowerExponent(f64),
+    /// Reciprocal.
     Reciprocal,
+    /// Sign.
     Sign,
+    /// Squeeze.
     Squeeze,
+    /// Leaky ReLU at a slope.
     LeakyRelu(f32),
+    /// Plus a constant.
     Add(f32),
+    /// A constant minus it.
     SubtractFrom(f32),
+    /// Times a constant.
     Multiply(f32),
+    /// A constant divided by it.
     DivideInto(f32),
+    /// At least a constant.
     Minimum(f32),
+    /// At most a constant.
     Maximum(f32),
+    /// A value chosen by range.
     ConstantRangeChoice {
+        /// The range's start.
         min_inclusive: f32,
+        /// Its end.
         max_exclusive: f32,
+        /// The value inside.
         inside: f32,
+        /// Outside.
         outside: f32,
     },
+    /// A clamped value.
     Clamp {
+        /// Its least.
         min: f32,
+        /// Its most.
         max: f32,
     },
 }
@@ -222,8 +248,11 @@ impl UnaryOp {
     }
 }
 #[derive(Clone, Debug)]
+/// A sampler applying a unary operation.
 pub struct UnarySampler {
+    /// Its input.
     pub input: Arc<dyn DensitySampler>,
+    /// Its operation.
     pub operation: UnaryOp,
 }
 impl DensitySampler for UnarySampler {
@@ -310,13 +339,26 @@ impl DensitySampler for UnarySampler {
 /// Range bounds are the values baked into vanilla's compiled min/max samplers.
 /// Computing those bounds from a density graph is a separate compiler step.
 #[derive(Clone, Copy, Debug)]
+/// A binary operation.
 pub enum BinaryOp {
+    /// Adds.
     Add,
+    /// Subtracts.
     Subtract,
+    /// Multiplies.
     Multiply,
+    /// Divides.
     Divide,
-    Minimum { right_min: f32 },
-    Maximum { right_max: f32 },
+    /// The smaller; the right side's least is `right_min`.
+    Minimum {
+        /// The right side's least.
+        right_min: f32,
+    },
+    /// The larger; the right side's most is `right_max`.
+    Maximum {
+        /// The right side's most.
+        right_max: f32,
+    },
 }
 impl BinaryOp {
     fn apply(self, left: f32, right: f32, bulk: bool) -> f32 {
@@ -360,9 +402,13 @@ impl BinaryOp {
     }
 }
 #[derive(Clone, Debug)]
+/// A sampler applying a binary operation.
 pub struct BinarySampler {
+    /// The left side.
     pub left: Arc<dyn DensitySampler>,
+    /// The right side.
     pub right: Arc<dyn DensitySampler>,
+    /// Its operation.
     pub operation: BinaryOp,
 }
 impl DensitySampler for BinarySampler {

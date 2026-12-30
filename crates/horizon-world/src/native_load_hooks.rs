@@ -8,11 +8,17 @@ use std::sync::OnceLock;
 
 /// Data-loading hooks, installed before any data loads. Earlier loads see no mods.
 pub struct NativeLoadHooks {
+    /// Whether an item has an ability by default.
     pub item_ability_default: fn(&str, &str, &dyn LootTags) -> bool,
+    /// Adjusts a loot ability flag.
     pub loot_ability: fn(&crate::loot::LootStack, &str, &mut bool),
+    /// Adjusts a loot table as it loads.
     pub loot_table_load: fn(&LoadContext, &str, &mut Value),
+    /// Adjusts default item components.
     pub modify_default_components: fn(&LoadContext, &str, &mut Map<String, Value>),
+    /// Applies a loot function.
     pub loot_function: fn(&str, &Value, &LootContext<'_>, &mut LootStack, &dyn LootTags),
+    /// Tests a loot condition.
     pub loot_condition: fn(&str, &Value, &LootContext<'_>, &mut bool, &dyn LootTags),
 }
 

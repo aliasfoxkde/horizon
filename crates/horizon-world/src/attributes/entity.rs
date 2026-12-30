@@ -6,6 +6,7 @@ use serde_json::Value;
 use std::{collections::BTreeMap, convert::Infallible, fmt, io, sync::Arc};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+/// An index into the attribute catalog.
 pub struct AttributeId(usize);
 impl AttributeId {
     pub(super) fn index(self) -> usize {
@@ -18,10 +19,15 @@ impl AttributeId {
     }
 }
 #[derive(Clone, Debug)]
+/// An attribute as registered.
 pub struct RegisteredAttribute {
+    /// Its id.
     pub name: String,
+    /// Its default and bounds.
     pub definition: Definition,
+    /// Whether clients are told of changes.
     pub syncable: bool,
+    /// How its tooltip reads.
     pub tooltip: super::Tooltip,
 }
 /// A mod's declared attribute type, as the game hands it to
@@ -58,9 +64,19 @@ pub struct WidenedBounds {
 #[non_exhaustive]
 pub enum WidenBoundsError {
     /// The catalog has no attribute with that id.
-    UnknownAttribute { mod_id: String, id: String },
+    UnknownAttribute {
+        /// The mod that asked.
+        mod_id: String,
+        /// The attribute id.
+        id: String,
+    },
     /// The attribute's default is not inside the asked `[min, max]`.
-    DefaultOutside { mod_id: String, id: String },
+    DefaultOutside {
+        /// The mod that asked.
+        mod_id: String,
+        /// The attribute id.
+        id: String,
+    },
 }
 impl fmt::Display for WidenBoundsError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -78,6 +94,7 @@ impl fmt::Display for WidenBoundsError {
         }
     }
 }
+/// The well-known attribute ids, resolved once from the catalog.
 #[derive(Clone, Copy, Debug, Default)]
 struct WellKnown {
     movement_speed: Option<AttributeId>,
@@ -119,6 +136,7 @@ struct WellKnown {
 }
 
 impl WellKnown {
+    /// Resolves the well-known ids from the catalog's id map.
     fn from_ids(ids: &BTreeMap<String, AttributeId>) -> Self {
         Self {
             movement_speed: ids.get("minecraft:movement_speed").copied(),
@@ -164,6 +182,7 @@ impl WellKnown {
 }
 
 #[derive(Clone, Debug)]
+/// Every registered attribute and the entities that have them.
 pub struct Catalog {
     attributes: Vec<RegisteredAttribute>,
     ids: BTreeMap<String, AttributeId>,
@@ -176,9 +195,25 @@ pub struct Catalog {
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum EntityRowError {
-    UnknownAttribute { entity: String, attribute: String },
-    UnknownTemplate { entity: String, template: String },
-    UnknownEntity { entity: String },
+    /// The entity has no attribute with that id.
+    UnknownAttribute {
+        /// The entity type.
+        entity: String,
+        /// The attribute id.
+        attribute: String,
+    },
+    /// The template has no attribute row.
+    UnknownTemplate {
+        /// The entity type.
+        entity: String,
+        /// The template id.
+        template: String,
+    },
+    /// The entity type has no row.
+    UnknownEntity {
+        /// The entity type.
+        entity: String,
+    },
 }
 impl fmt::Display for EntityRowError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -201,10 +236,12 @@ impl fmt::Display for EntityRowError {
         }
     }
 }
+/// Reads a string value, refusing anything else.
 fn string(v: &Value) -> io::Result<&str> {
     v.as_str()
         .ok_or_else(|| invalid("expected attribute string"))
 }
+/// Reads a 16-digit hex string as attribute double bits.
 fn number(v: &Value) -> io::Result<f64> {
     let s = string(v)?;
     if s.len() != 16 {
@@ -458,6 +495,7 @@ impl Catalog {
             well_known: self.well_known,
         })
     }
+    /// The id of a name.
     pub fn id(&self, name: &str) -> Option<AttributeId> {
         match name {
             "minecraft:movement_speed" => self.well_known.movement_speed,
@@ -501,6 +539,7 @@ impl Catalog {
             _ => self.ids.get(name).copied(),
         }
     }
+    /// A registered attribute.
     pub fn attribute(&self, id: AttributeId) -> &RegisteredAttribute {
         &self.attributes[id.0]
     }
@@ -509,15 +548,18 @@ impl Catalog {
     pub fn definition(&self, name: &str) -> Option<Definition> {
         self.id(name).map(|id| self.attributes[id.0].definition)
     }
+    /// Every attribute.
     pub fn attributes(&self) -> impl Iterator<Item = (AttributeId, &RegisteredAttribute)> {
         self.attributes
             .iter()
             .enumerate()
             .map(|(i, a)| (AttributeId(i), a))
     }
+    /// Every entity with defaults.
     pub fn entities(&self) -> impl Iterator<Item = &str> {
         self.defaults.keys().map(String::as_str)
     }
+    /// A fresh set of an entity's attributes.
     pub fn create(self: &Arc<Self>, entity: &str) -> Option<EntityAttributes> {
         let bases = self.defaults.get(entity)?.clone();
         let n = bases.len();
@@ -531,9 +573,13 @@ impl Catalog {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why an attribute lookup failed.
 pub enum LookupError {
+    /// The attribute is not known.
     MissingAttribute,
+    /// The modifier is not known.
     MissingModifier,
+    /// The instance lacks the modifier.
     InstanceMissingModifier,
 }
 /// Membership in the native update/sync sets, with no JVM identity-hash order
@@ -545,6 +591,7 @@ pub struct DirtyObserver<'a> {
 }
 impl Observer for DirtyObserver<'_> {
     type Error = Infallible;
+    /// Marks the instance updated and, when syncable, dirty for sync.
     fn dirty(&mut self, _: &mut Instance) -> Result<(), Infallible> {
         *self.update = true;
         if self.syncable {
@@ -554,6 +601,7 @@ impl Observer for DirtyObserver<'_> {
     }
 }
 #[derive(Clone, Debug)]
+/// One entity's attribute values.
 pub struct EntityAttributes {
     catalog: Arc<Catalog>,
     bases: Arc<[Option<f64>]>,
@@ -562,12 +610,15 @@ pub struct EntityAttributes {
     sync: Vec<bool>,
 }
 impl EntityAttributes {
+    /// The catalog they come from.
     pub fn catalog(&self) -> &Arc<Catalog> {
         &self.catalog
     }
+    /// Whether the entity has one.
     pub fn has(&self, id: AttributeId) -> bool {
         self.bases[id.0].is_some()
     }
+    /// Its instance, if made.
     pub fn instance(&self, id: AttributeId) -> Option<&Instance> {
         self.instances[id.0].as_deref()
     }
@@ -579,6 +630,7 @@ impl EntityAttributes {
         let base = self.bases[id.0].ok_or(LookupError::MissingAttribute)?;
         Ok(self.catalog.attribute(id).definition.sanitize(base))
     }
+    /// A registered attribute's default value.
     pub fn base_value(&self, id: AttributeId) -> Result<f64, LookupError> {
         self.instances[id.0]
             .as_deref()
@@ -586,11 +638,13 @@ impl EntityAttributes {
             .or(self.bases[id.0])
             .ok_or(LookupError::MissingAttribute)
     }
+    /// Whether an entity instance has a modifier.
     pub fn has_modifier(&self, id: AttributeId, modifier: &str) -> bool {
         self.instance(id)
             .and_then(|a| a.modifier(modifier))
             .is_some()
     }
+    /// A modifier's amount.
     pub fn modifier_value(&self, id: AttributeId, modifier: &str) -> Result<f64, LookupError> {
         if let Some(a) = self.instance(id) {
             return a
@@ -657,15 +711,19 @@ impl EntityAttributes {
         }
         true
     }
+    /// Whether it changed since it was computed.
     pub fn needs_update(&self, id: AttributeId) -> bool {
         self.updates[id.0]
     }
+    /// Whether it changed since it was sent.
     pub fn needs_sync(&self, id: AttributeId) -> bool {
         self.sync[id.0]
     }
+    /// Clears the update flag.
     pub fn clear_update(&mut self, id: AttributeId) {
         self.updates[id.0] = false;
     }
+    /// Clears the sync flag.
     pub fn clear_sync(&mut self, id: AttributeId) {
         self.sync[id.0] = false;
     }

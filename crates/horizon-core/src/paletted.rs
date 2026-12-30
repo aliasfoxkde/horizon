@@ -16,6 +16,7 @@ use std::sync::{
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What a container holds.
 pub enum Kind {
     /// `Strategy.createForBlockStates`: 4096 entries, linear palettes up to 4
     /// bits and hash-map palettes from 5 to 8.
@@ -24,7 +25,9 @@ pub enum Kind {
     Biomes,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a container stores its entries.
 pub struct Strategy {
+    /// What it holds.
     pub kind: Kind,
     /// `ceillog2` of the registry size: the width of the global palette.
     pub global_bits: u8,
@@ -38,18 +41,21 @@ enum Config {
     Global,
 }
 impl Strategy {
+    /// For blocks, with a registry of `global_bits` bits.
     pub const fn blocks(global_bits: u8) -> Self {
         Self {
             kind: Kind::Blocks,
             global_bits,
         }
     }
+    /// For biomes.
     pub const fn biomes(global_bits: u8) -> Self {
         Self {
             kind: Kind::Biomes,
             global_bits,
         }
     }
+    /// How many entries a container has.
     pub const fn entries(self) -> usize {
         match self.kind {
             Kind::Blocks => 4096,
@@ -89,15 +95,34 @@ pub fn ceil_log2(n: usize) -> u8 {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A palette or its storage does not match its configuration.
 pub enum PaletteError {
     /// A palette bigger than its configuration allows, or empty.
-    BadPalette { len: usize },
+    BadPalette {
+        /// Its length.
+        len: usize,
+    },
     /// Storage with the wrong number of longs.
-    BadStorage { expected: usize, actual: usize },
+    BadStorage {
+        /// The longs expected.
+        expected: usize,
+        /// The longs given.
+        actual: usize,
+    },
     /// A stored index past the palette.
-    BadIndex { index: u32, palette: usize },
+    BadIndex {
+        /// The stored index.
+        index: u32,
+        /// The palette length.
+        palette: usize,
+    },
     /// The declared bit count does not match the palette.
-    BadBits { declared: u8, expected: u8 },
+    BadBits {
+        /// The declared count.
+        declared: u8,
+        /// The one the palette needs.
+        expected: u8,
+    },
 }
 impl std::fmt::Display for PaletteError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -261,9 +286,11 @@ fn pack_words(bits: u8, entries: usize, mut ids: impl Iterator<Item = u32>) -> V
 /// when there is more than one value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Packed {
+    /// The distinct values.
     pub palette: Vec<u32>,
     /// Bits per index in `data` (0 when `data` is absent).
     pub bits: u8,
+    /// The packed indices.
     pub data: Option<Vec<u64>>,
 }
 
@@ -320,17 +347,26 @@ struct SavedPaletteCounters {
 /// A snapshot of [`SavedPaletteBudget::stats`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SavedPaletteStats {
+    /// Saves answered from a cached copy.
     pub hits: usize,
+    /// Saves answered from the container itself.
     pub resident: usize,
+    /// Saves packed from scratch.
     pub packs: usize,
+    /// Copies admitted.
     pub admitted: usize,
+    /// Copies refused for want of budget.
     pub rejected: usize,
+    /// Copies dropped.
     pub released: usize,
+    /// Bytes in use.
     pub used: usize,
+    /// The most used.
     pub peak: usize,
 }
 
 impl SavedPaletteBudget {
+    /// A budget of `limit` bytes.
     pub fn new(limit: usize) -> Self {
         Self {
             limit,
@@ -421,6 +457,7 @@ impl Clone for Seen {
 }
 
 #[derive(Clone, Debug)]
+/// A chunk section's entries in a palette.
 pub struct PalettedContainer {
     strategy: Strategy,
     bits: u8,
@@ -451,6 +488,7 @@ impl PalettedContainer {
             packed_once: Seen::default(),
         }
     }
+    /// How it stores them.
     pub fn strategy(&self) -> Strategy {
         self.strategy
     }
@@ -477,6 +515,7 @@ impl PalettedContainer {
         }
     }
     #[inline]
+    /// Whether it uses the global palette.
     pub fn is_global(&self) -> bool {
         matches!(self.palette, Palette::Global)
     }
@@ -486,6 +525,7 @@ impl PalettedContainer {
         ((self.words[word] >> shift) & mask(self.bits)) as usize
     }
     #[inline]
+    /// The entry at an index.
     pub fn get(&self, i: usize) -> u32 {
         match &self.palette {
             Palette::Single(value) => *value,

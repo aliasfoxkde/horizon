@@ -10,6 +10,7 @@ use crate::Pack;
 pub struct Found {
     /// The folder or file name, which is how players and settings name the pack.
     pub name: String,
+    /// The folder or file path.
     pub path: PathBuf,
     /// Why the entry can't be used, said to the player (a zip that doesn't open, a folder with
     /// no `shaders` folder at its root). `None` for a usable pack.

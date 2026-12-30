@@ -8,15 +8,21 @@ use crate::{
     synced_floats::{DataError, Observer, SyncedFloats},
 };
 use std::{fmt, io};
+/// What player health asks of the world.
 pub trait PlayerHealthWorld: HealthWorld {
+    /// The synchronized-data handle.
     fn entity_data(&mut self) -> Result<Self::Data, Self::Error>;
+    /// Reads absorption through it.
     fn read_absorption(&mut self, data: Self::Data) -> Result<f32, Self::Error>;
+    /// Writes absorption.
     fn write_absorption(&mut self, data: Self::Data, value: f32) -> Result<(), Self::Error>;
 }
+/// A player's absorption.
 pub fn absorption<W: PlayerHealthWorld>(world: &mut W) -> Result<f32, W::Error> {
     let data = world.entity_data()?;
     world.read_absorption(data)
 }
+/// Sets it without the clamping callback.
 pub fn internal_set_absorption<W: PlayerHealthWorld>(
     world: &mut W,
     value: f32,
@@ -25,13 +31,19 @@ pub fn internal_set_absorption<W: PlayerHealthWorld>(
     world.write_absorption(data, value)
 }
 #[derive(Clone, Copy, Debug)]
+/// The synchronized field ids of health and absorption.
 pub struct PlayerFloatIds {
+    /// Health's.
     pub health: u8,
+    /// Absorption's.
     pub absorption: u8,
 }
 #[derive(Debug)]
+/// Why a player health operation failed.
 pub enum PlayerHealthError<E, A = LookupError> {
+    /// An attribute lookup failed.
     Attribute(A),
+    /// A synchronized value failed.
     Data(DataError<E>),
 }
 impl<E: fmt::Display, A: fmt::Debug> fmt::Display for PlayerHealthError<E, A> {
@@ -55,6 +67,7 @@ pub struct PlayerAttributeHealth<'a, O, A: HealthAttributes = EntityAttributes> 
     observer: &'a mut O,
 }
 impl<'a, O: Observer, A: HealthAttributes> PlayerAttributeHealth<'a, O, A> {
+    /// Borrowing the player's attributes, float table and observer.
     pub fn new(
         attributes: &'a mut A,
         data: &'a mut SyncedFloats,
@@ -84,24 +97,30 @@ impl<'a, O: Observer, A: HealthAttributes> PlayerAttributeHealth<'a, O, A> {
             observer,
         })
     }
+    /// Heals it.
     pub fn heal(&mut self, amount: f32) -> Result<(), PlayerHealthError<O::Error, A::Error>> {
         living_health::heal(self, amount)
     }
+    /// Sets its health.
     pub fn set_health(&mut self, value: f32) -> Result<(), PlayerHealthError<O::Error, A::Error>> {
         living_health::set_health(self, value)
     }
+    /// Sets its absorption.
     pub fn set_absorption(
         &mut self,
         value: f32,
     ) -> Result<(), PlayerHealthError<O::Error, A::Error>> {
         living_health::set_absorption(self, value)
     }
+    /// Its absorption.
     pub fn absorption(&mut self) -> Result<f32, PlayerHealthError<O::Error, A::Error>> {
         absorption(self)
     }
+    /// Whether it is hurt.
     pub fn is_hurt(&mut self) -> Result<bool, PlayerHealthError<O::Error, A::Error>> {
         living_health::is_hurt(self)
     }
+    /// Whether it is dead or dying.
     pub fn is_dead_or_dying(&mut self) -> Result<bool, PlayerHealthError<O::Error, A::Error>> {
         living_health::is_dead_or_dying(self)
     }

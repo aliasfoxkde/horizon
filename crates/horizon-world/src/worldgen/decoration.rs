@@ -14,11 +14,14 @@ pub use super::biome::BiomeId as DecorationBiome;
 
 /// Transport for resident section palettes and generation progress.
 pub trait DecorationWorld {
+    /// Its error.
     type Error;
+    /// The minimum section y.
     fn min_section_y(&mut self) -> Result<i32, Self::Error>;
     /// Return values present in every section's biome palette, including values
     /// outside the generator's possible-biome set. Duplicates are allowed.
     fn chunk_biomes(&mut self, chunk: ChunkPos) -> Result<Vec<DecorationBiome>, Self::Error>;
+    /// Sets the currently generating feature.
     fn set_currently_generating(
         &mut self,
         feature: Option<FeatureIdentity>,
@@ -26,9 +29,18 @@ pub trait DecorationWorld {
 }
 
 #[derive(Debug)]
+/// Why decoration failed.
 pub enum DecorationError<E> {
+    /// The world failed.
     World(E),
-    Feature { feature: FeatureIdentity, error: E },
+    /// A feature failed.
+    Feature {
+        /// The feature identity.
+        feature: FeatureIdentity,
+        /// The error.
+        error: E,
+    },
+    /// The work limit ran out.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for DecorationError<E> {
@@ -43,10 +55,12 @@ impl<E: std::fmt::Display> std::fmt::Display for DecorationError<E> {
 impl<E: std::error::Error + 'static> std::error::Error for DecorationError<E> {}
 
 #[derive(Clone, Debug)]
+/// Which features each biome runs in each step.
 pub struct FeatureDecorationPlan {
     /// Step-local feature indices for each biome and step, pre-resolved at
     /// plan construction so per-chunk decoration needs no `BTreeMap` lookups.
     biome_steps: FxHashMap<DecorationBiome, Vec<Vec<usize>>>,
+    /// The step feature data.
     steps: Vec<StepFeatureData>,
 }
 impl FeatureDecorationPlan {

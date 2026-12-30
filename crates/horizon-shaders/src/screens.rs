@@ -9,24 +9,29 @@ use crate::{PackOption, Properties};
 /// One place on a screen.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Item {
+    /// The option `name`.
     Option(String),
     /// A button opening `screen.NAME`.
     Screen(String),
     /// The button cycling through the profiles.
     Profile,
+    /// Blank space.
     Empty,
 }
 
+/// The options screens of a pack.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Screens {
     /// By name, `""` for the main screen: its items and its number of columns.
     screens: BTreeMap<String, (Vec<Item>, u32)>,
+    /// The options drawn as sliders.
     pub sliders: BTreeSet<String>,
-    /// In the pack's order: the name and the values it sets.
+    /// The profiles and the values each sets, in the pack's order.
     pub profiles: Vec<(String, Vec<(String, String)>)>,
 }
 
 impl Screens {
+    /// The screens of a pack's properties and its options.
     pub fn parse(properties: &Properties, options: &BTreeMap<String, PackOption>) -> Self {
         let mut lists: BTreeMap<String, String> = BTreeMap::new();
         let mut columns: BTreeMap<String, u32> = BTreeMap::new();
@@ -228,5 +233,36 @@ mod tests {
             screens.current_profile(|n| values.get(n).map(|v| (*v).to_owned())),
             Some("low")
         );
+    }
+
+    #[test]
+    fn the_default_screen_lists_tested_options() {
+        let options = BTreeMap::from([option("AO", "true", true), option("LEVEL", "2", false)]);
+        let screens = Screens::parse(
+            &Properties::parse("screen.columns = nope\n", &Macros::standard()),
+            &options,
+        );
+        let (main, columns) = screens.screen("").unwrap();
+        assert_eq!(columns, 2, "a bad column count falls back to 2");
+        assert_eq!(main, [Item::Option("AO".into()), Item::Option("LEVEL".into())]);
+    }
+
+    #[test]
+    fn a_repeated_profile_line_replaces_and_cycles_end() {
+        let options = BTreeMap::from([option("AO", "true", true), option("BLOOM", "false", true)]);
+        // `Properties` keeps one entry per key, so a repeated profile line is built by hand.
+        let mut props = Properties::default();
+        for (line, value) in [(1, "AO"), (2, "BLOOM")] {
+            props.entries.push(crate::properties::Entry {
+                key: "profile.dup".into(),
+                value: value.into(),
+                line,
+            });
+        }
+        let screens = Screens::parse(&props, &options);
+        let dup = &screens.profiles.iter().find(|(n, _)| n == "dup").unwrap().1;
+        assert_eq!(dup, &[("BLOOM".to_owned(), "true".to_owned())]);
+        let texts = BTreeMap::from([("loop", "profile.loop")]);
+        assert!(super::profile_values("loop", &texts, &options).is_empty());
     }
 }

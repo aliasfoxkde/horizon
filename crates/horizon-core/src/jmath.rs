@@ -23,6 +23,7 @@
 //! Linux and on an Apple silicon Mac alike. They are JVM methods, not ports of
 //! a vanilla class, so the comments below name the Java function they compute.
 
+/// fdlibm 5.3, Sun's freely distributable math library, in Rust.
 pub mod fdlibm;
 
 /// `Math.sin` and `Math.cos` as HotSpot computes them on AArch64: fdlibm's

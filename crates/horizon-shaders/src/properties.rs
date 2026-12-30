@@ -14,22 +14,29 @@ use crate::condition::{Conditionals, split_directive};
 /// One `key=value`, with the line it starts on (from 1).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Entry {
+    /// The key.
     pub key: String,
+    /// The value.
     pub value: String,
+    /// The line it starts on, from 1.
     pub line: u32,
 }
 
 /// Something wrong with a line, for the pack's log.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Note {
+    /// The line, from 1.
     pub line: u32,
+    /// What is wrong.
     pub message: String,
 }
 
+/// A pack's properties file.
 #[derive(Debug, Default, PartialEq)]
 pub struct Properties {
     /// In file order; a key appears once (a later duplicate replaces the earlier one).
     pub entries: Vec<Entry>,
+    /// What was wrong with lines.
     pub notes: Vec<Note>,
 }
 
@@ -118,10 +125,12 @@ impl Properties {
         out
     }
 
+    /// The value of `key`.
     pub fn get(&self, key: &str) -> Option<&str> {
         self.entry(key).map(|e| e.value.as_str())
     }
 
+    /// The entry for `key`.
     pub fn entry(&self, key: &str) -> Option<&Entry> {
         self.entries.iter().find(|e| e.key == key)
     }
@@ -319,5 +328,23 @@ mod tests {
         let lines: Vec<u32> = p.notes.iter().map(|n| n.line).collect();
         assert_eq!(lines, [1, 2, 3, 8, 8]);
         assert!(p.entries.is_empty());
+    }
+
+    #[test]
+    fn continuations_take_directives_and_end_at_eof() {
+        // A group opened inside a continued value belongs to it.
+        let p = read("x=one \\\n#if 1\n#endif\ny=3\n");
+        assert_eq!(p.get("x"), Some("one y=3"));
+        // A continuation at the end of the file closes without a value line.
+        let p = read("z=end \\\n");
+        assert!(p.get("z").unwrap().starts_with("end"));
+        // `#undef` drops a macro used by conditionals.
+        let p = read("#define A 1\n#if A\nx=1\n#endif\n#undef A\n#if A\ny=2\n#endif\n");
+        assert_eq!(p.get("x"), Some("1"));
+        assert_eq!(p.get("y"), None);
+        // A malformed `#define` is noted.
+        let p = read("#define\nx=1\n");
+        assert_eq!(p.notes.len(), 1, "{:?}", p.notes);
+        assert_eq!(p.get("x"), Some("1"));
     }
 }

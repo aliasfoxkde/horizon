@@ -72,6 +72,7 @@ fn from_u8(v: u8) -> State {
 
 /// Shared by a connection's reader and writer.
 pub struct ClientSession {
+    /// The client's version.
     pub version: ServerVersion,
     /// What the client sends.
     reading: AtomicU8,
@@ -392,9 +393,11 @@ impl ClientSession {
         )))
     }
 
+    /// The state being read in.
     pub fn reading(&self) -> State {
         from_u8(self.reading.load(Ordering::Acquire))
     }
+    /// The state being written out.
     pub fn writing(&self) -> State {
         from_u8(self.writing.load(Ordering::Acquire))
     }

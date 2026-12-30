@@ -5,17 +5,25 @@ use crate::{
     player_inventory::{InventoryError, InventoryRules, PlayerInventory},
 };
 #[derive(Debug)]
+/// Why a pickup failed.
 pub enum PickupError<E> {
+    /// The inventory failed.
     Inventory(InventoryError),
+    /// A callback failed.
     Callback(E),
 }
+/// What picking up asks of the world.
 pub trait PickupHooks<I, K, V>: InventoryRules<I, K, V> {
+    /// Its error.
     type Error;
+    /// The item's max stack size.
     fn item_max_stack_size(&self, stack: &StackRef<I, K, V>) -> i32;
+    /// The max stack size.
     fn max_stack_size(
         &mut self,
         inventory: &mut PlayerInventory<I, K, V>,
     ) -> Result<i32, Self::Error>;
+    /// Whether the inventory has infinite materials.
     fn infinite_materials(
         &mut self,
         inventory: &mut PlayerInventory<I, K, V>,
@@ -45,6 +53,7 @@ fn remaining<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, H: PickupHooks<I
     let count = target.read().count();
     Ok(count < limit(inv, target, hooks)?)
 }
+/// The first slot that can take the stack, or -1.
 pub fn slot_with_space<
     I: Copy + Eq,
     K: Clone + Eq,
@@ -94,6 +103,7 @@ fn add_resource<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, H: PickupHook
     target.write().pop_time = 5;
     Ok(count)
 }
+/// Adds a stack to the inventory from a slot, returning whether it fit.
 pub fn add<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, H: PickupHooks<I, K, V>>(
     inv: &mut PlayerInventory<I, K, V>,
     mut index: i32,

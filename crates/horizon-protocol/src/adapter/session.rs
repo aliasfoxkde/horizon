@@ -42,6 +42,7 @@ fn from_u8(v: u8) -> State {
 
 /// Shared by a connection's reader and writer.
 pub struct Session {
+    /// The server's version.
     pub version: ServerVersion,
     /// Dimension of the last play login or respawn, for older packets with only a local block position.
     pub(super) dimension: Mutex<String>,
@@ -72,6 +73,7 @@ pub struct Session {
 }
 
 impl Session {
+    /// A session for a version.
     pub fn new(version: ServerVersion) -> Self {
         Self {
             version,
@@ -96,9 +98,11 @@ impl Session {
             outgoing: Mutex::new(Vec::new()),
         }
     }
+    /// The state being read in.
     pub fn reading(&self) -> State {
         from_u8(self.reading.load(Ordering::Acquire))
     }
+    /// The state being written out.
     pub fn writing(&self) -> State {
         from_u8(self.writing.load(Ordering::Acquire))
     }

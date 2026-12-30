@@ -1425,6 +1425,7 @@ impl<L: super::signal_access::SignalAccess + ?Sized> Signals<'_, L> {
             signal
         }
     }
+    /// Whether a signal reaches a direction.
     pub fn has_signal(&self, pos: BlockPos, direction: Direction) -> bool {
         self.signal(pos, direction) > 0
     }
@@ -1585,18 +1586,23 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
     pub(crate) fn comparator_output(&self, pos: BlockPos) -> i32 {
         self.signals().comparator_output(pos)
     }
+    /// The signal directly in a direction.
     pub fn direct_signal(&self, pos: BlockPos, direction: Direction) -> i32 {
         self.signals().direct_signal(pos, direction)
     }
+    /// The signal in a direction.
     pub fn signal(&self, pos: BlockPos, direction: Direction) -> i32 {
         self.signals().signal(pos, direction)
     }
+    /// Whether a signal reaches a direction.
     pub fn has_signal(&self, pos: BlockPos, direction: Direction) -> bool {
         self.signals().has_signal(pos, direction)
     }
+    /// Whether any neighbor has a signal.
     pub fn has_neighbor_signal(&self, pos: BlockPos) -> bool {
         self.signals().has_neighbor_signal(pos)
     }
+    /// The strongest neighbor signal.
     pub fn best_neighbor_signal(&self, pos: BlockPos) -> i32 {
         self.signals().best_neighbor_signal(pos)
     }

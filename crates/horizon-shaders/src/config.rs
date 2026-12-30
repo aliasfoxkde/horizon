@@ -23,17 +23,26 @@ pub const SHADOW_COLORS: usize = 8;
 /// by their widest channel: `RGB10_A2` is 4 × 10 bits, `R11F_G11F_B10F` 3 × 11 bits float.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Format {
+    /// Channels.
     pub channels: u8,
+    /// Bits per channel.
     pub bits: u8,
+    /// What the bits mean.
     pub kind: Kind,
 }
 
+/// What a format's bits mean.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+    /// Unsigned, 0..1.
     Unorm,
+    /// Signed, -1..1.
     Snorm,
+    /// Floating point.
     Float,
+    /// Signed integer.
     Int,
+    /// Unsigned integer.
     Uint,
 }
 
@@ -103,6 +112,7 @@ impl Format {
 /// The settings of one colortex buffer.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Buffer {
+    /// The buffer's format.
     pub format: Format,
     /// Cleared every frame (`<buffer>Clear`, default true).
     pub clear: bool,
@@ -148,6 +158,7 @@ pub struct Shadow {
     /// `zNear`/`zFar`. None when the pack doesn't set one: Iris 1.11.7 then uses -100.05 and
     /// 156 (measured with a probe pack), each on its own.
     pub near: Option<f32>,
+    /// The far plane, when set.
     pub far: Option<f32>,
     /// `shadowHardwareFiltering(0|1)`: shadowtex0/1 sampled with depth comparison.
     pub hardware_filtering: [bool; 2],
@@ -184,9 +195,12 @@ impl Default for Shadow {
     }
 }
 
+/// A pack's buffer and shadow settings, and the smoothed uniforms.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Config {
+    /// The colortex buffers.
     pub buffers: [Buffer; BUFFERS],
+    /// The shadow settings.
     pub shadow: Shadow,
     /// `noiseTextureResolution`: the side of the `noisetex` Horizon makes when the pack gives none.
     pub noise_resolution: Option<u32>,
@@ -796,5 +810,111 @@ mod tests {
         assert!(!b[7].clear);
         // Live code still reads up to the `;`.
         assert_eq!(b[8].clear_color, Some([0.25, 0.0, 0.0, 1.0]));
+    }
+
+    #[test]
+    fn shadow_settings_are_read() {
+        let pp = stage(
+            "const int shadowMapResolution = 2048;\n\
+             const float shadowDistance = 64.0;\n\
+             const float shadowDistanceRenderMul = 0.5;\n\
+             const float voxelDistance = 128.0;\n\
+             const float shadowIntervalSize = 2.0;\n\
+             const float sunPathRotation = -30.0;\n\
+             const float shadowNearPlane = 0.05;\n\
+             const float shadowFarPlane = 256.0;\n\
+             const float shadowMapFov = 90.0;\n\
+             const bool shadowHardwareFiltering = true;\n\
+             const bool shadowHardwareFiltering1 = false;\n\
+             const bool shadowtexNearest = true;\n\
+             const bool shadowtex1Nearest = true;\n\
+             const int shadowcolor0Format = RGBA16;\n\
+             const bool shadowcolor0Clear = true;\n\
+             const vec4 shadowcolor0ClearColor = vec4(0.1, 0.2, 0.3, 0.4);\n\
+             const float shadowcolor0Bogus = 1.0;\n\
+             const int noiseTextureResolution = 128;\n\
+             const float wetnessHalflife = 100.0;\n",
+        );
+        let mut config = Config::default();
+        config.read(&pp);
+        let s = &config.shadow;
+        assert_eq!(s.resolution, 2048);
+        assert_eq!(s.distance, 64.0);
+        assert_eq!(s.render_mul, 0.5);
+        assert_eq!(s.voxel_distance, 128.0);
+        assert_eq!(s.interval, 2.0);
+        assert_eq!(s.sun_path_rotation, -30.0);
+        assert_eq!(s.near, Some(0.05));
+        assert_eq!(s.far, Some(256.0));
+        assert_eq!(s.fov, Some(90.0));
+        assert_eq!(s.hardware_filtering, [true, false]);
+        assert_eq!(s.nearest, [true, true]);
+        assert_eq!(s.colors[0].format, Format::parse("RGBA16").unwrap());
+        assert!(s.colors[0].clear);
+        assert_eq!(s.colors[0].clear_color, Some([0.1, 0.2, 0.3, 0.4]));
+        assert_eq!(config.noise_resolution, Some(128));
+        let i = HALF_LIVES.iter().position(|n| *n == "wetnessHalflife").unwrap();
+        assert_eq!(config.half_lives[i], Some(100.0));
+    }
+
+    #[test]
+    fn shadow_settings_tolerate_bad_values() {
+        let pp = stage(
+            "const int shadowMapResolution = 2048;\n\
+             const int shadowMapResolution = 0;\n\
+             const float shadowDistance = 64.0;\n\
+             const float shadowDistance = notanumber;\n\
+             const bool shadowHardwareFiltering = true;\n\
+             const bool shadowHardwareFiltering = maybe;\n\
+             const int shadowcolorFormat = RGBA8;\n\
+             const int shadowcolor0Format = RGBA16;\n\
+             const int shadowcolor0Format = NOT_A_FORMAT;\n\
+             const bool shadowcolor0Clear = maybe;\n\
+             const vec4 shadowcolor0ClearColor = vec4(1.0, 2.0);\n\
+             const int shadowcolor0NotASetting = 1;\n\
+             const int colortex20Format;\n\
+             myconst int colortex21Format = RGBA8;\n",
+        );
+        let mut config = Config::default();
+        config.read(&pp);
+        let s = &config.shadow;
+        assert_eq!(s.resolution, 2048, "a zero resolution is ignored");
+        assert_eq!(s.distance, 64.0, "a non-number is ignored");
+        assert!(s.hardware_filtering[0]);
+        assert_eq!(s.colors[0].format, Format::parse("RGBA16").unwrap());
+        assert_eq!(
+            s.colors[0].clear,
+            Config::default().shadow.colors[0].clear,
+            "a non-bool is ignored"
+        );
+        assert_eq!(
+            s.colors[0].clear_color,
+            Config::default().shadow.colors[0].clear_color,
+            "a 2-part vec4 is refused"
+        );
+    }
+
+    #[test]
+    fn packed_formats_and_shadow_color_names() {
+        let f = |channels, bits, kind| {
+            Some(Format {
+                channels,
+                bits,
+                kind,
+            })
+        };
+        assert_eq!(Format::parse("rgba"), Some(Format::RGBA8));
+        assert_eq!(Format::parse("R3_G3_B2"), f(3, 3, Kind::Unorm));
+        assert_eq!(Format::parse("RGB5_A1"), f(4, 5, Kind::Unorm));
+        assert_eq!(Format::parse("RGB10_A2"), f(4, 10, Kind::Unorm));
+        assert_eq!(Format::parse("RGB10_A2UI"), f(4, 10, Kind::Uint));
+        assert_eq!(Format::parse("RGB9_E5"), f(3, 9, Kind::Float));
+        assert_eq!(Format::parse("RGBA4"), f(4, 4, Kind::Unorm));
+        assert_eq!(Format::parse("RGB565"), f(3, 6, Kind::Unorm));
+        assert_eq!(Format::parse("RGBA2"), f(4, 2, Kind::Unorm));
+        assert_eq!(shadow_color("shadowcolor"), Some(0));
+        assert_eq!(shadow_color("shadowcolor7"), Some(7));
+        assert_eq!(shadow_color("shadowcolor8"), None);
+        assert_eq!(shadow_color("colortex0"), None);
     }
 }

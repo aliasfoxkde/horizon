@@ -11,8 +11,11 @@ use std::collections::VecDeque;
 /// A position and rotation (`PositionAndRotation`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct PosRot {
+    /// The position.
     pub position: [f64; 3],
+    /// The yaw in degrees.
     pub yaw: f32,
+    /// The pitch in degrees.
     pub pitch: f32,
 }
 
@@ -34,11 +37,14 @@ fn same_position(a: [f64; 3], b: [f64; 3]) -> bool {
 /// with the ticks it took.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Path {
+    /// Straight to the position.
     Linear([f64; 3]),
+    /// Through the given positions, each with the ticks it took.
     Stepped(Vec<([f64; 3], i32)>),
 }
 
 impl Path {
+    /// The path's final position.
     pub fn end(&self) -> [f64; 3] {
         match self {
             Path::Linear(p) => *p,

@@ -127,18 +127,23 @@ impl DensityRegistry {
             types: loader.types,
         })
     }
+    /// The decoded density graph.
     pub fn graph(&self) -> &DensityGraph {
         &self.graph
     }
+    /// Consumes the registry, returning its graph.
     pub fn into_graph(self) -> DensityGraph {
         self.graph
     }
+    /// Every named density entry with its function id.
     pub fn entries(&self) -> impl Iterator<Item = (&str, FunctionId)> {
         self.values.iter().map(|(name, id)| (name.as_str(), *id))
     }
+    /// The function id of a named entry.
     pub fn value(&self, name: &str) -> Option<FunctionId> {
         self.values.get(name).copied()
     }
+    /// The graph function a name refers to, if any.
     pub fn reference(&self, name: &str) -> Option<FunctionId> {
         self.graph.function(name)
     }

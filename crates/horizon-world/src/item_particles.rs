@@ -8,17 +8,27 @@ use horizon_core::{
     random::RandomSource,
 };
 
+/// What eating particles ask of the world.
 pub trait ItemParticleWorld<I, K, V> {
+    /// Its error.
     type Error;
+    /// A level handle.
     type Level;
+    /// Its random source.
     type Source: RandomSource;
     /// The actor's direct random field, not its virtual getRandom result.
     fn random(&mut self) -> &mut Self::Source;
+    /// Its pitch.
     fn pitch(&mut self) -> Result<f32, Self::Error>;
+    /// Its yaw.
     fn yaw(&mut self) -> Result<f32, Self::Error>;
+    /// Where it is.
     fn position(&self) -> Vec3;
+    /// The eye height.
     fn eye_y(&mut self) -> Result<f64, Self::Error>;
+    /// Its level.
     fn level(&mut self) -> Result<Self::Level, Self::Error>;
+    /// Adds a particle.
     fn add_particle(
         &mut self,
         level: Self::Level,
@@ -29,11 +39,15 @@ pub trait ItemParticleWorld<I, K, V> {
 }
 
 #[derive(Debug)]
+/// Why spawning particles failed.
 pub enum ParticleError<E> {
+    /// The item template failed.
     Template(TemplateError),
+    /// The world failed.
     World(E),
 }
 
+/// Spawns eating particles for a stack.
 pub fn spawn<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, W: ItemParticleWorld<I, K, V>>(
     world: &mut W,
     stack: &StackRef<I, K, V>,

@@ -2,11 +2,17 @@
 use horizon_core::{random::RandomSource, use_animation::UseAnimation};
 
 #[derive(Clone, Debug)]
+/// How an item is consumed.
 pub struct Consumable<S, E = ()> {
+    /// How long it takes.
     pub seconds: f32,
+    /// The animation it plays.
     pub animation: UseAnimation,
+    /// The sound it plays.
     pub sound: S,
+    /// Whether it shows particles.
     pub particles: bool,
+    /// Its effects, applied in order.
     pub effects: Vec<E>,
 }
 impl<S: PartialEq, E: PartialEq> PartialEq for Consumable<S, E> {
@@ -20,19 +26,28 @@ impl<S: PartialEq, E: PartialEq> PartialEq for Consumable<S, E> {
     }
 }
 
+/// What consumption emission asks of the world.
 pub trait EmissionWorld {
+    /// Its error.
     type Error;
+    /// The item stack.
     type Stack: Clone;
+    /// A sound id.
     type Sound: Clone;
+    /// A random source handle.
     type Random: Copy;
+    /// The random source itself.
     type Source: RandomSource;
     /// This is the supplied random source, which may differ from the actor's
     /// direct field used inside spawn_item_particles.
     fn random_source(&mut self, random: Self::Random) -> &mut Self::Source;
+    /// Spawns eating particles.
     fn spawn_item_particles(&mut self, stack: Self::Stack, count: i32) -> Result<(), Self::Error>;
     /// Native class/interface membership, not a virtual actor call.
     fn overrides_consume_sound(&self) -> bool;
+    /// The sound to play.
     fn consume_sound(&mut self, stack: Self::Stack) -> Result<Self::Sound, Self::Error>;
+    /// Plays a sound.
     fn play_sound(
         &mut self,
         sound: Self::Sound,
@@ -45,9 +60,11 @@ pub fn consume_ticks(seconds: f32) -> i32 {
     (seconds * 20.0) as i32
 }
 impl<S, E> Consumable<S, E> {
+    /// How many ticks it takes.
     pub fn ticks(&self) -> i32 {
         consume_ticks(self.seconds)
     }
+    /// Whether to emit at this remaining time.
     pub fn should_emit(&self, remaining: i32) -> bool {
         let elapsed = self.ticks().wrapping_sub(remaining);
         let threshold = (self.ticks() as f32 * 0.21875) as i32;
@@ -55,6 +72,7 @@ impl<S, E> Consumable<S, E> {
     }
 }
 impl<S: Clone, E> Consumable<S, E> {
+    /// Emits the particles and sound for one tick.
     pub fn emit<W: EmissionWorld<Sound = S>>(
         &self,
         world: &mut W,
@@ -88,43 +106,63 @@ use crate::{food_properties::FoodProperties, item_stack_refs::StackRef};
 /// Actor and component services used around the concrete emission and stack
 /// kernels. Listener enumeration must retain the component map's native order.
 pub trait ConsumptionWorld<I, K, V, E>: EmissionWorld<Stack = StackRef<I, K, V>> {
+    /// The level handle consumption operates on.
     type Level: Copy;
+    /// The hand or equipment slot doing the consuming.
     type Hand;
+    /// The food properties of the stack, if it is food.
     fn food(&self, stack: &StackRef<I, K, V>) -> Option<FoodProperties>;
+    /// Whether the consumer is a player.
     fn is_player(&self) -> bool;
+    /// Whether it may eat now; `always` bypasses the fullness check.
     fn can_eat(&mut self, always: bool) -> Result<bool, Self::Error>;
+    /// Begins the use animation for the given hand.
     fn start_using(&mut self, hand: Self::Hand) -> Result<(), Self::Error>;
+    /// The level handle.
     fn level(&mut self) -> Result<Self::Level, Self::Error>;
+    /// A random source handle for emission.
     fn get_random(&mut self) -> Result<Self::Random, Self::Error>;
+    /// Whether the consumer is a server-side player.
     fn is_server_player(&self) -> bool;
+    /// Awards the item-used statistic.
     fn award_item_used(&mut self, item: I) -> Result<(), Self::Error>;
+    /// Advances the consume criterion for the stack.
     fn consume_criterion(&mut self, stack: StackRef<I, K, V>) -> Result<(), Self::Error>;
+    /// Notifies level listeners that the item was consumed.
     fn consume_listeners(
         &mut self,
         level: Self::Level,
         stack: StackRef<I, K, V>,
         component: &Consumable<Self::Sound, E>,
     ) -> Result<(), Self::Error>;
+    /// Whether the level runs on the client.
     fn is_client(&mut self, level: Self::Level) -> Result<bool, Self::Error>;
+    /// Applies one consumption effect; returns whether it applied.
     fn apply_effect(
         &mut self,
         effect: &E,
         level: Self::Level,
         stack: StackRef<I, K, V>,
     ) -> Result<bool, Self::Error>;
+    /// Fires the consume event; `drink` marks a drinking animation.
     fn consume_event(&mut self, drink: bool) -> Result<(), Self::Error>;
+    /// Whether the stack is not consumed (creative or infinite materials).
     fn infinite_materials(&mut self) -> Result<bool, Self::Error>;
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// What consuming did.
 pub enum ConsumeResult<T> {
+    /// It could not.
     Fail,
     /// Native CONSUME uses no swing; timed use has no transformed stack.
     Consume {
+        /// The transformed stack, if any.
         transformed: Option<T>,
     },
 }
 impl<S: Clone, E> Consumable<S, E> {
+    /// Whether it may be consumed now.
     pub fn can_consume<I, K, V, W: ConsumptionWorld<I, K, V, E, Sound = S>>(
         &self,
         world: &mut W,
@@ -138,6 +176,7 @@ impl<S: Clone, E> Consumable<S, E> {
         }
         Ok(true)
     }
+    /// Starts consuming it.
     pub fn start<
         I: Copy + Eq,
         K: Clone + Eq,
@@ -163,6 +202,7 @@ impl<S: Clone, E> Consumable<S, E> {
             })
         }
     }
+    /// Finishes consuming it.
     pub fn on_consume<
         I: Copy + Eq,
         K: Clone + Eq,

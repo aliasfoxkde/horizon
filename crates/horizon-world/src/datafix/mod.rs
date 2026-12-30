@@ -6,14 +6,16 @@
 //! DataFixerUpper reads the data once with the schema of its version (running
 //! the schema's read hooks), applies every fix with a key above that version
 //! in order, and writes it with the current schema. Each fix finds its values
-//! with the schema just below its own key ([`schema`]). Every
-//! fix of the server data is ported ([`OLDEST_SUPPORTED`]). The fixes of client
+//! with the schema just below its own key ([`crate::datafix::schema`]). Every
+//! fix of the server data is ported ([`crate::datafix::OLDEST_SUPPORTED`]). The fixes of client
 //! files (options, debug profiles) are not ported either (creative toolbars in
-//! `hotbar.nbt` are ported via [`update_hotbar`]).
+//! `hotbar.nbt` are ported via [`crate::datafix::update_hotbar`]).
 mod block_state_data;
 mod chunk_flatten;
 mod chunk_leaves;
+/// Dynamic tag operations.
 pub mod dynamic;
+/// Walking data pack files.
 pub mod files;
 mod fixes_a;
 mod fixes_b;
@@ -24,12 +26,16 @@ mod fixes_legacy;
 mod fixes_mid;
 mod fixes_old;
 mod items;
+/// JSON conversions.
 pub mod json;
+/// Upgrade progress.
 pub mod progress;
+/// Schema selection.
 pub mod schema;
 mod single;
 mod tables;
 mod text;
+/// Upgrading whole worlds.
 pub mod world_upgrader;
 
 use dynamic::{as_str, string};

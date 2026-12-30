@@ -22,6 +22,7 @@ struct State {
     portal: Option<ResetPortal>,
     fluid: FluidState,
 }
+/// The fall-ray behavior of every block state.
 pub struct FallRayRegistry<'s, 'r> {
     interactions: &'s InteractionShapes<'r>,
     states: Vec<State>,
@@ -73,21 +74,32 @@ impl<'s, 'r> FallRayRegistry<'s, 'r> {
             .copied()
             .ok_or_else(|| invalid("ray block state outside registry"))
     }
+    /// The fluid of a block state.
     pub fn fluid_for_block(&self, id: BlockStateId) -> io::Result<FluidState> {
         Ok(self.state(id)?.fluid)
     }
 }
+/// What the fall ray asks of the world.
 pub trait FallRayWorld {
+    /// Its error.
     type Error;
+    /// The block state at the position.
     fn block_state(&mut self, p: BlockPos) -> Result<BlockStateId, Self::Error>;
+    /// The fluid state at the position.
     fn fluid_state(&mut self, p: BlockPos) -> Result<FluidState, Self::Error>;
+    /// Whether the level is server-side.
     fn is_server_level(&self) -> bool;
+    /// Whether the entity is a player.
     fn entity_is_player(&mut self, e: EntityIdentity) -> Result<bool, Self::Error>;
+    /// The player's nether portal delay.
     fn players_nether_portal_delay(&mut self) -> Result<i32, Self::Error>;
 }
 #[derive(Debug)]
+/// Why a fall ray failed.
 pub enum FallRayError<E> {
+    /// The registry data failed.
     Data(io::Error),
+    /// The world failed.
     World(E),
 }
 impl<E: fmt::Display> fmt::Display for FallRayError<E> {

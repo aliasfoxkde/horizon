@@ -2,10 +2,15 @@
 use super::arithmetic::{java_max, java_min};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why an interval operation failed.
 pub enum IntervalError {
+    /// An endpoint is NaN.
     NanBound,
+    /// The endpoints are reversed.
     InvertedBounds,
+    /// No interval was given.
     EmptyInput,
+    /// A range operator produced NaN.
     NanMappedBound,
 }
 impl std::fmt::Display for IntervalError {
@@ -21,6 +26,7 @@ impl std::fmt::Display for IntervalError {
 impl std::error::Error for IntervalError {}
 
 #[derive(Clone, Copy, Debug)]
+/// A closed range of floats.
 pub struct Interval {
     min: f32,
     max: f32,
@@ -32,14 +38,17 @@ impl PartialEq for Interval {
 }
 impl Eq for Interval {}
 impl Interval {
+    /// The not-a-number interval.
     pub const NAI: Self = Self {
         min: f32::NAN,
         max: f32::NAN,
     };
+    /// Everything.
     pub const INFINITE: Self = Self {
         min: f32::NEG_INFINITY,
         max: f32::INFINITY,
     };
+    /// The range between two bounds.
     pub fn new(min: f32, max: f32) -> Result<Self, IntervalError> {
         if max < min {
             return Err(IntervalError::InvertedBounds);
@@ -53,24 +62,31 @@ impl Interval {
             max,
         })
     }
+    /// From `-value` to `value`.
     pub fn symmetric(value: f32) -> Result<Self, IntervalError> {
         Self::new(-value, value)
     }
+    /// A single value.
     pub fn exact(value: f32) -> Result<Self, IntervalError> {
         Self::new(value, value)
     }
+    /// Its lower bound.
     pub fn min(self) -> f32 {
         self.min
     }
+    /// Its upper.
     pub fn max(self) -> f32 {
         self.max
     }
+    /// Whether it is NaN.
     pub fn is_nai(self) -> bool {
         self.min.is_nan()
     }
+    /// Whether it holds a value.
     pub fn contains(self, value: f32) -> bool {
         value >= self.min && value <= self.max
     }
+    /// Whether it overlaps another.
     pub fn intersects(self, other: Self) -> bool {
         self.min <= other.max && self.max >= other.min
     }
@@ -86,6 +102,7 @@ impl Interval {
         };
         bits(self.min).wrapping_mul(31).wrapping_add(bits(self.max))
     }
+    /// The range around two values.
     pub fn encapsulating_values(a: f32, b: f32) -> Self {
         if a.is_nan() && b.is_nan() {
             Self::NAI
@@ -97,6 +114,7 @@ impl Interval {
             Self::new(java_min(a, b), java_max(a, b)).unwrap()
         }
     }
+    /// The range around several.
     pub fn encapsulating(intervals: &[Self]) -> Result<Self, IntervalError> {
         if intervals.is_empty() {
             return Err(IntervalError::EmptyInput);
@@ -122,12 +140,15 @@ impl Interval {
             Self::new(min, max).expect("ordered interval arithmetic")
         }
     }
+    /// The range of sums.
     pub fn add_range(self, right: Self) -> Self {
         Self::arithmetic_bounds(self.min + right.min, self.max + right.max)
     }
+    /// Of differences.
     pub fn subtract_range(self, right: Self) -> Self {
         Self::arithmetic_bounds(self.min - right.max, self.max - right.min)
     }
+    /// Of products.
     pub fn multiply_range(self, right: Self) -> Self {
         if self.is_nai() || right.is_nai() {
             return Self::NAI;
@@ -142,6 +163,7 @@ impl Interval {
         )
         .unwrap()
     }
+    /// Of reciprocals.
     pub fn reciprocal(self) -> Self {
         if self.is_nai() || (self.min == 0.0 && self.max == 0.0) {
             Self::NAI
@@ -155,15 +177,19 @@ impl Interval {
             Self::INFINITE
         }
     }
+    /// Of quotients.
     pub fn divide_range(self, right: Self) -> Self {
         self.multiply_range(right.reciprocal())
     }
+    /// Of pairwise minima.
     pub fn minimum(self, right: Self) -> Self {
         Self::arithmetic_bounds(java_min(self.min, right.min), java_min(self.max, right.max))
     }
+    /// Of pairwise maxima.
     pub fn maximum(self, right: Self) -> Self {
         Self::arithmetic_bounds(java_max(self.min, right.min), java_max(self.max, right.max))
     }
+    /// Clamped.
     pub fn clamp(self, min: f32, max: f32) -> Result<Self, IntervalError> {
         if min > max {
             return Err(IntervalError::InvertedBounds);
@@ -178,12 +204,15 @@ impl Interval {
             Self::new(java_max(self.min, min), java_min(self.max, max))
         }
     }
+    /// Of absolute values.
     pub fn abs(self) -> Self {
         self.even_bounds(f32::abs)
     }
+    /// Of squares.
     pub fn square(self) -> Self {
         self.even_bounds(|v| v * v)
     }
+    /// Of logarithms.
     pub fn log(self) -> Result<Self, IntervalError> {
         if self.is_nai() || self.max < 0.0 {
             Ok(Self::NAI)
@@ -192,6 +221,7 @@ impl Interval {
                 .map_monotonic(|v| crate::jmath::log(v as f64) as f32)
         }
     }
+    /// Of powers.
     pub fn power(self, exponent: Self) -> Self {
         if self.is_nai() || exponent.is_nai() {
             return Self::NAI;
@@ -326,6 +356,7 @@ impl Interval {
             Self::new(java_min(a, b), java_max(a, b))
         }
     }
+    /// Of lerps with a varying amount.
     pub fn lerp_ranges(self, first: Self, second: Self) -> Self {
         if self.is_nai() || first.is_nai() || second.is_nai() {
             return Self::NAI;
@@ -338,6 +369,7 @@ impl Interval {
         ])
         .unwrap()
     }
+    /// With a fixed amount.
     pub fn lerp_values(self, first: f32, second: f32) -> Self {
         if self.is_nai() || first.is_nan() || second.is_nan() {
             return Self::NAI;
@@ -359,6 +391,7 @@ impl Interval {
             Self::encapsulating_values(a, b)
         }
     }
+    /// Of signs.
     pub fn sign(self) -> Self {
         if self.is_nai() {
             self

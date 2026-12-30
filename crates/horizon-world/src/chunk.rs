@@ -47,6 +47,7 @@ pub fn block_entity_pos(pos: (i32, i32, i32), chunk: [i32; 2]) -> (i32, i32, i32
 }
 
 #[derive(Clone, Debug)]
+/// A section's palette and packed indices.
 pub struct PalettedContainer {
     palette: Vec<Tag>,
     // Only loaded input can contain equal tags in multiple slots. Remember the
@@ -59,6 +60,7 @@ pub struct PalettedContainer {
     extra: Compound,
 }
 impl PalettedContainer {
+    /// A container filled with one value.
     pub fn uniform(value: Tag, entries: usize, min_bits: u8) -> io::Result<Self> {
         if entries == 0 || !(1..=32).contains(&min_bits) {
             return Err(invalid("invalid palette dimensions"));
@@ -76,6 +78,7 @@ impl PalettedContainer {
         })
     }
 
+    /// From its NBT form.
     pub fn from_nbt(tag: &Tag, entries: usize, min_bits: u8) -> io::Result<Self> {
         let Tag::Compound(map) = tag else {
             return Err(invalid("palette container is not a compound"));
@@ -111,12 +114,15 @@ impl PalettedContainer {
         Ok(result)
     }
 
+    /// Its bits per index.
     pub fn bits(&self) -> u8 {
         self.storage.as_ref().map_or(0, PackedStorage::bits)
     }
+    /// How many palette entries.
     pub fn palette_len(&self) -> usize {
         self.palette.len()
     }
+    /// The entry at an index.
     pub fn get(&self, index: usize) -> io::Result<&Tag> {
         if index >= self.entries {
             return Err(invalid("section index out of bounds"));
@@ -125,6 +131,7 @@ impl PalettedContainer {
         Ok(&self.palette[palette_index])
     }
 
+    /// Replaces one, returning the old.
     pub fn set(&mut self, index: usize, value: Tag) -> io::Result<Tag> {
         let old = self.get(index)?.clone();
         if matches!(value, Tag::End) {
@@ -285,11 +292,15 @@ fn duplicate_palette_slots(palette: &[Tag]) -> Option<Box<[u32]>> {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+/// A block state as chunks save it.
 pub struct BlockState {
+    /// Its block's id.
     pub name: String,
+    /// Its properties.
     pub properties: BlockProperties,
 }
 impl BlockState {
+    /// Its NBT form.
     pub fn to_nbt(&self) -> Tag {
         let mut map = Compound::new();
         map.insert(key("id"), Tag::String(key(&self.name)));
@@ -306,6 +317,7 @@ impl BlockState {
         }
         Tag::Compound(map)
     }
+    /// From its NBT form.
     pub fn from_nbt(tag: &Tag) -> io::Result<Self> {
         if let Tag::String(name) = tag {
             return Ok(Self {
@@ -350,11 +362,13 @@ pub fn legacy_entities(root: &Tag) -> Vec<Tag> {
 }
 
 #[derive(Clone, Debug)]
+/// A chunk read from its saved NBT.
 pub struct ChunkData {
     root: NamedTag,
     position: ChunkPos,
 }
 impl ChunkData {
+    /// Reads a chunk's data, checking its version.
     pub fn new(mut root: NamedTag) -> io::Result<Self> {
         // `SerializableChunkData.parse` reads the position with
         // `getIntOr("xPos", 0)` and `getIntOr("zPos", 0)`, so a chunk that does
@@ -396,16 +410,20 @@ impl ChunkData {
         }
         Ok(Self { root, position })
     }
+    /// Its chunk position.
     pub fn position(&self) -> ChunkPos {
         self.position
     }
+    /// Its NBT, consuming it.
     pub fn into_nbt(self) -> NamedTag {
         self.root
     }
+    /// Its NBT.
     pub fn root(&self) -> &NamedTag {
         &self.root
     }
 
+    /// The saved ticks of a kind, keeping only this chunk's.
     pub fn saved_ticks(
         &self,
         kind: TickKind,
@@ -419,6 +437,7 @@ impl ChunkData {
         Ok(ChunkTicks::from_saved(ticks))
     }
 
+    /// Saves ticks of a kind, refusing ones outside it.
     pub fn set_saved_ticks(
         &mut self,
         kind: TickKind,
@@ -450,6 +469,7 @@ impl ChunkData {
             .position(|s| s.get("Y") == Some(&Tag::Byte(section_y))))
     }
 
+    /// The block at a position, if its section is saved.
     pub fn block(&self, block: BlockPos) -> io::Result<Option<BlockState>> {
         let Some(index) = self.section_index(block)? else {
             return Ok(None);
@@ -527,6 +547,7 @@ fn int_or_zero(tag: &Tag, name: &str) -> i32 {
 fn out_of_bounds() -> io::Error {
     invalid("section index out of bounds")
 }
+/// A section being edited, with its palette and counts.
 pub struct BlockSection<'r> {
     palette: Vec<BlockStateId>,
     last: Option<(BlockStateId, u32)>,
@@ -551,9 +572,11 @@ impl<'r> BlockSection<'r> {
     pub fn storage_bits(&self) -> u8 {
         self.storage.as_ref().map_or(0, PackedStorage::bits)
     }
+    /// The registry its states come from.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.registry
     }
+    /// A section filled with one state.
     pub fn uniform(state: BlockStateId, registry: &'r BlockRegistry) -> io::Result<Self> {
         if registry.state(state).is_none() {
             return Err(invalid("state ID outside registry"));
@@ -568,6 +591,7 @@ impl<'r> BlockSection<'r> {
             extra: Compound::new(),
         })
     }
+    /// From its NBT form.
     pub fn from_nbt(tag: &Tag, registry: &'r BlockRegistry) -> io::Result<Self> {
         let container = PalettedContainer::from_nbt(tag, 4096, 4)?;
         let resolved = container
@@ -595,10 +619,12 @@ impl<'r> BlockSection<'r> {
             .zip(&self.counts)
             .any(|(&state, &count)| count != 0 && predicate(state))
     }
+    /// Its bits per index.
     pub fn bits(&self) -> u8 {
         self.storage.as_ref().map_or(0, PackedStorage::bits)
     }
     #[inline]
+    /// The entry at an index.
     pub fn get(&self, index: usize) -> io::Result<BlockStateId> {
         if index >= 4096 {
             return Err(out_of_bounds());
@@ -631,6 +657,7 @@ impl<'r> BlockSection<'r> {
     pub(crate) fn uniform_state(&self) -> Option<BlockStateId> {
         self.storage.is_none().then(|| self.palette[0])
     }
+    /// Replaces one, returning the old.
     pub fn set(&mut self, index: usize, state: BlockStateId) -> io::Result<BlockStateId> {
         if index >= 4096 {
             return Err(invalid("section index out of bounds"));
@@ -825,6 +852,7 @@ impl<'r> BlockSection<'r> {
         }
         Ok(added)
     }
+    /// Repacks the palette and storage without unused entries.
     pub fn compact(&mut self) -> io::Result<()> {
         let Some(storage) = &self.storage else {
             return Ok(());
@@ -864,6 +892,7 @@ impl<'r> BlockSection<'r> {
         self.free.clear();
         Ok(())
     }
+    /// Its NBT form.
     pub fn to_nbt(&self) -> io::Result<Tag> {
         let mut map = self.extra.clone();
         let palette = self

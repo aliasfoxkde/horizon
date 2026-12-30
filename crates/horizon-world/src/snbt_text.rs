@@ -59,6 +59,7 @@ fn unquoted_key(key: &str) -> bool {
     // `[A-Za-z._]+[A-Za-z0-9._+-]*`
     first_ok && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '+' | '-'))
 }
+/// A Java string's text without its quoting.
 pub fn string_of(t: &horizon_core::nbt::JavaString) -> String {
     t.to_string_lossy()
 }

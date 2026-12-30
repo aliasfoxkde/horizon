@@ -209,3 +209,36 @@ pub(super) fn prepare(pp: &Preprocessed) -> Option<Preprocessed> {
     let split = atomic_vectors::rewrite(flat.as_ref().unwrap_or(pp));
     split.or(flat).or(pruned)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn closing_needs_a_bracket_and_a_close() {
+        let token = |text, bytes| Token { text, bytes };
+        assert_eq!(closing(&[token("x", 0..1)], 0), None);
+        assert_eq!(closing(&[token("(", 0..1)], 0), None);
+        let open_close = [token("(", 0..1), token(")", 1..2)];
+        assert_eq!(closing(&open_close, 0), Some(1));
+    }
+
+    #[test]
+    fn rewritten_call_maps_legacy_names() {
+        assert_eq!(rewritten_call("textureSize1D"), Some("textureSize"));
+        assert_eq!(rewritten_call("texture2DGrad"), Some("textureGrad"));
+        assert_eq!(rewritten_call("texture2D"), Some("texture"));
+        assert_eq!(rewritten_call("myFunction"), None);
+    }
+
+    #[test]
+    fn unreachable_functions_are_blanked() {
+        let code = "void main() { used(); }\nvoid used() { }\nvoid unused() { }\n";
+        let out = prune(code).unwrap();
+        assert!(out.contains("used"));
+        assert!(!out.contains("unused"));
+        assert_eq!(out.lines().count(), code.lines().count());
+        assert_eq!(prune("void main() { }\n"), None);
+        assert_eq!(prune(") void main() { }\n"), None);
+    }
+}

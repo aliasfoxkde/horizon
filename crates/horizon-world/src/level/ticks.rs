@@ -11,7 +11,7 @@ use horizon_core::{
 };
 
 /// Owned by the caller next to its chunk storage. Chunks must be registered
-/// with [`Ticks::add_chunk`] before ticks can be scheduled in them, mirroring
+/// with [`crate::level::ticks::Ticks::add_chunk`] before ticks can be scheduled in them, mirroring
 /// vanilla's `LevelTicks.allContainers` (scheduling elsewhere is dropped).
 pub struct Ticks {
     /// Block ticks keyed by `BlockId` (vanilla Block registry ID).
@@ -39,15 +39,15 @@ pub struct Ticks {
     pub piston_pushes: Vec<(BlockPos, super::pistons::MovingPiston, f32)>,
     pub(crate) next_block_entity_id: u64,
     /// `ServerLevel.blockEvents`, run by `Behaviours::run_block_events`.
-    /// Changed only through [`Ticks::queue_block_event`], [`Ticks::pop_block_event`]
-    /// and [`Ticks::retain_block_events`], which keep `block_event_keys` in step.
+    /// Changed only through [`crate::level::ticks::Ticks::queue_block_event`], [`crate::level::ticks::Ticks::pop_block_event`]
+    /// and [`crate::level::ticks::Ticks::retain_block_events`], which keep `block_event_keys` in step.
     pub block_events: std::collections::VecDeque<super::pistons::BlockEventData>,
     /// The events in `block_events`, for the O(1) dedupe in `queue_block_event`.
     block_event_keys: horizon_core::fast_hash::FxHashSet<super::pistons::BlockEventData>,
     /// `ServerLevel.handlingTick` as a count, not a flag: the level's tick
     /// raises it once and lowers it once, so a tick started inside a tick (a
     /// mod running one from a block event) restores the outer one instead of
-    /// clearing it. Read through [`Ticks::is_handling_tick`].
+    /// clearing it. Read through [`crate::level::ticks::Ticks::is_handling_tick`].
     handling_tick: u32,
     /// Worldgen shape updates collect the ticks they schedule here, for the
     /// proto chunks of their region, instead of scheduling them.
@@ -61,10 +61,13 @@ pub struct Ticks {
 /// A tick scheduled while `Ticks::capture` is set.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct CapturedTick {
+    /// Whether it is a fluid tick.
     pub fluid: bool,
     /// `BlockId` for block ticks, `FluidKind` for fluid ticks.
     pub kind: u32,
+    /// Where it is scheduled.
     pub pos: BlockPos,
+    /// Its delay.
     pub delay: i32,
 }
 impl Default for Ticks {
@@ -225,6 +228,7 @@ impl Ticks {
     pub fn add_empty_chunk(&mut self, pos: ChunkPos) -> Result<(), TickError> {
         self.add_chunk(pos, ChunkTicks::default(), ChunkTicks::default())
     }
+    /// Drops a chunk's ticks, returning its block and fluid ones.
     pub fn remove_chunk(&mut self, pos: ChunkPos) -> (Option<ChunkTicks>, Option<ChunkTicks>) {
         (self.blocks.remove_chunk(pos), self.fluids.remove_chunk(pos))
     }
@@ -234,6 +238,7 @@ impl Ticks {
         self.sub_tick = self.sub_tick.wrapping_add(1);
         value
     }
+    /// Schedules a block tick.
     pub fn schedule_block(
         &mut self,
         game_time: i64,
@@ -260,6 +265,7 @@ impl Ticks {
         };
         self.blocks.schedule(tick)
     }
+    /// Schedules a fluid tick.
     pub fn schedule_fluid(
         &mut self,
         game_time: i64,
@@ -285,10 +291,12 @@ impl Ticks {
         };
         self.fluids.schedule(tick)
     }
+    /// Whether a block has a tick scheduled.
     pub fn has_block_tick(&self, pos: BlockPos, block: BlockId) -> bool {
         self.blocks
             .has_scheduled(pos, TickTypeId(u32::from(block.0)))
     }
+    /// Whether it runs this tick.
     pub fn will_block_tick_this_tick(&mut self, pos: BlockPos, block: BlockId) -> bool {
         self.blocks
             .will_tick_this_tick(pos, TickTypeId(u32::from(block.0)))

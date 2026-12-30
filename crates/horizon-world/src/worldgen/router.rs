@@ -10,16 +10,25 @@ use std::sync::Arc;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(usize)]
 pub enum RouterField {
+    /// Temperature.
     Temperature,
+    /// Vegetation.
     Vegetation,
+    /// Continents.
     Continents,
+    /// Erosion.
     Erosion,
+    /// Depth.
     Depth,
+    /// Ridges.
     Ridges,
+    /// Chunk surface level.
     ChunkSurfaceLevel,
+    /// Final density.
     FinalDensity,
 }
 impl RouterField {
+    /// Every field.
     pub const ALL: [Self; 8] = [
         Self::Temperature,
         Self::Vegetation,
@@ -30,6 +39,7 @@ impl RouterField {
         Self::ChunkSurfaceLevel,
         Self::FinalDensity,
     ];
+    /// Its JSON name.
     pub const fn name(self) -> &'static str {
         match self {
             Self::Temperature => "temperature",
@@ -65,6 +75,7 @@ impl NoiseRouter {
             .map_err(|_| DecodeError::Field("router field count"))?;
         Ok(Self { functions })
     }
+    /// The function of a field.
     pub fn function(self, field: RouterField) -> FunctionId {
         self.functions[field as usize]
     }
@@ -95,13 +106,16 @@ impl NoiseRouter {
     }
 }
 #[derive(Debug)]
+/// One compiled sampler per router field.
 pub struct RouterSamplers {
     samplers: [Arc<dyn DensitySampler>; 8],
 }
 impl RouterSamplers {
+    /// The sampler of a field.
     pub fn get(&self, field: RouterField) -> &Arc<dyn DensitySampler> {
         &self.samplers[field as usize]
     }
+    /// The first six as a climate sampler.
     pub fn climate_sampler(&self) -> ClimateSampler {
         ClimateSampler::new(std::array::from_fn(|i| self.samplers[i].clone()))
     }

@@ -2,11 +2,11 @@
 //! `horizon-port-pack` writes for its `formations:simple`; docs/modpacks.md):
 //! one pool element at a random spot of the chunk, at a height its
 //! placement finds in the noise columns under the element's corners and
-//! centre ([`StartContext::noise_column`]).
+//! centre ([`crate::worldgen::structure::start::StartContext::noise_column`]).
 //!
 //! Its PiecedStructure (the fountain) starts the same way, then lays out
 //! the element's jigsaw children with vanilla's jigsaw
-//! ([`super::jigsaw::add_children`]): `horizon:pieced` on the structure
+//! (`add_children`): `horizon:pieced` on the structure
 //! holds its `max_depth` and `max_distance_from_center`.
 use crate::{
     heightmap::HeightmapType,
@@ -27,17 +27,27 @@ use {
 /// StructurePlacement: how the height is found.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Placement {
+    /// On the surface.
     Surface,
+    /// On the ceiling.
     Ceiling,
+    /// On water.
     OnWater,
+    /// On lava.
     OnLava,
+    /// Underground.
     Underground,
+    /// Underground surface.
     UndergroundSurface,
+    /// Underground ceiling.
     UndergroundCeiling,
+    /// Underground buried.
     UndergroundBuried,
+    /// Underground on lava.
     UndergroundOnLava,
 }
 impl Placement {
+    /// From its JSON name.
     pub fn decode(name: &str) -> Result<Self, DecodeError> {
         Ok(match name {
             "surface" => Self::Surface,
@@ -57,12 +67,15 @@ impl Placement {
 /// The structure: a pool to draw the element from, and its placement.
 #[derive(Clone, Debug)]
 pub struct Def {
+    /// The pool to draw the element from.
     pub pool: String,
+    /// Where it is placed.
     pub placement: Placement,
     /// PiecedStructure's jigsaw: (max depth, max distance from the centre).
     pub pieced: Option<(i32, i32)>,
 }
 impl Def {
+    /// From its JSON form.
     pub fn decode(v: &Value) -> Result<Self, DecodeError> {
         Ok(Self {
             // An inline element is never written by Formations' generators.

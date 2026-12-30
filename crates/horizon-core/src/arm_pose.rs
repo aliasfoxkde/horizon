@@ -5,12 +5,18 @@
 #[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ArmPose {
+    /// The arm hangs.
     Empty,
+    /// Holding an item.
     Item,
+    /// Holding a block.
     Block,
+    /// Holding a bow and arrow.
     #[serde(rename = "bow_and_arrow")]
     Bow,
+    /// Holding a crossbow.
     CrossbowHold,
+    /// Charging one.
     CrossbowCharge,
     /// Raising a trident to throw it (or to launch with Riptide).
     ThrowTrident,
@@ -26,9 +32,13 @@ pub enum ArmPose {
     /// non-finite components preserve the base model angle.
     #[serde(skip)]
     Custom {
+        /// The registration's slot.
         slot: u32,
+        /// Whether both hands hold it.
         both: bool,
+        /// Whether it affects the off hand.
         offhand: bool,
+        /// Each hand's rotation bits.
         angles: [[u32; 3]; 2],
     },
 }

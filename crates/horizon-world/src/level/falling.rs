@@ -5,7 +5,7 @@ use super::{Behaviours, LevelAccess, LevelEvent, Sim, Ticks, classes::Class, upd
 use crate::registry::BlockStateId;
 use horizon_core::{geometry::Direction, position::BlockPos};
 
-/// Outcome of [`Behaviours::falling_block_landed`].
+/// Outcome of [`crate::level::Behaviours::falling_block_landed`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Landing {
     /// The block was placed at the position (concrete powder may have

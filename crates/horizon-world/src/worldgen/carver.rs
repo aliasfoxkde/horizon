@@ -22,23 +22,39 @@ use horizon_core::{
 };
 
 #[derive(Clone, Debug)]
+/// A configured cave carver with its shape and placement parameters.
 pub struct CaveCarver {
+    /// How likely a chunk starts a carve.
     pub probability: f32,
+    /// Where it starts vertically.
     pub y: HeightProvider,
+    /// How many tunnels a start makes.
     pub count: IntProvider,
+    /// Their thickness.
     pub thickness: FloatProvider,
+    /// Whether thickness is occasionally biased.
     pub weird_thickness_bias: bool,
+    /// The vertical radius of rooms.
     pub room_vertical_radius_multiplier: FloatProvider,
+    /// The horizontal radius.
     pub horizontal_radius_multiplier: FloatProvider,
+    /// The vertical radius.
     pub vertical_radius_multiplier: FloatProvider,
+    /// The vertical radius at the start.
     pub start_vertical_radius_multiplier: FloatProvider,
+    /// Where its floor is.
     pub floor_level: FloatProvider,
 }
 #[derive(Debug)]
+/// Why carving failed.
 pub enum CarverError<E> {
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// The geometry failed.
     Geometry(CarveError<E>),
+    /// The work limit was exceeded.
     IterationLimit,
+    /// The bounds are invalid.
     InvalidBounds,
 }
 impl<E: std::fmt::Display> std::fmt::Display for CarverError<E> {
@@ -63,6 +79,7 @@ impl<E> From<CarveError<E>> for CarverError<E> {
     }
 }
 impl CaveCarver {
+    /// From its JSON, checking every bound vanilla checks.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let kind = identifier(&serde_json::from_str::<String>(
@@ -109,6 +126,7 @@ impl CaveCarver {
             floor_level,
         })
     }
+    /// Whether a random draw starts a carve here.
     pub fn is_start_chunk(&self, random: &mut impl RandomSource) -> bool {
         random.next_float() <= self.probability
     }

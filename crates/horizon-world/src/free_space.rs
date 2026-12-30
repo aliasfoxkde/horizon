@@ -8,9 +8,12 @@ use crate::{
 };
 use horizon_core::geometry::Vec3;
 use std::fmt;
+/// Failure while checking whether an offset is free.
 #[derive(Debug)]
 pub enum FreeSpaceError<E> {
+    /// A collision scan failed.
     Collision(CollisionScanError<E>),
+    /// A fluid occupancy check failed.
     Fluid(FluidOccupancyError<E>),
 }
 impl<E: fmt::Display> fmt::Display for FreeSpaceError<E> {
@@ -22,6 +25,7 @@ impl<E: fmt::Display> fmt::Display for FreeSpaceError<E> {
     }
 }
 impl<E: std::error::Error + 'static> std::error::Error for FreeSpaceError<E> {}
+/// Whether an entity moved by `offset` is free of collisions and liquid.
 pub fn offset_is_free<W, E>(
     world: &mut W,
     fluids: &FluidPresence<'_>,

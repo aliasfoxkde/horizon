@@ -19,3 +19,16 @@ pub fn record_dispatch_failure() {
         generation.set(generation.get().wrapping_add(1));
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recorded_failures_reach_a_captured_counter() {
+        let counter = dispatch_failure_counter();
+        let before = counter.get();
+        record_dispatch_failure();
+        assert_eq!(counter.get(), before.wrapping_add(1));
+    }
+}

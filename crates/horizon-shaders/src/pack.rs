@@ -17,6 +17,7 @@ use zip::ZipArchive;
 
 const ROOT: &str = "shaders";
 
+/// A shader pack: a folder or a zip.
 pub struct Pack {
     name: String,
     files: Files,
@@ -36,8 +37,11 @@ enum Files {
 }
 
 #[derive(Debug)]
+/// Why a pack can't be opened.
 pub enum PackError {
+    /// Reading the folder or archive failed.
     Io(io::Error),
+    /// The archive is not a readable zip.
     Zip(String),
     /// A readable folder or archive with no `shaders` folder at its root.
     NoShadersFolder,
@@ -176,6 +180,7 @@ impl Pack {
         })
     }
 
+    /// Whether `path` is a file of the pack.
     pub fn exists(&self, path: &str) -> bool {
         let Some(path) = normalize(path) else {
             return false;
@@ -379,6 +384,37 @@ pub(crate) mod tests {
         assert_eq!(pack.read_text("lang/en_us.lang").unwrap(), "option.A=Alpha");
         assert_eq!(pack.list("lang"), ["en_us.lang"]);
         assert!(pack.read("../secret.txt").is_none());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn errors_and_names() {
+        let io = PackError::from(std::io::Error::other("boom"));
+        assert!(matches!(io, PackError::Io(_)));
+        assert_eq!(io.to_string(), "boom");
+        assert_eq!(
+            PackError::Zip("bad".into()).to_string(),
+            "not a readable zip: bad"
+        );
+        let pack = Pack::from_zip_bytes("BSL.zip", zip(&[("shaders/final.fsh", "")])).unwrap();
+        assert_eq!(pack.name(), "BSL.zip");
+        assert!(pack.list("../x").is_empty(), "a path leaving the pack");
+    }
+
+    #[test]
+    fn all_files_walks_subfolders_and_skips_links() {
+        let dir = temp_dir("all");
+        fs::create_dir_all(dir.join("shaders/lang")).unwrap();
+        fs::write(dir.join("shaders/lang/en_us.lang"), "a=1").unwrap();
+        fs::write(dir.join("shaders/final.fsh"), "").unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(
+            dir.join("shaders/final.fsh"),
+            dir.join("shaders/link.fsh"),
+        )
+        .unwrap();
+        let pack = Pack::open(&dir).unwrap();
+        assert_eq!(pack.all_files(), ["final.fsh", "lang/en_us.lang"]);
         fs::remove_dir_all(&dir).unwrap();
     }
 }

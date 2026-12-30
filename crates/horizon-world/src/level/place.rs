@@ -29,6 +29,7 @@ pub struct PlaceContext {
     pub inside: bool,
     /// Player view rotation in degrees (`getYRot`, `getXRot`).
     pub yaw: f32,
+    /// Player view pitch in degrees (`getXRot`).
     pub pitch: f32,
     /// `isSecondaryUseActive` (sneaking).
     pub sneaking: bool,
@@ -39,10 +40,16 @@ pub struct PlaceContext {
     pub can_use_game_master_blocks: bool,
 }
 
+/// What a placement attempt did.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PlaceOutcome {
     /// The block was placed (the caller consumes the item).
-    Placed { pos: BlockPos, state: BlockStateId },
+    Placed {
+        /// The position.
+        pos: BlockPos,
+        /// The block state.
+        state: BlockStateId,
+    },
     /// `InteractionResult.FAIL`.
     Failed,
 }
@@ -87,6 +94,7 @@ pub struct PlacementContext {
     pub inside: bool,
     /// The placer's rotation, in degrees (`getRotation`).
     pub yaw: f32,
+    /// The placer's pitch, in degrees (`getRotation`).
     pub pitch: f32,
     /// `isSecondaryUseActive`: the player placing it is sneaking.
     pub sneaking: bool,

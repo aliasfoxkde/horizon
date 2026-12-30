@@ -27,7 +27,9 @@ pub const MAX_PAYLOAD: usize = 32767;
 /// A batch as the server reads it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Batch {
+    /// The mod it is from.
     pub mod_id: String,
+    /// Its lines.
     pub lines: Vec<String>,
 }
 

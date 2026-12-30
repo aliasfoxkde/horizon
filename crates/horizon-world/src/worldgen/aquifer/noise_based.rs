@@ -31,12 +31,18 @@ const SURFACE_OFFSETS: [[i32; 2]; 13] = [
 /// Lava/water tests classify the block, whereas default-lava equality tests the
 /// exact state. Air tests include cave air and void air.
 pub trait AquiferBlockStates {
+    /// The air state.
     fn air(&self) -> BlockStateId;
+    /// The lava state.
     fn lava(&self) -> BlockStateId;
+    /// Whether a state is air.
     fn is_air(&self, state: BlockStateId) -> bool;
+    /// Whether it is lava.
     fn is_lava(&self, state: BlockStateId) -> bool;
+    /// Whether it is water.
     fn is_water(&self, state: BlockStateId) -> bool;
 }
+/// The classifications of a block registry.
 pub struct RegistryAquiferBlockStates<'a> {
     registry: &'a BlockRegistry,
     air: BlockStateId,
@@ -45,6 +51,7 @@ pub struct RegistryAquiferBlockStates<'a> {
     water: Option<BlockStateId>,
 }
 impl<'a> RegistryAquiferBlockStates<'a> {
+    /// Resolving its air, lava and water states.
     pub fn new(registry: &'a BlockRegistry) -> Result<Self, AquiferError> {
         Ok(Self {
             registry,
@@ -93,11 +100,17 @@ impl AquiferBlockStates for RegistryAquiferBlockStates<'_> {
     }
 }
 #[derive(Debug)]
+/// Why an aquifer failed.
 pub enum AquiferError {
+    /// A sample failed.
     Sample(SampleError),
+    /// Its grid size is invalid.
     InvalidGrid,
+    /// Outside the grid.
     OutsideGrid,
+    /// An allocation failed.
     Allocation,
+    /// A needed block is not in the registry.
     MissingBlock,
 }
 impl From<SampleError> for AquiferError {
@@ -143,6 +156,7 @@ struct FluidBand {
     highest: i32,
 }
 
+/// The noise-driven aquifer.
 pub struct NoiseBasedAquifer<P, F, B> {
     samplers: AquiferSamplers,
     picker: P,
@@ -272,12 +286,15 @@ impl<P: FluidPicker, F: PositionalRandom, B: AquiferBlockStates> NoiseBasedAquif
             .copied()
             .zip(self.statuses.iter().copied())
     }
+    /// Its cached fluid surfaces.
     pub fn cached_surfaces(&self) -> impl Iterator<Item = (i64, i32)> + '_ {
         self.surfaces.iter().map(|(key, value)| (*key, *value))
     }
+    /// Whether a fluid update should be scheduled.
     pub fn should_schedule_fluid_update(&self) -> bool {
         self.schedule
     }
+    /// The y above which sampling is skipped.
     pub fn skip_sampling_above_y(&self) -> i32 {
         self.skip_above_y
     }
@@ -654,6 +671,7 @@ impl<P: FluidPicker, F: PositionalRandom, B: AquiferBlockStates> NoiseBasedAquif
         };
         Ok(2. * (barrier + q))
     }
+    /// The block at a position from its density.
     pub fn compute_substance(
         &mut self,
         context: &mut SamplerContext,

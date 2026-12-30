@@ -13,21 +13,31 @@ use index::DeadlineIndex;
 use std::{cmp::Ordering, collections::VecDeque};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+/// A kind of tick, as the registry numbers it.
 pub struct TickTypeId(pub u32);
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 #[repr(i8)]
+/// The order ticks run in.
 pub enum TickPriority {
+    /// First.
     ExtremelyHigh = -3,
+    /// Then this.
     VeryHigh = -2,
+    /// Then this.
     High = -1,
+    /// The usual.
     #[default]
     Normal = 0,
+    /// Then this.
     Low = 1,
+    /// Then this.
     VeryLow = 2,
+    /// Last.
     ExtremelyLow = 3,
 }
 impl TickPriority {
+    /// The priority for a saved value, clamped.
     pub const fn by_value(value: i32) -> Self {
         match value {
             i32::MIN..=-3 => Self::ExtremelyHigh,
@@ -41,25 +51,34 @@ impl TickPriority {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A tick waiting for its turn.
 pub struct ScheduledTick {
+    /// Its kind.
     pub kind: TickTypeId,
+    /// Where.
     pub pos: BlockPos,
+    /// The tick it runs at.
     pub trigger_tick: i64,
+    /// Its priority.
     pub priority: TickPriority,
+    /// Its order within the tick.
     pub sub_tick_order: i64,
 }
 impl ScheduledTick {
+    /// The order ticks are drained in.
     pub fn drain_cmp(self, other: Self) -> Ordering {
         self.trigger_tick
             .cmp(&other.trigger_tick)
             .then_with(|| self.intra_cmp(other))
     }
+    /// The order within one tick.
     pub fn intra_cmp(self, other: Self) -> Ordering {
         self.intra_key().cmp(&other.intra_key())
     }
     fn intra_key(self) -> (TickPriority, i64) {
         (self.priority, self.sub_tick_order)
     }
+    /// Its saved form at `game_time`.
     pub fn saved(self, game_time: i64) -> SavedTick {
         SavedTick {
             kind: self.kind,
@@ -73,13 +92,19 @@ impl ScheduledTick {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A tick as it is saved.
 pub struct SavedTick {
+    /// Its kind.
     pub kind: TickTypeId,
+    /// Where.
     pub pos: BlockPos,
+    /// Ticks until it runs.
     pub delay: i32,
+    /// Its priority.
     pub priority: TickPriority,
 }
 impl SavedTick {
+    /// Back to a scheduled tick.
     pub fn unpack(self, game_time: i64, sub_tick_order: i64) -> ScheduledTick {
         ScheduledTick {
             kind: self.kind,
@@ -92,12 +117,14 @@ impl SavedTick {
 }
 
 #[derive(Clone, Debug, Default)]
+/// One chunk's scheduled ticks.
 pub struct ChunkTicks {
     queue: Heap<ScheduledTick>,
     pending: Option<Vec<SavedTick>>,
     positions: FxHashSet<(TickTypeId, BlockPos)>,
 }
 impl ChunkTicks {
+    /// From a saved list.
     pub fn from_saved(ticks: Vec<SavedTick>) -> Self {
         Self {
             positions: ticks.iter().map(|t| (t.kind, t.pos)).collect(),
@@ -105,9 +132,11 @@ impl ChunkTicks {
             ..Self::default()
         }
     }
+    /// The next tick, without taking it.
     pub fn peek(&self) -> Option<ScheduledTick> {
         self.queue.peek()
     }
+    /// Takes the next tick.
     pub fn poll(&mut self) -> Option<ScheduledTick> {
         let tick = self.queue.pop(ScheduledTick::drain_cmp)?;
         self.positions.remove(&tick.key());
@@ -141,9 +170,13 @@ impl ChunkTicks {
         self.queue.push(tick, ScheduledTick::drain_cmp);
         true
     }
+    /// Whether a position has a tick of a kind.
+    /// Whether a position has a tick of a kind.
     pub fn has_scheduled(&self, pos: BlockPos, kind: TickTypeId) -> bool {
         self.positions.contains(&(kind, pos))
     }
+    /// How many are queued or saved.
+    /// How many ticks there are.
     pub fn count(&self) -> usize {
         self.queue.values.len() + self.pending.as_ref().map_or(0, Vec::len)
     }
@@ -151,6 +184,7 @@ impl ChunkTicks {
     pub fn queued(&self) -> &[ScheduledTick] {
         &self.queue.values
     }
+    /// Removes the ticks matching a predicate.
     pub fn remove_if(&mut self, mut predicate: impl FnMut(ScheduledTick) -> bool) {
         self.queue.remove_if(
             |tick| {
@@ -164,6 +198,7 @@ impl ChunkTicks {
         );
         self.trim();
     }
+    /// The saved list at `game_time`.
     pub fn pack(&self, game_time: i64) -> Vec<SavedTick> {
         let mut saved = self.pending.clone().unwrap_or_default();
         let mut queued = self.queue.values.clone();
@@ -171,6 +206,7 @@ impl ChunkTicks {
         saved.extend(queued.into_iter().map(|t| t.saved(game_time)));
         saved
     }
+    /// Unpacks the saved list at `game_time`.
     pub fn unpack(&mut self, game_time: i64) {
         if let Some(pending) = self.pending.take() {
             let mut order = (pending.len() as i32).wrapping_neg() as i64;
@@ -519,17 +555,22 @@ mod tests {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A box of block positions.
 pub struct TickArea {
+    /// Its lowest corner.
     pub min: BlockPos,
+    /// Its highest.
     pub max: BlockPos,
 }
 impl TickArea {
+    /// The area between two positions.
     pub fn new(a: BlockPos, b: BlockPos) -> Self {
         Self {
             min: BlockPos::new(a.x.min(b.x), a.y.min(b.y), a.z.min(b.z)),
             max: BlockPos::new(a.x.max(b.x), a.y.max(b.y), a.z.max(b.z)),
         }
     }
+    /// Whether it holds a position.
     pub fn contains(self, pos: BlockPos) -> bool {
         (self.min.x..=self.max.x).contains(&pos.x)
             && (self.min.y..=self.max.y).contains(&pos.y)
@@ -537,17 +578,27 @@ impl TickArea {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What scheduling did.
 pub enum ScheduleResult {
+    /// It was added.
     Added,
+    /// One was already there.
     Duplicate,
+    /// The chunk is not loaded.
     MissingChunk,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A broken tick invariant.
 pub enum TickError {
+    /// A collection is running.
     AlreadyCollecting,
+    /// None is.
     NotCollecting,
+    /// Ticks are still queued.
     TicksRemain,
+    /// The chunk was added twice.
     ChunkAlreadyAdded,
+    /// A tick is in the wrong chunk.
     WrongChunk,
 }
 impl std::fmt::Display for TickError {
@@ -576,6 +627,7 @@ impl DueChunk {
 }
 
 #[derive(Default)]
+/// The ticks of every loaded chunk.
 pub struct LevelTicks {
     chunks: FxHashMap<i64, ChunkTicks>,
     deadlines: DeadlineIndex,
@@ -587,6 +639,7 @@ pub struct LevelTicks {
     collecting: bool,
 }
 impl LevelTicks {
+    /// Adds a chunk's ticks.
     pub fn add_chunk(&mut self, pos: ChunkPos, ticks: ChunkTicks) -> Result<(), TickError> {
         let key = pos.pack();
         if self.chunks.contains_key(&key) {
@@ -606,13 +659,16 @@ impl LevelTicks {
         self.chunks.insert(key, ticks);
         Ok(())
     }
+    /// Removes one.
     pub fn remove_chunk(&mut self, pos: ChunkPos) -> Option<ChunkTicks> {
         self.deadlines.remove(pos.pack());
         self.chunks.remove(&pos.pack())
     }
+    /// A chunk's ticks.
     pub fn chunk(&self, pos: ChunkPos) -> Option<&ChunkTicks> {
         self.chunks.get(&pos.pack())
     }
+    /// Unpacks a chunk's saved ticks.
     pub fn unpack_chunk(&mut self, pos: ChunkPos, game_time: i64) {
         if let Some(chunk) = self.chunks.get_mut(&pos.pack()) {
             chunk.unpack(game_time);
@@ -621,6 +677,7 @@ impl LevelTicks {
             }
         }
     }
+    /// Schedules a tick.
     pub fn schedule(&mut self, tick: ScheduledTick) -> ScheduleResult {
         let key = tick.pos.chunk().pack();
         let Some(chunk) = self.chunks.get_mut(&key) else {
@@ -634,16 +691,19 @@ impl LevelTicks {
         }
         ScheduleResult::Added
     }
+    /// Whether a position has a tick of a kind.
     pub fn has_scheduled(&self, pos: BlockPos, kind: TickTypeId) -> bool {
         self.chunk(pos.chunk())
             .is_some_and(|c| c.has_scheduled(pos, kind))
     }
+    /// Whether it runs in this tick's batch.
     pub fn will_tick_this_tick(&mut self, pos: BlockPos, kind: TickTypeId) -> bool {
         if self.to_run_set.is_empty() && !self.to_run.is_empty() {
             self.to_run_set.extend(self.to_run.iter().map(|t| t.key()));
         }
         self.to_run_set.contains(&(kind, pos))
     }
+    /// How many ticks there are.
     pub fn count(&self) -> usize {
         self.chunks.values().map(ChunkTicks::count).sum()
     }
@@ -732,6 +792,7 @@ impl LevelTicks {
         self.already_run.push(tick);
         Ok(Some(tick))
     }
+    /// Finishes the tick's batch.
     pub fn finish_tick(&mut self) -> Result<(), TickError> {
         if !self.collecting {
             return Err(TickError::NotCollecting);
@@ -744,6 +805,7 @@ impl LevelTicks {
         self.collecting = false;
         Ok(())
     }
+    /// Collects and runs one tick's ticks.
     pub fn tick(
         &mut self,
         game_time: i64,
@@ -794,6 +856,7 @@ impl LevelTicks {
         });
         keys
     }
+    /// Clears the ticks in an area.
     pub fn clear_area(&mut self, area: TickArea) {
         for key in self.chunks_in_area(area) {
             let chunk = self.chunks.get_mut(&key).unwrap();
@@ -845,6 +908,7 @@ impl LevelTicks {
             self.schedule(tick);
         }
     }
+    /// Copies the ticks in an area by an offset.
     pub fn copy_area(&mut self, area: TickArea, offset: BlockPos) {
         self.schedule_copy(self.area_ticks(area), offset);
     }

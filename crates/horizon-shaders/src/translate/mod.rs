@@ -58,6 +58,7 @@ pub struct Interface {
     /// 1 where `shadowtex0`, `shadowtex1`, `shadow` and `watershadow` (x to w) read through a
     /// plain sampler filter linearly, 0 where they take the nearest texel.
     pub uniform_size: u32,
+    /// Each uniform: name, GLSL type and offset.
     pub uniforms: Vec<Uniform>,
     /// std140 initial contents; runtime values overwrite their members each frame.
     pub initial_values: Vec<u8>,
@@ -73,8 +74,10 @@ pub struct Interface {
     pub buffers: Vec<u32>,
 }
 
+/// A storage image: its GLSL name, type, format and binding.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Image {
+    /// The image's GLSL name.
     pub name: String,
     /// `image2D`, `uimage3D`...
     pub ty: String,
@@ -83,6 +86,7 @@ pub struct Image {
     /// `readonly`, `writeonly`, empty for both, or `atomic` for an image an atomic function
     /// uses.
     pub access: String,
+    /// Its binding.
     pub binding: u32,
     /// A compute program's copy of image `before` as it was before the dispatch, which its
     /// loads read (see `ordering`).
@@ -94,11 +98,15 @@ pub struct Image {
 /// local size (1, 1 when neither is set).
 #[derive(Clone)]
 pub struct ComputeProgram {
+    /// The validated module.
     pub module: naga::Module,
+    /// What it needs from the game.
     pub interface: Interface,
     /// Non-fatal translation diagnostics, located in the authored source.
     pub notes: Vec<Error>,
+    /// The work groups, when declared directly.
     pub work_groups: Option<[u32; 3]>,
+    /// The render-scaled work groups (x, y).
     pub work_groups_render: [f32; 2],
     /// An indirect request overrides both direct work-group declarations.
     pub indirect: Option<crate::IndirectDispatch>,
@@ -114,34 +122,47 @@ pub const DRAW_UNIFORMS: [(&str, &str); 5] = [
     ("entityColor", "vec4"),
 ];
 
+/// One uniform: name, type and offset.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Uniform {
+    /// Its GLSL name.
     pub name: String,
     /// The type the pack declared (`float`, `ivec2`, `mat4`; `bool` is stored as an `int`).
     pub ty: String,
+    /// Its byte offset in the block.
     pub offset: u32,
 }
 
+/// One sampler: its texture and sampler object.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Sampler {
+    /// Its GLSL name.
     pub name: String,
     /// The type the pack declared: `sampler2D`, `sampler2DShadow`, `usampler2D`, `sampler3D`...
     pub ty: String,
+    /// The texture's binding; the sampler object is next.
     pub binding: u32,
 }
 
 /// A translation diagnostic at a pack file and line.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Error {
+    /// The pack file.
     pub file: String,
+    /// The line, from 1.
     pub line: u32,
+    /// What is wrong.
     pub message: String,
 }
 
+/// A translated gbuffers program.
 #[derive(Clone)]
 pub struct Program {
+    /// The vertex stage's module.
     pub vertex: naga::Module,
+    /// The fragment stage's module.
     pub fragment: naga::Module,
+    /// What it needs from the game.
     pub interface: Interface,
     /// Non-fatal translation diagnostics, located in the authored source.
     pub notes: Vec<Error>,
@@ -218,7 +239,9 @@ pub const WATER_PATCHES: usize = 16;
 /// comparison operator, `true` for GL's `ALWAYS`, `false` for `NEVER`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AlphaTest {
+    /// The GLSL comparison operator, or `true`/`false` for ALWAYS/NEVER.
     pub op: &'static str,
+    /// What the alpha compares to.
     pub reference: f32,
 }
 

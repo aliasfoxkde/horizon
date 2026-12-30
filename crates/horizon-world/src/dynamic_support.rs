@@ -8,7 +8,9 @@ use horizon_core::{
 };
 use std::{io, sync::OnceLock};
 
+/// What dynamic support asks of the world.
 pub trait DynamicSupportWorld {
+    /// Its error.
     type Error;
     /// None represents a missing block entity or a different block-entity type.
     fn shulker_is_closed(&mut self, position: [i32; 3]) -> Result<Option<bool>, Self::Error>;
@@ -20,8 +22,11 @@ pub trait DynamicSupportWorld {
     ) -> Result<Option<VoxelShape>, Self::Error>;
 }
 #[derive(Debug)]
+/// Why a dynamic support query failed.
 pub enum DynamicSupportError<E> {
+    /// The world failed.
     World(E),
+    /// A shape operation failed.
     Shape(ShapeError),
 }
 impl<E: std::fmt::Display> std::fmt::Display for DynamicSupportError<E> {
@@ -34,6 +39,7 @@ impl<E: std::fmt::Display> std::fmt::Display for DynamicSupportError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for DynamicSupportError<E> {}
 #[derive(Clone, Debug)]
+/// Support-dependent shape geometry, e.g. bamboo, speleothems, shulkers.
 pub struct DynamicSupport {
     kind: Kind,
 }
@@ -97,6 +103,7 @@ impl DynamicSupport {
         };
         Ok(Some(Self { kind }))
     }
+    /// Its visual offset at a position.
     pub fn offset(&self, position: [i32; 3]) -> Vec3 {
         let maximum = match self.kind {
             Kind::Bamboo => 0.25f32,
@@ -110,6 +117,7 @@ impl DynamicSupport {
         };
         Vec3::new(component(0), 0.0, component(8))
     }
+    /// Its support shape at a position.
     pub fn shape<W: DynamicSupportWorld>(
         &self,
         world: &mut W,
@@ -170,6 +178,7 @@ impl DynamicSupport {
                 .unwrap_or_else(VoxelShape::empty),
         })
     }
+    /// Its collision shape.
     pub fn collision_shape<W: crate::block_collision::DynamicCollisionWorld>(
         &self,
         world: &mut W,
@@ -189,6 +198,7 @@ impl DynamicSupport {
         // powder snow, and the same bamboo/speleothem/piston geometry as support.
         self.shape(world, position)
     }
+    /// Whether a face is sturdy.
     pub fn is_face_sturdy<W: DynamicSupportWorld>(
         &self,
         world: &mut W,

@@ -37,6 +37,7 @@ fn predicate(
 }
 
 #[derive(Clone, Debug)]
+/// A patchy square feature projected through blocks.
 pub struct ProjectedPatchySquareFeature {
     block: BlockStateProvider,
     project_through: BlockPredicate,
@@ -109,6 +110,7 @@ impl ProjectedPatchySquareFeature {
 }
 
 #[derive(Clone, Debug)]
+/// A stepped column cluster feature.
 pub struct SteppedColumnClusterFeature {
     block: BlockStateProvider,
     continue_through: BlockPredicate,

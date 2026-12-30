@@ -1,15 +1,23 @@
 //! Default fastutil ObjectOpenHashSet storage and live iterator semantics.
 //! Key hashing/equality must be pure; null is represented by None.
+/// A key hashed the way Java hashes it.
 pub trait ObjectKey: Eq {
+    /// Its Java hash code.
     fn object_hash(&self) -> i32;
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Why a cursor call failed.
 pub enum CursorError {
+    /// Nothing is left.
     NoSuchElement,
+    /// No entry was returned yet.
     NoCurrentEntry,
+    /// The wrapped entries are gone.
     MissingWrapped,
+    /// An index is out of range.
     IndexOutOfBounds,
 }
+/// An iterator over a set's entries.
 pub struct Cursor<K> {
     position: i32,
     last: i32,
@@ -18,11 +26,13 @@ pub struct Cursor<K> {
     wrapped: Option<Vec<Option<K>>>,
 }
 impl<K> Cursor<K> {
+    /// Whether more entries follow.
     pub fn has_next(&self) -> bool {
         self.remaining != 0
     }
 }
 #[derive(Clone)]
+/// An open-addressed set, like fastutil's ObjectOpenHashSet.
 pub struct ObjectOpenSet<K> {
     slots: Vec<Option<K>>,
     size: i32,
@@ -42,9 +52,11 @@ fn mixed(hash: i32) -> usize {
     (h ^ (h >> 16)) as usize
 }
 impl<K: ObjectKey + Clone> ObjectOpenSet<K> {
+    /// How many entries it holds.
     pub fn len(&self) -> i32 {
         self.size
     }
+    /// Whether it holds none.
     pub fn is_empty(&self) -> bool {
         self.size == 0
     }
@@ -62,12 +74,15 @@ impl<K: ObjectKey + Clone> ObjectOpenSet<K> {
         }
         p
     }
+    /// Whether a key is in it, `None` being the null key.
     pub fn contains(&self, key: Option<&K>) -> bool {
         key.map_or(self.null, |key| self.slots[self.find(key)].is_some())
     }
+    /// The stored key equal to this one.
     pub fn get(&self, key: &K) -> Option<&K> {
         self.slots[self.find(key)].as_ref()
     }
+    /// Every entry, null first then in Java's iteration order.
     pub fn values(&self) -> impl Iterator<Item = Option<&K>> {
         self.null.then_some(None).into_iter().chain(
             self.slots[..self.n()]
@@ -76,6 +91,7 @@ impl<K: ObjectKey + Clone> ObjectOpenSet<K> {
                 .filter_map(|v| v.as_ref().map(Some)),
         )
     }
+    /// Adds a key, returning whether it was new.
     pub fn add(&mut self, key: Option<K>) -> bool {
         if let Some(key) = key {
             let p = self.find(&key);
@@ -149,6 +165,7 @@ impl<K: ObjectKey + Clone> ObjectOpenSet<K> {
             hole = p;
         }
     }
+    /// Removes a key, returning whether it was there.
     pub fn remove(&mut self, key: Option<&K>) -> bool {
         if let Some(key) = key {
             let p = self.find(key);
@@ -169,6 +186,7 @@ impl<K: ObjectKey + Clone> ObjectOpenSet<K> {
         }
         true
     }
+    /// Removes every key.
     pub fn clear(&mut self) {
         if self.size == 0 {
             return;
@@ -177,6 +195,7 @@ impl<K: ObjectKey + Clone> ObjectOpenSet<K> {
         self.null = false;
         self.slots.fill(None);
     }
+    /// A cursor over the set, starting at the end of the slot array.
     pub fn cursor(&self) -> Cursor<K> {
         Cursor {
             position: self.n() as i32,
@@ -218,6 +237,7 @@ impl<K: ObjectKey + Clone> ObjectOpenSet<K> {
             }
         }
     }
+    /// Removes the entry the cursor last returned.
     pub fn remove_current(&mut self, cursor: &mut Cursor<K>) -> Result<(), CursorError> {
         if cursor.last == -1 {
             return Err(CursorError::NoCurrentEntry);

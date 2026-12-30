@@ -19,7 +19,9 @@ fn empty_processors() -> Arc<ProcessorList> {
 }
 
 #[derive(Debug)]
+/// A buried treasure.
 pub struct BuriedTreasurePiece {
+    /// Its position.
     pub position: [i32; 3],
     /// Where the chest went: the box vanilla saves once placed.
     pub found: Mutex<Option<[i32; 3]>>,
@@ -93,6 +95,7 @@ impl LegacyPiece for BuriedTreasurePiece {
     }
 }
 
+/// The top igloo template.
 pub const IGLOO_TOP: &str = "minecraft:igloo/top";
 const IGLOO_MIDDLE: &str = "minecraft:igloo/middle";
 const IGLOO_BOTTOM: &str = "minecraft:igloo/bottom";
@@ -215,6 +218,7 @@ pub fn shipwreck_piece(
         TemplateHandler::Shipwreck { beached },
     ))
 }
+/// Whether a shipwreck template is too big to generate.
 pub fn shipwreck_too_big(template: &StructureTemplate) -> bool {
     template.size[0] > 32 || template.size[1] > 32
 }
@@ -450,13 +454,19 @@ impl LegacyPiece for TemplatePiece {
 /// ScatteredFeaturePiece: an oriented box whose height is fixed on first use.
 #[derive(Debug)]
 pub struct Scattered {
+    /// Its box and orientation.
     pub frame: Mutex<PieceFrame>,
+    /// Its width.
     pub width: i32,
+    /// Its height.
     pub height: i32,
+    /// Its depth.
     pub depth: i32,
+    /// The height it settled on, or -1.
     pub height_position: Mutex<i32>,
 }
 impl Scattered {
+    /// At a corner with a size and direction.
     pub fn new(
         west: i32,
         floor: i32,
@@ -489,6 +499,7 @@ impl Scattered {
             height_position: Mutex::new(int("HPos")),
         }
     }
+    /// Its box and orientation.
     pub fn frame(&self) -> PieceFrame {
         *self.frame.lock().unwrap()
     }
@@ -562,12 +573,15 @@ impl Scattered {
 }
 
 #[derive(Debug)]
+/// A swamp hut.
 pub struct SwampHutPiece {
+    /// Its box.
     pub base: Scattered,
     /// spawnedWitch and spawnedCat: both spawn in the same chunk.
     spawned: Mutex<bool>,
 }
 impl SwampHutPiece {
+    /// At a corner, facing a random direction.
     pub fn new(random: &mut impl RandomSource, west: i32, north: i32) -> Self {
         let direction = random_horizontal(random);
         Self {

@@ -3,12 +3,18 @@ use crate::entity_obstruction::EntityIdentity;
 use horizon_core::geometry::{Aabb, ShapeError, Vec3, VoxelShape};
 
 #[derive(Clone, Copy, Debug)]
+/// An entity that may collide.
 pub struct CollisionCandidate {
+    /// Its identity.
     pub identity: EntityIdentity,
+    /// Its box.
     pub bounds: Aabb,
+    /// Whether it is a spectator.
     pub spectator: bool,
 }
+/// What entity collision asks of the world.
 pub trait EntityCollisionWorld {
+    /// Its error.
     type Error;
     /// Query the inflated bounds, preserving native entity iteration order.
     /// The implementation may return a broad-phase superset. Snapshot entities
@@ -28,8 +34,11 @@ pub trait EntityCollisionWorld {
     ) -> Result<bool, Self::Error>;
 }
 #[derive(Debug)]
+/// Why an entity collision query failed.
 pub enum EntityCollisionError<E> {
+    /// The world failed.
     World(E),
+    /// A shape operation failed.
     Shape(ShapeError),
 }
 impl<E: std::fmt::Display> std::fmt::Display for EntityCollisionError<E> {
@@ -42,6 +51,7 @@ impl<E: std::fmt::Display> std::fmt::Display for EntityCollisionError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for EntityCollisionError<E> {}
 
+/// The collision shapes of entities around a box.
 pub fn entity_collision_shapes<W: EntityCollisionWorld>(
     world: &mut W,
     source: Option<EntityIdentity>,

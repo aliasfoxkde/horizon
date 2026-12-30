@@ -1,7 +1,11 @@
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// One of the game's dimensions.
 pub enum Dimension {
+    /// The overworld.
     Overworld,
+    /// The Nether.
     Nether,
+    /// The End.
     End,
     /// A level past vanilla's three, from a data pack or a mod.
     Custom(LevelKey),
@@ -26,6 +30,24 @@ impl Dimension {
             LevelKey::NETHER => Self::Nether,
             LevelKey::END => Self::End,
             _ => Self::Custom(key),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn level_keys_round_trip_to_their_dimensions() {
+        let custom = LevelKey::parse("test:sky_islands").unwrap();
+        for dimension in [
+            Dimension::Overworld,
+            Dimension::Nether,
+            Dimension::End,
+            Dimension::Custom(custom),
+        ] {
+            assert_eq!(Dimension::of_level(dimension.key()), dimension);
         }
     }
 }

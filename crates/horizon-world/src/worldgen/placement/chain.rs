@@ -86,11 +86,17 @@ impl<C: PlacementContext> PlacementContext for Queries<'_, C> {
 }
 
 #[derive(Debug)]
+/// Why placing a feature failed.
 pub enum FeaturePlacementError<E> {
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// A world query failed.
     World(PlacementQueryError),
+    /// The feature failed.
     Feature(E),
+    /// The work limit was exceeded.
     WorkLimit,
+    /// The pending modifier index is invalid.
     InvalidPendingIndex,
 }
 impl<E: std::fmt::Display> std::fmt::Display for FeaturePlacementError<E> {
@@ -117,9 +123,11 @@ pub struct FeaturePlacer {
     modified: Vec<[i32; 3]>,
 }
 impl FeaturePlacer {
+    /// An empty chain.
     pub fn new() -> Self {
         Self::default()
     }
+    /// Places the chain at an origin.
     pub fn place<R: RandomSource, E>(
         &mut self,
         modifiers: &[PlacementModifier],
@@ -130,6 +138,7 @@ impl FeaturePlacer {
     ) -> Result<bool, FeaturePlacementError<E>> {
         self.place_in(modifiers, &mut context, random, origin, feature)
     }
+    /// /// Places it inside an existing context.
     pub fn place_in<R: RandomSource, E>(
         &mut self,
         modifiers: &[PlacementModifier],

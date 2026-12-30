@@ -348,3 +348,32 @@ fn scalbn(mut x: f64, n: i32) -> f64 {
     }
     set_high_word(x, (hx & 0x800f_ffffu32 as i32) | (((k + 54) as i32) << 20)) * TWO_M54
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exp_matches_its_mathematical_properties() {
+        assert_eq!(exp(0.0), 1.0);
+        assert!((exp(1.0) - std::f64::consts::E).abs() <= 1e-15);
+        assert_eq!(exp(f64::INFINITY), f64::INFINITY);
+        assert_eq!(exp(f64::NEG_INFINITY), 0.0);
+        assert!(exp(f64::NAN).is_nan());
+        assert_eq!(exp(-746.0), 0.0);
+        let mut previous = 0.0;
+        for i in -40..40 {
+            let value = exp(f64::from(i) * 0.5);
+            assert!(value >= previous, "exp is not monotone at {i}");
+            previous = value;
+        }
+    }
+
+    #[test]
+    fn pow_handles_exact_cases() {
+        assert_eq!(pow(2.0, 10.0), 1024.0);
+        assert_eq!(pow(3.0, 0.0), 1.0);
+        assert_eq!(pow(4.0, 0.5), 2.0);
+        assert!(pow(-8.0, 1.0 / 3.0).is_nan());
+    }
+}

@@ -39,9 +39,11 @@ impl SelectorParams {
 /// One biome's climate point in a region, as a mod declared it (`BiomePoint`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct RegionPoint {
+    /// The biome id.
     pub biome: String,
     /// Temperature, humidity, continentalness, erosion, depth, weirdness: `(min, max)`.
     pub intervals: [(f32, f32); 6],
+    /// Its offset.
     pub offset: f32,
 }
 impl RegionPoint {
@@ -67,6 +69,7 @@ pub struct LayoutRegion {
     pub id: String,
     /// The weight the world uses (the mod's declared one only as the default at creation).
     pub weight: u32,
+    /// A region's points.
     pub points: Vec<RegionPoint>,
     /// The owner chose to resolve this region through vanilla's layout (its mod is missing):
     /// the region keeps its slot and weight, so the other regions' borders do not move.
@@ -77,6 +80,8 @@ pub struct LayoutRegion {
 /// (sorted) order, each owning cells by weight.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RegionLayout {
+    /// Selector parameters.
     pub selector: SelectorParams,
+    /// Its regions.
     pub regions: Vec<LayoutRegion>,
 }

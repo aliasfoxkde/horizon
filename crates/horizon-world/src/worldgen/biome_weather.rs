@@ -8,6 +8,7 @@ use super::{
 use crate::{fluid::FluidKind, registry::BlockStateId};
 use horizon_core::position::BlockPos;
 use std::{collections::BTreeSet, sync::Arc};
+/// Registry-bound block sets for freezing and snow placement.
 #[derive(Clone, Debug)]
 pub struct BiomeWeatherBindings {
     liquid_blocks: Arc<BTreeSet<BlockStateId>>,
@@ -16,6 +17,7 @@ pub struct BiomeWeatherBindings {
     air: [BlockStateId; 3],
 }
 impl BiomeWeatherBindings {
+    /// Binds the liquid, snow and air states from the feature bindings.
     pub fn new(bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let mut liquids = BTreeSet::new();
         // WATER and LAVA are the pinned vanilla registry's LiquidBlock instances.
@@ -43,6 +45,7 @@ impl BiomeWeatherBindings {
             air: bindings.air,
         })
     }
+    /// Whether water at `p` freezes, optionally only at an exposed edge.
     pub fn should_freeze(
         &self,
         world: &mut impl PlacementContext,
@@ -71,6 +74,7 @@ impl BiomeWeatherBindings {
         }
         Ok(false)
     }
+    /// Whether snow may be placed at `p`.
     pub fn should_snow(
         &self,
         world: &mut impl PlacementContext,

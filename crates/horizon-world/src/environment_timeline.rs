@@ -235,11 +235,19 @@ impl Curve {
 /// `EasingType`: a named easing or a cubic Bézier.
 #[derive(Clone, Copy, Debug)]
 pub enum Easing {
+    /// A named easing function.
     Named(fn(f32) -> f32),
-    CubicBezier { x: Curve, y: Curve },
+    /// A cubic Bézier.
+    CubicBezier {
+        /// The x curve.
+        x: Curve,
+        /// The y curve.
+        y: Curve,
+    },
 }
 
 impl Easing {
+    /// A timeline that is the value itself.
     pub const LINEAR: Self = Self::Named(|x| x);
     const CONSTANT: Self = Self::Named(|_| 0.0);
 
@@ -326,6 +334,7 @@ fn solve_t_bisect(curve: Curve, x: f32, mut t: f32) -> f32 {
 
 /// `AttributeTrack`: a modifier and the keyframes of its argument (`KeyframeTrack`).
 pub struct Track {
+    /// The attribute.
     pub attribute: &'static Attribute,
     keyframes: Vec<(i32, Entry)>,
     easing: Easing,
@@ -462,6 +471,7 @@ struct Segment {
 /// `AttributeTrackSampler` over a `KeyframeTrackSampler`: the track's modifier, with the
 /// argument sampled at a clock's total ticks.
 pub struct TrackSampler {
+    /// The attribute.
     pub attribute: &'static Attribute,
     period: Option<i32>,
     segments: Vec<Segment>,
@@ -505,7 +515,9 @@ impl TrackSampler {
 pub struct Timeline {
     /// The `WorldClock` it reads.
     pub clock: String,
+    /// Its period, if timed.
     pub period: Option<i32>,
+    /// Its tracks.
     pub tracks: Vec<Track>,
 }
 

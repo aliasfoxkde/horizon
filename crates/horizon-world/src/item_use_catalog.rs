@@ -5,8 +5,10 @@ use crate::{DATA_VERSION, compression::invalid, item_durability::DurabilityStack
 use serde_json::Value;
 use std::{collections::BTreeMap, io};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// An item's registry index.
 pub struct ItemId(u32);
 impl ItemId {
+    /// Its raw index.
     pub fn raw(self) -> u32 {
         self.0
     }
@@ -18,31 +20,45 @@ enum Duration {
     Instrument,
 }
 #[derive(Clone, Copy, Debug)]
+/// The components item use reads.
 pub struct UseComponents {
+    /// The most per stack.
     pub max_stack_size: Option<i32>,
+    /// The most damage it takes.
     pub max_damage: Option<i32>,
+    /// How damaged it is.
     pub damage: Option<i32>,
+    /// Whether it never breaks.
     pub unbreakable: bool,
+    /// How long using it takes.
     pub consume_seconds: Option<f32>,
+    /// How long placing it delays.
     pub block_delay_seconds: Option<f32>,
+    /// Whether it is a kinetic weapon.
     pub kinetic_weapon: bool,
+    /// How long its instrument plays.
     pub instrument_seconds: Option<f32>,
 }
 #[derive(Debug)]
+/// One item and how it is used.
 pub struct ItemDefinition {
     id: ItemId,
     name: String,
     duration: Duration,
     crossbow_release: bool,
+    /// Components of a fresh stack.
     pub defaults: UseComponents,
 }
 impl ItemDefinition {
+    /// Its id.
     pub fn id(&self) -> ItemId {
         self.id
     }
+    /// Its name.
     pub fn name(&self) -> &str {
         &self.name
     }
+    /// A stack of it.
     pub fn stack(&self, count: i32) -> ItemUseStack<'_> {
         ItemUseStack {
             definition: self,
@@ -52,18 +68,24 @@ impl ItemDefinition {
     }
 }
 #[derive(Clone, Debug)]
+/// A stack being used.
 pub struct ItemUseStack<'a> {
     definition: &'a ItemDefinition,
+    /// How many it holds.
     pub count: i32,
+    /// Its components.
     pub components: UseComponents,
 }
 impl ItemUseStack<'_> {
+    /// Its definition.
     pub fn definition(&self) -> &ItemDefinition {
         self.definition
     }
+    /// Whether it is empty or air.
     pub fn is_empty(&self) -> bool {
         self.count <= 0 || self.definition.name == "minecraft:air"
     }
+    /// How many fit in a stack.
     pub fn max_stack_size(&self) -> i32 {
         if self.is_empty() {
             1
@@ -71,6 +93,7 @@ impl ItemUseStack<'_> {
             self.components.max_stack_size.unwrap_or(1)
         }
     }
+    /// Its durability view.
     pub fn durability(&self) -> DurabilityStack {
         DurabilityStack {
             count: self.count,
@@ -80,10 +103,12 @@ impl ItemUseStack<'_> {
             unbreakable: self.components.unbreakable,
         }
     }
+    /// Whether it stacks.
     pub fn is_stackable(&self) -> bool {
         let d = self.durability();
         self.max_stack_size() > 1 && (!d.is_damageable() || !d.is_damaged())
     }
+    /// How long using it takes, in ticks.
     pub fn use_duration(&self) -> i32 {
         if self.is_empty() {
             return 0;
@@ -107,11 +132,13 @@ impl ItemUseStack<'_> {
             }
         }
     }
+    /// Whether its use finishes on release.
     pub fn use_on_release(&self) -> bool {
         !self.is_empty() && self.definition.crossbow_release
     }
 }
 #[derive(Debug)]
+/// Every registered item.
 pub struct ItemUseCatalog {
     items: Vec<ItemDefinition>,
     names: BTreeMap<String, ItemId>,
@@ -138,6 +165,7 @@ fn number(v: &Value, key: &str, default: f32) -> io::Result<f32> {
     })
 }
 impl ItemUseCatalog {
+    /// From the exported registry JSON.
     pub fn from_json(value: &Value) -> io::Result<Self> {
         if value["schema"].as_i64() != Some(1)
             || value["DataVersion"].as_i64() != Some(i64::from(DATA_VERSION))
@@ -227,12 +255,15 @@ impl ItemUseCatalog {
         }
         Ok(Self { items, names })
     }
+    /// The definition of an id.
     pub fn get(&self, id: ItemId) -> Option<&ItemDefinition> {
         self.items.get(id.0 as usize)
     }
+    /// The definition of a name.
     pub fn by_name(&self, name: &str) -> Option<&ItemDefinition> {
         self.get(*self.names.get(name)?)
     }
+    /// Every definition, in registry order.
     pub fn items(&self) -> &[ItemDefinition] {
         &self.items
     }

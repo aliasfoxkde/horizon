@@ -2,10 +2,15 @@
 use super::{CarvingMask, CarvingMaskError};
 use crate::{geometry::floor_i32, position::ChunkPos};
 
+/// Where carved cells are written.
 pub trait CarverOutput {
+    /// Why a write fails.
     type Error;
+    /// Its lowest y.
     fn min_y(&self) -> i32;
+    /// Its highest.
     fn max_y(&self) -> i32;
+    /// Marks a cell carved.
     fn carve(&mut self, x: i32, y: i32, z: i32) -> Result<(), Self::Error>;
 }
 impl CarverOutput for CarvingMask {
@@ -21,8 +26,11 @@ impl CarverOutput for CarvingMask {
     }
 }
 #[derive(Debug, PartialEq, Eq)]
+/// Why carving failed.
 pub enum CarveError<E> {
+    /// The output failed.
     Output(E),
+    /// It ran out of work budget.
     IterationLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for CarveError<E> {

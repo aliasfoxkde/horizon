@@ -7,15 +7,23 @@ use crate::{
 use horizon_core::geometry::{Direction, ShapeError, ShapeOp, Vec3, VoxelShape};
 use std::{collections::BTreeMap, io};
 #[derive(Clone, Copy, Debug)]
+/// A moving piston block's saved state.
 pub struct MovingPistonState {
+    /// The block it moves.
     pub moved_state: BlockStateId,
+    /// Which way it faces.
     pub direction: Direction,
+    /// Whether it extends.
     pub extending: bool,
+    /// Whether it is the source block.
     pub source: bool,
+    /// How far it moved.
     pub progress: f32,
+    /// How far it was last tick.
     pub previous_progress: f32,
 }
 impl MovingPistonState {
+    /// The direction it moves.
     pub fn movement_direction(self) -> Direction {
         if self.extending {
             self.direction
@@ -23,10 +31,12 @@ impl MovingPistonState {
             self.direction.opposite()
         }
     }
+    /// Its progress, interpolated for a partial tick.
     pub fn interpolated_progress(self, partial: f32) -> f32 {
         let partial = if partial > 1.0 { 1.0 } else { partial };
         self.previous_progress + partial * (self.progress - self.previous_progress)
     }
+    /// Its offset, interpolated.
     pub fn interpolated_offset(self, partial: f32) -> [f32; 3] {
         self.offset(self.interpolated_progress(partial))
     }
@@ -39,7 +49,9 @@ impl MovingPistonState {
         self.direction.normal().map(|step| step as f32 * extended)
     }
 }
+/// What a piston shape asks of the world.
 pub trait PistonCollisionWorld {
+    /// Its error.
     type Error;
     /// The no-entity-context BlockState collision query at the supplied position.
     fn collision_shape(
@@ -49,9 +61,13 @@ pub trait PistonCollisionWorld {
     ) -> Result<VoxelShape, Self::Error>;
 }
 #[derive(Debug)]
+/// Why a piston shape failed.
 pub enum PistonShapeError<E> {
+    /// The world failed.
     World(E),
+    /// A shape operation failed.
     Shape(ShapeError),
+    /// The registry could not be read.
     Registry(io::Error),
 }
 impl<E: std::fmt::Display> std::fmt::Display for PistonShapeError<E> {
@@ -69,6 +85,7 @@ struct Base {
     facing: Direction,
     sticky: bool,
 }
+/// Piston base and head states resolved from a registry.
 pub struct PistonBlockBindings<'r> {
     registry: &'r BlockRegistry,
     bases: BTreeMap<BlockStateId, Base>,
@@ -76,6 +93,7 @@ pub struct PistonBlockBindings<'r> {
 }
 const DIRECTION_NAMES: [&str; 6] = ["down", "up", "north", "south", "west", "east"];
 impl<'r> PistonBlockBindings<'r> {
+    /// Resolves every piston state.
     pub fn new(registry: &'r BlockRegistry) -> io::Result<Self> {
         let mut bases = BTreeMap::new();
         for id in 0..registry.len() {
@@ -156,6 +174,7 @@ impl<'r> PistonBlockBindings<'r> {
         }
         Ok(piston.moved_state)
     }
+    /// The collision shape of a moving piston, plus its base.
     pub fn collision_shape<W: PistonCollisionWorld>(
         &self,
         world: &mut W,

@@ -16,8 +16,11 @@ use serde_json::value::RawValue;
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct FoliageAttachment {
+    /// The attachment position.
     pub pos: [i32; 3],
+    /// The radius offset from the trunk.
     pub radius_offset: i32,
+    /// The height offset from the attachment position.
     pub height_offset: i32,
     size: [i32; 2],
 }

@@ -15,10 +15,15 @@ use horizon_core::density::{SampleError, SamplerContext};
 pub struct BiomeId(pub u32);
 
 #[derive(Debug)]
+/// Why a biome query failed.
 pub enum BiomeError {
+    /// Decoding failed.
     Decode(DecodeError),
+    /// The climate index failed.
     Index(IndexError),
+    /// Sampling failed.
     Sample(SampleError),
+    /// The query is outside the prepared volume.
     OutsideVolume,
 }
 impl std::fmt::Display for BiomeError {
@@ -49,10 +54,12 @@ impl From<SampleError> for BiomeError {
 }
 
 #[derive(Debug)]
+/// Biomes selected by multi-noise climate parameters.
 pub struct MultiNoiseBiomeSource {
     parameters: ClimateIndex<String>,
 }
 impl MultiNoiseBiomeSource {
+    /// From parameter points and biome names.
     pub fn new(entries: Vec<(ParameterPoint, String)>) -> Result<Self, BiomeError> {
         let entries = entries
             .into_iter()
@@ -63,7 +70,7 @@ impl MultiNoiseBiomeSource {
         })
     }
     /// Horizon's quantized import format, not the vanilla biome definition
-    /// codec: [{"coordinates":[[min,max]; six],"offset":long,"biome":id}].
+    /// codec: [{"coordinates":\[\[min,max\]; six\],"offset":long,"biome":id}].
     /// Built-in numeric tables stay private and are authenticated by the runner.
     pub fn from_quantized_json(json: &str) -> Result<Self, BiomeError> {
         let input: serde_json::Value = serde_json::from_str(json).map_err(DecodeError::from)?;
@@ -107,9 +114,11 @@ impl MultiNoiseBiomeSource {
         }
         Self::new(entries)
     }
+    /// Its climate index.
     pub fn parameters(&self) -> &ClimateIndex<String> {
         &self.parameters
     }
+    /// A resolver over a climate sampler.
     pub fn resolver<'a>(&'a self, climate: &'a ClimateSampler) -> BiomeResolver<'a> {
         BiomeResolver {
             climate,
@@ -118,11 +127,13 @@ impl MultiNoiseBiomeSource {
     }
 }
 #[derive(Debug)]
+/// Looks biomes up by sampled climate.
 pub struct BiomeResolver<'a> {
     climate: &'a ClimateSampler,
     search: ClimateSearch<'a, String>,
 }
 impl<'a> BiomeResolver<'a> {
+    /// The biome at a quart position.
     pub fn sample(
         &mut self,
         context: &mut SamplerContext,
@@ -133,6 +144,7 @@ impl<'a> BiomeResolver<'a> {
             .find(self.climate.sample(context, quart)?)?
             .as_str())
     }
+    /// Prepares a quart volume.
     pub fn prepare_volume(
         &self,
         context: &mut SamplerContext,

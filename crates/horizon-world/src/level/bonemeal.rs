@@ -19,7 +19,7 @@ enum Target {
 }
 
 /// `isValidBonemealTarget` asked once for a block (see
-/// [`Behaviours::is_valid_bonemeal_target`]): handing it back to `growCrop`
+/// [`crate::level::Behaviours::is_valid_bonemeal_target`]): handing it back to `growCrop`
 /// keeps a mod's answer from being asked a second time.
 #[derive(Clone, Copy)]
 pub struct BonemealCheck(Option<Target>);
@@ -1320,12 +1320,18 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
 /// What `StructurePlaceSettings` a `place_template` call sets.
 #[derive(Clone, Copy, Debug)]
 pub struct TemplateSettings {
+    /// The template mirror.
     pub mirror: crate::worldgen::structure::Mirror,
+    /// Its rotation.
     pub rotation: crate::worldgen::structure::Rotation,
+    /// Whether entities are ignored.
     pub ignore_entities: bool,
+    /// Whether the shape is known.
     pub known_shape: bool,
     /// `BlockRotProcessor`'s integrity; 1 places everything.
     pub integrity: f32,
+    /// The random seed.
     pub seed: i64,
+    /// The update flags.
     pub flags: i32,
 }

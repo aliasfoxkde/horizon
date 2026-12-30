@@ -13,28 +13,41 @@ use {
 };
 
 #[derive(Clone, Debug, PartialEq)]
+/// One block in a template.
 pub struct BlockInfo {
+    /// Where it is, relative to the corner.
     pub pos: [i32; 3],
+    /// Its state.
     pub state: BlockStateId,
     /// Boxed: nearly no block has any, and a template holds thousands of these for the session.
     pub nbt: Option<Box<Compound>>,
 }
 #[derive(Clone, Debug)]
+/// Jigsaw metadata of a template.
 pub struct JigsawInfo {
+    /// The block it is.
     pub info: BlockInfo,
+    /// Whether it may roll.
     pub rollable: bool,
+    /// Its name.
     pub name: String,
+    /// The pool it draws from.
     pub pool: String,
+    /// The connector it joins.
     pub target: String,
+    /// Its placement priority.
     pub placement_priority: i32,
+    /// Its selection priority.
     pub selection_priority: i32,
 }
 #[derive(Debug)]
+/// One palette's blocks and the jigsaws among them.
 pub struct Palette {
     blocks: Vec<BlockInfo>,
     jigsaws: OnceLock<Vec<JigsawInfo>>,
 }
 impl Palette {
+    /// Its blocks.
     pub fn blocks(&self) -> &[BlockInfo] {
         &self.blocks
     }
@@ -42,17 +55,23 @@ impl Palette {
 /// StructureTemplate.StructureEntityInfo: an entity saved with the template.
 #[derive(Clone, Debug)]
 pub struct EntityInfo {
+    /// Its exact position.
     pub pos: [f64; 3],
+    /// The block it is in.
     pub block_pos: [i32; 3],
+    /// Its NBT.
     pub nbt: Compound,
 }
 #[derive(Debug)]
+/// A loaded structure template.
 pub struct StructureTemplate {
     /// The id it was loaded under (`StructureResources::template`); empty
     /// for a template read from elsewhere.
     pub location: Arc<str>,
+    /// Its size.
     pub size: [i32; 3],
     palettes: Vec<Palette>,
+    /// Its entities.
     pub entities: Vec<EntityInfo>,
 }
 
@@ -379,7 +398,7 @@ impl StructureTemplate {
     }
     /// `StructureTemplate.load` without the `Tag` tree: the decompressed
     /// file is read key by key ([`nbt::Cursor`]) and `blocks` streams straight
-    /// into [`RawBlock`]s, one pass over them serving every palette. Bytes the
+    /// into `RawBlock`s, one pass over them serving every palette. Bytes the
     /// tree read would refuse are an error here too, so callers fall back to
     /// [`empty`](Self::empty) in the same cases.
     pub fn from_bytes(
@@ -465,9 +484,11 @@ impl StructureTemplate {
             Rotation::None => [x, y, z],
         }
     }
+    /// Its palettes.
     pub fn palettes(&self) -> &[Palette] {
         &self.palettes
     }
+    /// Its size after rotation.
     pub fn size(&self, rotation: Rotation) -> [i32; 3] {
         match rotation {
             Rotation::Clockwise90 | Rotation::Counterclockwise90 => {
@@ -476,6 +497,7 @@ impl StructureTemplate {
             _ => self.size,
         }
     }
+    /// Transforms a position into it.
     pub fn transform(
         pos: [i32; 3],
         mirror: Mirror,
@@ -496,6 +518,7 @@ impl StructureTemplate {
             Rotation::None => [x, y, z],
         }
     }
+    /// Where its zero position ends up.
     pub fn zero_position_with_transform(
         zero: [i32; 3],
         mirror: Mirror,
@@ -514,6 +537,7 @@ impl StructureTemplate {
         };
         [zero[0] + d[0], zero[1], zero[2] + d[2]]
     }
+    /// Its box.
     pub fn bounding_box(
         &self,
         position: [i32; 3],

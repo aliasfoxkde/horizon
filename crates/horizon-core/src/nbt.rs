@@ -50,14 +50,17 @@ fn with_key<R>(key: &str, f: impl FnOnce(&JavaString) -> R) -> R {
 }
 
 impl JavaString {
+    /// As a UTF-16 string.
     pub fn to_string(&self) -> Result<String, std::string::FromUtf16Error> {
         String::from_utf16(&self.0)
     }
+    /// As one, lossily.
     pub fn to_string_lossy(&self) -> String {
         String::from_utf16_lossy(&self.0)
     }
 }
 
+/// A compound tag's entries.
 pub type Compound = BTreeMap<JavaString, Tag>;
 
 /// Float and double variants hold their IEEE bit patterns. Java's disk output
@@ -66,22 +69,36 @@ pub type Compound = BTreeMap<JavaString, Tag>;
 /// valueOf factories, normalizes negative zero to positive zero.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Tag {
+    /// No payload.
     End,
+    /// A byte.
     Byte(i8),
+    /// A short.
     Short(i16),
+    /// An int.
     Int(i32),
+    /// A long.
     Long(i64),
+    /// A float's bits.
     Float(u32),
+    /// A double's bits.
     Double(u64),
+    /// A byte array.
     ByteArray(Vec<u8>),
+    /// A string.
     String(JavaString),
+    /// A list.
     List(Vec<Tag>),
+    /// A compound.
     Compound(Compound),
+    /// An int array.
     IntArray(Vec<i32>),
+    /// A long array.
     LongArray(Vec<i64>),
 }
 
 impl Tag {
+    /// Its type id.
     pub fn id(&self) -> u8 {
         match self {
             Self::End => 0,
@@ -99,18 +116,21 @@ impl Tag {
             Self::LongArray(_) => 12,
         }
     }
+    /// A compound's entry, by key.
     pub fn get(&self, key: &str) -> Option<&Tag> {
         match self {
             Self::Compound(map) => with_key(key, |key| map.get(key)),
             _ => None,
         }
     }
+    /// It, to change.
     pub fn get_mut(&mut self, key: &str) -> Option<&mut Tag> {
         match self {
             Self::Compound(map) => with_key(key, |key| map.get_mut(key)),
             _ => None,
         }
     }
+    /// A compound from entries.
     pub fn compound(entries: impl IntoIterator<Item = (impl Into<JavaString>, Tag)>) -> Self {
         Self::Compound(entries.into_iter().map(|(k, v)| (k.into(), v)).collect())
     }
@@ -255,8 +275,11 @@ pub fn within_writer_depth(root: &Tag, limit: usize) -> bool {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A tag with its name.
 pub struct NamedTag {
+    /// Its name.
     pub name: JavaString,
+    /// The tag.
     pub tag: Tag,
 }
 
@@ -274,9 +297,13 @@ pub const MAX_TEMPLATE_NODES: usize = 1 << 25;
 const LIST_PREALLOCATION: usize = 1 << 12;
 
 #[derive(Clone, Copy, Debug)]
+/// Read limits.
 pub struct Limits {
+    /// The most bytes read.
     pub max_bytes: usize,
+    /// The most tags.
     pub max_nodes: usize,
+    /// The deepest nesting.
     pub max_depth: usize,
 }
 impl Default for Limits {
@@ -385,8 +412,11 @@ pub struct Bounded {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A read error.
 pub struct Error {
+    /// Where it happened.
     pub offset: usize,
+    /// Why.
     pub reason: &'static str,
 }
 impl std::fmt::Display for Error {
@@ -792,6 +822,7 @@ impl ListElements<'_, '_, '_> {
     pub fn len(&self) -> usize {
         self.len
     }
+    /// Whether the list has no elements.
     pub fn is_empty(&self) -> bool {
         self.len == 0
     }
@@ -888,6 +919,7 @@ pub fn read_named(bytes: &[u8], limits: Limits) -> Result<(NamedTag, usize), Err
 /// The most [`Bounded::parents`] paths; later ones are ignored.
 pub const MAX_BOUNDED_PARENTS: usize = 31;
 
+/// Reads a named tag within limits, returning it, the bytes read and the entries skipped.
 pub fn read_named_bounded(
     bytes: &[u8],
     limits: Limits,
@@ -1163,6 +1195,7 @@ fn write_named_parts(name: &JavaString, tag: &Tag, limits: Limits) -> Result<Vec
     Ok(out)
 }
 
+/// Writes a tag for the network.
 pub fn write_network(tag: &Tag, limits: Limits) -> Result<Vec<u8>, Error> {
     let mut out = Vec::new();
     write_network_into(tag, limits, &mut out)?;
@@ -1362,12 +1395,14 @@ pub struct Key<'a> {
     decoded: Option<JavaString>,
 }
 impl Key<'_> {
+    /// Whether the key is `name`.
     pub fn is(&self, name: &str) -> bool {
         match &self.decoded {
             None => self.bytes == name.as_bytes(),
             Some(key) => with_key(name, |wanted| key == wanted),
         }
     }
+    /// Whether it is empty.
     pub fn is_empty(&self) -> bool {
         self.bytes.is_empty()
     }

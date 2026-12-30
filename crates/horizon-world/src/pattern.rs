@@ -18,9 +18,11 @@ struct Item {
     max: usize,
 }
 #[derive(Clone, Debug)]
+/// A compiled pattern: alternatives, each a sequence of counted atoms.
 pub struct Pattern(Vec<Vec<Item>>);
 
 impl Pattern {
+    /// Compiles `src`, returning `None` for unsupported syntax.
     pub fn new(src: &str) -> Option<Pattern> {
         let mut alternatives = vec![Vec::new()];
         let chars: Vec<char> = src.chars().collect();
@@ -90,6 +92,7 @@ impl Pattern {
         }
         Some(Pattern(alternatives))
     }
+    /// Whether the pattern matches anywhere in `text`.
     pub fn is_match(&self, text: &str) -> bool {
         let text: Vec<char> = text.chars().collect();
         self.0

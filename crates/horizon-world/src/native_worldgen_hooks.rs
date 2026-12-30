@@ -1,6 +1,6 @@
 //! Callbacks into the executable for hooks fired while a feature generates: on
 //! the worldgen workers, and on the server thread when a sapling grows. No game
-//! is at hand there, so a hook gets the server's [`WorldgenContext`] instead.
+//! is at hand there, so a hook gets the server's [`crate::native_load_context::WorldgenContext`] instead.
 use crate::{
     native_load_context::WorldgenContext, registry::BlockStateId, worldgen::structure::Rotation,
 };
@@ -56,8 +56,11 @@ pub trait ModGroundProvider: Send + Sync {
 /// context's lists (`TreeDecorator.Context`), each sorted by Y, and the
 /// positions it places around (`TreeFeature.getLowestTrunkOrRootOfTree`).
 pub struct AlterGroundTree<'a> {
+    /// Trunk log positions, sorted by Y.
     pub logs: &'a [[i32; 3]],
+    /// Leaf positions, sorted by Y.
     pub leaves: &'a [[i32; 3]],
+    /// Root positions, sorted by Y.
     pub roots: &'a [[i32; 3]],
     /// Never empty: the decorator fires nothing for a tree without them.
     pub positions: &'a [[i32; 3]],

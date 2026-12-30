@@ -7,15 +7,23 @@ use crate::geometry::{Axis, COLLISION_EPSILON};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ShapeOp(u8);
 impl ShapeOp {
+    /// Never occupied.
     pub const FALSE: Self = Self(0);
+    /// Occupied where both are.
     pub const AND: Self = Self(8);
+    /// Where either is.
     pub const OR: Self = Self(14);
+    /// Where exactly one is.
     pub const XOR: Self = Self(6);
+    /// Where only the first is.
     pub const ONLY_FIRST: Self = Self(4);
+    /// Where only the second is.
     pub const ONLY_SECOND: Self = Self(2);
+    /// From a truth table's bits.
     pub const fn from_truth_table(bits: u8) -> Self {
         Self(bits & 15)
     }
+    /// The table's answer for two occupancies.
     pub const fn apply(self, first: bool, second: bool) -> bool {
         self.0 & (1 << ((first as u8) * 2 + second as u8)) != 0
     }

@@ -49,6 +49,7 @@ struct Cursor {
 }
 
 #[derive(Clone, Debug)]
+/// A sculk patch feature spreading veins, shriekers and sensors.
 pub struct SculkPatchFeature {
     charge_count: i32,
     amount_per_charge: i32,

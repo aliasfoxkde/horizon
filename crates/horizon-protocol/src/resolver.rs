@@ -9,8 +9,11 @@ mod dns;
 
 #[derive(Debug)]
 pub(crate) struct Resolved {
+    /// The host to connect to after any SRV redirect.
     pub host: String,
+    /// The port to connect to after any SRV redirect.
     pub port: u16,
+    /// Socket addresses for the resolved host and port.
     pub addresses: Vec<SocketAddr>,
 }
 

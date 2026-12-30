@@ -1,8 +1,8 @@
 //! `net.minecraft.util.worldupdate.WorldUpgrader` and `RegionStorageUpgrader`:
 //! Optimize World. Worker threads, one region file each at a time, read every
 //! chunk of each dimension's `entities`, `poi` and `region` folders, bring it
-//! to the current DataVersion and write it back, reporting its counts through an [`UpgradeProgress`] the
-//! screen reads. Unlike [`super::files::upgrade_world`] (the converter that
+//! to the current DataVersion and write it back, reporting its counts through an [`crate::datafix::progress::UpgradeProgress`] the
+//! screen reads. Unlike [`crate::datafix::files::upgrade_world`] (the converter that
 //! runs when an older world opens) it works on a world that is already at the
 //! current layout and decides per chunk whether anything changed.
 use super::dynamic::{as_int, has, remove};
@@ -28,8 +28,11 @@ const NEW_DIRECTORY_PREFIX: &str = "new_";
 /// reports whether it did.
 pub type TagModifier = Box<dyn Fn(ChunkPos, &mut Tag) -> bool + Send + Sync>;
 
+/// The Overworld's id.
 pub const OVERWORLD: &str = "minecraft:overworld";
+/// The Nether's id.
 pub const NETHER: &str = "minecraft:the_nether";
+/// The End's id.
 pub const END: &str = "minecraft:the_end";
 
 /// `LevelStorageAccess.getDimensionPath`: `dimensions/<namespace>/<path>`.
@@ -649,24 +652,31 @@ impl WorldUpgrader {
             let _ = thread.join();
         }
     }
+    /// Whether it finished.
     pub fn is_finished(&self) -> bool {
         self.progress.is_finished()
     }
+    /// The levels being upgraded.
     pub fn levels(&self) -> &[String] {
         &self.levels
     }
+    /// How far a dimension got.
     pub fn dimension_progress(&self, dimension: &str) -> f32 {
         self.progress.dimension_progress(dimension)
     }
+    /// How far everything got.
     pub fn total_progress(&self) -> f32 {
         self.progress.total_progress()
     }
+    /// How many chunks there are.
     pub fn total_chunks(&self) -> i32 {
         self.progress.total_chunks()
     }
+    /// How many were converted.
     pub fn converted(&self) -> i32 {
         self.progress.converted()
     }
+    /// How many were skipped.
     pub fn skipped(&self) -> i32 {
         self.progress.skipped()
     }

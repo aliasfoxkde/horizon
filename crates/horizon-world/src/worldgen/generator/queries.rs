@@ -4,26 +4,40 @@ use std::{collections::BTreeSet, sync::Arc};
 
 /// A `JigsawPlacement.generateJigsaw` request (`/place jigsaw`).
 pub struct JigsawQuery<'a> {
+    /// The pool to start from.
     pub pool: &'a str,
+    /// The pool element to connect to.
     pub target: &'a str,
+    /// How deep the assembly may go.
     pub max_depth: i32,
+    /// Where it starts.
     pub position: [i32; 3],
 }
 /// The assembled pieces of a jigsaw and the templates they place.
+/// The assembled pieces of a jigsaw and the templates they place.
 pub struct JigsawPieces {
+    /// The assembled pieces.
     pub pieces: Vec<super::super::structure::jigsaw::PoolPiece>,
+    /// The resources that place them.
     pub resources: Arc<super::super::structure::StructureResources>,
 }
 
 /// A `findClosestBiome3d` query.
+/// A `findClosestBiome3d` query.
 pub struct BiomeSearch<'a> {
+    /// Which biomes count.
     pub allowed: &'a dyn Fn(&str) -> bool,
+    /// Where the search starts.
     pub origin: [i32; 3],
+    /// How far it searches.
     pub radius: i32,
+    /// The horizontal step.
     pub horizontal: i32,
+    /// The vertical step.
     pub vertical: i32,
     /// `level.getMinY()` and `level.getMaxY()`.
     pub min_y: i32,
+    /// `level.getMaxY()`.
     pub max_y: i32,
 }
 

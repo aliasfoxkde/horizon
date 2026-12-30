@@ -5,6 +5,7 @@ use std::{collections::BTreeMap, sync::Arc};
 /// Required owned-allocation traversal. There is deliberately no default implementation:
 /// adding a field with a new representation must supply its accounting policy.
 pub trait OwnedHeap {
+    /// The heap it retains.
     fn owned_heap_bytes(&self) -> usize;
 }
 macro_rules! scalar { ($($t:ty),*) => { $(impl OwnedHeap for $t { fn owned_heap_bytes(&self) -> usize { 0 } })* }; }

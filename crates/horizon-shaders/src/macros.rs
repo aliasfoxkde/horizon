@@ -59,6 +59,7 @@ struct Macro {
     body: String,
 }
 
+/// The macro definitions of one program.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Macros(BTreeMap<String, Macro>);
 
@@ -193,6 +194,7 @@ impl Macros {
             .collect()
     }
 
+    /// Defines `name` as `value`, without parameters.
     pub fn define(&mut self, name: impl Into<String>, value: impl Into<String>) {
         let body = value.into();
         self.0.insert(name.into(), Macro { params: None, body });
@@ -224,6 +226,7 @@ impl Macros {
         Ok(())
     }
 
+    /// Defines `name(params)` as `body`.
     pub fn define_function(&mut self, name: &str, params: Vec<String>, body: &str) {
         let body = body.to_owned();
         self.0.insert(
@@ -235,10 +238,12 @@ impl Macros {
         );
     }
 
+    /// Removes `name`.
     pub fn undef(&mut self, name: &str) {
         self.0.remove(name);
     }
 
+    /// Whether `name` is defined.
     pub fn is_defined(&self, name: &str) -> bool {
         self.0.contains_key(name)
     }
@@ -877,5 +882,80 @@ mod tests {
         let out = m.expand_within("BIG BIG BIG BIG", &budget);
         assert!(budget.over());
         assert!(out.len() < 3 << 20, "{} bytes", out.len());
+    }
+
+    #[test]
+    fn version_parts_stop_at_a_non_digit() {
+        assert_eq!(mc_version("1.7.10"), 10710);
+        assert_eq!(mc_version("1.a.1"), 10000);
+    }
+
+    #[test]
+    fn render_stages_are_indexed() {
+        assert_eq!(render_stage(RENDER_STAGES[0]), 0);
+        assert_eq!(render_stage(RENDER_STAGES[5]), 5);
+    }
+
+    #[test]
+    #[should_panic(expected = "no render stage")]
+    fn an_unknown_render_stage_panics() {
+        render_stage("NOT_A_STAGE");
+    }
+
+    #[test]
+    fn broken_defines_are_errors() {
+        let mut m = Macros::default();
+        assert!(m.define_line("").unwrap_err().contains("without a name"));
+        assert!(m.define_line("F(1").unwrap_err().contains("without `)`"));
+    }
+
+    #[test]
+    fn an_unfinished_call_may_open_on_the_next_line() {
+        let mut m = Macros::default();
+        m.define_line("F(x) x + 1").unwrap();
+        let budget = Budget::new(MAX_LINE_TOKENS);
+        assert!(m.unfinished_call("F", &["", " (2)"], &budget));
+        assert!(!m.unfinished_call("F", &["", " 2"], &budget));
+        // A budget too small to expand stops early.
+        assert!(!m.unfinished_call("F(1, 2)", &[], &Budget::new(1)));
+    }
+
+    #[test]
+    fn the_nesting_limit_stops_expansion() {
+        let budget = Budget::new(MAX_LINE_TOKENS);
+        budget.depth.set(MAX_NESTING);
+        assert!(!budget.enter());
+        assert!(budget.over());
+        assert_eq!(budget.left.get(), 0);
+    }
+
+    #[test]
+    fn paste_edges_are_charged_and_kept() {
+        let mut m = Macros::default();
+        m.define_line("P(a) a ## x").unwrap();
+        // An empty paste operand still costs one token: with none left, nothing expands.
+        assert_eq!(m.expand_within("P()", &Budget::new(0)), "P()");
+        // With a budget the empty operand leaves the other token.
+        assert_eq!(m.expand_within("P()", &Budget::new(MAX_LINE_TOKENS)), "x");
+        // A leading `##` has no left operand.
+        m.define_line("R() ## y").unwrap();
+        assert_eq!(m.expand_within("R()", &Budget::new(MAX_LINE_TOKENS)), "y");
+    }
+
+    #[test]
+    fn substitution_stops_at_the_nesting_limit() {
+        let m = Macros::default();
+        let budget = Budget::new(MAX_LINE_TOKENS);
+        budget.depth.set(MAX_NESTING);
+        assert!(m.substitute(&[], &[], "x", &budget).is_none());
+    }
+
+    #[test]
+    fn a_spent_budget_cuts_expansion_short() {
+        let mut m = Macros::default();
+        m.define_line("P(a) a ## x").unwrap();
+        // Nothing is expanded, so the text comes back unchanged.
+        assert_eq!(m.expand_within("P(1)", &Budget::new(0)), "P(1)");
+        assert_eq!(m.expand_within("plain", &Budget::new(0)), "plain");
     }
 }

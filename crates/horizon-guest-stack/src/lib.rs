@@ -95,6 +95,8 @@ pub fn spawn<T: 'static>(
     builder().name(name).spawn(body)
 }
 
+/// Spawns `body` on a guest-capable thread named `name`; in debug builds it asserts at its start
+/// that the reservation took.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn spawn<T: Send + 'static>(
     name: String,
@@ -399,6 +401,7 @@ pub fn check_current() -> Result<(), &'static str> {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 const REQUIRED: usize = GUEST_STACK_BYTES + HOST_HEADROOM;
 
 /// A refusal naming what was measured. Leaked once per refusing thread: `check_current` keeps it
@@ -874,6 +877,16 @@ mod tests {
             .unwrap()
             .join()
             .unwrap();
+    }
+
+    #[test]
+    fn guest_sized_worker_accepts_guest_entry() {
+        let result = super::builder()
+            .spawn(super::check_current)
+            .unwrap()
+            .join()
+            .unwrap();
+        assert_eq!(result, Ok(()));
     }
 
     #[cfg(target_os = "linux")]

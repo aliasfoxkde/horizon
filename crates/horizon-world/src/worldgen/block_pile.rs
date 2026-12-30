@@ -16,17 +16,27 @@ use horizon_core::{
 use std::{collections::BTreeSet, sync::Arc};
 
 #[derive(Clone, Debug)]
+/// A pile of blocks, e.g. a dirt mound.
 pub struct BlockPileFeature {
+    /// The block provider.
     provider: BlockStateProvider,
+    /// The air blocks.
     air: [BlockStateId; 3],
+    /// The path blocks.
     paths: Arc<BTreeSet<BlockStateId>>,
 }
 #[derive(Debug)]
+/// Why placing a pile failed.
 pub enum BlockPileError<E> {
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// The provider failed.
     Provider(StateProviderError<E>),
+    /// A query failed.
     Query(PlacementQueryError),
+    /// The world failed.
     World(E),
+    /// The work limit was exceeded.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for BlockPileError<E> {
@@ -42,6 +52,7 @@ impl<E: std::fmt::Display> std::fmt::Display for BlockPileError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for BlockPileError<E> {}
 impl BlockPileFeature {
+    /// /// From its JSON form.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         Self::decode(json, bindings, 0, &mut 65536)
     }
@@ -71,6 +82,7 @@ impl BlockPileFeature {
             paths: bindings.predicate_block_set(r#""minecraft:dirt_path""#)?,
         })
     }
+    /// /// Places it at an origin.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

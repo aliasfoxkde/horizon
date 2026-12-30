@@ -21,10 +21,15 @@ pub struct BlockId(pub u16);
 pub struct PropKey(pub u16);
 
 #[derive(Clone, Debug)]
+/// A property's value, parsed every way.
 pub struct PropValue {
+    /// Its text.
     pub text: Box<str>,
+    /// It as an int, if it is one.
     pub int: Option<i32>,
+    /// As a boolean, if it is one.
     pub boolean: Option<bool>,
+    /// As a direction, if it is one.
     pub direction: Option<Direction>,
 }
 impl PropValue {
@@ -50,14 +55,20 @@ struct Slot {
 }
 
 #[derive(Clone, Debug)]
+/// One block's states.
 pub struct BlockInfo {
+    /// Its name.
     pub name: Box<str>,
+    /// Its first state.
     pub base: BlockStateId,
+    /// How many states it has.
     pub count: u32,
+    /// Its default state.
     pub default: BlockStateId,
     slots: Vec<Slot>,
 }
 
+/// Every block's states and properties.
 pub struct StateTable {
     blocks: Vec<BlockInfo>,
     state_block: Vec<u16>,
@@ -66,6 +77,7 @@ pub struct StateTable {
     by_name: HashMap<Box<str>, BlockId>,
 }
 
+/// A direction by its name.
 pub fn direction_from_name(name: &str) -> Option<Direction> {
     Some(match name {
         "down" => Direction::Down,
@@ -77,6 +89,7 @@ pub fn direction_from_name(name: &str) -> Option<Direction> {
         _ => return None,
     })
 }
+/// Its name.
 pub const fn direction_name(direction: Direction) -> &'static str {
     match direction {
         Direction::Down => "down",
@@ -87,6 +100,7 @@ pub const fn direction_name(direction: Direction) -> &'static str {
         Direction::East => "east",
     }
 }
+/// An axis's name.
 pub const fn axis_name(axis: Axis) -> &'static str {
     match axis {
         Axis::X => "x",
@@ -96,6 +110,7 @@ pub const fn axis_name(axis: Axis) -> &'static str {
 }
 
 impl StateTable {
+    /// Builds the table from a registry.
     pub fn new(registry: &BlockRegistry) -> io::Result<Self> {
         let mut table = Self {
             blocks: Vec::new(),
@@ -212,27 +227,35 @@ impl StateTable {
     pub fn key_of(&self, name: &str) -> Option<PropKey> {
         self.keys.get(name).copied()
     }
+    /// How many states there are.
     pub fn state_count(&self) -> usize {
         self.state_block.len()
     }
+    /// How many blocks.
     pub fn block_count(&self) -> usize {
         self.blocks.len()
     }
+    /// The block of a state.
     pub fn block(&self, state: BlockStateId) -> BlockId {
         BlockId(self.state_block[state.0 as usize])
     }
+    /// A block's info.
     pub fn info(&self, block: BlockId) -> &BlockInfo {
         &self.blocks[block.0 as usize]
     }
+    /// A state's block name.
     pub fn name(&self, state: BlockStateId) -> &str {
         &self.info(self.block(state)).name
     }
+    /// A block by name.
     pub fn block_by_name(&self, name: &str) -> Option<BlockId> {
         self.by_name.get(name).copied()
     }
+    /// A block's default state.
     pub fn default_state(&self, block: BlockId) -> BlockStateId {
         self.info(block).default
     }
+    /// Whether a state belongs to a block.
     pub fn is(&self, state: BlockStateId, block: BlockId) -> bool {
         self.state_block[state.0 as usize] == block.0
     }
@@ -242,6 +265,7 @@ impl StateTable {
             .iter()
             .find(|slot| slot.key == key)
     }
+    /// Whether a state has a property.
     pub fn has(&self, state: BlockStateId, key: PropKey) -> bool {
         self.slot(state, key).is_some()
     }
@@ -249,10 +273,12 @@ impl StateTable {
         let base = self.info(self.block(state)).base.0;
         ((state.0 - base) / slot.stride) % slot.values.len() as u32
     }
+    /// A property's value.
     pub fn value(&self, state: BlockStateId, key: PropKey) -> Option<&PropValue> {
         let slot = self.slot(state, key)?;
         Some(&slot.values[self.index_in(state, slot) as usize])
     }
+    /// Its text.
     pub fn text(&self, state: BlockStateId, key: PropKey) -> &str {
         self.value(state, key).map_or("", |v| &v.text)
     }
@@ -266,6 +292,7 @@ impl StateTable {
     pub fn int(&self, state: BlockStateId, key: PropKey) -> i32 {
         self.value(state, key).and_then(|v| v.int).unwrap_or(0)
     }
+    /// It as a direction.
     pub fn dir(&self, state: BlockStateId, key: PropKey) -> Option<Direction> {
         self.value(state, key).and_then(|v| v.direction)
     }
@@ -275,6 +302,7 @@ impl StateTable {
         let ints = slot.values.iter().filter_map(|v| v.int);
         Some((ints.clone().min()?, ints.max()?))
     }
+    /// Every value of a property across a block.
     pub fn values(&self, block: BlockId, key: PropKey) -> impl Iterator<Item = &PropValue> {
         self.info(block)
             .slots
@@ -292,11 +320,13 @@ impl StateTable {
         let index = slot.values.iter().position(|v| &*v.text == text)?;
         Some(self.with_index(state, slot, index as u32))
     }
+    /// The state with a property set, or none.
     pub fn with_int(&self, state: BlockStateId, key: PropKey, value: i32) -> Option<BlockStateId> {
         let slot = self.slot(state, key)?;
         let index = slot.values.iter().position(|v| v.int == Some(value))?;
         Some(self.with_index(state, slot, index as u32))
     }
+    /// The same for a boolean.
     pub fn with_bool(
         &self,
         state: BlockStateId,
@@ -307,6 +337,7 @@ impl StateTable {
         let index = slot.values.iter().position(|v| v.boolean == Some(value))?;
         Some(self.with_index(state, slot, index as u32))
     }
+    /// The same for a direction.
     pub fn with_dir(
         &self,
         state: BlockStateId,
@@ -320,12 +351,15 @@ impl StateTable {
     pub fn set_text(&self, state: BlockStateId, key: PropKey, text: &str) -> BlockStateId {
         self.with_text(state, key, text).unwrap_or(state)
     }
+    /// The state with it set, panicking when invalid.
     pub fn set_int(&self, state: BlockStateId, key: PropKey, value: i32) -> BlockStateId {
         self.with_int(state, key, value).unwrap_or(state)
     }
+    /// The same for a boolean.
     pub fn set_bool(&self, state: BlockStateId, key: PropKey, value: bool) -> BlockStateId {
         self.with_bool(state, key, value).unwrap_or(state)
     }
+    /// The same for a direction.
     pub fn set_dir(&self, state: BlockStateId, key: PropKey, value: Direction) -> BlockStateId {
         self.with_dir(state, key, value).unwrap_or(state)
     }

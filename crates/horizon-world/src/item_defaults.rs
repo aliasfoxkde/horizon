@@ -150,6 +150,7 @@ pub struct ItemData {
 }
 
 impl ItemData {
+    /// Loads the defaults under a root.
     pub fn load(root: &Path, context: LoadContext) -> io::Result<Self> {
         let mut defaults = read(root)?;
         // The prepared report seeds ITEM_NAME from Item.getDescriptionId. Keep that
@@ -174,10 +175,12 @@ impl ItemData {
         })
     }
 
+    /// Its root directory.
     pub fn root(&self) -> &Path {
         &self.root
     }
 
+    /// The loaded defaults.
     pub fn defaults(&self) -> &ItemDefaults {
         &self.defaults
     }
@@ -187,6 +190,7 @@ impl ItemData {
         self.description_ids.get(item).map(String::as_str)
     }
 
+    /// The load context.
     pub fn context(&self) -> &LoadContext {
         &self.context
     }
@@ -214,6 +218,7 @@ pub struct ItemDefaults {
 }
 
 impl ItemDefaults {
+    /// Its entries.
     pub fn entries(&self) -> &BTreeMap<String, Value> {
         &self.entries
     }

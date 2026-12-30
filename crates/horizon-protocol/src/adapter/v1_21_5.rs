@@ -3,7 +3,9 @@
 //! do not edit by hand.
 use crate::State;
 
+/// That release's protocol number.
 pub const PROTOCOL: i32 = 770;
+/// Its name.
 pub const NAME: &str = "1.21.5";
 
 #[rustfmt::skip]

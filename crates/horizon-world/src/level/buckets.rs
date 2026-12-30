@@ -41,6 +41,7 @@ impl BucketContent {
 pub struct Drain {
     /// The block it leaves, written with `flags`.
     pub to: BlockStateId,
+    /// The update flags it is written with.
     pub flags: i32,
     /// A waterlogged block drained (`SimpleWaterloggedBlock`), which breaks after if it can't
     /// survive.
@@ -67,14 +68,16 @@ pub struct PlacedLiquid {
     pub to: BlockStateId,
     /// The fluid ticked there, `delay` ticks on.
     pub fluid: FluidKind,
+    /// The fluid tick's delay.
     pub delay: i32,
+    /// What it douses, if anything.
     pub douse: Option<Douse>,
     /// A dried ghast plays its own place-in-water sound.
     pub dried_ghast: bool,
 }
 
-/// What a world pickup or placement of fluid changes ([`Behaviours::plan_fluid_pickup`],
-/// [`Behaviours::plan_fluid_place`]).
+/// What a world pickup or placement of fluid changes ([`crate::level::Behaviours::plan_fluid_pickup`],
+/// [`crate::level::Behaviours::plan_fluid_place`]).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum FluidChange {
     /// `BucketPickup.pickupBlock`.
@@ -83,24 +86,34 @@ pub enum FluidChange {
     /// one, is destroyed with its drops first; then the fluid's source is set, unless it is
     /// there already (`set` false).
     Pour {
+        /// The replaced block, if any.
         replaced: Option<BlockStateId>,
+        /// The fluid source.
         source: BlockStateId,
+        /// Whether to set the source.
         set: bool,
     },
     /// `emptyContents` of water into a `LiquidBlockContainer`: `placeLiquid`, or nothing but
     /// the bucket's sound where the container refuses it (None).
     Fill(Option<PlacedLiquid>),
     /// `WATER_EVAPORATES`: the water hisses away at `pitch`, and the block stays.
-    Hiss { pitch: f32 },
+    Hiss {
+        /// The hiss pitch.
+        pitch: f32,
+    },
 }
 
 /// A world pickup or placement of fluid at `pos`, decided against the level as it is: what
 /// moves (`fluid`, a source), the block there then (`from`) and what changes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FluidWrite {
+    /// Where it happens.
     pub pos: BlockPos,
+    /// The block there before.
     pub from: BlockStateId,
+    /// The fluid that moves.
     pub fluid: FluidKind,
+    /// What changes.
     pub change: FluidChange,
 }
 

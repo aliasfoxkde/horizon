@@ -8,8 +8,11 @@ use crate::{
 };
 use std::{fmt, rc::Rc};
 
+/// What a template validates against.
 pub trait ValidationRules<I, K, V> {
+    /// Why contents are invalid.
     type ContentsError;
+    /// Whether the stack's item has a maximum damage value.
     fn has_max_damage(&self, stack: &ItemStackData<I, K, V>) -> bool;
     /// The component default is one, including on an empty stack.
     fn max_stack_size(&self, stack: &ItemStackData<I, K, V>) -> i32;
@@ -17,18 +20,29 @@ pub trait ValidationRules<I, K, V> {
     /// projectile sizes. Only the immediate contained sizes are checked.
     fn validate_contents(&self, stack: &ItemStackData<I, K, V>) -> Result<(), Self::ContentsError>;
 }
+/// A created stack and any validation error.
 pub type Creation<I, K, V, E> = (StackRef<I, K, V>, Option<ValidationError<E>>);
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// Why a stack is invalid.
 pub enum ValidationError<E> {
+    /// It is both stackable and damageable.
     StackableDamageable,
+    /// Its contents are invalid.
     Contents(E),
-    TooManyItems { count: i32, maximum: i32 },
+    /// It holds too many.
+    TooManyItems {
+        /// How many.
+        count: i32,
+        /// The most.
+        maximum: i32,
+    },
 }
 /// `ItemStack.validateComponents`: durability and stackability are exclusive.
 pub fn durability_allows_stack_size(has_max_damage: bool, max_stack_size: i64) -> bool {
     !has_max_damage || max_stack_size <= 1
 }
 
+/// Checks durability, contents and count, in vanilla's order.
 pub fn validate_strict<
     I: Copy + Eq,
     K: Clone + Eq,
@@ -56,6 +70,7 @@ pub fn validate_strict<
 }
 /// A rejected patch restores the original raw patch, including redundant entries.
 /// The error is returned for the caller's diagnostic logger.
+/// Applies a patch, restoring it if validation fails.
 pub fn apply_validated<
     I: Copy + Eq,
     K: Clone + Eq,
@@ -75,8 +90,11 @@ pub fn apply_validated<
     result
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a template could not be made.
 pub enum TemplateError {
+    /// The item is air.
     EmptyItem,
+    /// The stack holds nothing.
     EmptyStack,
 }
 impl fmt::Display for TemplateError {
@@ -96,6 +114,7 @@ struct Data<I, K, V> {
     patch: Patch<K, V>,
 }
 #[derive(Debug)]
+/// An immutable item template.
 pub struct ItemTemplate<I, K, V>(Rc<Data<I, K, V>>);
 impl<I, K, V> Clone for ItemTemplate<I, K, V> {
     fn clone(&self) -> Self {
@@ -115,9 +134,11 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> ItemTemplate<I, K, V> {
             patch,
         })))
     }
+    /// From a stack, empty when it is air.
     pub fn from_stack(stack: &ItemStackData<I, K, V>, air: I) -> Result<Self, TemplateError> {
         Self::new(stack.item(), air, stack.count(), stack.visible_patch())
     }
+    /// From a stack that must hold something.
     pub fn from_non_empty_stack(
         stack: &ItemStackData<I, K, V>,
         air: I,
@@ -127,6 +148,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> ItemTemplate<I, K, V> {
         }
         Self::from_stack(stack, air)
     }
+    /// The same with another count.
     pub fn from_non_empty_stack_with_count(
         stack: &ItemStackData<I, K, V>,
         air: I,
@@ -137,24 +159,30 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq> ItemTemplate<I, K, V> {
         }
         Self::new(stack.item(), air, count, stack.visible_patch())
     }
+    /// Whether both share the same template.
     pub fn same_reference(&self, other: &Self) -> bool {
         Rc::ptr_eq(&self.0, &other.0)
     }
+    /// Its item.
     pub fn item(&self) -> I {
         self.0.item
     }
+    /// Its count.
     pub fn count(&self) -> i32 {
         self.0.count
     }
+    /// Its component patch.
     pub fn patch(&self) -> &Patch<K, V> {
         &self.0.patch
     }
+    /// A template with another count.
     pub fn with_count(&self, count: i32) -> Result<Self, TemplateError> {
         if count == self.count() {
             return Ok(self.clone());
         }
         Self::new(self.item(), self.0.air, count, self.0.patch.clone())
     }
+    /// The patched component for `key`, falling back to the prototype's.
     pub fn component<'a>(&'a self, prototype: &'a Prototype<K, V>, key: &K) -> Option<&'a V> {
         match self.0.patch.entries().iter().find(|(k, _)| k == key) {
             Some((_, value)) => value.as_ref(),

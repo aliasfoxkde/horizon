@@ -3,18 +3,29 @@
 use horizon_core::geometry::Vec3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A statistic movement counts toward.
 pub enum MovementStat {
+    /// Swimming.
     Swim,
+    /// Walking underwater.
     WalkUnderWater,
+    /// Walking on water.
     WalkOnWater,
+    /// Climbing.
     Climb,
+    /// Sprinting.
     Sprint,
+    /// Crouching.
     Crouch,
+    /// Walking.
     Walk,
+    /// Flying with elytra.
     Aviate,
+    /// Flying.
     Fly,
 }
 impl MovementStat {
+    /// The vanilla statistic key this movement adds to.
     pub fn name(self) -> &'static str {
         match self {
             Self::Swim => "swim_one_cm",
@@ -29,18 +40,31 @@ impl MovementStat {
         }
     }
 }
+/// What movement statistics ask of the world.
 pub trait MovementStatisticsWorld {
+    /// The world's error.
     type Error;
+    /// Whether it rides something.
     fn passenger(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it swims.
     fn swimming(&mut self) -> Result<bool, Self::Error>;
+    /// Whether its eyes are in water.
     fn eyes_in_water(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it is in water.
     fn in_water(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it is on something climbable.
     fn on_climbable(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it is on the ground.
     fn on_ground(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it sprints.
     fn sprinting(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it crouches.
     fn crouching(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it fall-flies.
     fn fall_flying(&mut self) -> Result<bool, Self::Error>;
+    /// Awards a statistic.
     fn award(&mut self, stat: MovementStat, amount: i32) -> Result<(), Self::Error>;
+    /// Adds exhaustion.
     fn exhaust(&mut self, amount: f32) -> Result<(), Self::Error>;
 }
 fn round_float(value: f32) -> i32 {
@@ -85,6 +109,7 @@ fn distance_with_exhaustion<W: MovementStatisticsWorld>(
     }
     Ok(())
 }
+/// Awards movement statistics and exhaustion for a tick's displacement.
 pub fn check<W: MovementStatisticsWorld>(world: &mut W, delta: Vec3) -> Result<(), W::Error> {
     if world.passenger()? || (delta.x == 0.0 && delta.y == 0.0 && delta.z == 0.0) {
         return Ok(());

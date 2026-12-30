@@ -5,11 +5,15 @@ use {
     horizon_core::equipment_slot::EquipmentSlot,
 };
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Which hand is used.
 pub enum InteractionHand {
+    /// The main hand.
     Main,
+    /// The off hand.
     Off,
 }
 impl InteractionHand {
+    /// Its equipment slot.
     pub fn slot(self) -> EquipmentSlot {
         match self {
             Self::Main => EquipmentSlot::MainHand,
@@ -17,6 +21,7 @@ impl InteractionHand {
         }
     }
 }
+/// The stack in a slot.
 pub fn get<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq>(
     inv: &PlayerInventory<I, K, V>,
     slot: EquipmentSlot,
@@ -27,6 +32,7 @@ pub fn get<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq>(
         inv.equipment().get(slot)
     }
 }
+/// Sets a slot, returning the old stack.
 pub fn set<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq>(
     inv: &mut PlayerInventory<I, K, V>,
     slot: EquipmentSlot,
@@ -38,6 +44,7 @@ pub fn set<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq>(
         inv.equipment().set(slot, stack)
     }
 }
+/// Whether the hands and equipment are empty.
 pub fn is_empty<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq>(
     inv: &PlayerInventory<I, K, V>,
 ) -> bool {
@@ -48,8 +55,11 @@ pub fn is_empty<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq>(
             .iter()
             .all(|(_, s)| s.read().is_empty())
 }
+/// What equipping asks of the world.
 pub trait EquipWorld<I, K, V> {
+    /// Its error.
     type Error;
+    /// Called when an item is equipped.
     fn on_equip(
         &mut self,
         inv: &mut PlayerInventory<I, K, V>,
@@ -58,6 +68,7 @@ pub trait EquipWorld<I, K, V> {
         new: StackRef<I, K, V>,
     ) -> Result<(), Self::Error>;
 }
+/// Sets a slot and fires the equip hook.
 pub fn set_item_slot<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, W: EquipWorld<I, K, V>>(
     w: &mut W,
     inv: &mut PlayerInventory<I, K, V>,
@@ -67,12 +78,14 @@ pub fn set_item_slot<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, W: Equip
     let old = set(inv, slot, stack.clone());
     w.on_equip(inv, slot, old, stack)
 }
+/// The stack in a hand.
 pub fn get_hand<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq>(
     inv: &PlayerInventory<I, K, V>,
     hand: InteractionHand,
 ) -> StackRef<I, K, V> {
     get(inv, hand.slot())
 }
+/// Sets a hand and fires the equip hook.
 pub fn set_hand<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, W: EquipWorld<I, K, V>>(
     w: &mut W,
     inv: &mut PlayerInventory<I, K, V>,

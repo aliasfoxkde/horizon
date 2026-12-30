@@ -12,11 +12,15 @@ use std::sync::Arc;
 /// `InteractionResult` as seen by the server.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InteractionResult {
+    /// The interaction succeeded and the action is consumed.
     Success,
+    /// The interaction consumed the action without a result.
     Consume,
+    /// The interaction did not handle the action.
     Pass,
 }
 impl InteractionResult {
+    /// Whether this result consumes the action.
     pub fn consumes_action(self) -> bool {
         !matches!(self, Self::Pass)
     }
@@ -82,6 +86,7 @@ pub fn hit_slot(
 pub struct PlayerContext {
     /// View rotation in degrees.
     pub yaw: f32,
+    /// View pitch in degrees.
     pub pitch: f32,
     /// `Abilities.mayBuild` (false in adventure mode).
     pub may_build: bool,

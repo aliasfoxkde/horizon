@@ -8,15 +8,23 @@ use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(usize)]
+/// A density function an aquifer samples.
 pub enum AquiferField {
+    /// The barrier.
     Barrier,
+    /// How flooded it is.
     Floodedness,
+    /// How far the fluid level spreads.
     Spread,
+    /// Lava presence.
     Lava,
+    /// Where aquifers are excluded.
     Exclusion,
+    /// The surface level.
     SurfaceLevel,
 }
 impl AquiferField {
+    /// Every field, in binding order.
     pub const ALL: [Self; 6] = [
         Self::Barrier,
         Self::Floodedness,
@@ -25,6 +33,7 @@ impl AquiferField {
         Self::Exclusion,
         Self::SurfaceLevel,
     ];
+    /// Its JSON name.
     pub const fn name(self) -> &'static str {
         match self {
             Self::Barrier => "barrier",
@@ -37,6 +46,7 @@ impl AquiferField {
     }
 }
 #[derive(Clone, Copy, Debug)]
+/// The six density roots an aquifer uses.
 pub struct AquiferConfig {
     functions: [FunctionId; 6],
 }
@@ -54,6 +64,7 @@ impl AquiferConfig {
             .map_err(|_| DecodeError::Field("aquifer field count"))?;
         Ok(Self { functions })
     }
+    /// The function of a field.
     pub fn function(self, field: AquiferField) -> FunctionId {
         self.functions[field as usize]
     }
@@ -70,6 +81,7 @@ impl AquiferConfig {
     }
 }
 #[derive(Debug)]
+/// One compiled sampler per field.
 pub struct AquiferSamplers {
     samplers: [Arc<dyn DensitySampler>; 6],
 }
@@ -78,6 +90,7 @@ impl AquiferSamplers {
     pub fn new(samplers: [Arc<dyn DensitySampler>; 6]) -> Self {
         Self { samplers }
     }
+    /// The sampler of a field.
     pub fn get(&self, field: AquiferField) -> &Arc<dyn DensitySampler> {
         &self.samplers[field as usize]
     }

@@ -1,7 +1,7 @@
 //! Java 25 character names for SNBT named escapes, using Unicode 16.0.
 //!
 //! Explicit names come from `unicode_names2` 2.0.0. Range bounds are from
-//! https://www.unicode.org/Public/16.0.0/ucd/UnicodeData.txt; Java's block-name
+//! <https://www.unicode.org/Public/16.0.0/ucd/UnicodeData.txt>; Java's block-name
 //! spelling and control names follow the public `Character` API and a JVM oracle.
 
 /// `Character.codePointOf`: trim Java ASCII whitespace and match names without

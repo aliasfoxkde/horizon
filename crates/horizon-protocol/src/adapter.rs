@@ -6,40 +6,59 @@
 //! translated a release at a time (26.1 to 26.2, then 26.2 to 26.3), with its ids mapped straight to the
 //! pinned ones. A Horizon server runs the ids the other way for a client of an older release
 //! ([`ClientSession`], roadmap `older-clients`), when its owner lets such clients join.
+/// One connection from a client of an older release to a Horizon server.
 pub mod client_session;
+/// Registry ids an older server numbers differently.
 pub mod ids;
+/// The pinned (26.3) clientbound packets a 26.2 client reads in another layout.
 pub mod layout_26_2;
 mod legacy;
+/// Named registry ids of the pinned 26.3.
 #[doc(hidden)]
 pub mod pinned_ids;
+/// One connection to a server of an older release.
 pub mod session;
+/// A thrown potion's break sound on an older release's server.
 pub mod splash_sound;
 mod translate;
 pub(crate) use translate::v1_20_2::read_component as read_legacy_component;
+/// Packet ids of protocol 764 (1.20.2) against the pinned 777 (26.3).
 pub mod v1_20_2;
 mod v1_20_2_ids;
+/// Packet ids of protocol 765 (1.20.3) against the pinned 777 (26.3).
 pub mod v1_20_3;
 mod v1_20_3_ids;
+/// Packet ids of protocol 766 (1.20.6) against the pinned 777 (26.3).
 pub mod v1_20_6;
 mod v1_20_6_ids;
+/// Packet ids of protocol 767 (1.21.1) against the pinned 777 (26.3).
 pub mod v1_21_1;
+/// Packet ids of protocol 773 (1.21.10) against the pinned 777 (26.3).
 pub mod v1_21_10;
 mod v1_21_10_ids;
+/// Packet ids of protocol 774 (1.21.11) against the pinned 777 (26.3).
 pub mod v1_21_11;
 mod v1_21_11_ids;
 mod v1_21_1_ids;
+/// Packet ids of protocol 768 (1.21.3) against the pinned 777 (26.3).
 pub mod v1_21_3;
 mod v1_21_3_ids;
+/// Packet ids of protocol 769 (1.21.4) against the pinned 777 (26.3).
 pub mod v1_21_4;
 mod v1_21_4_ids;
+/// Packet ids of protocol 770 (1.21.5) against the pinned 777 (26.3).
 pub mod v1_21_5;
 mod v1_21_5_ids;
+/// Protocol 771 (1.21.6) has the same packet ids and layouts as 772 (1.21.7/1.21.8).
 pub mod v1_21_6;
 mod v1_21_6_ids;
+/// Packet ids of protocol 772 (1.21.8) against the pinned 777 (26.3).
 pub mod v1_21_8;
 mod v1_21_8_ids;
+/// Packet ids of protocol 775 (26.1.2) against the pinned 777 (26.3).
 pub mod v26_1_2;
 mod v26_1_2_ids;
+/// Packet ids of protocol 776 (26.2) against the pinned 777 (26.3).
 pub mod v26_2;
 mod v26_2_ids;
 
@@ -57,16 +76,21 @@ pub enum ServerVersion {
     /// The pinned version ([`crate::PROTOCOL_VERSION`]): nothing to translate.
     #[default]
     Current,
+    /// That release.
     V26_2,
     /// 26.1, 26.1.1 and 26.1.2: one protocol.
     V26_1,
+    /// That release.
     V1_21_11,
     /// 1.21.9 and 1.21.10: one protocol.
     V1_21_10,
     /// 1.21.7 and 1.21.8: one protocol.
     V1_21_8,
+    /// That release.
     V1_21_6,
+    /// That release.
     V1_21_5,
+    /// That release.
     V1_21_4,
     /// 1.21.2 and 1.21.3: one protocol.
     V1_21_3,
@@ -76,6 +100,7 @@ pub enum ServerVersion {
     V1_20_6,
     /// 1.20.3 and 1.20.4: one protocol.
     V1_20_3,
+    /// That release.
     V1_20_2,
 }
 

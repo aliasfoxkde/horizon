@@ -12,6 +12,7 @@ use super::{
 use serde_json::value::RawValue;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Immutable snapshot of feature, placed-feature and tag resources.
 pub struct FeatureCatalog {
     features: BTreeMap<String, Box<RawValue>>,
     placed: BTreeMap<String, Box<RawValue>>,
@@ -93,9 +94,11 @@ impl FeatureCatalog {
             .get(tag)
             .is_some_and(|members| members.iter().any(|member| member == name))
     }
+    /// Resolves a feature holder's JSON into an inline feature definition.
     pub fn feature(&self, json: &str) -> Result<FeatureDefinition, DecodeError> {
         self.feature_with_optional_blocks(json, None)
     }
+    /// Resolves a feature holder with explicit block bindings for its placements.
     pub fn feature_with_blocks(
         &self,
         json: &str,
@@ -119,9 +122,11 @@ impl FeatureCatalog {
         )?;
         FeatureDefinition::from_catalog_json(&expanded, &self.empty_tags, blocks)
     }
+    /// Resolves a placed-feature holder's JSON into an inline placed feature.
     pub fn placed_feature(&self, json: &str) -> Result<PlacedFeatureDefinition, DecodeError> {
         self.placed_with_optional_blocks(json, None)
     }
+    /// Resolves a placed-feature holder with explicit block bindings.
     pub fn placed_feature_with_blocks(
         &self,
         json: &str,

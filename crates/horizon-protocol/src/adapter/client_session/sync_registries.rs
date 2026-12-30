@@ -4,7 +4,9 @@
 // ABSENT: synchronised registry keys the release lacks (present in the reference).
 // LACKING: (registry key, sorted entry names the release lacks) for shared registries.
 
+/// Synchronised registry differences for 1.20.2.
 pub mod v1_20_2 {
+    /// Synchronised registry keys 1.20.2 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:banner_pattern",
         "minecraft:block_transformer",
@@ -33,6 +35,7 @@ pub mod v1_20_2 {
         "minecraft:worldgen/block_state_provider",
         "minecraft:zombie_nautilus_variant",
     ];
+    /// (Registry key, sorted entry names) 1.20.2 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -62,7 +65,9 @@ pub mod v1_20_2 {
     ];
 }
 
+/// Synchronised registry differences for 1.20.4.
 pub mod v1_20_4 {
+    /// Synchronised registry keys 1.20.4 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:banner_pattern",
         "minecraft:block_transformer",
@@ -91,6 +96,7 @@ pub mod v1_20_4 {
         "minecraft:worldgen/block_state_provider",
         "minecraft:zombie_nautilus_variant",
     ];
+    /// (Registry key, sorted entry names) 1.20.4 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -120,7 +126,9 @@ pub mod v1_20_4 {
     ];
 }
 
+/// Synchronised registry differences for 1.20.6.
 pub mod v1_20_6 {
+    /// Synchronised registry keys 1.20.6 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:cat_sound_variant",
@@ -147,6 +155,7 @@ pub mod v1_20_6 {
         "minecraft:worldgen/block_state_provider",
         "minecraft:zombie_nautilus_variant",
     ];
+    /// (Registry key, sorted entry names) 1.20.6 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -179,7 +188,9 @@ pub mod v1_20_6 {
     ];
 }
 
+/// Synchronised registry differences for 1.21.1.
 pub mod v1_21_1 {
+    /// Synchronised registry keys 1.21.1 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:cat_sound_variant",
@@ -203,6 +214,7 @@ pub mod v1_21_1 {
         "minecraft:worldgen/block_state_provider",
         "minecraft:zombie_nautilus_variant",
     ];
+    /// (Registry key, sorted entry names) 1.21.1 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -235,7 +247,9 @@ pub mod v1_21_1 {
     ];
 }
 
+/// Synchronised registry differences for 1.21.3.
 pub mod v1_21_3 {
+    /// Synchronised registry keys 1.21.3 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:cat_sound_variant",
@@ -258,6 +272,7 @@ pub mod v1_21_3 {
         "minecraft:worldgen/block_state_provider",
         "minecraft:zombie_nautilus_variant",
     ];
+    /// (Registry key, sorted entry names) 1.21.3 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -285,7 +300,9 @@ pub mod v1_21_3 {
     ];
 }
 
+/// Synchronised registry differences for 1.21.4.
 pub mod v1_21_4 {
+    /// Synchronised registry keys 1.21.4 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:cat_sound_variant",
@@ -308,6 +325,7 @@ pub mod v1_21_4 {
         "minecraft:worldgen/block_state_provider",
         "minecraft:zombie_nautilus_variant",
     ];
+    /// (Registry key, sorted entry names) 1.21.4 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -330,7 +348,9 @@ pub mod v1_21_4 {
     ];
 }
 
+/// Synchronised registry differences for 1.21.5.
 pub mod v1_21_5 {
+    /// Synchronised registry keys 1.21.5 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:cat_sound_variant",
@@ -345,6 +365,7 @@ pub mod v1_21_5 {
         "minecraft:worldgen/block_state_provider",
         "minecraft:zombie_nautilus_variant",
     ];
+    /// (Registry key, sorted entry names) 1.21.5 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -367,7 +388,9 @@ pub mod v1_21_5 {
     ];
 }
 
+/// Synchronised registry differences for 1.21.6.
 pub mod v1_21_6 {
+    /// Synchronised registry keys 1.21.6 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:cat_sound_variant",
@@ -381,6 +404,7 @@ pub mod v1_21_6 {
         "minecraft:worldgen/block_state_provider",
         "minecraft:zombie_nautilus_variant",
     ];
+    /// (Registry key, sorted entry names) 1.21.6 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -399,7 +423,9 @@ pub mod v1_21_6 {
     ];
 }
 
+/// Synchronised registry differences for 1.21.8.
 pub mod v1_21_8 {
+    /// Synchronised registry keys 1.21.8 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:cat_sound_variant",
@@ -413,6 +439,7 @@ pub mod v1_21_8 {
         "minecraft:worldgen/block_state_provider",
         "minecraft:zombie_nautilus_variant",
     ];
+    /// (Registry key, sorted entry names) 1.21.8 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -427,7 +454,9 @@ pub mod v1_21_8 {
     ];
 }
 
+/// Synchronised registry differences for 1.21.9.
 pub mod v1_21_9 {
+    /// Synchronised registry keys 1.21.9 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:cat_sound_variant",
@@ -441,6 +470,7 @@ pub mod v1_21_9 {
         "minecraft:worldgen/block_state_provider",
         "minecraft:zombie_nautilus_variant",
     ];
+    /// (Registry key, sorted entry names) 1.21.9 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -455,7 +485,9 @@ pub mod v1_21_9 {
     ];
 }
 
+/// Synchronised registry differences for 1.21.10.
 pub mod v1_21_10 {
+    /// Synchronised registry keys 1.21.10 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:cat_sound_variant",
@@ -469,6 +501,7 @@ pub mod v1_21_10 {
         "minecraft:worldgen/block_state_provider",
         "minecraft:zombie_nautilus_variant",
     ];
+    /// (Registry key, sorted entry names) 1.21.10 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -483,7 +516,9 @@ pub mod v1_21_10 {
     ];
 }
 
+/// Synchronised registry differences for 1.21.11.
 pub mod v1_21_11 {
+    /// Synchronised registry keys 1.21.11 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:cat_sound_variant",
@@ -495,6 +530,7 @@ pub mod v1_21_11 {
         "minecraft:world_clock",
         "minecraft:worldgen/block_state_provider",
     ];
+    /// (Registry key, sorted entry names) 1.21.11 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -505,13 +541,16 @@ pub mod v1_21_11 {
     ];
 }
 
+/// Synchronised registry differences for 26.1.2.
 pub mod v26_1_2 {
+    /// Synchronised registry keys 26.1.2 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:decorated_pot_pattern",
         "minecraft:sulfur_cube_archetype",
         "minecraft:worldgen/block_state_provider",
     ];
+    /// (Registry key, sorted entry names) 26.1.2 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] = &[
         (
             "minecraft:worldgen/biome",
@@ -522,12 +561,15 @@ pub mod v26_1_2 {
     ];
 }
 
+/// Synchronised registry differences for 26.2.
 pub mod v26_2 {
+    /// Synchronised registry keys 26.2 lacks that the reference has.
     pub const ABSENT: &[&str] = &[
         "minecraft:block_transformer",
         "minecraft:decorated_pot_pattern",
         "minecraft:worldgen/block_state_provider",
     ];
+    /// (Registry key, sorted entry names) 26.2 lacks for shared registries.
     pub const LACKING: &[(&str, &[&str])] =
         &[("minecraft:worldgen/biome", &["minecraft:dappled_forest"])];
 }

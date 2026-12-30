@@ -5,9 +5,13 @@ use std::borrow::Cow;
 /// A grammar failure, with an input-relative cursor and its completion suppliers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SnbtError {
+    /// The message's key.
     pub key: &'static str,
+    /// Its arguments.
     pub args: Vec<String>,
+    /// Where in the input it happened.
     pub cursor: usize,
+    /// What could come next.
     pub suggestions: Vec<String>,
 }
 impl std::fmt::Display for SnbtError {

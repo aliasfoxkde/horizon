@@ -36,6 +36,7 @@ use {
     horizon_core::bounding_box::BoundingBox,
 };
 
+/// The generation steps, in vanilla's order.
 pub const STEPS: [&str; 11] = [
     "raw_generation",
     "lakes",
@@ -51,6 +52,7 @@ pub const STEPS: [&str; 11] = [
 ];
 
 #[derive(Debug)]
+/// A jigsaw structure's settings.
 pub struct JigsawDef {
     start_pool: String,
     start_jigsaw: Option<String>,
@@ -71,33 +73,54 @@ pub struct JigsawDef {
     piece_limited: Option<super::piece_limited::Config>,
 }
 #[derive(Debug)]
+/// What kind of structure a definition builds.
 pub enum StructureKind {
+    /// A jigsaw-assembled one.
     Jigsaw(JigsawDef),
+    /// A buried treasure.
     BuriedTreasure,
+    /// An igloo.
     Igloo,
+    /// A swamp hut.
     SwampHut,
+    /// A desert pyramid.
     DesertPyramid,
+    /// A jungle temple.
     JungleTemple,
+    /// A ruined portal.
     RuinedPortal(Vec<super::ruined_portal::Setup>),
+    /// A woodland mansion.
     Mansion,
     /// The biomes allowed around a monument (#required_ocean_monument_surrounding).
     Monument(BTreeSet<BiomeId>),
+    /// A shipwreck.
     Shipwreck {
+        /// Whether it is beached.
         beached: bool,
     },
+    /// An ocean ruin.
     OceanRuin {
+        /// Whether it is the warm variant.
         warm: bool,
+        /// How likely it is large.
         large: f32,
+        /// How clustered it is.
         cluster: f32,
     },
+    /// A mineshaft.
     Mineshaft {
+        /// Whether it is in a mesa.
         mesa: bool,
         /// #minecraft:mineshaft_blocking
         blocking: Arc<BTreeSet<BiomeId>>,
     },
+    /// A stronghold.
     Stronghold,
+    /// A Nether fortress.
     Fortress,
+    /// A Nether fossil.
     NetherFossil(HeightProvider),
+    /// An end city.
     EndCity,
     /// `horizon:formations`: Formations' SimpleStructure.
     Formations(super::formations::Def),
@@ -112,6 +135,7 @@ pub enum StructureKind {
 /// side and the structure's own JSON config, which its
 /// `find_generation_point` reads.
 pub struct ModType {
+    /// The engine-side type.
     pub ty: Arc<dyn ModStructureType>,
     /// The mod's config, prepared once while decoding this definition.
     pub config: Arc<horizon_core::nbt::Tag>,
@@ -124,11 +148,17 @@ impl std::fmt::Debug for ModType {
     }
 }
 #[derive(Debug)]
+/// One structure's definition.
 pub struct StructureDef {
+    /// Its name.
     pub name: String,
+    /// What it builds.
     pub kind: StructureKind,
+    /// The biomes it may be in.
     pub biomes: BTreeSet<BiomeId>,
+    /// Its generation step.
     pub step: usize,
+    /// How it adapts the terrain.
     pub terrain: TerrainAdjustment,
     /// A structure library's terrain kernel
     /// (`"horizon:enhanced_terrain_adaptation"`).
@@ -165,8 +195,11 @@ enum Placement {
 /// Concentric ring chunk positions by structure set name.
 pub type Rings = BTreeMap<String, Vec<ChunkPos>>;
 #[derive(Debug)]
+/// A set of structures placed together.
 pub struct StructureSet {
+    /// Its name.
     pub name: String,
+    /// Each structure's index and weight.
     pub structures: Vec<(usize, i32)>,
     placement: Placement,
     salt: i32,
@@ -365,8 +398,11 @@ fn jigsaw_in_range(
 /// (identifier) order.
 #[derive(Debug)]
 pub struct StructureRegistry {
+    /// The structures, by identifier.
     pub structures: Vec<StructureDef>,
+    /// The sets.
     pub sets: Vec<StructureSet>,
+    /// The template pools.
     pub pools: Pools,
     /// `ChunkGenerator.getOrigin`: the chunk a `minecraft:dimension_origin`
     /// placement puts its start in. Vanilla's default origin (a generator
@@ -375,6 +411,7 @@ pub struct StructureRegistry {
     origin: ChunkPos,
 }
 impl StructureRegistry {
+    /// From the structures, sets and pools of a resource bundle.
     pub fn new(
         structures: &BTreeMap<String, String>,
         sets: &BTreeMap<String, String>,
@@ -688,6 +725,7 @@ impl StructureRegistry {
             gz.wrapping_mul(spacing).wrapping_add(sz),
         ))
     }
+    /// Whether a chunk starts one of a set's structures.
     pub fn is_structure_chunk(
         &self,
         set: &StructureSet,
@@ -960,11 +998,15 @@ fn reduce(method: Reduction, seed: i64, salt: i32, x: i32, z: i32, probability: 
 }
 
 #[derive(Debug)]
+/// One piece of a structure.
 pub enum Piece {
+    /// From a template pool.
     Pool(PoolPiece),
+    /// From a legacy generator.
     Legacy(Box<dyn LegacyPiece>),
 }
 impl Piece {
+    /// Its box.
     pub fn bounding_box(&self) -> BoundingBox {
         match self {
             Self::Pool(p) => p.bounding_box,
@@ -978,6 +1020,7 @@ impl Piece {
             Self::Legacy(p) => p.placed_bounding_box(),
         }
     }
+    /// Its type name.
     pub fn type_name(&self) -> &'static str {
         match self {
             Self::Pool(_) => "minecraft:jigsaw",
@@ -1024,11 +1067,17 @@ fn corner_heights(context: &mut impl StartContext, x: i32, sx: i32, z: i32, sz: 
     ]
 }
 #[derive(Debug)]
+/// A structure's start: its pieces.
 pub struct StructureStart {
+    /// The structure's index.
     pub structure: usize,
+    /// Its name.
     pub name: String,
+    /// Its chunk.
     pub chunk: ChunkPos,
+    /// Pack references.
     pub references: i32,
+    /// Its pieces.
     pub pieces: Vec<Piece>,
     /// Piece union, inflated by 12 for terrain-adapting structures.
     pub bounding_box: BoundingBox,
@@ -1060,17 +1109,21 @@ impl StructureStart {
 /// structures ask of it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NoiseBlock {
+    /// Nothing.
     Air,
     /// The water block (`is(Blocks.WATER)`), as the aquifers and the sea
     /// fill it.
     Water,
+    /// Lava.
     Lava,
     /// BlockState.isSolid: the noise's own blocks (stone, deepslate, ore
     /// veins, netherrack...).
     Solid,
+    /// Anything else.
     Other,
 }
 impl NoiseBlock {
+    /// Whether it is solid.
     pub fn is_solid(self) -> bool {
         self == Self::Solid
     }
@@ -1079,10 +1132,13 @@ impl NoiseBlock {
 /// NoiseColumn reads air.
 #[derive(Clone, Debug, Default)]
 pub struct NoiseColumn {
+    /// Its lowest y.
     pub min: i32,
+    /// Its blocks, from there up.
     pub blocks: Vec<NoiseBlock>,
 }
 impl NoiseColumn {
+    /// The block at a y, air past its ends.
     pub fn get(&self, y: i32) -> NoiseBlock {
         usize::try_from(y - self.min)
             .ok()
@@ -1093,7 +1149,9 @@ impl NoiseColumn {
 
 /// A caller-owned final noise column, filled directly during one sampling pass.
 pub trait NoiseColumnTarget {
+    /// Resizes to a height.
     fn resize(&mut self, min: i32, height: usize);
+    /// Sets one block.
     fn set(&mut self, index: usize, block: NoiseBlock);
 }
 impl NoiseColumnTarget for NoiseColumn {
@@ -1119,7 +1177,9 @@ pub trait StartContext: JigsawContext {
     fn saved_starts(&self, _chunk: ChunkPos) -> Vec<crate::worldgen::blending::SavedStart> {
         Vec::new()
     }
+    /// The world seed.
     fn seed(&self) -> i64;
+    /// The sea level.
     fn sea_level(&self) -> i32;
     /// `ChunkGenerator.getMinY`: the noise settings' minimum Y, or a superflat generator's 0
     /// (`MineshaftStructure` and `StrongholdStructure` read it, not the level's).
@@ -1151,6 +1211,7 @@ pub trait StartContext: JigsawContext {
     fn noise_column_into(&mut self, x: i32, z: i32, column: &mut dyn NoiseColumnTarget);
     /// Biome.coldEnoughToSnow at a position.
     fn cold_enough_to_snow(&mut self, biome: BiomeId, pos: [i32; 3]) -> bool;
+    /// Its generation context.
     fn generation(&self) -> WorldGenerationContext;
     /// Noise biome at a quart position (caching resolver, no zoom).
     fn noise_biome(&mut self, quart: [i32; 3]) -> BiomeId;

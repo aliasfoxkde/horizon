@@ -12,26 +12,47 @@ use std::{
 /// A vanilla point-of-interest identity, independent of villager professions.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PoiType {
+    /// An armorer's work block.
     Armorer,
+    /// A butcher's.
     Butcher,
+    /// A cartographer's.
     Cartographer,
+    /// A cleric's.
     Cleric,
+    /// A farmer's.
     Farmer,
+    /// A fisherman's.
     Fisherman,
+    /// A fletcher's.
     Fletcher,
+    /// A leatherworker's.
     Leatherworker,
+    /// A librarian's.
     Librarian,
+    /// A mason's.
     Mason,
+    /// A shepherd's.
     Shepherd,
+    /// A toolsmith's.
     Toolsmith,
+    /// A weaponsmith's.
     Weaponsmith,
+    /// A village meeting point.
     Meeting,
+    /// A bed or home.
     Home,
+    /// A bee hive.
     Beehive,
+    /// A bee nest.
     BeeNest,
+    /// A Nether portal.
     NetherPortal,
+    /// A lodestone.
     Lodestone,
+    /// A test instance block.
     TestInstance,
+    /// A lightning rod.
     LightningRod,
 }
 
@@ -212,6 +233,7 @@ pub fn extend(additions: Vec<PoiExtension>) -> Vec<String> {
 /// replacements wait until `f` returns.
 // hidden: for tests, in this crate and the game's, that need a mod's additions in place
 #[doc(hidden)]
+/// Runs `f` with every type name, vanilla plus mod additions.
 pub fn with_extensions<R>(additions: Vec<PoiExtension>, f: impl FnOnce(Vec<String>) -> R) -> R {
     struct Restore(BTreeMap<BlockState, PoiType>);
     impl Drop for Restore {

@@ -19,11 +19,14 @@ use horizon_core::nbt::{Compound, Tag};
 /// A block state: name and properties sorted by key.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct State {
+    /// Its block name.
     pub name: String,
+    /// Its properties.
     pub props: Vec<(String, String)>,
 }
 
 impl State {
+    /// From a name and properties.
     pub fn new(name: &str, props: &[(&str, &str)]) -> Self {
         let mut props: Vec<(String, String)> = props
             .iter()
@@ -35,6 +38,7 @@ impl State {
             props,
         }
     }
+    /// A property by name, or empty.
     pub fn property(&self, name: &str) -> &str {
         self.props
             .iter()
@@ -78,6 +82,7 @@ impl State {
     }
 }
 
+/// The flattened block state data.
 pub struct Data {
     /// One entry per `register` call.
     pub instances: Vec<State>,
@@ -99,6 +104,7 @@ fn parse_props(s: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The shared table.
 pub fn data() -> &'static Data {
     static DATA: OnceLock<Data> = OnceLock::new();
     DATA.get_or_init(|| {
@@ -151,6 +157,7 @@ impl Data {
             .and_then(|i| self.map[i]);
         slot.or(self.map[0]).expect("air is registered")
     }
+    /// A state by instance id.
     pub fn state(&self, instance: u32) -> &State {
         &self.instances[instance as usize]
     }

@@ -29,6 +29,7 @@ pub struct BlockIds {
 }
 
 impl BlockIds {
+    /// The block ids of a pack's properties.
     pub fn parse(properties: &Properties) -> Self {
         Self::parse_kind(properties, "block")
     }
@@ -121,6 +122,7 @@ impl BlockIds {
         self
     }
 
+    /// Whether any tag is declared.
     pub fn has_block_tags(&self) -> bool {
         !self.tags.is_empty()
     }
@@ -153,6 +155,7 @@ impl BlockIds {
         out
     }
 
+    /// Whether no rule or tag is declared.
     pub fn is_empty(&self) -> bool {
         self.rules.is_empty() && self.tags.is_empty()
     }
@@ -294,5 +297,28 @@ mod tests {
         assert_eq!(plain["minecraft:husk"], 10);
         assert_eq!(plain["mod:thing"], 11);
         assert!(!plain.contains_key("minecraft:stone"));
+    }
+
+    #[test]
+    fn notes_for_malformed_entries_and_tag_support() {
+        let props = Properties::parse(
+            "block.foo=stone\nblock.4=a:b:c\nblock.5=stone %tag\nitem.3=%planks\n",
+            &Macros::standard(),
+        );
+        // A key that is not an id is skipped without a note.
+        let blocks = BlockIds::parse(&props);
+        assert_eq!(blocks.notes.len(), 1);
+        assert!(blocks.notes[0].contains("not a block name"));
+
+        // Tags are a block feature only.
+        let items = BlockIds::parse_kind(&props, "item");
+        assert_eq!(items.notes.len(), 1);
+        assert!(items.notes[0].contains("tags are only supported for blocks"));
+
+        let tagged = blocks.with_block_tags(&std::collections::HashMap::from([(
+            "minecraft:tag".to_owned(),
+            std::collections::HashSet::from(["minecraft:stone".to_owned()]),
+        )]));
+        assert!(tagged.has_block_tags());
     }
 }

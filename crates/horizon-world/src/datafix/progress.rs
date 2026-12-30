@@ -12,12 +12,15 @@ pub struct FileFixStats {
 }
 
 impl FileFixStats {
+    /// Operations done.
     pub fn finished_operations(&self) -> i32 {
         self.finished_operations.load(Ordering::Relaxed)
     }
+    /// Operations to do.
     pub fn total_operations(&self) -> i32 {
         self.total_operations.load(Ordering::Relaxed)
     }
+    /// Starts over.
     pub fn reset(&self) {
         self.finished_operations.store(0, Ordering::Relaxed);
         self.total_operations.store(0, Ordering::Relaxed);
@@ -35,8 +38,11 @@ impl FileFixStats {
 /// `UpgradeProgress.Type`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UpgradeType {
+    /// Files.
     Files,
+    /// Legacy structures.
     LegacyStructures,
+    /// Regions.
     Regions,
 }
 
@@ -90,33 +96,46 @@ pub struct UpgradeProgress {
 /// `UpgradeProgress.Status`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UpgradeStatus {
+    /// Counting.
     Counting,
+    /// Failed.
     Failed,
+    /// Finished.
     Finished,
+    /// Upgrading.
     Upgrading,
 }
 
 /// The `DataFixTypes` a `WorldUpgrader` run goes through.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What kind of data is upgraded.
 pub enum UpgradeDataFixType {
+    /// A chunk.
     Chunk,
+    /// A chunk's entities.
     EntityChunk,
+    /// A chunk's points of interest.
     PoiChunk,
 }
 
 impl UpgradeProgress {
+    /// A fresh tracker.
     pub fn new() -> Self {
         Self::default()
     }
+    /// The totals over everything.
     pub fn total_file_fix_stats(&self) -> &FileFixStats {
         &self.total
     }
+    /// The totals for this upgrade type.
     pub fn type_file_fix_stats(&self) -> &FileFixStats {
         &self.of_type
     }
+    /// The running fixer's.
     pub fn running_file_fixer_stats(&self) -> &FileFixStats {
         &self.running_fixer
     }
+    /// Counts more operations to do.
     pub fn add_total_file_fix_operations(&self, additional: i32) {
         self.total
             .total_operations
@@ -125,9 +144,11 @@ impl UpgradeProgress {
             .total_operations
             .fetch_add(additional, Ordering::Relaxed);
     }
+    /// Counts one done.
     pub fn increment_finished_operations(&self) {
         self.increment_finished_operations_by(1);
     }
+    /// Counts several done.
     pub fn increment_finished_operations_by(&self, count: i32) {
         self.total
             .finished_operations
@@ -136,9 +157,11 @@ impl UpgradeProgress {
             .finished_operations
             .fetch_add(count, Ordering::Relaxed);
     }
+    /// Asks it to stop.
     pub fn set_canceled(&self) {
         self.canceled.store(true, Ordering::Relaxed);
     }
+    /// Whether it was asked to.
     pub fn is_canceled(&self) -> bool {
         self.canceled.load(Ordering::Relaxed)
     }
@@ -147,6 +170,7 @@ impl UpgradeProgress {
         self.ty.store(ty.code(), Ordering::Relaxed);
         self.of_type.reset();
     }
+    /// The upgrade type, if one is set.
     pub fn upgrade_type(&self) -> Option<UpgradeType> {
         match self.ty.load(Ordering::Relaxed) {
             1 => Some(UpgradeType::Files),
@@ -155,47 +179,60 @@ impl UpgradeProgress {
             _ => None,
         }
     }
+    /// Sets how many fixers run.
     pub fn set_applicable_fixer_amount(&self, amount: i32) {
         self.running_fixer
             .total_operations
             .store(amount, Ordering::Relaxed);
     }
+    /// Counts one more fixer running.
     pub fn increment_running_file_fixer(&self) {
         self.running_fixer
             .finished_operations
             .fetch_add(1, Ordering::Relaxed);
     }
+    /// Whether it finished.
     pub fn is_finished(&self) -> bool {
         self.finished.load(Ordering::Relaxed)
     }
+    /// Marks it finished.
     pub fn set_finished(&self, finished: bool) {
         self.finished.store(finished, Ordering::Relaxed);
     }
+    /// How far it is, from 0 to 1.
     pub fn total_progress(&self) -> f32 {
         f32::from_bits(self.total_progress.load(Ordering::Relaxed))
     }
+    /// Sets that.
     pub fn set_total_progress(&self, progress: f32) {
         self.total_progress
             .store(progress.to_bits(), Ordering::Relaxed);
     }
+    /// How many chunks it upgrades.
     pub fn total_chunks(&self) -> i32 {
         self.total_chunks.load(Ordering::Relaxed)
     }
+    /// Counts more.
     pub fn add_total_chunks(&self, additional: i32) {
         self.total_chunks.fetch_add(additional, Ordering::Relaxed);
     }
+    /// How many were converted.
     pub fn converted(&self) -> i32 {
         self.converted.load(Ordering::Relaxed)
     }
+    /// Counts one.
     pub fn increment_converted(&self) {
         self.converted.fetch_add(1, Ordering::Relaxed);
     }
+    /// How many were skipped.
     pub fn skipped(&self) -> i32 {
         self.skipped.load(Ordering::Relaxed)
     }
+    /// Counts one.
     pub fn increment_skipped(&self) {
         self.skipped.fetch_add(1, Ordering::Relaxed);
     }
+    /// Sets one dimension's progress.
     pub fn set_dimension_progress(&self, dimension: &str, progress: f32) {
         if let Ok(mut map) = self.dimension_progress.lock() {
             map.insert(dimension.to_owned(), progress);
@@ -209,6 +246,7 @@ impl UpgradeProgress {
             .and_then(|map| map.get(dimension).copied())
             .unwrap_or(0.0)
     }
+    /// Its status.
     pub fn status(&self) -> UpgradeStatus {
         match self.status.load(Ordering::Relaxed) {
             1 => UpgradeStatus::Failed,
@@ -217,6 +255,7 @@ impl UpgradeProgress {
             _ => UpgradeStatus::Counting,
         }
     }
+    /// Sets it.
     pub fn set_status(&self, status: UpgradeStatus) {
         let code = match status {
             UpgradeStatus::Counting => 0,
@@ -226,6 +265,7 @@ impl UpgradeProgress {
         };
         self.status.store(code, Ordering::Relaxed);
     }
+    /// The upgrade type, if one ran.
     pub fn data_fix_type(&self) -> Option<UpgradeDataFixType> {
         match self.data_fix_type.load(Ordering::Relaxed) {
             1 => Some(UpgradeDataFixType::Chunk),
@@ -248,9 +288,11 @@ impl UpgradeProgress {
         };
         self.data_fix_type.store(code, Ordering::Relaxed);
     }
+    /// Marks file fixing started.
     pub fn set_file_fixing(&self) {
         self.file_fixing.store(true, Ordering::Relaxed);
     }
+    /// Whether it is.
     pub fn is_file_fixing(&self) -> bool {
         self.file_fixing.load(Ordering::Relaxed)
     }

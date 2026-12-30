@@ -4,20 +4,39 @@ use std::collections::BTreeMap;
 /// A malformed imported definition, refused before publishing registry metadata.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DefinitionError {
+    /// It has no states.
     Empty,
+    /// It has too many.
     TooManyStates,
+    /// The default is out of range.
     InvalidDefault,
+    /// The states have different properties.
     InconsistentProperties,
+    /// A state repeats.
     DuplicateState,
 }
 
 /// A refused state operation; indices identify the offending input constraint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StateError {
+    /// The state is unknown.
     UnknownState,
-    UnknownProperty(usize),
-    InvalidValue(usize),
-    DuplicateProperty(usize),
+    /// A property index is unknown.
+    UnknownProperty(
+        /// The index.
+        usize,
+    ),
+    /// A value is invalid.
+    InvalidValue(
+        /// The property index.
+        usize,
+    ),
+    /// A property repeats.
+    DuplicateProperty(
+        /// Its index.
+        usize,
+    ),
+    /// The values cannot go together.
     InvalidCombination,
 }
 
@@ -142,7 +161,9 @@ impl BlockDefinition {
 
 /// Completed names and definitions are published together by the installed registry.
 pub struct Blocks {
+    /// The registry names.
     pub names: crate::registry_keys::Names,
+    /// Each block's definition.
     pub definitions: Vec<BlockDefinition>,
 }
 

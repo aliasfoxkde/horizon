@@ -16,17 +16,24 @@ use {
 /// `BlockUtil.FoundRectangle`: the low corner and the sizes along the two axes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FoundRectangle {
+    /// The exit portal's minimum corner.
     pub min_corner: BlockPos,
+    /// Its size along the first axis.
     pub axis1_size: i32,
+    /// Its size along the second.
     pub axis2_size: i32,
 }
 
 /// The world border's extent (`getMinX` .. `getMaxX`, `getMinZ` .. `getMaxZ`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BorderBounds {
+    /// The query box's minimum x.
     pub min_x: f64,
+    /// Its minimum z.
     pub min_z: f64,
+    /// Its maximum x.
     pub max_x: f64,
+    /// Its maximum z.
     pub max_z: f64,
 }
 impl BorderBounds {

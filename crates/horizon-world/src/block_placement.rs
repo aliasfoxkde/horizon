@@ -49,9 +49,13 @@ impl Moss {
     }
 }
 #[derive(Debug)]
+/// Why placing a block failed.
 pub enum BlockPlacementError<E> {
+    /// The world failed.
     World(E),
+    /// The registry failed.
     Registry(io::Error),
+    /// A placement query failed.
     Query(PlacementQueryError),
 }
 impl<E: std::fmt::Display> std::fmt::Display for BlockPlacementError<E> {
@@ -65,6 +69,7 @@ impl<E: std::fmt::Display> std::fmt::Display for BlockPlacementError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for BlockPlacementError<E> {}
 
+/// Placement operations for one registry snapshot.
 pub struct BlockPlacementBindings<'r> {
     registry: &'r BlockRegistry,
     operations: Arc<BlockPlacement>,
@@ -83,6 +88,7 @@ pub struct BlockPlacement {
     moss_default: BlockStateId,
 }
 impl<'r> BlockPlacementBindings<'r> {
+    /// From the registry, its properties and the double-plant and mossy-carpet sets.
     pub fn new(
         registry: &'r BlockRegistry,
         properties: &BlockPropertiesRegistry<'r>,
@@ -194,9 +200,11 @@ impl<'r> BlockPlacementBindings<'r> {
             }),
         })
     }
+    /// Its block registry.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.registry
     }
+    /// Its shared operations.
     pub fn operations(&self) -> Arc<BlockPlacement> {
         self.operations.clone()
     }
@@ -301,6 +309,7 @@ impl BlockPlacement {
         let id = self.moss_ids[state.code()];
         Ok((state.has_faces() && id != current).then_some(id))
     }
+    /// Places a state, returning whether it changed anything.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,
@@ -358,6 +367,7 @@ impl BlockPlacement {
         }
         Ok(true)
     }
+    /// Schedules a tick at a position.
     pub fn schedule_tick<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

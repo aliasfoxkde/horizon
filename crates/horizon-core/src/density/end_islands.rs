@@ -11,6 +11,7 @@ pub struct EndIslandSampler {
     noise: SimplexNoise,
 }
 impl EndIslandSampler {
+    /// From the world seed.
     pub fn new(world_seed: i64) -> Self {
         let mut random = LegacyRandom::new(world_seed);
         random.consume_count(17_292);

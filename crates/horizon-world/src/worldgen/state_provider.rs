@@ -27,6 +27,7 @@ use std::{
 const DIRECTIONS: [&str; 6] = ["down", "up", "north", "south", "west", "east"];
 type Rotations = Arc<Vec<[BlockStateId; 6]>>;
 
+/// Registry, properties, biomes and fluid tags a state provider resolves against.
 pub struct StateProviderBindings<'r> {
     physical_properties: Option<[BoundBlockProperty; 4]>,
     biomes: Option<Arc<super::biome_predicate::BiomePredicateBindings>>,
@@ -41,9 +42,11 @@ pub struct StateProviderBindings<'r> {
     predicate_states: OnceLock<BTreeMap<BlockStateId, Arc<BTreeSet<BlockStateId>>>>,
 }
 impl<'r> StateProviderBindings<'r> {
+    /// Its block registry.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.registry
     }
+    /// Binds the physical block properties.
     pub fn with_block_properties(
         mut self,
         properties: &BlockPropertiesRegistry<'r>,
@@ -61,6 +64,7 @@ impl<'r> StateProviderBindings<'r> {
         ]);
         Ok(self)
     }
+    /// Binds the biome predicates.
     pub fn with_biomes(
         mut self,
         biomes: Arc<super::biome_predicate::BiomePredicateBindings>,
@@ -69,6 +73,7 @@ impl<'r> StateProviderBindings<'r> {
         self
     }
 
+    /// Resolves the fluid tags.
     pub fn with_fluid_tags(
         mut self,
         tags: &BTreeMap<String, Vec<String>>,
@@ -231,6 +236,7 @@ impl PredicateBlockResolver for StateProviderBindings<'_> {
     }
 }
 #[derive(Clone, Debug)]
+/// A decoded block state provider.
 pub struct BlockStateProvider(Node);
 #[derive(Clone, Debug)]
 enum Node {
@@ -256,12 +262,19 @@ enum Node {
     },
 }
 #[derive(Debug)]
+/// Why a state provider failed.
 pub enum StateProviderError<E> {
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// The world failed.
     World(E),
+    /// A placement query failed.
     Query(PlacementQueryError),
+    /// A state is not registered.
     InvalidState,
+    /// A randomized property value is invalid.
     InvalidPropertyValue,
+    /// The dual-noise selection was empty.
     EmptyNoiseSelection,
 }
 impl<E: std::fmt::Display> std::fmt::Display for StateProviderError<E> {
@@ -447,6 +460,7 @@ impl BlockStateProvider {
             _ => return Err(DecodeError::Field("block state provider type")),
         }))
     }
+    /// The state at a position, or none when the provider chooses nothing.
     pub fn get_optional_state<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,
@@ -528,6 +542,7 @@ impl BlockStateProvider {
             }
         })
     }
+    /// The state at a position, falling back to the existing block.
     pub fn get_state<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

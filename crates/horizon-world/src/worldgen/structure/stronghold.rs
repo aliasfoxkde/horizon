@@ -79,6 +79,7 @@ impl RingSearch {
         let z = cz - r + search.next_int_bound(r * 2 + 1).unwrap_or(0);
         ChunkPos::new(x >> 4, z >> 4)
     }
+    /// The chunk this ring search lands on for the preferred biomes.
     pub fn find(
         &self,
         preferred: &BTreeSet<BiomeId>,
@@ -177,6 +178,7 @@ const WEIGHTS: [(Kind, i32, i32); 11] = [
     (Kind::PortalRoom, 20, 1),
 ];
 
+/// One stronghold piece: its kind, frame, depth and door state.
 #[derive(Debug)]
 pub struct StrongholdPiece {
     kind: Kind,

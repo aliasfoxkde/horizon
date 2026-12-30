@@ -372,6 +372,32 @@ mod tests {
         assert_eq!(precipitation(false, 2.0), 0);
     }
 
+    /// Biomes vanilla doesn't have go by words of their name, namespaced or not.
+    #[test]
+    fn unknown_biomes_go_by_words() {
+        assert_eq!(category("horizon:deep_ocean"), 11); // OCEAN
+        assert_eq!(category("horizon:frozen_river"), 13); // RIVER, before ICY
+        assert_eq!(category("horizon:snowy_beach"), 9); // BEACH, before ICY
+        assert_eq!(category("horizon:snowy_forest"), 7); // ICY, before FOREST
+        assert_eq!(category("horizon:cherry_grove"), 10); // FOREST
+        assert_eq!(category("horizon:windswept_peaks"), 2); // EXTREME_HILLS
+        assert_eq!(category("horizon:badlands"), 4); // MESA
+        assert_eq!(category("horizon:savanna_plateau"), 6); // SAVANNA
+        assert_eq!(category("horizon:jungle_edge"), 3); // JUNGLE
+        assert_eq!(category("horizon:taiga_hills"), 1); // TAIGA
+        assert_eq!(category("horizon:mushroom_fields"), 15); // MUSHROOM
+        assert_eq!(category("horizon:desert_lakes"), 12); // DESERT
+        assert_eq!(category("horizon:swamp_hills"), 14); // SWAMP
+        assert_eq!(category("horizon:nether_wastes"), 16); // NETHER
+        assert_eq!(category("horizon:end_barrens"), 8); // THE_END
+        assert_eq!(category("horizon:flower_forest"), 10); // FOREST
+        assert_eq!(category("horizon:sunflower_plains"), 5); // PLAINS
+        assert_eq!(category("horizon:unknown_place"), 0); // NONE
+        assert_eq!(category("other:the_void"), 0); // NONE
+        // The `minecraft:` prefix on a biome vanilla doesn't have.
+        assert_eq!(category("minecraft:custom_ocean"), 11);
+    }
+
     /// Iris 1.11.7's `biome_category` in each of vanilla's biomes, read back with a probe pack
     /// of ours after `fillbiome` around the camera (#10453), and its `CAT_MOUNTAIN` and
     /// `CAT_UNDERGROUND` (17 and 18) in a custom uniform.

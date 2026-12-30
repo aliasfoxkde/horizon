@@ -31,12 +31,14 @@ pub fn position_from_tag(chunk: ChunkPos, tag: &Tag) -> io::Result<BlockPos> {
     Ok(BlockPos::new(x, y, z))
 }
 
+/// Block entities of a chunk being generated.
 pub struct ProtoBlockEntities<E> {
     position: ChunkPos,
     pending: HashMap<BlockPos, Tag>,
     active: HashMap<BlockPos, E>,
 }
 impl<E> ProtoBlockEntities<E> {
+    /// For a chunk.
     pub fn new(position: ChunkPos) -> Self {
         Self {
             position,
@@ -59,9 +61,11 @@ impl<E> ProtoBlockEntities<E> {
         self.pending.remove(&position);
         self.active.insert(position, entity)
     }
+    /// An active block entity.
     pub fn active(&self, position: BlockPos) -> Option<&E> {
         self.active.get(&position)
     }
+    /// A pending one, as NBT.
     pub fn pending(&self, position: BlockPos) -> Option<&Tag> {
         self.pending.get(&position)
     }
@@ -69,9 +73,11 @@ impl<E> ProtoBlockEntities<E> {
     pub fn pending_mut(&mut self, position: BlockPos) -> Option<&mut Tag> {
         self.pending.get_mut(&position)
     }
+    /// A pending one, as NBT.
     pub fn pending_entries(&self) -> &HashMap<BlockPos, Tag> {
         &self.pending
     }
+    /// Every position with one.
     pub fn positions(&self) -> HashSet<BlockPos> {
         self.pending
             .keys()
@@ -79,6 +85,7 @@ impl<E> ProtoBlockEntities<E> {
             .copied()
             .collect()
     }
+    /// Removes one.
     pub fn remove(&mut self, position: BlockPos) -> Option<E> {
         self.pending.remove(&position);
         self.active.remove(&position)

@@ -10,11 +10,20 @@ use crate::worldgen::{
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A set of biome names.
 pub enum BiomeSet {
+    /// Listed directly.
     Direct(Vec<String>),
-    Tag { name: String, members: Vec<String> },
+    /// A tag and what it resolves to.
+    Tag {
+        /// The tag's name.
+        name: String,
+        /// Its members.
+        members: Vec<String>,
+    },
 }
 impl BiomeSet {
+    /// Its biome names.
     pub fn members(&self) -> &[String] {
         match self {
             Self::Direct(values) => values,
@@ -23,28 +32,40 @@ impl BiomeSet {
     }
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A decoded biome source.
 pub enum BiomeSourceDefinition {
+    /// One biome everywhere.
     Fixed(String),
+    /// A checkerboard.
     Checkerboard {
+        /// Its biome set.
         biomes: BiomeSet,
+        /// Its cell scale.
         scale: i32,
     },
+    /// The End's source.
     End,
+    /// Each climate point and its biome.
     MultiNoise(Vec<(ParameterPoint, String)>),
+    /// A named preset.
     Preset {
+        /// The preset's id.
         name: String,
+        /// Whether its contents were inline.
         inline: bool,
     },
     /// A biome source a mod registered, by its id (`modid:chaos`).
     Registered(String),
 }
 #[derive(Clone, Debug)]
+/// Resolvable biome names, tags and presets.
 pub struct BiomeSourceCatalog {
     biomes: BTreeSet<String>,
     tags: BTreeMap<String, Vec<String>>,
     presets: BTreeSet<String>,
 }
 impl BiomeSourceCatalog {
+    /// Checking every tag member is a known biome.
     pub fn new(
         biomes: &BTreeSet<String>,
         tags: &BTreeMap<String, Vec<String>>,
@@ -128,6 +149,7 @@ impl BiomeSourceCatalog {
         }
         Ok(BiomeSourceDefinition::MultiNoise(result))
     }
+    /// Decodes a biome source definition.
     pub fn decode(&self, json: &str) -> Result<BiomeSourceDefinition, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let kind = identifier(&serde_json::from_str::<String>(
@@ -197,6 +219,7 @@ impl BiomeSourceCatalog {
     }
     /// Encode definitions in the vanilla canonical shape; decoding the result
     /// validates registry references and bounds before publishing JSON.
+    /// Encodes one back to JSON, checking it decodes.
     pub fn encode(&self, definition: &BiomeSourceDefinition) -> Result<String, DecodeError> {
         let (kind, fields) = match definition {
             BiomeSourceDefinition::Fixed(name) => ("fixed", format!(",\"biome\":{}", quoted(name))),
@@ -283,10 +306,13 @@ fn point_json(point: &ParameterPoint) -> String {
 }
 
 impl crate::holder_set::HolderLookup for BiomeSourceCatalog {
+    /// Biomes are named by string.
     type Id = String;
+    /// What the ids name.
     fn what(&self) -> &str {
         "biome"
     }
+    /// The biomes of an id.
     fn entry(&self, id: &str) -> Result<Vec<String>, String> {
         let id = identifier(id).map_err(|e| e.to_string())?;
         if self.biomes.contains(&id) {
@@ -295,6 +321,7 @@ impl crate::holder_set::HolderLookup for BiomeSourceCatalog {
             Err(format!("unknown biome {id}"))
         }
     }
+    /// The members of a tag.
     fn tag(&self, tag: &str) -> Result<Vec<String>, String> {
         let tag = identifier(tag).map_err(|e| e.to_string())?;
         self.tags
@@ -302,6 +329,7 @@ impl crate::holder_set::HolderLookup for BiomeSourceCatalog {
             .cloned()
             .ok_or_else(|| format!("unknown biome tag #{tag}"))
     }
+    /// Every biome.
     fn all(&self) -> Result<Vec<String>, String> {
         Ok(self.biomes.iter().cloned().collect())
     }

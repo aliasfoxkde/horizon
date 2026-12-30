@@ -10,6 +10,7 @@ pub fn obfuscate_seed(world_seed: i64) -> i64 {
 }
 
 #[derive(Clone, Copy, Debug)]
+/// Vanilla's biome zooming, seeded per world.
 pub struct BiomeZoom {
     seed: i64,
 }

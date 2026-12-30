@@ -8,7 +8,7 @@
 
 use core::arch::aarch64::*;
 
-use crate::{Isa, Simd, WithSimd, private};
+use crate::{private, Isa, Simd, WithSimd};
 
 #[derive(Clone, Copy, Debug)]
 pub struct NeonToken {

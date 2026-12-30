@@ -2,20 +2,28 @@ use super::{LegacyRandom, RandomSource, XoroshiroRandom, seed_from_hash, seed_fr
 use crate::position::BlockPos;
 
 #[allow(clippy::wrong_self_convention)] // These are seeded factories, matching Java's fromSeed/fromHashOf.
+/// Forks random sources from positions and names.
 pub trait PositionalRandom {
+    /// The source it forks.
     type Source: RandomSource;
+    /// The source for a position.
     fn at(&self, position: BlockPos) -> Self::Source;
+    /// The source for a seed.
     fn from_seed(&self, seed: i64) -> Self::Source;
+    /// The source for a name's hash.
     fn from_hash_of(&self, name: &str) -> Self::Source;
+    /// The source for a UTF-16 name's hash.
     fn from_hash_of_utf16(&self, name: &[u16]) -> Self::Source;
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Forking for the legacy generator.
 pub struct LegacyPositionalRandom {
     seed: i64,
     base: u64,
 }
 impl LegacyPositionalRandom {
+    /// From a seed.
     pub const fn new(seed: i64) -> Self {
         let base = (seed as u64 ^ 0x5_deec_e66d) & ((1 << 48) - 1);
         Self { seed, base }
@@ -40,11 +48,13 @@ impl PositionalRandom for LegacyPositionalRandom {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Forking for the xoroshiro generator.
 pub struct XoroshiroPositionalRandom {
     lo: u64,
     hi: u64,
 }
 impl XoroshiroPositionalRandom {
+    /// From two state words.
     pub const fn new(lo: u64, hi: u64) -> Self {
         Self { lo, hi }
     }
@@ -66,6 +76,7 @@ impl PositionalRandom for XoroshiroPositionalRandom {
         XoroshiroRandom::from_state(lo ^ self.lo, hi ^ self.hi)
     }
 }
+/// Java's hash of a UTF-16 string.
 pub fn java_string_hash(name: impl IntoIterator<Item = u16>) -> i32 {
     name.into_iter().fold(0i32, |hash, unit| {
         hash.wrapping_mul(31).wrapping_add(unit as i32)

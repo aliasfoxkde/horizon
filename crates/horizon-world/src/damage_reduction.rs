@@ -4,29 +4,47 @@ use crate::{
     living_damage::{MagicAbsorb, STAT_LIMIT, positive, stat_amount},
 };
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A reduction a damage source can bypass.
 pub enum Bypass {
+    /// Armor.
     Armor,
+    /// Effect reductions.
     Effects,
+    /// Resistance.
     Resistance,
+    /// Protection enchantments.
     Enchantments,
 }
+/// What damage reduction asks of the world.
 pub trait DamageReductionWorld: ArmorWorld {
+    /// Whether the source bypasses a reduction.
     fn bypasses(&mut self, kind: Bypass) -> Result<bool, Self::Error>;
+    /// Damages the armor.
     fn hurt_armor(&mut self, damage: f32) -> Result<(), Self::Error>;
+    /// The armor value.
     fn armor_value(&mut self) -> Result<i32, Self::Error>;
+    /// The toughness attribute.
     fn toughness_attribute(&mut self) -> Result<f64, Self::Error>;
+    /// Whether it has Resistance.
     fn has_resistance(&mut self) -> Result<bool, Self::Error>;
+    /// Its amplifier.
     fn resistance_amplifier(&mut self) -> Result<i32, Self::Error>;
+    /// Whether the victim is a server player.
     fn victim_is_server_player(&self) -> bool;
+    /// Awards the victim a resisted stat.
     fn award_resisted(&mut self, amount: i32) -> Result<(), Self::Error>;
+    /// Whether the attacker is a server player.
     fn attacker_is_server_player(&mut self) -> Result<bool, Self::Error>;
     /// Performs the second native attacker lookup before awarding its stat.
     fn award_dealt_resisted(&mut self, amount: i32) -> Result<(), Self::Error>;
+    /// The protection enchantment reduction.
     fn damage_protection(&mut self, level: Self::ServerLevel) -> Result<f32, Self::Error>;
 }
+/// The armor value from its attribute.
 pub fn armor_from_attribute(value: f64) -> i32 {
     value.floor() as i32
 }
+/// `getDamageAfterArmorAbsorb`.
 pub fn after_armor<W: DamageReductionWorld>(world: &mut W, damage: f32) -> Result<f32, W::Error> {
     if world.bypasses(Bypass::Armor)? {
         return Ok(damage);

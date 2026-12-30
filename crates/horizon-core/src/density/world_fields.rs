@@ -4,17 +4,22 @@ use super::*;
 /// during graph compilation. Their declared ranges do not inspect bindings.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WorldField {
+    /// The blend alpha.
     BlendAlpha,
+    /// The blend offset.
     BlendOffset,
+    /// The structure beardifier.
     Beardifier,
 }
 impl WorldField {
+    /// The axes it varies along.
     pub fn domain_axes(self) -> u8 {
         match self {
             Self::BlendAlpha | Self::BlendOffset => 5,
             Self::Beardifier => 7,
         }
     }
+    /// Its value interval.
     pub fn range(self) -> Interval {
         match self {
             Self::BlendAlpha => Interval::new(0.0, 1.0).unwrap(),
@@ -32,11 +37,14 @@ impl WorldField {
 /// Old-world blending provider. The full vanilla Blender data model and
 /// distance-weighting algorithm are a separate, still pending implementation.
 pub trait DensityBlender: std::fmt::Debug + Send + Sync {
+    /// Whether it blends nothing.
     fn is_empty(&self) -> bool;
+    /// The blended density at a position.
     fn blend_density(&self, position: [i32; 3], input: f32) -> f32;
 }
 
 #[derive(Debug)]
+/// A blender that blends nothing.
 pub struct EmptyBlender;
 impl DensityBlender for EmptyBlender {
     fn is_empty(&self) -> bool {
@@ -55,16 +63,19 @@ pub struct WorldFields {
     blender: Option<Arc<dyn DensityBlender>>,
 }
 impl WorldFields {
+    /// Binds a field's sampler.
     pub fn with_field(mut self, field: WorldField, sampler: Arc<dyn DensitySampler>) -> Self {
         self.samplers[field as usize] = Some(sampler);
         self
     }
+    /// Binds the blender.
     pub fn with_blender(mut self, blender: Arc<dyn DensityBlender>) -> Self {
         self.blender = Some(blender);
         self
     }
 }
 impl SamplerContext {
+    /// Attaches the fields, dropping cached densities.
     pub fn with_world_fields(mut self, fields: WorldFields) -> Self {
         self.clear_caches();
         self.fields = fields;
@@ -73,11 +84,13 @@ impl SamplerContext {
 }
 
 #[derive(Clone, Debug)]
+/// A sampler taken from the context at evaluation time.
 pub struct ContextBoundSampler {
     field: WorldField,
     fallback: Arc<dyn DensitySampler>,
 }
 impl ContextBoundSampler {
+    /// Bound to a field.
     pub fn new(field: WorldField) -> Self {
         Self::with_fallback(field, Arc::new(ConstantSampler(field.fallback())))
     }
@@ -123,7 +136,9 @@ impl DensitySampler for ContextBoundSampler {
 }
 
 #[derive(Clone, Debug)]
+/// Blends a density as the old-world blender asks.
 pub struct BlendDensitySampler {
+    /// The density it blends.
     pub input: Arc<dyn DensitySampler>,
 }
 impl DensitySampler for BlendDensitySampler {

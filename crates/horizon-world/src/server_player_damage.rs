@@ -15,9 +15,13 @@ use crate::{
 use std::{fmt, io};
 type EnvError<E> = <E as ArmorWorld>::Error;
 #[derive(Debug)]
+/// Why a hit could not be applied.
 pub enum ServerDamageError<E, A = LookupError> {
+    /// An attribute lookup failed.
     Attribute(A),
+    /// Data failed.
     Data(DataError<E>),
+    /// The environment failed.
     Environment(E),
 }
 impl<E: fmt::Display, A: fmt::Debug> fmt::Display for ServerDamageError<E, A> {
@@ -36,38 +40,56 @@ fn health_error<E, A>(e: PlayerHealthError<E, A>) -> ServerDamageError<E, A> {
         PlayerHealthError::Data(e) => ServerDamageError::Data(e),
     }
 }
+/// What applying player damage asks of the world.
 pub trait ServerDamageEnvironment<A: HealthAttributes = EntityAttributes>:
     ArmorWorld + Observer<Error = <Self as ArmorWorld>::Error>
 {
+    /// The attacker handle.
     type Attacker: Copy;
+    /// Whether it is invulnerable.
     fn invulnerable(&mut self) -> Result<bool, EnvError<Self>>;
+    /// Whether a reduction is bypassed.
     fn bypasses(&mut self, kind: Bypass) -> Result<bool, EnvError<Self>>;
     /// Equipment breakage may update the live attribute map before armor and
     /// toughness are queried by the rest of this hit.
     fn hurt_armor(&mut self, attributes: &mut A, damage: f32) -> Result<(), EnvError<Self>>;
+    /// Whether it has Resistance.
     fn has_resistance(&mut self) -> Result<bool, EnvError<Self>>;
+    /// Its amplifier.
     fn resistance_amplifier(&mut self) -> Result<i32, EnvError<Self>>;
+    /// Awards a resisted-damage stat.
     fn award_resisted(&mut self, amount: i32) -> Result<(), EnvError<Self>>;
+    /// The attacker, if any.
     fn attacker(&mut self) -> Result<Option<Self::Attacker>, EnvError<Self>>;
+    /// Awards the attacker's resisted stat.
     fn award_dealt_resisted(&mut self, amount: i32) -> Result<(), EnvError<Self>>;
+    /// The protection enchantment's reduction.
     fn damage_protection(&mut self, level: Self::ServerLevel) -> Result<f32, EnvError<Self>>;
+    /// Awards the victim a stat.
     fn award_self(&mut self, stat: DamageStat, amount: i32) -> Result<(), EnvError<Self>>;
+    /// Awards the attacker one.
     fn award_attacker(
         &mut self,
         attacker: Self::Attacker,
         stat: DamageStat,
         amount: i32,
     ) -> Result<(), EnvError<Self>>;
+    /// The exhaustion the source costs.
     fn source_food_exhaustion(&mut self) -> Result<f32, EnvError<Self>>;
+    /// Whether an ability makes it invulnerable.
     fn ability_invulnerable(&self) -> bool;
+    /// Whether the level is a client.
     fn level_is_client(&mut self) -> Result<bool, EnvError<Self>>;
+    /// Records the damage taken.
     fn record_damage(&mut self, amount: f32) -> Result<(), EnvError<Self>>;
+    /// Fires the damage event.
     fn damage_event(&mut self) -> Result<(), EnvError<Self>>;
     /// `DamageWorld::damage_pre`. The default does nothing.
     fn damage_pre(&mut self, _container: &mut DamageContainer) -> Result<(), EnvError<Self>> {
         Ok(())
     }
 }
+/// One hit on a server player.
 pub struct ServerPlayerDamage<'a, E, A: HealthAttributes = EntityAttributes> {
     attributes: &'a mut A,
     data: &'a mut SyncedFloats,
@@ -78,6 +100,7 @@ pub struct ServerPlayerDamage<'a, E, A: HealthAttributes = EntityAttributes> {
     environment: &'a mut E,
 }
 impl<'a, A: HealthAttributes, E: ServerDamageEnvironment<A>> ServerPlayerDamage<'a, E, A> {
+    /// Over a player's attributes, data, food and environment.
     pub fn new(
         attributes: &'a mut A,
         data: &'a mut SyncedFloats,
@@ -112,6 +135,7 @@ impl<'a, A: HealthAttributes, E: ServerDamageEnvironment<A>> ServerPlayerDamage<
         )
         .expect("validated immutable player float schema")
     }
+    /// Applies a hit, returning what happened.
     pub fn apply(
         &mut self,
         container: &mut DamageContainer,
@@ -181,11 +205,13 @@ impl<A: HealthAttributes, E: ServerDamageEnvironment<A>> ArmorWorld
 impl<A: HealthAttributes, E: ServerDamageEnvironment<A>> DamageReductionWorld
     for ServerPlayerDamage<'_, E, A>
 {
+    /// Whether a reduction is bypassed.
     fn bypasses(&mut self, b: Bypass) -> Result<bool, Self::Error> {
         self.environment
             .bypasses(b)
             .map_err(ServerDamageError::Environment)
     }
+    /// Damages armor, which may update its attributes first.
     fn hurt_armor(&mut self, v: f32) -> Result<(), Self::Error> {
         self.environment
             .hurt_armor(self.attributes, v)
@@ -202,11 +228,13 @@ impl<A: HealthAttributes, E: ServerDamageEnvironment<A>> DamageReductionWorld
             .health_attribute_value(self.toughness.clone())
             .map_err(ServerDamageError::Attribute)
     }
+    /// Whether it has Resistance.
     fn has_resistance(&mut self) -> Result<bool, Self::Error> {
         self.environment
             .has_resistance()
             .map_err(ServerDamageError::Environment)
     }
+    /// Its amplifier.
     fn resistance_amplifier(&mut self) -> Result<i32, Self::Error> {
         self.environment
             .resistance_amplifier()
@@ -215,6 +243,7 @@ impl<A: HealthAttributes, E: ServerDamageEnvironment<A>> DamageReductionWorld
     fn victim_is_server_player(&self) -> bool {
         true
     }
+    /// Awards a resisted-damage stat.
     fn award_resisted(&mut self, v: i32) -> Result<(), Self::Error> {
         self.environment
             .award_resisted(v)
@@ -226,11 +255,13 @@ impl<A: HealthAttributes, E: ServerDamageEnvironment<A>> DamageReductionWorld
             .map(|v| v.is_some())
             .map_err(ServerDamageError::Environment)
     }
+    /// Awards the attacker's resisted stat.
     fn award_dealt_resisted(&mut self, v: i32) -> Result<(), Self::Error> {
         self.environment
             .award_dealt_resisted(v)
             .map_err(ServerDamageError::Environment)
     }
+    /// The protection enchantment's reduction.
     fn damage_protection(&mut self, l: Self::ServerLevel) -> Result<f32, Self::Error> {
         self.environment
             .damage_protection(l)
@@ -242,6 +273,7 @@ impl<A: HealthAttributes, E: ServerDamageEnvironment<A>> DamageWorld
 {
     type Error = ServerDamageError<EnvError<E>, A::Error>;
     type Attacker = E::Attacker;
+    /// Whether it is invulnerable.
     fn invulnerable(&mut self) -> Result<bool, Self::Error> {
         self.environment
             .invulnerable()
@@ -269,6 +301,7 @@ impl<A: HealthAttributes, E: ServerDamageEnvironment<A>> DamageWorld
             .attacker()
             .map_err(ServerDamageError::Environment)
     }
+    /// Awards the attacker one.
     fn award_attacker(
         &mut self,
         a: Self::Attacker,
@@ -279,11 +312,13 @@ impl<A: HealthAttributes, E: ServerDamageEnvironment<A>> DamageWorld
             .award_attacker(a, s, v)
             .map_err(ServerDamageError::Environment)
     }
+    /// Awards the victim a stat.
     fn award_self(&mut self, s: DamageStat, v: i32) -> Result<(), Self::Error> {
         self.environment
             .award_self(s, v)
             .map_err(ServerDamageError::Environment)
     }
+    /// The exhaustion the source costs.
     fn source_food_exhaustion(&mut self) -> Result<f32, Self::Error> {
         self.environment
             .source_food_exhaustion()
@@ -300,6 +335,7 @@ impl<A: HealthAttributes, E: ServerDamageEnvironment<A>> DamageWorld
         }
         Ok(())
     }
+    /// Records the damage taken.
     fn record_damage(&mut self, v: f32) -> Result<(), Self::Error> {
         self.environment
             .record_damage(v)
@@ -313,6 +349,7 @@ impl<A: HealthAttributes, E: ServerDamageEnvironment<A>> DamageWorld
     fn set_health(&mut self, v: f32) -> Result<(), Self::Error> {
         self.health_binding().set_health(v).map_err(health_error)
     }
+    /// Fires the damage event.
     fn damage_event(&mut self) -> Result<(), Self::Error> {
         self.environment
             .damage_event()

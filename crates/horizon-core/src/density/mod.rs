@@ -21,6 +21,7 @@ pub use world_fields::{
 };
 mod end_islands;
 pub use end_islands::EndIslandSampler;
+/// The density function graph.
 pub mod graph;
 pub use cache::CachingDensitySampler;
 mod arithmetic;
@@ -50,13 +51,21 @@ pub use terrain_noise::{
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a sample failed.
 pub enum SampleError {
+    /// The volume failed.
     Volume(DensityError),
+    /// A gradient has no period.
     ZeroGradientPeriod,
+    /// A buffer must match the volume.
     ExactBufferSizeRequired,
+    /// A cache id is out of range.
     CacheIdOutOfRange,
+    /// A cache depends on itself.
     RecursiveCache,
+    /// The surface search needs one layer.
     SurfaceRequiresSingleLayer,
+    /// It overflowed.
     SurfaceSearchOverflow,
 }
 impl From<DensityError> for SampleError {
@@ -147,6 +156,7 @@ impl SamplerContext {
     pub fn capture_lattice(&mut self) {
         self.capture = Some(Vec::new());
     }
+    /// Takes the captured lattice samples.
     pub fn take_lattice_capture(&mut self) -> Vec<LatticeSamples> {
         self.capture.take().unwrap_or_default()
     }
@@ -155,6 +165,7 @@ impl SamplerContext {
     pub fn set_lattice(&mut self, lattice: Vec<LatticeSamples>) {
         self.lattice = lattice;
     }
+    /// Drops the lattice samples.
     pub fn clear_lattice(&mut self) {
         self.lattice = Vec::new();
     }
@@ -171,6 +182,7 @@ impl SamplerContext {
 /// before interpolation corners were captured can never be reused after.
 pub type CellRangeMemo = crate::fast_hash::FxHashMap<usize, Option<Interval>>;
 
+/// A compiled density function.
 pub trait DensitySampler: std::fmt::Debug + Send + Sync {
     /// Bound a terrain cell. None rejects tiling the graph. NAI keeps the
     /// cell on the bulk path. Before capture every child must be checked.
@@ -204,6 +216,7 @@ pub trait DensitySampler: std::fmt::Debug + Send + Sync {
         memo.insert(key, range);
         range
     }
+    /// Its value at a block position.
     fn sample_value(
         &self,
         context: &mut SamplerContext,
@@ -339,6 +352,7 @@ fn visit(
 }
 
 #[derive(Clone, Copy, Debug)]
+/// A constant.
 pub struct ConstantSampler(pub f32);
 impl DensitySampler for ConstantSampler {
     fn cell_range(
@@ -369,13 +383,18 @@ impl DensitySampler for ConstantSampler {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a gradient repeats.
 pub enum TilingMode {
+    /// Stops at the edges.
     ClampToEdge,
+    /// Repeats.
     Repeat,
+    /// Repeats mirrored.
     MirroredRepeat,
 }
 
 #[derive(Clone, Copy, Debug)]
+/// A linear gradient along an axis.
 pub struct GradientSampler {
     axis: Axis,
     tiling: TilingMode,
@@ -386,6 +405,7 @@ pub struct GradientSampler {
     factor: f32,
 }
 impl GradientSampler {
+    /// The gradient from `from` to `to` between two values.
     pub fn new(
         axis: Axis,
         tiling: TilingMode,
@@ -405,6 +425,7 @@ impl GradientSampler {
             factor: (to_value - from_value) / period as f32,
         }
     }
+    /// Its value at a coordinate.
     pub fn compute(&self, coordinate: i32) -> Result<f32, SampleError> {
         let distance = match self.tiling {
             TilingMode::ClampToEdge => coordinate
@@ -502,9 +523,13 @@ impl DensitySampler for GradientSampler {
 }
 
 #[derive(Clone, Debug)]
+/// A noise field scaled to the world.
 pub struct NoiseSampler {
+    /// The noise.
     pub noise: Arc<dyn Noise>,
+    /// Its horizontal scale.
     pub xz_scale: f64,
+    /// Its vertical scale.
     pub y_scale: f64,
 }
 impl DensitySampler for NoiseSampler {
@@ -554,9 +579,13 @@ impl DensitySampler for NoiseSampler {
 /// it must not add a synthetic zero Y shift (that would change signed zeros).
 #[derive(Clone, Debug)]
 pub struct ShiftedNoiseSampler {
+    /// The noise.
     pub source: NoiseSampler,
+    /// The x shift.
     pub shift_x: Arc<dyn DensitySampler>,
+    /// The y shift, if any.
     pub shift_y: Option<Arc<dyn DensitySampler>>,
+    /// The z shift.
     pub shift_z: Arc<dyn DensitySampler>,
 }
 impl DensitySampler for ShiftedNoiseSampler {

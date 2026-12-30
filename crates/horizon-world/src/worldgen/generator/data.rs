@@ -486,6 +486,7 @@ impl GeneratorData {
             .map_err(|e| resource(format!("biome source: {e}")))?;
         self.decoration_for(&source_json, &source).map(drop)
     }
+    /// The block registry.
     pub fn registry(&self) -> &'static BlockRegistry {
         self.registry
     }
@@ -494,6 +495,7 @@ impl GeneratorData {
     pub fn warnings(&self) -> &[String] {
         &self.warnings
     }
+    /// The generation block states.
     pub fn block_states(&self) -> &GenBlockStates {
         &self.states
     }
@@ -505,6 +507,7 @@ impl GeneratorData {
             .get(name)
             .map(String::as_str)
     }
+    /// The JSON of a placed feature.
     pub fn placed_feature_json(&self, name: &str) -> Option<&str> {
         self.feature_resources
             .as_ref()?
@@ -512,6 +515,7 @@ impl GeneratorData {
             .get(name)
             .map(String::as_str)
     }
+    /// Every biome name.
     pub fn biome_names(&self) -> &[Arc<str>] {
         &self.biome_names
     }
@@ -592,9 +596,11 @@ impl GeneratorData {
             .copied()
             .unwrap_or(false)
     }
+    /// A biome name by id.
     pub fn biome_name(&self, id: BiomeId) -> &str {
         &self.biome_names[id.0 as usize]
     }
+    /// A biome id by name.
     pub fn biome_id(&self, name: &str) -> Option<BiomeId> {
         self.biome_ids.get(name).copied()
     }

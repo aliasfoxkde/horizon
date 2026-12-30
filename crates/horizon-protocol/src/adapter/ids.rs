@@ -16,7 +16,9 @@ pub enum Remap {
     /// Runs `(from, to, length)`: ids `from..from + length` map to `to..to + length`. `up` goes from the older
     /// version to the pinned one, `down` back. An id in no run has no entry on the other side.
     Runs {
+        /// Older id to pinned.
         up: &'static [(u16, u16, u16)],
+        /// Pinned id to older.
         down: &'static [(u16, u16, u16)],
     },
 }
@@ -54,31 +56,57 @@ pub struct Ids {
     pub quirks: Quirks,
     /// How many block states the older version and the pinned one have.
     pub states: (u32, u32),
+    /// Block states.
     pub block_state: Remap,
+    /// Items.
     pub item: Remap,
+    /// Entity types.
     pub entity_type: Remap,
+    /// Particle types.
     pub particle_type: Remap,
+    /// Sound events.
     pub sound_event: Remap,
+    /// Data component types.
     pub data_component_type: Remap,
+    /// Command argument types.
     pub command_argument_type: Remap,
+    /// Custom statistics.
     pub custom_stat: Remap,
+    /// Map decorations.
     pub map_decoration_type: Remap,
+    /// Blocks.
     pub block: Remap,
+    /// Block entity types.
     pub block_entity_type: Remap,
+    /// Menus.
     pub menu: Remap,
+    /// Mob effects.
     pub mob_effect: Remap,
+    /// Attributes.
     pub attribute: Remap,
+    /// Statistic types.
     pub stat_type: Remap,
+    /// Fluids.
     pub fluid: Remap,
+    /// Game events.
     pub game_event: Remap,
+    /// Recipe serializers.
     pub recipe_serializer: Remap,
+    /// Slot displays.
     pub slot_display: Remap,
+    /// Recipe displays.
     pub recipe_display: Remap,
+    /// Recipe book categories.
     pub recipe_book_category: Remap,
+    /// Villager types.
     pub villager_type: Remap,
+    /// Villager professions.
     pub villager_profession: Remap,
+    /// Position source types.
     pub position_source_type: Remap,
+    /// Consume effect types.
     pub consume_effect_type: Remap,
+    /// Enchantment effect component types.
     pub enchantment_effect_component_type: Remap,
     /// The data components the older version has and the pinned one lacks: their older ids and names.
     pub dropped_components: &'static [(u16, &'static str)],
@@ -93,14 +121,22 @@ pub struct Ids {
 /// one the older version has). An entry in no run has none: what carries it is dropped or emptied.
 #[derive(Clone, Copy, Debug)]
 pub struct Substitutes {
+    /// Block states.
     pub block_state: &'static [(u16, u16, u16)],
+    /// Blocks.
     pub block: &'static [(u16, u16, u16)],
+    /// Items.
     pub item: &'static [(u16, u16, u16)],
+    /// Entity types.
     pub entity_type: &'static [(u16, u16, u16)],
+    /// Particle types.
     pub particle_type: &'static [(u16, u16, u16)],
+    /// Sound events.
     pub sound_event: &'static [(u16, u16, u16)],
 }
 impl Substitutes {
+    /// Nothing to substitute.
+    /// No quirks.
     pub const NONE: Self = Self {
         block_state: &[],
         block: &[],
@@ -167,6 +203,7 @@ pub struct Quirks {
     pub simple_spell_particles: bool,
 }
 impl Quirks {
+    /// No remapping.
     pub const NONE: Self = Self {
         tag_slot_display_is_id: false,
         pot_decorations_are_items: false,

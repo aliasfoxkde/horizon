@@ -3,11 +3,13 @@
 //! Operation order and Java floating-point edge cases are deliberate. These are
 //! simulation coordinates; rendering may use a separate camera-relative format.
 
+/// The world border's geometry.
 pub mod border;
 mod movement;
 mod shape;
 mod sweep;
 mod traversal;
+/// Java-exact trigonometry.
 pub mod trig;
 use crate::position::BlockPos;
 pub use movement::{
@@ -18,18 +20,25 @@ pub use shape::{ShapeError, ShapeOp, VoxelShape};
 pub use sweep::sweep_intersected_blocks;
 pub use traversal::{TraversalError, traverse_blocks};
 
+/// The smallest collision overlap that counts.
 pub const COLLISION_EPSILON: f64 = 1.0e-7;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(usize)]
+/// An axis.
 pub enum Axis {
+    /// The x axis.
     X,
+    /// The y axis.
     Y,
+    /// The z axis.
     Z,
 }
 
 impl Axis {
+    /// Every axis.
     pub const ALL: [Self; 3] = [Self::X, Self::Y, Self::Z];
+    /// The axes in the order a movement should step them.
     pub fn step_order(movement: Vec3) -> [Self; 3] {
         if movement.x.abs() < movement.z.abs() {
             [Self::Y, Self::Z, Self::X]
@@ -41,16 +50,24 @@ impl Axis {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
+/// A block face direction.
 pub enum Direction {
+    /// Downward.
     Down,
+    /// Upward.
     Up,
+    /// Toward negative z.
     North,
+    /// Toward positive z.
     South,
+    /// Toward negative x.
     West,
+    /// Toward positive x.
     East,
 }
 
 impl Direction {
+    /// Every direction.
     pub const ALL: [Self; 6] = [
         Self::Down,
         Self::Up,
@@ -59,6 +76,7 @@ impl Direction {
         Self::West,
         Self::East,
     ];
+    /// The opposite direction.
     pub const fn opposite(self) -> Self {
         match self {
             Self::Down => Self::Up,
@@ -69,6 +87,7 @@ impl Direction {
             Self::East => Self::West,
         }
     }
+    /// Its unit normal.
     pub const fn normal(self) -> [i32; 3] {
         match self {
             Self::Down => [0, -1, 0],
@@ -79,6 +98,7 @@ impl Direction {
             Self::East => [1, 0, 0],
         }
     }
+    /// The direction nearest a vector.
     pub fn approximate_nearest(vector: Vec3) -> Self {
         let [x, y, z] = vector.components().map(|v| v as f32);
         let mut best = f32::from_bits(1);
@@ -96,10 +116,14 @@ impl Direction {
 }
 
 /// Component equality follows Java Double.compare, including NaNs and -0.0.
+/// A 3D vector of doubles, as vanilla's `Vec3`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Vec3 {
+    /// The x component.
     pub x: f64,
+    /// The y component.
     pub y: f64,
+    /// The z component.
     pub z: f64,
 }
 
@@ -112,56 +136,70 @@ impl PartialEq for Vec3 {
     }
 }
 impl Vec3 {
+    /// The zero vector.
     pub const ZERO: Self = Self::new(0.0, 0.0, 0.0);
     #[inline]
+    /// A vector.
     pub const fn new(x: f64, y: f64, z: f64) -> Self {
         Self { x, y, z }
     }
     #[inline]
+    /// Its components.
     pub const fn components(self) -> [f64; 3] {
         [self.x, self.y, self.z]
     }
     #[inline]
+    /// One component.
     pub fn component(self, axis: Axis) -> f64 {
         self.components()[axis as usize]
     }
     #[inline]
+    /// The corner of a block.
     pub fn from_block(pos: BlockPos) -> Self {
         Self::new(pos.x as f64, pos.y as f64, pos.z as f64)
     }
     #[inline]
+    /// Adds.
     pub fn add_vector(self, other: Self) -> Self {
         Self::new(self.x + other.x, self.y + other.y, self.z + other.z)
     }
     #[inline]
+    /// Subtracts.
     pub fn subtract(self, other: Self) -> Self {
         self.add_vector(Self::new(-other.x, -other.y, -other.z))
     }
     #[inline]
+    /// The vector from this to `other`.
     pub fn vector_to(self, other: Self) -> Self {
         Self::new(other.x - self.x, other.y - self.y, other.z - self.z)
     }
     #[inline]
+    /// Multiplies component-wise.
     pub fn multiply(self, other: Self) -> Self {
         Self::new(self.x * other.x, self.y * other.y, self.z * other.z)
     }
     #[inline]
+    /// Scaled.
     pub fn scale(self, scale: f64) -> Self {
         self.multiply(Self::new(scale, scale, scale))
     }
     #[inline]
+    /// Negated.
     pub fn reverse(self) -> Self {
         self.scale(-1.0)
     }
     #[inline]
+    /// With y dropped.
     pub fn horizontal(self) -> Self {
         Self::new(self.x, 0.0, self.z)
     }
     #[inline]
+    /// The dot product.
     pub fn dot(self, other: Self) -> f64 {
         self.x * other.x + self.y * other.y + self.z * other.z
     }
     #[inline]
+    /// The cross product.
     pub fn cross(self, other: Self) -> Self {
         Self::new(
             self.y * other.z - self.z * other.y,
@@ -170,22 +208,27 @@ impl Vec3 {
         )
     }
     #[inline]
+    /// Its length squared.
     pub fn length_squared(self) -> f64 {
         self.x * self.x + self.y * self.y + self.z * self.z
     }
     #[inline]
+    /// Its length.
     pub fn length(self) -> f64 {
         self.length_squared().sqrt()
     }
     #[inline]
+    /// Its horizontal distance squared.
     pub fn horizontal_distance_squared(self) -> f64 {
         self.x * self.x + self.z * self.z
     }
     #[inline]
+    /// Its horizontal distance.
     pub fn horizontal_distance(self) -> f64 {
         self.horizontal_distance_squared().sqrt()
     }
     #[inline]
+    /// The distance to `other` squared.
     pub fn distance_squared(self, other: Self) -> f64 {
         let x = self.x - other.x;
         let y = self.y - other.y;
@@ -193,9 +236,11 @@ impl Vec3 {
         x * x + y * y + z * z
     }
     #[inline]
+    /// The distance to it.
     pub fn distance(self, other: Self) -> f64 {
         self.distance_squared(other).sqrt()
     }
+    /// Its unit vector.
     pub fn normalize(self) -> Self {
         let length = self.length();
         if length < 9.999999747378752e-6 {
@@ -204,6 +249,7 @@ impl Vec3 {
             Self::new(self.x / length, self.y / length, self.z / length)
         }
     }
+    /// Lerped toward `other`.
     pub fn lerp(self, other: Self, amount: f64) -> Self {
         Self::new(
             lerp(amount, self.x, other.x),
@@ -211,6 +257,7 @@ impl Vec3 {
             lerp(amount, self.z, other.z),
         )
     }
+    /// Its projection onto `other`.
     pub fn projected_on(self, other: Self) -> Self {
         if other.length_squared() == 0.0 {
             other
@@ -221,19 +268,23 @@ impl Vec3 {
         }
     }
     #[inline]
+    /// Whether it is closer than `distance` to `other`.
     pub fn closer_than(self, other: Self, distance: f64) -> bool {
         self.distance_squared(other) < distance * distance
     }
     #[inline]
+    /// Whether every component is finite.
     pub fn is_finite(self) -> bool {
         self.x.is_finite() && self.y.is_finite() && self.z.is_finite()
     }
     #[inline]
+    /// With one component set.
     pub fn with_component(self, axis: Axis, value: f64) -> Self {
         let mut coordinates = self.components();
         coordinates[axis as usize] = value;
         Self::new(coordinates[0], coordinates[1], coordinates[2])
     }
+    /// Zeroes the axes not kept.
     pub fn align(self, axes: [bool; 3]) -> Self {
         let coordinates = std::array::from_fn::<_, 3, _>(|i| {
             if axes[i] {
@@ -244,6 +295,7 @@ impl Vec3 {
         });
         Self::new(coordinates[0], coordinates[1], coordinates[2])
     }
+    /// Moved one direction.
     pub fn relative(self, direction: Direction, distance: f64) -> Self {
         let normal = direction.normal();
         Self::new(
@@ -252,24 +304,29 @@ impl Vec3 {
             self.z + distance * normal[2] as f64,
         )
     }
+    /// Rotated about the x axis.
     pub fn rotate_x(self, angle: f32) -> Self {
         let c = trig::cos(angle as f64) as f64;
         let s = trig::sin(angle as f64) as f64;
         Self::new(self.x, self.y * c + self.z * s, self.z * c - self.y * s)
     }
+    /// Rotated about the y axis.
     pub fn rotate_y(self, angle: f32) -> Self {
         let c = trig::cos(angle as f64) as f64;
         let s = trig::sin(angle as f64) as f64;
         Self::new(self.x * c + self.z * s, self.y, self.z * c - self.x * s)
     }
+    /// Rotated about the z axis.
     pub fn rotate_z(self, angle: f32) -> Self {
         let c = trig::cos(angle as f64) as f64;
         let s = trig::sin(angle as f64) as f64;
         Self::new(self.x * c + self.y * s, self.y * c - self.x * s, self.z)
     }
+    /// Turned a quarter clockwise.
     pub fn rotate_clockwise_90(self) -> Self {
         Self::new(-self.z, self.y, self.x)
     }
+    /// The look direction of a pitch and yaw.
     pub fn direction_from_rotation(pitch: f32, yaw: f32) -> Self {
         let yaw_radians = -yaw * trig::DEG_TO_RAD - std::f32::consts::PI;
         let cy = trig::cos(yaw_radians as f64);
@@ -288,21 +345,28 @@ impl Vec3 {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+/// An axis-aligned box.
 pub struct Aabb {
     min: Vec3,
     max: Vec3,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+/// A block the aim ray hit.
 pub struct BlockHit {
+    /// Where the ray met it.
     pub location: Vec3,
+    /// The face it entered by.
     pub direction: Direction,
+    /// The block.
     pub block: BlockPos,
+    /// Whether it hit from inside.
     pub inside: bool,
 }
 
 impl Aabb {
     #[inline]
+    /// A box between two corners.
     pub fn new(min: Vec3, max: Vec3) -> Self {
         Self {
             min: Vec3::new(
@@ -318,13 +382,16 @@ impl Aabb {
         }
     }
     #[inline]
+    /// The box of a block.
     pub fn block(pos: BlockPos) -> Self {
         Self::new(Vec3::from_block(pos), Vec3::from_block(pos.offset(1, 1, 1)))
     }
     #[inline]
+    /// A unit cube at `lower`.
     pub fn unit_cube(lower: Vec3) -> Self {
         Self::new(lower, lower.add_vector(Vec3::new(1.0, 1.0, 1.0)))
     }
+    /// A box of `size` around a centre.
     pub fn of_size(center: Vec3, size: Vec3) -> Self {
         Self::new(
             Vec3::new(
@@ -339,6 +406,7 @@ impl Aabb {
             ),
         )
     }
+    /// The box around two blocks.
     pub fn encapsulating_blocks(a: BlockPos, b: BlockPos) -> Self {
         Self::new(
             Vec3::from_block(BlockPos::new(a.x.min(b.x), a.y.min(b.y), a.z.min(b.z))),
@@ -350,55 +418,67 @@ impl Aabb {
         )
     }
     #[inline]
+    /// Its lowest corner.
     pub const fn min_position(self) -> Vec3 {
         self.min
     }
     #[inline]
+    /// Its highest.
     pub const fn max_position(self) -> Vec3 {
         self.max
     }
     #[inline]
+    /// Its lowest on an axis.
     pub fn min(self, axis: Axis) -> f64 {
         self.min.component(axis)
     }
     #[inline]
+    /// Its highest.
     pub fn max(self, axis: Axis) -> f64 {
         self.max.component(axis)
     }
     #[inline]
+    /// With the lowest set.
     pub fn with_min(self, axis: Axis, value: f64) -> Self {
         let mut a = self.min.components();
         a[axis as usize] = value;
         Self::new(Vec3::new(a[0], a[1], a[2]), self.max)
     }
     #[inline]
+    /// With the highest set.
     pub fn with_max(self, axis: Axis, value: f64) -> Self {
         let mut a = self.max.components();
         a[axis as usize] = value;
         Self::new(self.min, Vec3::new(a[0], a[1], a[2]))
     }
     #[inline]
+    /// Its size.
     pub fn size(self) -> Vec3 {
         self.min.vector_to(self.max)
     }
+    /// Its mean side.
     pub fn average_size(self) -> f64 {
         let v = self.size();
         (v.x + v.y + v.z) / 3.0
     }
     #[inline]
+    /// Its centre.
     pub fn center(self) -> Vec3 {
         self.min.lerp(self.max, 0.5)
     }
     #[inline]
+    /// The centre of its bottom.
     pub fn bottom_center(self) -> Vec3 {
         let v = self.center();
         Vec3::new(v.x, self.min.y, v.z)
     }
     #[inline]
+    /// Moved.
     pub fn move_by(self, offset: Vec3) -> Self {
         Self::new(self.min.add_vector(offset), self.max.add_vector(offset))
     }
     #[inline]
+    /// Grown.
     pub fn inflate(self, amount: Vec3) -> Self {
         Self::new(
             Vec3::new(
@@ -410,14 +490,17 @@ impl Aabb {
         )
     }
     #[inline]
+    /// Shrunk.
     pub fn deflate(self, amount: Vec3) -> Self {
         self.inflate(amount.reverse())
     }
     #[inline]
+    /// Grown toward the sign of the amount.
     pub fn expand_towards(self, amount: Vec3) -> Self {
         self.change_extent(amount, false)
     }
     #[inline]
+    /// Shrunk toward it.
     pub fn contract(self, amount: Vec3) -> Self {
         self.change_extent(amount, true)
     }
@@ -438,6 +521,7 @@ impl Aabb {
         )
     }
     #[inline]
+    /// The overlap with another box.
     pub fn intersect(self, other: Self) -> Self {
         Self::new(
             Vec3::new(
@@ -453,6 +537,7 @@ impl Aabb {
         )
     }
     #[inline]
+    /// The box around both.
     pub fn union_bounds(self, other: Self) -> Self {
         Self::new(
             Vec3::new(
@@ -479,6 +564,7 @@ impl Aabb {
             && self.max.z > min.z
     }
     #[inline]
+    /// Whether they overlap.
     pub fn intersects(self, other: Self) -> bool {
         self.min.x < other.max.x
             && self.max.x > other.min.x
@@ -488,6 +574,7 @@ impl Aabb {
             && self.max.z > other.min.z
     }
     #[inline]
+    /// Whether it holds a point.
     pub fn contains(self, point: Vec3) -> bool {
         point.x >= self.min.x
             && point.x < self.max.x
@@ -497,6 +584,7 @@ impl Aabb {
             && point.z < self.max.z
     }
     #[inline]
+    /// Whether a bound is NaN.
     pub fn has_nan(self) -> bool {
         self.min
             .components()
@@ -505,6 +593,7 @@ impl Aabb {
             .any(f64::is_nan)
     }
     #[inline]
+    /// The squared distance to a point.
     pub fn distance_squared_to_point(self, point: Vec3) -> f64 {
         let distances = Axis::ALL.map(|a| {
             java_max(
@@ -517,6 +606,7 @@ impl Aabb {
         });
         distances[0] * distances[0] + distances[1] * distances[1] + distances[2] * distances[2]
     }
+    /// To another box.
     pub fn distance_squared_to_box(self, other: Self) -> f64 {
         let distances = Axis::ALL.map(|a| {
             java_max(
@@ -526,6 +616,7 @@ impl Aabb {
         });
         distances[0] * distances[0] + distances[1] * distances[1] + distances[2] * distances[2]
     }
+    /// The smallest box inside it on the block grid.
     pub fn next_deflated(self) -> Self {
         let lo = self.min.components().map(next_up);
         let hi = self.max.components().map(next_down);
@@ -571,12 +662,14 @@ impl Aabb {
         }
         result
     }
+    /// Where a segment enters it.
     pub fn clip(self, start: Vec3, end: Vec3) -> Option<Vec3> {
         let delta = start.vector_to(end);
         let mut best = 1.0;
         self.clip_direction(start, delta, &mut best)
             .map(|_| start.add_vector(delta.scale(best)))
     }
+    /// The nearest of several boxes a segment enters.
     pub fn clip_boxes(
         boxes: impl IntoIterator<Item = Self>,
         start: Vec3,
@@ -601,6 +694,7 @@ impl Aabb {
             inside: false,
         })
     }
+    /// Whether moving along `movement` collides with any box.
     pub fn collided_along_vector(self, movement: Vec3, boxes: &[Self]) -> bool {
         let start = self.center();
         let end = start.add_vector(movement);

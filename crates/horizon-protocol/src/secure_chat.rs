@@ -29,8 +29,11 @@ pub fn signature(bytes: &[u8]) -> Option<Signature> {
 /// expires (epoch milliseconds), and the services' signature over both.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProfileKey {
+    /// When it expires, in epoch milliseconds.
     pub expires_at: i64,
+    /// The chat key, X.509 DER.
     pub key: Vec<u8>,
+    /// The services' signature over both.
     pub signature: Vec<u8>,
 }
 
@@ -68,7 +71,9 @@ pub const EXPIRY_GRACE_PERIOD: i64 = 8 * 60 * 60 * 1000;
 /// A validated RemoteChatSession: its id and the player's profile key.
 #[derive(Clone, Debug)]
 pub struct ChatSession {
+    /// Its id.
     pub id: u128,
+    /// The player's profile key.
     pub profile_key: ProfileKey,
     key: RsaPublicKey,
 }
@@ -104,10 +109,13 @@ impl ChatSession {
 /// SignedMessageBody: what a player signed besides the chain link.
 #[derive(Clone, Copy, Debug)]
 pub struct Body<'a> {
+    /// The message text.
     pub content: &'a str,
     /// Epoch milliseconds.
     pub timestamp: i64,
+    /// Its salt.
     pub salt: i64,
+    /// The signatures of the messages seen before it.
     pub last_seen: &'a [Signature],
 }
 
@@ -135,15 +143,22 @@ pub fn signed_payload(sender: u128, session: u128, index: i32, body: &Body) -> V
 /// mismatch (ServerGamePacketListenerImpl.INVALID_COMMAND_SIGNATURE).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DecodeError {
+    /// The sender has no profile key.
     MissingProfileKey,
+    /// The message is not the next link.
     ChainBroken,
+    /// The profile key expired.
     ExpiredProfileKey,
+    /// The signature does not verify.
     InvalidSignature,
+    /// The message's timestamp is out of order.
     OutOfOrderChat,
+    /// A signed command does not match.
     InvalidCommandSignature,
 }
 
 impl DecodeError {
+    /// The disconnect message's translation key.
     pub fn key(self) -> &'static str {
         match self {
             Self::MissingProfileKey => "chat.disabled.missingProfileKey",
@@ -160,8 +175,15 @@ impl DecodeError {
 /// or signed at a link of the sender's chain.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Unpacked {
+    /// Not signed.
     Unsigned,
-    Signed { index: i32, signature: Signature },
+    /// Signed at a link of the sender's chain.
+    Signed {
+        /// The link's index.
+        index: i32,
+        /// Its signature.
+        signature: Signature,
+    },
 }
 
 /// A player's SignedMessageChain.Decoder: unsigned until the player sends a
@@ -184,6 +206,7 @@ impl Chain {
             last_timestamp: 0,
         }
     }
+    /// The session it is keyed to, if any.
     pub fn session(&self) -> Option<&ChatSession> {
         self.session.as_ref()
     }
@@ -241,13 +264,18 @@ impl Chain {
 /// sender's index in their session) and signature, and what the signature covers.
 #[derive(Clone, Copy, Debug)]
 pub struct Incoming<'a> {
+    /// The sender's profile id.
     pub sender: u128,
+    /// The link's index in their session.
     pub index: i32,
+    /// Its signature, if signed.
     pub signature: Option<&'a Signature>,
+    /// What the signature covers.
     pub body: Body<'a>,
     /// The server's replacement for the content, and the filter mask: part of the record
     /// `PlayerChatMessage.equals` compares.
     pub unsigned_content: Option<&'a horizon_core::nbt::Tag>,
+    /// The filter mask.
     pub filter: &'a (i32, Vec<i64>),
 }
 
@@ -285,9 +313,11 @@ pub enum MessageValidator {
     RejectAll,
     /// `KeyBased`: the player's session key, and the last message of the chain.
     KeyBased {
+        /// The player's session.
         session: Box<ChatSession>,
         /// The last accepted message.
         last: Option<Accepted>,
+        /// Whether the chain is still valid.
         chain_valid: bool,
     },
 }
@@ -432,12 +462,14 @@ impl Default for LastSeenValidator {
 }
 
 impl LastSeenValidator {
+    /// Tracks a message waiting for its acknowledgement.
     pub fn add_pending(&mut self, signature: &Signature) {
         if self.last_pending.as_ref() != Some(signature) {
             self.tracked.push_back(Some((*signature, true)));
             self.last_pending = Some(*signature);
         }
     }
+    /// How many messages it tracks.
     pub fn tracked_count(&self) -> usize {
         self.tracked.len()
     }
@@ -565,6 +597,7 @@ pub struct Encoder {
 }
 
 impl Encoder {
+    /// An encoder at the chain's first link.
     pub fn new(sender: u128, session: u128) -> Self {
         Self {
             sender,
@@ -572,6 +605,7 @@ impl Encoder {
             next: Some(0),
         }
     }
+    /// Its session id.
     pub fn session(&self) -> u128 {
         self.session
     }
@@ -592,7 +626,9 @@ impl Encoder {
 /// and the acknowledgement its packet carries.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SeenUpdate {
+    /// The signatures a message signs as seen.
     pub last_seen: Vec<Signature>,
+    /// The acknowledgement its packet carries.
     pub update: LastSeenUpdate,
 }
 

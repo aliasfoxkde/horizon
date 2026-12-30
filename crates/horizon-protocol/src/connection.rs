@@ -22,8 +22,16 @@ pub use memory::Pipe;
 
 /// What a connection runs over.
 enum Stream {
-    Tcp(TcpStream),
-    Memory(Pipe),
+    /// A TCP socket.
+    Tcp(
+        /// The socket.
+        TcpStream,
+    ),
+    /// One end of an in-memory pipe.
+    Memory(
+        /// The pipe.
+        Pipe,
+    ),
     /// Given up by [`Connection::detach`]: reads and writes fail.
     Detached,
 }
@@ -86,19 +94,32 @@ impl Write for Stream {
 
 /// A connection's stream, given up by [`Connection::detach`].
 pub enum Socket {
-    Tcp(TcpStream),
-    Memory(Pipe),
+    /// A TCP socket.
+    Tcp(
+        /// The socket.
+        TcpStream,
+    ),
+    /// One end of an in-memory pipe.
+    Memory(
+        /// The pipe.
+        Pipe,
+    ),
 }
 
 /// Packets received/sent and bytes in/out, for the debug screen.
 #[derive(Debug, Default)]
 pub struct Counters {
+    /// Packets received.
     pub received: AtomicI64,
+    /// Packets sent.
     pub sent: AtomicI64,
+    /// Bytes received.
     pub bytes_in: AtomicI64,
+    /// Bytes sent.
     pub bytes_out: AtomicI64,
 }
 
+/// Reads packets from a connection.
 pub struct ConnReader {
     memory: bool,
     stream: Stream,
@@ -109,7 +130,9 @@ pub struct ConnReader {
     end: usize,
     inflater: frame::Inflater,
     decrypt: Option<Cfb8>,
+    /// The compression threshold.
     pub threshold: Option<usize>,
+    /// Its counters.
     pub counters: Arc<Counters>,
     /// Set for a server of an older release: what arrives is renumbered.
     adapter: Option<Arc<crate::adapter::Session>>,
@@ -121,15 +144,18 @@ pub struct ConnReader {
 /// Closes a connection from another thread: a read or a write blocked on it fails.
 pub struct Closer(Stream);
 impl Closer {
+    /// Shuts the connection down.
     pub fn close(&self) {
         self.0.shutdown();
     }
 }
 
+/// Writes packets to it.
 pub struct ConnWriter {
     memory: bool,
     stream: Stream,
     encrypt: Option<Cfb8>,
+    /// The compression threshold.
     pub threshold: Option<usize>,
     counters: Arc<Counters>,
     /// Set for a server of an older release: what is sent is renumbered.
@@ -149,7 +175,9 @@ fn ipv4_first(mut addrs: Vec<SocketAddr>) -> Vec<SocketAddr> {
 const ATTEMPT_DELAY: Duration = Duration::from_millis(250);
 /// Both halves before the split.
 pub struct Connection {
+    /// The reading half.
     pub reader: ConnReader,
+    /// The writing half.
     pub writer: ConnWriter,
 }
 /// A listener on every address of the machine, IPv6 and IPv4 at once, as Java's `ServerSocketChannel` bound
@@ -197,6 +225,7 @@ fn configure_stream(stream: &TcpStream) -> Result<()> {
 }
 
 impl Connection {
+    /// Connects to a host and port within a timeout.
     pub fn connect(host: &str, port: u16, timeout: Duration) -> Result<Self> {
         let addrs: Vec<_> = (host, port)
             .to_socket_addrs()
@@ -283,6 +312,7 @@ impl Connection {
             None => Err(Error::unknown_host(host, None)),
         }
     }
+    /// Over an already connected socket.
     pub fn from_stream(stream: TcpStream) -> Result<Self> {
         configure_stream(&stream)?;
         Self::over(Stream::Tcp(stream))
@@ -360,12 +390,15 @@ impl Connection {
         self.reader.decrypt = Some(decrypt);
         self.writer.encrypt = Some(Cfb8::new(secret, secret));
     }
+    /// Sends one packet body.
     pub fn send(&mut self, body: &[u8]) -> Result<()> {
         self.writer.send(body)
     }
+    /// Receives one, as its id and payload.
     pub fn recv(&mut self) -> Result<(i32, Vec<u8>)> {
         self.reader.recv()
     }
+    /// Its halves, to read and write from different threads.
     pub fn split(self) -> (ConnReader, ConnWriter) {
         (self.reader, self.writer)
     }
@@ -394,7 +427,9 @@ type Packet = (i32, Vec<u8>, Option<Vec<u8>>);
 /// ([`ConnWriter::send_contents`]) instead of compressing `payload` again.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Framed {
+    /// The packet id.
     pub id: i32,
+    /// Its payload.
     pub payload: Vec<u8>,
     /// The frame's contents as they arrived (the data length, then the zlib
     /// stream) when it was compressed, copied for the caller; None when it was
@@ -663,6 +698,7 @@ impl ConnReader {
     pub fn closer(&self) -> Result<Closer> {
         Ok(Closer(self.stream.try_clone()?))
     }
+    /// Sets how long a read waits, or none to wait forever.
     pub fn set_read_timeout(&self, timeout: Option<Duration>) -> Result<()> {
         Ok(self.stream.set_read_timeout(timeout)?)
     }
@@ -881,6 +917,7 @@ impl ConnWriter {
             .bytes_out
             .fetch_add((out.len() - at) as i64, Ordering::Relaxed);
     }
+    /// Stops sending and receiving, waking blocked calls.
     pub fn shutdown(&self) {
         self.stream.shutdown();
     }

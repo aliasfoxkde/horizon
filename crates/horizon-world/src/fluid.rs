@@ -30,6 +30,7 @@ pub struct ModFluidType {
     pub flowing_id: String,
     /// The filled bucket, when the fluid has one.
     pub bucket: Option<String>,
+    /// How it flows.
     pub rules: ModFluidRules,
 }
 
@@ -147,11 +148,17 @@ impl<'de> serde::Deserialize<'de> for ModFluid {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+/// What a fluid state holds.
 pub enum FluidKind {
+    /// Nothing.
     Empty,
+    /// Flowing water.
     FlowingWater,
+    /// Still water.
     Water,
+    /// Flowing lava.
     FlowingLava,
+    /// Still lava.
     Lava,
     /// A mod's fluid, as a source.
     Mod(ModFluid),
@@ -167,6 +174,7 @@ impl FluidKind {
         Self::FlowingLava,
         Self::Lava,
     ];
+    /// Its id.
     pub fn name(self) -> &'static str {
         match self {
             Self::Empty => "minecraft:empty",
@@ -178,6 +186,7 @@ impl FluidKind {
             Self::ModFlowing(fluid) => &fluid.get().flowing_id,
         }
     }
+    /// The kind of an id.
     pub fn from_name(name: &str) -> Option<Self> {
         Self::ALL
             .into_iter()
@@ -238,6 +247,7 @@ impl FluidKind {
             _ => None,
         }
     }
+    /// Whether both are the same fluid, flowing or not.
     pub const fn same_family(self, other: Self) -> bool {
         matches!(
             (self, other),
@@ -264,6 +274,7 @@ impl FluidKind {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+/// A fluid kind, level and falling flag.
 pub struct FluidState {
     kind: FluidKind,
     amount: u8,
@@ -327,6 +338,7 @@ impl FluidState {
         }
         Ok(state)
     }
+    /// Its JSON form.
     pub fn to_json(self) -> io::Result<String> {
         let mut value = serde_json::json!({"id": self.kind.name()});
         if self.kind != FluidKind::Empty {
@@ -349,34 +361,42 @@ impl FluidState {
             falling,
         }
     }
+    /// Nothing.
     pub const EMPTY: Self = Self {
         kind: FluidKind::Empty,
         amount: 0,
         falling: false,
     };
+    /// A full source of water.
     pub const WATER: Self = Self {
         kind: FluidKind::Water,
         amount: 8,
         falling: false,
     };
+    /// Its kind.
     pub const fn kind(self) -> FluidKind {
         self.kind
     }
+    /// How full it is, from 1 to 8.
     pub const fn amount(self) -> u8 {
         self.amount
     }
+    /// Whether it falls.
     pub const fn falling(self) -> bool {
         self.falling
     }
+    /// Whether it is a source.
     pub const fn is_source(self) -> bool {
         matches!(
             self.kind,
             FluidKind::Water | FluidKind::Lava | FluidKind::Mod(_)
         )
     }
+    /// Whether it is full.
     pub const fn is_full(self) -> bool {
         self.amount == 8
     }
+    /// Its surface height at a position.
     pub fn height_at<W: FluidHeightWorld>(
         self,
         world: &mut W,
@@ -392,6 +412,7 @@ impl FluidState {
             self.own_height()
         })
     }
+    /// The height the camera sees.
     pub fn camera_height_at<W: FluidHeightWorld>(
         self,
         world: &mut W,
@@ -405,9 +426,11 @@ impl FluidState {
         }
         self.height_at(world, position)
     }
+    /// Its height from its level alone.
     pub fn own_height(self) -> f32 {
         f32::from(self.amount) / 9.0
     }
+    /// The fluid of a block state.
     pub fn from_block(state: &BlockState) -> io::Result<Self> {
         let water = state.name == "minecraft:water";
         let mod_fluid = mod_fluid_named(&state.name);
@@ -480,19 +503,25 @@ pub fn mod_fluid_of_block(state: &BlockState) -> io::Result<Option<FluidState>> 
 /// Queries required by fluid surface height and camera immersion. The caller
 /// owns block shape/support behavior and world-query failures.
 pub trait FluidHeightWorld {
+    /// Its error.
     type Error;
+    /// The fluid at the position.
     fn fluid(&mut self, position: [i32; 3]) -> Result<FluidState, Self::Error>;
+    /// Whether the block below is sturdy.
     fn sturdy_down(&mut self, position: [i32; 3]) -> Result<bool, Self::Error>;
 }
 #[derive(Debug)]
+/// Fluid states by block state.
 pub struct FluidStateTable(Vec<FluidState>);
 impl FluidStateTable {
+    /// For a block registry.
     pub fn new(registry: &BlockRegistry) -> io::Result<Self> {
         (0..registry.len())
             .map(|i| FluidState::from_block(registry.state(BlockStateId(i as u32)).unwrap()))
             .collect::<io::Result<Vec<_>>>()
             .map(Self)
     }
+    /// The fluid of a block state.
     pub fn get(&self, state: BlockStateId) -> Option<FluidState> {
         self.0.get(state.0 as usize).copied()
     }
@@ -507,6 +536,7 @@ pub struct FluidBlockBindings {
     mods: Vec<Option<[BlockStateId; 16]>>,
 }
 impl FluidBlockBindings {
+    /// For a block registry.
     pub fn new(registry: &BlockRegistry) -> io::Result<Self> {
         let levels = |name: &str| -> io::Result<[BlockStateId; 16]> {
             let default = registry
@@ -534,6 +564,7 @@ impl FluidBlockBindings {
                 .collect(),
         })
     }
+    /// The block state of a fluid.
     pub fn block(&self, state: FluidState) -> BlockStateId {
         if state.kind == FluidKind::Empty {
             return self.air;

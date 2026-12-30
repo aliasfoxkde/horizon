@@ -5,9 +5,13 @@ use std::sync::Arc;
 /// Immutable noise sampling. Implementations may override the default scalar
 /// volume traversal when vanilla has a distinct bulk arithmetic path.
 pub trait Noise: Any + std::fmt::Debug + Send + Sync {
+    /// Its possible values.
     fn range(&self) -> Result<[f32; 2], NanRange>;
+    /// Its value at a horizontal point.
     fn get2(&self, x: f64, z: f64) -> f32;
+    /// Its value at a point.
     fn get3(&self, x: f64, y: f64, z: f64) -> f32;
+    /// Adds its scaled values over a volume to `buffer`.
     fn add_to_volume(
         &self,
         buffer: &mut [f32],
@@ -176,13 +180,18 @@ fn try_downcast_layers<T: Any + Send + Sync>(
 }
 
 #[derive(Clone, Debug)]
+/// One layer of a noise stack.
 pub struct NoiseLayer {
+    /// Its noise.
     pub noise: Arc<dyn Noise>,
+    /// Its frequency.
     pub frequency: f64,
+    /// Its amplitude.
     pub amplitude: f32,
 }
 
 #[derive(Clone, Debug)]
+/// Several noise layers summed.
 pub struct NoiseStack {
     layers: Vec<NoiseLayer>,
     fast: FastLayers,
@@ -191,12 +200,15 @@ pub struct NoiseStack {
 }
 
 impl NoiseStack {
+    /// Starts building one.
     pub fn builder() -> NoiseStackBuilder {
         NoiseStackBuilder::default()
     }
+    /// Its layers.
     pub fn layers(&self) -> &[NoiseLayer] {
         &self.layers
     }
+    /// One layer's noise.
     pub fn get_layer(&self, index: usize) -> Option<&Arc<dyn Noise>> {
         self.layers.get(index).map(|layer| &layer.noise)
     }
@@ -391,10 +403,12 @@ impl NoiseStack {
 }
 
 #[derive(Clone, Debug, Default)]
+/// Builds a noise stack.
 pub struct NoiseStackBuilder {
     layers: Vec<NoiseLayer>,
 }
 impl NoiseStackBuilder {
+    /// Adds a layer.
     pub fn add(&mut self, noise: Arc<dyn Noise>, frequency: f64, amplitude: f32) -> &mut Self {
         self.layers.push(NoiseLayer {
             noise,
@@ -413,6 +427,7 @@ impl NoiseStackBuilder {
             }));
         self
     }
+    /// Builds it.
     pub fn build(&self) -> Result<NoiseStack, NanRange> {
         let mut range = [0.0; 2];
         for layer in &self.layers {

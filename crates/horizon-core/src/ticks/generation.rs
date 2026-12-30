@@ -11,6 +11,7 @@ pub struct ProtoChunkTicks {
     positions: FxHashSet<(TickTypeId, BlockPos)>,
 }
 impl ProtoChunkTicks {
+    /// From a saved list.
     pub fn from_saved(ticks: impl IntoIterator<Item = SavedTick>) -> Self {
         let mut result = Self::default();
         for tick in ticks {
@@ -25,6 +26,7 @@ impl ProtoChunkTicks {
         self.ticks.push(tick);
         true
     }
+    /// Schedules a tick; the first for a type and position wins.
     pub fn schedule(&mut self, tick: ScheduledTick) -> bool {
         self.schedule_saved(SavedTick {
             kind: tick.kind,
@@ -33,9 +35,11 @@ impl ProtoChunkTicks {
             priority: tick.priority,
         })
     }
+    /// Whether a position has a tick of a kind.
     pub fn has_scheduled(&self, pos: BlockPos, kind: TickTypeId) -> bool {
         self.positions.contains(&(kind, pos))
     }
+    /// How many ticks it holds.
     pub fn count(&self) -> usize {
         self.ticks.len()
     }
@@ -49,8 +53,11 @@ impl ProtoChunkTicks {
     }
 }
 
+/// Where generation schedules ticks.
 pub trait TickContainerAccess {
+    /// Schedules a tick.
     fn schedule(&mut self, tick: ScheduledTick) -> bool;
+    /// Whether a position has a tick of a kind.
     fn has_scheduled(&self, pos: BlockPos, kind: TickTypeId) -> bool;
 }
 impl TickContainerAccess for ProtoChunkTicks {
@@ -73,27 +80,36 @@ impl TickContainerAccess for ChunkTicks {
 /// World-owned selection of the receiving chunk/container. This receives the
 /// original block position, so lookup policy and its errors remain observable.
 pub trait WorldGenTickContainers {
+    /// The container a position schedules into.
     type Container: TickContainerAccess;
+    /// Why a lookup fails.
     type Error;
+    /// The container of a position.
     fn container_at(&mut self, pos: BlockPos) -> Result<&mut Self::Container, Self::Error>;
 }
 
+/// Generation's view of the world's tick containers.
 pub struct WorldGenTickAccess<C> {
     containers: C,
 }
 impl<C: WorldGenTickContainers> WorldGenTickAccess<C> {
+    /// Over some containers.
     pub fn new(containers: C) -> Self {
         Self { containers }
     }
+    /// The containers.
     pub fn containers(&self) -> &C {
         &self.containers
     }
+    /// Them, to change.
     pub fn containers_mut(&mut self) -> &mut C {
         &mut self.containers
     }
+    /// Schedules a tick in its chunk.
     pub fn schedule(&mut self, tick: ScheduledTick) -> Result<bool, C::Error> {
         Ok(self.containers.container_at(tick.pos)?.schedule(tick))
     }
+    /// Whether a position has a tick of a kind.
     pub fn has_scheduled(&mut self, pos: BlockPos, kind: TickTypeId) -> Result<bool, C::Error> {
         Ok(self.containers.container_at(pos)?.has_scheduled(pos, kind))
     }
@@ -101,6 +117,7 @@ impl<C: WorldGenTickContainers> WorldGenTickAccess<C> {
     pub fn will_tick_this_tick(&self, _pos: BlockPos, _kind: TickTypeId) -> bool {
         false
     }
+    /// Always zero: generation has no executing ticks.
     pub fn count(&self) -> usize {
         0
     }

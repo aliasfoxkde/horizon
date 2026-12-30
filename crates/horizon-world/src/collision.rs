@@ -58,6 +58,7 @@ struct GridKey {
     max: [i32; 3],
 }
 
+/// Collision shapes shared by block states.
 pub struct CachedCollisionRegistry<'r> {
     pub(crate) registry: &'r BlockRegistry,
     pub(crate) shapes: Vec<VoxelShape>,
@@ -69,12 +70,15 @@ pub struct CachedCollisionRegistry<'r> {
     pub(crate) scaffolding_collision: std::collections::HashSet<BlockStateId>,
 }
 impl<'r> CachedCollisionRegistry<'r> {
+    /// Its block registry.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.registry
     }
+    /// From the exported NBT.
     pub fn from_nbt(tag: &Tag, registry: &'r BlockRegistry) -> io::Result<Self> {
         Self::from_table(BlockTable::check(tag, registry, "collision")?)
     }
+    /// From a checked NBT table.
     pub fn from_table(table: BlockTable<'_, 'r>) -> io::Result<Self> {
         let (tag, registry) = (table.tag(), table.registry());
         if tag.get("DataVersion") != Some(&Tag::Int(DATA_VERSION)) {
@@ -311,6 +315,7 @@ impl<'r> CachedCollisionRegistry<'r> {
     pub fn is_scaffolding_collision(&self, state: BlockStateId) -> bool {
         self.scaffolding_collision.contains(&state)
     }
+    /// Whether a state has entity-context shapes.
     pub fn has_context_shapes(&self, state: BlockStateId) -> bool {
         self.contexts.contains_key(&state)
     }
@@ -331,6 +336,7 @@ impl<'r> CachedCollisionRegistry<'r> {
     ) -> Option<&VoxelShape> {
         Some(&self.shapes[self.context_shape_id(state, kind, 0)?])
     }
+    /// An outline override's edges, if declared.
     pub fn context_outline_edges(
         &self,
         state: BlockStateId,
@@ -342,6 +348,7 @@ impl<'r> CachedCollisionRegistry<'r> {
                 .as_slice(),
         )
     }
+    /// The collision shape for an entity context.
     pub fn context_collision_shape(
         &self,
         state: BlockStateId,
@@ -349,6 +356,7 @@ impl<'r> CachedCollisionRegistry<'r> {
     ) -> Option<&VoxelShape> {
         Some(&self.shapes[self.context_shape_id(state, kind, 4)?])
     }
+    /// The shape interactions use.
     pub fn interaction_shape(&self, state: BlockStateId) -> Option<&VoxelShape> {
         Some(&self.shapes[self.contexts.get(&state)?[8]?])
     }
@@ -365,12 +373,15 @@ impl<'r> CachedCollisionRegistry<'r> {
     pub fn has_canonical_identities(&self) -> bool {
         self.canonical_identities
     }
+    /// How many distinct shapes it holds.
     pub fn shape_count(&self) -> usize {
         self.shapes.len()
     }
+    /// How many unique grids it holds.
     pub fn unique_grid_count(&self) -> usize {
         self.grid_count
     }
+    /// How many states are cached.
     pub fn cached_state_count(&self) -> usize {
         self.state_shapes.iter().filter(|id| **id >= 0).count()
     }
@@ -387,6 +398,7 @@ impl<'r> CachedCollisionRegistry<'r> {
             Some(&self.shapes[id as usize])
         })
     }
+    /// The collision shape of a block in a section, if it has one.
     pub fn section_shape(
         &self,
         section: &BlockSection<'_>,

@@ -1621,6 +1621,7 @@ pub(crate) mod client_layout_v1_21_5 {
     /// sneak from `player_command`'s press (0) and release (1), so one of those is queued after each input, as
     /// the bit says: the server sets the same state each time, so repeats do nothing to it.
     // TODO(step3): unverified against 1.21.5's handlePlayerCommand: that its press and release only set the sneak state.
+    /// Translates a pinned `player_input` packet for the session's release.
     pub fn player_input(
         session: &Session,
         id: i32,
@@ -2139,6 +2140,7 @@ pub(crate) mod client_layout_v1_21_8 {
     /// 16 and the skin parts and the main hand at 17 and 18. The shoulder data (19, 20) is an NBT in 1.21.8,
     /// which is where decoding stops. `session` knows the entity's kind; other kinds are left alone.
     // TODO(step1.21.8): translate the shoulder data into 1.21.10's Optional VarInt instead of dropping it.
+    /// Translates a player's entity data for the session's release.
     pub fn entity_data(session: &Session, data: &mut play::SetEntityData) {
         let Some(kind) = session.kinds.lock().unwrap().get(&data.id).copied() else {
             return;
@@ -3116,12 +3118,15 @@ mod legacy_registry_tests {
 pub(super) mod tests_support {
     use super::*;
 
+    /// The 26.2 login translation, for the `layout_26_2` tests.
     pub fn login_26_2(payload: &[u8]) -> Result<Vec<u8>> {
         login(payload, ServerVersion::V26_2)
     }
+    /// The 26.2 respawn translation, for the `layout_26_2` tests.
     pub fn respawn_26_2(payload: &[u8]) -> Result<Vec<u8>> {
         respawn(payload, ServerVersion::V26_2)
     }
+    /// The advancements translation, for the `layout_26_2` tests.
     pub fn advancements_26_2(ids: &'static Ids, payload: &[u8]) -> Result<Vec<u8>> {
         advancements(ids, payload)
     }

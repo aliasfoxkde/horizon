@@ -12,7 +12,7 @@
 //! the overlapping chunk pairs swapped; a world decorated in any other order
 //! grows visibly different forests, ore veins and sculk.
 //!
-//! [`DecorationOrder`] replays that scheduler for a player standing still,
+//! [`crate::worldgen::decoration_order::DecorationOrder`] replays that scheduler for a player standing still,
 //! with every asynchronous step finishing at once: player tickets in rings of
 //! Chebyshev distance, each ring in the iteration order of the fastutil hash
 //! set that queues them (`PlayerTicketTracker.toUpdate`, at the 8192-slot
@@ -27,11 +27,12 @@
 //!
 //! Only chunks within two of each other interact (their write regions
 //! overlap), so a chunk may be decorated as soon as no lower-ranked chunk
-//! within two of it is still waiting: [`DecorationOrder::blocked`]. Chunks
+//! within two of it is still waiting: [`crate::worldgen::decoration_order::DecorationOrder::blocked`]. Chunks
 //! further apart still decorate in parallel.
 use horizon_core::fast_hash::FxHashMap;
 use std::collections::VecDeque;
 
+/// Ranks chunks so overlapping decorations run in vanilla's order.
 #[derive(Default)]
 pub struct DecorationOrder {
     /// Looked up 24 times per chunk `blocked` is asked about, each time the

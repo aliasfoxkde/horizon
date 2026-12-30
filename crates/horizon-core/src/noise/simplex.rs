@@ -17,6 +17,7 @@ const SIMPLEX_GRADIENTS: [[f64; 3]; 12] = {
 };
 
 #[derive(Clone, Debug)]
+/// Vanilla's simplex noise.
 pub struct SimplexNoise {
     table: GradientTable,
     /// Doubled permutation table (`table.permutations[i & 255]`), eliminating
@@ -27,9 +28,11 @@ pub struct SimplexNoise {
 }
 
 impl SimplexNoise {
+    /// From a random source.
     pub fn new(random: &mut impl RandomSource) -> Self {
         Self::with_skipped_offsets(random, false)
     }
+    /// From a random source, optionally without gradient offsets.
     pub fn with_skipped_offsets(random: &mut impl RandomSource, skip_offsets: bool) -> Self {
         let table = GradientTable::new(random, if skip_offsets { 0.0 } else { 256.0 });
         let raw = &table.permutations;
@@ -41,9 +44,11 @@ impl SimplexNoise {
             perm_mod12,
         }
     }
+    /// Its gradient table.
     pub fn table(&self) -> &GradientTable {
         &self.table
     }
+    /// Its possible values.
     pub fn range(&self) -> [f32; 2] {
         [-2.0, 2.0]
     }
@@ -62,6 +67,7 @@ impl SimplexNoise {
     }
 
     #[inline]
+    /// Its value at a two-dimensional point.
     pub fn get2(&self, x: f64, y: f64) -> f32 {
         self.get2_f64(x, y) as f32
     }
@@ -105,6 +111,7 @@ impl SimplexNoise {
     }
 
     #[inline]
+    /// Its value at a point.
     pub fn get3(&self, x: f64, y: f64, z: f64) -> f32 {
         self.get3_f64(x, y, z) as f32
     }

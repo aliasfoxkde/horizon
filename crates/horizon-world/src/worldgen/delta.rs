@@ -10,6 +10,7 @@ use horizon_core::{
 };
 use std::{collections::BTreeSet, sync::Arc};
 #[derive(Clone, Debug)]
+/// A nether delta feature configured from JSON.
 pub struct DeltaFeature {
     contents: BlockStateId,
     rim: BlockStateId,
@@ -19,8 +20,11 @@ pub struct DeltaFeature {
     air: [BlockStateId; 3],
 }
 #[derive(Debug)]
+/// Why placing a delta stopped.
 pub enum DeltaError<E> {
+    /// The world failed.
     World(E),
+    /// A random bound was invalid.
     Random(InvalidBound),
 }
 impl<E: std::fmt::Display> std::fmt::Display for DeltaError<E> {
@@ -33,6 +37,7 @@ impl<E: std::fmt::Display> std::fmt::Display for DeltaError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for DeltaError<E> {}
 impl DeltaFeature {
+    /// Decodes the feature from its JSON definition and block bindings.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         Self::decode(json, bindings, 0, &mut 65536)
     }
@@ -101,6 +106,7 @@ impl DeltaFeature {
             air: bindings.air,
         })
     }
+    /// Places the delta near the origin, returning whether it succeeded.
     pub fn place<W: FeatureWorld>(
         &self,
         world: &mut W,

@@ -32,8 +32,11 @@ mod sea_level;
 
 /// The draws processors make from StructurePlaceSettings' random.
 pub trait ProcessorRandom {
+    /// A float draw.
     fn float(&mut self) -> f32;
+    /// An int draw bounded by `bound`.
     fn int(&mut self, bound: i32) -> i32;
+    /// A long draw.
     fn long(&mut self) -> i64;
 }
 impl<R: RandomSource> ProcessorRandom for R {
@@ -282,6 +285,7 @@ fn merge(into: &mut Compound, other: &Compound) {
     }
 }
 #[derive(Clone, Debug)]
+/// A block placement rule.
 pub struct Rule {
     input: RuleTest,
     location: RuleTest,
@@ -290,29 +294,50 @@ pub struct Rule {
     modifier: Modifier,
 }
 #[derive(Clone, Debug)]
+/// One structure block processor.
 pub enum Processor {
+    /// Does nothing.
     Nop,
+    /// Leaves the listed blocks alone.
     BlockIgnore(BTreeSet<String>),
+    /// Randomly keeps blocks by integrity.
     BlockRot {
+        /// The rottable block states, if restricted.
         rottable: Option<Arc<BTreeSet<BlockStateId>>>,
+        /// The integrity fraction.
         integrity: f32,
     },
+    /// Drops blocks to a heightmap.
     Gravity {
+        /// The heightmap to drop to.
         heightmap: HeightmapType,
+        /// The offset from the heightmap.
         offset: i32,
     },
+    /// Rewrites blocks by rules.
     Rule(Vec<Rule>),
+    /// Leaves the listed blocks alone.
     Protected(Arc<BTreeSet<BlockStateId>>),
+    /// Limits how often another runs.
     Capped {
+        /// The delegate processor.
         delegate: Box<Processor>,
+        /// The limit.
         limit: IntProvider,
     },
+    /// Replaces jigsaw blocks.
     JigsawReplacement,
+    /// Ages blocks by chance.
     BlockAge(f32),
+    /// Floods with lava below sea level.
     LavaSubmerged,
+    /// Replaces blocks in bastions.
     BlackstoneReplace,
+    /// Fills spawners with mobs.
     SpawnerMobs(Box<SpawnerMobs>),
+    /// Keeps one weighted block.
     Pick(Box<Pick>),
+    /// Caps how many blocks change.
     CountCap(Box<CountCap>),
     /// `lithostitched:block_swap`: blocks by name become others, keeping
     /// the properties both have (a block the game lacks is left alone).
@@ -362,6 +387,7 @@ pub enum Processor {
     MineshaftSkyView,
 }
 #[derive(Clone, Debug, Default)]
+/// An ordered list of processors.
 pub struct ProcessorList(pub Vec<Processor>);
 
 /// The spawner fields `horizon:spawner_mobs` writes: its JSON key, the NBT
@@ -930,23 +956,32 @@ impl ProcessorList {
 
 /// StructurePlaceSettings without entity options.
 pub struct PlaceSettings<'a> {
+    /// Its mirror.
     pub mirror: Mirror,
+    /// Its rotation.
     pub rotation: Rotation,
+    /// Its pivot.
     pub pivot: [i32; 3],
+    /// Its box, if bounded.
     pub bounding_box: Option<BoundingBox>,
+    /// The processors to run.
     pub processors: Vec<&'a Processor>,
+    /// Whether it waterlogs.
     pub waterlogging: bool,
+    /// Its random, if shared.
     pub random: Option<&'a mut dyn ProcessorRandom>,
     /// StructurePlaceSettings.knownShape: skip the neighbor shape updates
     /// after placement (jigsaw pieces).
     pub known_shape: bool,
     /// StructurePlaceSettings.ignoreEntities / finalizeEntities.
     pub ignore_entities: bool,
+    /// Whether it finalizes entities.
     pub finalize_entities: bool,
     /// The blocks `horizon:count_cap` kept in this placement.
     counted: u32,
 }
 impl<'a> PlaceSettings<'a> {
+    /// Settings for a rotation.
     pub fn new(rotation: Rotation) -> Self {
         Self {
             mirror: Mirror::None,
@@ -962,6 +997,7 @@ impl<'a> PlaceSettings<'a> {
             counted: 0,
         }
     }
+    /// Adds a processor list.
     pub fn with_processors(mut self, list: &'a ProcessorList) -> Self {
         self.processors.extend(list.0.iter());
         self

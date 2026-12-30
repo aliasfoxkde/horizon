@@ -23,6 +23,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
     ) {
         self.neighbor_changed_oriented(state, pos, changed, None, moved);
     }
+    /// `BlockState.handleNeighborChanged` with an optional orientation.
     pub fn neighbor_changed_oriented(
         &mut self,
         state: BlockStateId,

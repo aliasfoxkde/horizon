@@ -12,21 +12,33 @@ use std::{
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a biome adjusts its base temperature.
 pub enum TemperatureModifier {
+    /// It does not.
     None,
+    /// It pulls toward freezing.
     Frozen,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What falls from a biome's sky.
 pub enum Precipitation {
+    /// Nothing falls.
     None,
+    /// Rain.
     Rain,
+    /// Snow.
     Snow,
 }
 #[derive(Clone, Copy, Debug)]
+/// The temperature settings loaded for a biome.
 pub struct BiomeTemperatureSettings {
+    /// Its temperature at sea level.
     pub base_temperature: f32,
+    /// How it is adjusted.
     pub modifier: TemperatureModifier,
+    /// Whether anything falls.
     pub has_precipitation: bool,
+    /// How heavy it is.
     pub downfall: f32,
 }
 struct TemperatureNoises {
@@ -58,6 +70,7 @@ fn noises() -> &'static TemperatureNoises {
     })
 }
 impl TemperatureModifier {
+    /// The modified temperature at a position.
     pub fn modify(self, position: BlockPos, base: f32) -> f32 {
         if self == Self::Frozen {
             let sources = noises();
@@ -98,6 +111,7 @@ impl BiomeTemperatureSettings {
         })
     }
 
+    /// The temperature after the height adjustment.
     pub fn height_adjusted(self, position: BlockPos, sea_level: i32) -> f32 {
         let base = self.modifier.modify(position, self.base_temperature);
         let start = sea_level.wrapping_add(17);
@@ -129,6 +143,7 @@ const VANILLA_TEMPERATURE_CACHE: usize = 1024;
 /// A generation worker's cache size ([`BiomeTemperature::for_generation`]).
 pub const GENERATION_TEMPERATURE_CACHE: usize = 256;
 impl BiomeTemperature {
+    /// Over one biome's settings.
     pub fn new(settings: BiomeTemperatureSettings) -> Self {
         // Empty until used: a decoration region makes one per biome, and
         // most biomes never ask for a temperature.
@@ -148,9 +163,11 @@ impl BiomeTemperature {
             limit,
         }
     }
+    /// Its settings.
     pub fn settings(&self) -> BiomeTemperatureSettings {
         self.settings
     }
+    /// The temperature at a position, cached.
     pub fn temperature(&mut self, position: BlockPos, sea_level: i32) -> f32 {
         let key = position.pack();
         if let Some(value) = self
@@ -179,12 +196,15 @@ impl BiomeTemperature {
         }
         value
     }
+    /// Whether it rains there.
     pub fn warm_enough_to_rain(&mut self, position: BlockPos, sea_level: i32) -> bool {
         self.temperature(position, sea_level) >= 0.15
     }
+    /// Whether it snows there.
     pub fn cold_enough_to_snow(&mut self, position: BlockPos, sea_level: i32) -> bool {
         !self.warm_enough_to_rain(position, sea_level)
     }
+    /// Whether it is warm enough to melt a frozen ocean iceberg slightly.
     pub fn should_melt_frozen_ocean_iceberg_slightly(
         &mut self,
         position: BlockPos,
@@ -192,6 +212,7 @@ impl BiomeTemperature {
     ) -> bool {
         self.temperature(position, sea_level) > 0.1
     }
+    /// The precipitation at a position.
     pub fn precipitation_at(&mut self, position: BlockPos, sea_level: i32) -> Precipitation {
         if !self.settings.has_precipitation {
             Precipitation::None
@@ -201,6 +222,7 @@ impl BiomeTemperature {
             Precipitation::Rain
         }
     }
+    /// The cached temperatures in insertion order.
     pub fn cached_temperatures(&self) -> impl ExactSizeIterator<Item = (i64, f32)> + '_ {
         self.order.iter().map(|key| (*key, self.values[key]))
     }

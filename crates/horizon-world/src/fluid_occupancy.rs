@@ -8,11 +8,13 @@ use crate::{
 use horizon_core::{geometry::Aabb, position::BlockPos};
 use std::{fmt, io};
 
+/// Which block states hold a fluid.
 pub struct FluidPresence<'r> {
     registry: &'r BlockRegistry,
     present: Vec<bool>,
 }
 impl<'r> FluidPresence<'r> {
+    /// For a registry.
     pub fn new(registry: &'r BlockRegistry) -> io::Result<Self> {
         let present = (0..registry.len())
             .map(|i| {
@@ -22,9 +24,11 @@ impl<'r> FluidPresence<'r> {
             .collect::<io::Result<Vec<_>>>()?;
         Ok(Self { registry, present })
     }
+    /// Its registry.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.registry
     }
+    /// Whether a state holds one.
     pub fn has_fluid(&self, state: BlockStateId) -> io::Result<bool> {
         self.present
             .get(state.0 as usize)
@@ -32,22 +36,36 @@ impl<'r> FluidPresence<'r> {
             .ok_or_else(|| invalid("fluid presence state outside registry"))
     }
 }
+/// What fluid occupancy asks of the world.
 pub trait FluidOccupancyWorld {
+    /// Its error.
     type Error;
+    /// A chunk handle.
     type Chunk: Copy;
+    /// The lowest section.
     fn minimum_section_y(&mut self) -> Result<i32, Self::Error>;
+    /// The highest section.
     fn maximum_section_y(&mut self) -> Result<i32, Self::Error>;
     /// Native getChunk, including calls when the requested Y interval is empty.
+    /// The chunk at a column.
     fn chunk(&mut self, x: i32, z: i32) -> Result<Self::Chunk, Self::Error>;
+    /// One of its sections.
     fn section(&mut self, chunk: Self::Chunk, y: i32) -> Result<&BlockSection<'_>, Self::Error>;
+    /// The lowest block y.
     fn minimum_y(&mut self) -> Result<i32, Self::Error>;
+    /// The highest block y.
     fn maximum_y(&mut self) -> Result<i32, Self::Error>;
 }
 #[derive(Debug)]
+/// Why a fluid query failed.
 pub enum FluidOccupancyError<E> {
+    /// The world failed.
     World(E),
+    /// The registry data failed.
     Data(io::Error),
+    /// The bounds are not finite.
     NonFiniteBounds,
+    /// The budget ran out.
     BudgetExceeded,
 }
 impl<E: fmt::Display> fmt::Display for FluidOccupancyError<E> {

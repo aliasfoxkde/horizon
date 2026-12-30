@@ -1,7 +1,7 @@
 //! NeoForge's built-in block data maps (`NeoForgeDataMaps`): `neoforge:flammable`,
 //! `neoforge:oxidizables` and `neoforge:waxables`, as the open world's data packs
 //! give them, with the inverse maps `DataMapHooks` builds for scraping and
-//! unwaxing. Installed on [`Behaviours`] for the open world, as its live
+//! unwaxing. Installed on [`crate::level::Behaviours`] for the open world, as its live
 //! features are; without files nothing is installed and every reader takes
 //! vanilla's own answer.
 use super::Behaviours;
@@ -149,7 +149,7 @@ impl BlockMaps {
     }
 }
 
-/// The open world's maps on [`Behaviours`]: replaced whole by each data load.
+/// The open world's maps on [`crate::level::Behaviours`]: replaced whole by each data load.
 #[derive(Default)]
 pub(super) struct Slot(RwLock<Option<Arc<BlockMaps>>>);
 

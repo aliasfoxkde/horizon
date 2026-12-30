@@ -4,9 +4,13 @@ use crate::position::BlockPos;
 use std::fmt;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a traversal failed.
 pub enum TraversalError {
+    /// A coordinate is not finite.
     NonFinite,
+    /// The visit budget ran out.
     VisitLimit,
+    /// The bounds are invalid.
     InvalidBounds,
 }
 impl fmt::Display for TraversalError {

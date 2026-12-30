@@ -10,6 +10,7 @@ pub struct FindTopSurfaceSampler {
     cell_height: i32,
 }
 impl FindTopSurfaceSampler {
+    /// From a density, an upper bound and the searched band.
     pub fn new(
         density: Arc<dyn DensitySampler>,
         upper_bound: Arc<dyn DensitySampler>,
@@ -81,6 +82,7 @@ impl DensitySampler for FindTopSurfaceSampler {
     }
 }
 
+/// A surface search sliced to one layer.
 pub fn compile_surface_search(
     density: Arc<dyn DensitySampler>,
     upper_bound: Arc<dyn DensitySampler>,

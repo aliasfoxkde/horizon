@@ -6,7 +6,7 @@
 //! prove: a full 8 KiB header, an offset and sector count inside the
 //! file, a non-zero entry, and a payload that decompresses and decodes,
 //! external `.mcc` streams included. An affected chunk that is not on
-//! disk is [`Strict::Missing`] — corruption, not absence — and nothing
+//! disk is [`crate::carrier::region_strict::Strict::Missing`] — corruption, not absence — and nothing
 //! here ever invents content.
 
 use crate::compression::Compression;
@@ -81,7 +81,7 @@ fn region_path(directory: &Path, chunk: ChunkPos) -> PathBuf {
 
 /// Reads `chunk` from `directory`'s region strictly, returning its root
 /// tag. `Ok(None)` is only a well-formed region without the chunk;
-/// every damage is a typed [`Strict`] refusal.
+/// every damage is a typed [`crate::carrier::region_strict::Strict`] refusal.
 pub fn read_chunk(directory: &Path, chunk: ChunkPos) -> Result<Option<NamedTag>, Strict> {
     let path = region_path(directory, chunk);
     let mut file = fs::File::open(&path).map_err(|error| match error.kind() {

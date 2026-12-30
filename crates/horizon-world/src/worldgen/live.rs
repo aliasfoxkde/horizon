@@ -25,6 +25,7 @@ use std::{
 
 type Cache<T> = Mutex<HashMap<String, Option<Arc<T>>>>;
 
+/// World generation resources loaded at run time.
 pub struct LiveFeatures {
     data: Arc<GeneratorData>,
     catalog: FeatureCatalog,
@@ -226,6 +227,7 @@ impl LiveFeatures {
             bone_meal,
         }))
     }
+    /// The shared generator data.
     pub fn data(&self) -> &Arc<GeneratorData> {
         &self.data
     }
@@ -235,6 +237,7 @@ impl LiveFeatures {
     pub(crate) fn block_registry(&self) -> &crate::registry::BlockRegistry {
         self.bindings.registry()
     }
+    /// The ids of a registry.
     pub fn registry_ids(&self, registry: &str) -> Option<&BTreeSet<String>> {
         Some(match registry {
             "minecraft:worldgen/feature" => self.configured_ids.get_or_init(|| {
@@ -268,9 +271,11 @@ impl LiveFeatures {
             _ => return None,
         })
     }
+    /// Whether a registry holds an id.
     pub fn registry_contains(&self, registry: &str, id: &str) -> Option<bool> {
         Some(self.registry_ids(registry)?.contains(id))
     }
+    /// Whether a tag of a registry holds an id.
     pub fn registry_tag_contains(&self, registry: &str, id: &str, tag: &str) -> Option<bool> {
         if !self.registry_contains(registry, id)? {
             return None;
@@ -312,6 +317,7 @@ impl LiveFeatures {
     pub(crate) fn tree_blocks(&self) -> Option<Arc<super::tree_blocks::TreeBlocks>> {
         self.bindings.tree_blocks().ok()
     }
+    /// A biome by name.
     pub fn biome_id(&self, name: &str) -> Option<BiomeId> {
         self.data.biome_id(name)
     }
@@ -325,6 +331,7 @@ impl LiveFeatures {
     pub fn structure_resources(&self) -> Option<Arc<super::structure::StructureResources>> {
         self.bindings.structures.clone()
     }
+    /// A configured feature by name.
     pub fn configured(&self, name: &str) -> Option<Arc<FeatureDefinition>> {
         let mut cache = self.configured.lock().unwrap();
         cache
@@ -343,6 +350,7 @@ impl LiveFeatures {
             })
             .clone()
     }
+    /// A placed feature by name.
     pub fn placed(&self, name: &str) -> Option<Arc<PlacedFeatureDefinition>> {
         let mut cache = self.placed.lock().unwrap();
         cache

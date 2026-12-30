@@ -28,6 +28,7 @@ pub const ITEM_UP: &[(u16, u16, u16)] = &[
     (1166, 1458, 5), (1171, 1464, 1), (1172, 1467, 1), (1173, 1469, 11), (1184, 1482, 2), (1186, 973, 1), (1187, 1484, 1), (1188, 1490, 12),
     (1200, 1504, 13), (1213, 1525, 47), (1260, 1573, 64), (1324, 1653, 5), (1329, 1373, 1),
 ];
+/// Runs mapping pinned `minecraft:item` ids back to 1.20.6 ids.
 #[rustfmt::skip]
 pub const ITEM_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 26), (53, 26, 17), (71, 43, 1), (73, 44, 11), (85, 55, 1), (87, 56, 34), (121, 93, 3), (124, 112, 4),
@@ -69,6 +70,7 @@ pub const SOUND_EVENT_UP: &[(u16, u16, u16)] = &[
     (1439, 1688, 74), (1513, 1763, 32), (1545, 1796, 3), (1548, 1807, 3), (1552, 1810, 2), (1554, 1803, 2), (1556, 1812, 1), (1557, 1849, 32),
     (1589, 1882, 1), (1590, 1884, 3), (1593, 1899, 14),
 ];
+/// Runs mapping pinned `minecraft:sound_event` ids back to 1.20.6 ids.
 #[rustfmt::skip]
 pub const SOUND_EVENT_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 74), (75, 74, 4), (81, 78, 27), (117, 105, 105), (223, 210, 5), (229, 215, 6), (236, 221, 3), (240, 224, 1),
@@ -90,6 +92,7 @@ pub const DATA_COMPONENT_TYPE_UP: &[(u16, u16, u16)] = &[
     (0, 0, 5), (5, 6, 1), (6, 9, 1), (7, 11, 7), (16, 19, 5), (21, 27, 2), (23, 45, 1), (24, 47, 1),
     (26, 48, 6), (32, 55, 9), (41, 65, 1), (42, 68, 12), (54, 81, 2),
 ];
+/// Runs mapping pinned `minecraft:data_component_type` ids back to 1.20.6 ids.
 #[rustfmt::skip]
 pub const DATA_COMPONENT_TYPE_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 5), (6, 5, 1), (9, 6, 1), (11, 7, 7), (19, 16, 5), (27, 21, 2), (45, 23, 1), (47, 24, 1),
@@ -100,6 +103,7 @@ pub const DATA_COMPONENT_TYPE_DOWN: &[(u16, u16, u16)] = &[
 pub const ATTRIBUTE_UP: &[(u16, u16, u16)] = &[
     (0, 1, 5), (5, 7, 2), (7, 13, 4), (11, 18, 6), (17, 26, 1), (18, 29, 2), (20, 32, 2),
 ];
+/// Runs mapping pinned `minecraft:attribute` ids back to 1.20.6 ids.
 #[rustfmt::skip]
 pub const ATTRIBUTE_DOWN: &[(u16, u16, u16)] = &[
     (1, 0, 5), (7, 5, 2), (13, 7, 4), (18, 11, 6), (26, 17, 1), (29, 18, 2), (32, 20, 2),
@@ -108,6 +112,7 @@ pub const ATTRIBUTE_DOWN: &[(u16, u16, u16)] = &[
 #[rustfmt::skip]
 pub const ENCHANTMENT_EFFECT_COMPONENT_TYPE_UP: &[(u16, u16, u16)] = &[
 ];
+/// Runs mapping pinned `minecraft:enchantment_effect_component_type` ids back to 1.20.6 ids.
 #[rustfmt::skip]
 pub const ENCHANTMENT_EFFECT_COMPONENT_TYPE_DOWN: &[(u16, u16, u16)] = &[
 ];

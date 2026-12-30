@@ -6,26 +6,41 @@ use std::{
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// An effect instance's details.
 pub struct Details {
+    /// How long it lasts.
     pub duration: i32,
+    /// Its amplifier.
     pub amplifier: i32,
+    /// Whether it is ambient.
     pub ambient: bool,
+    /// Whether its particles show.
     pub visible: bool,
+    /// Whether its icon shows.
     pub show_icon: bool,
 }
 #[derive(Clone, Copy, Debug, Default)]
+/// Its blending.
 pub struct BlendState {
+    /// The blend factor.
     pub factor: f32,
+    /// The previous blend.
     pub previous: f32,
 }
 #[derive(Debug)]
+/// The shared data of an instance.
 pub struct EffectData<H> {
+    /// The effect.
     pub effect: H,
+    /// Its details.
     pub details: Details,
+    /// The instance it hides, if any.
     pub hidden: Option<EffectInstance<H>>,
+    /// Its blend.
     pub blend: BlendState,
 }
 #[derive(Debug)]
+/// An effect instance, shared by identity.
 pub struct EffectInstance<H>(Rc<RefCell<EffectData<H>>>);
 impl<H> Clone for EffectInstance<H> {
     fn clone(&self) -> Self {
@@ -33,6 +48,7 @@ impl<H> Clone for EffectInstance<H> {
     }
 }
 impl<H> EffectInstance<H> {
+    /// An instance, hiding another if given.
     pub fn new(effect: H, mut details: Details, hidden: Option<Self>) -> Self {
         details.amplifier = details.amplifier.clamp(0, 255);
         Self(Rc::new(RefCell::new(EffectData {
@@ -42,21 +58,27 @@ impl<H> EffectInstance<H> {
             blend: BlendState::default(),
         })))
     }
+    /// Its data, for reading.
     pub fn read(&self) -> Ref<'_, EffectData<H>> {
         self.0.borrow()
     }
+    /// For writing.
     pub fn write(&self) -> RefMut<'_, EffectData<H>> {
         self.0.borrow_mut()
     }
+    /// Whether both are the same instance.
     pub fn same_reference(&self, other: &Self) -> bool {
         Rc::ptr_eq(&self.0, &other.0)
     }
+    /// Whether it never ends.
     pub fn infinite(&self) -> bool {
         self.read().details.duration == -1
     }
+    /// Whether it ends within `duration`.
     pub fn ends_within(&self, duration: i32) -> bool {
         !self.infinite() && self.read().details.duration <= duration
     }
+    /// Whether it still lasts.
     pub fn has_remaining(&self) -> bool {
         self.infinite() || self.read().details.duration > 0
     }
@@ -64,6 +86,7 @@ impl<H> EffectInstance<H> {
         !self.infinite()
             && (self.read().details.duration < other.read().details.duration || other.infinite())
     }
+    /// Maps its duration, writing the result.
     pub fn map_duration<T>(&self, mapper: impl FnOnce(i32) -> Result<i32, T>) -> Result<i32, T> {
         let duration = self.read().details.duration;
         if duration == -1 || duration == 0 {
@@ -72,12 +95,14 @@ impl<H> EffectInstance<H> {
             mapper(duration)
         }
     }
+    /// Copies another's blend state.
     pub fn copy_blend_from(&self, other: &Self) {
         let blend = other.read().blend;
         self.write().blend = blend;
     }
 }
 impl<H: Clone> EffectInstance<H> {
+    /// A copy without hidden effects or blend.
     pub fn copy_instance(&self) -> Self {
         let data = self.read();
         Self(Rc::new(RefCell::new(EffectData {
@@ -87,6 +112,7 @@ impl<H: Clone> EffectInstance<H> {
             blend: BlendState::default(),
         })))
     }
+    /// A copy with its duration scaled.
     pub fn scaled(&self, factor: f32) -> Self {
         let result = self.copy_instance();
         let duration = result
@@ -155,10 +181,15 @@ impl<H: PartialEq> PartialEq for EffectInstance<H> {
 }
 impl<H: Eq> Eq for EffectInstance<H> {}
 
+/// World hooks needed to tick a status effect.
 pub trait TickWorld<H> {
+    /// Its error.
     type Error;
+    /// A level handle.
     type Level: Copy;
+    /// The tick count.
     fn actor_tick_count(&self) -> i32;
+    /// Whether to apply this tick.
     fn should_apply(
         &mut self,
         effect: H,
@@ -166,6 +197,7 @@ pub trait TickWorld<H> {
         amplifier: i32,
         instance: &EffectInstance<H>,
     ) -> Result<bool, Self::Error>;
+    /// Applies one, returning whether it ended.
     fn apply_tick(
         &mut self,
         effect: H,
@@ -173,15 +205,20 @@ pub trait TickWorld<H> {
         amplifier: i32,
         instance: &EffectInstance<H>,
     ) -> Result<bool, Self::Error>;
+    /// Told when an effect was downgraded.
     fn downgraded(&mut self, instance: &EffectInstance<H>) -> Result<(), Self::Error>;
 }
+/// World hooks needed to compute effect blending.
 pub trait BlendWorld<H> {
+    /// Its error.
     type Error;
+    /// How many ticks to advance.
     fn advance_ticks(
         &mut self,
         effect: H,
         instance: &EffectInstance<H>,
     ) -> Result<i32, Self::Error>;
+    /// How long to show.
     fn duration_ticks(
         &mut self,
         effect: H,
@@ -238,6 +275,7 @@ impl<H> EffectInstance<H> {
     }
 }
 impl<H: Clone> EffectInstance<H> {
+    /// One server tick, applying or downgrading.
     pub fn tick_server<W: TickWorld<H>>(
         &self,
         world: &mut W,
@@ -271,6 +309,7 @@ impl<H: Clone> EffectInstance<H> {
         let advance = world.advance_ticks(effect, self)?;
         Ok(!self.ends_within(advance))
     }
+    /// Ends blending at once.
     pub fn skip_blending<W: BlendWorld<H>>(&self, world: &mut W) -> Result<(), W::Error> {
         let target = if self.blend_has_effect(world)? {
             1.0
@@ -283,6 +322,7 @@ impl<H: Clone> EffectInstance<H> {
         };
         Ok(())
     }
+    /// One client tick of blending.
     pub fn tick_client<W: BlendWorld<H>>(&self, world: &mut W) -> Result<(), W::Error> {
         if self.has_remaining() {
             self.tick_down();

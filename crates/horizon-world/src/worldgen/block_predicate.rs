@@ -29,74 +29,113 @@ pub(super) fn bound_property(
 /// Resolve a block holder set against the same immutable registry used by world
 /// queries. Unknown blocks/tags fail during decoding, even in unused branches.
 pub trait PredicateBlockResolver {
+    /// Resolves a predicate block state.
     fn predicate_state(&self, _json: &str) -> Result<BlockStateId, DecodeError> {
         Err(DecodeError::Field("predicate block state registry"))
     }
+    /// Resolves a predicate block property.
     fn predicate_property(
         &self,
         _property: BlockProperty,
     ) -> Result<BoundBlockProperty, DecodeError> {
         Err(DecodeError::Field("predicate block property registry"))
     }
+    /// Resolves a predicate biome set.
     fn predicate_biome_set(
         &self,
         _json: &str,
     ) -> Result<Arc<BTreeSet<super::biome::BiomeId>>, DecodeError> {
         Err(DecodeError::Field("predicate biome registry"))
     }
+    /// Resolves a predicate fluid set.
     fn predicate_fluid_set(
         &self,
         _json: &str,
     ) -> Result<super::fluid_predicate::BoundFluidSet, DecodeError> {
         Err(DecodeError::Field("predicate fluid registry"))
     }
+    /// Resolves a predicate block set.
     fn predicate_block_set(&self, json: &str) -> Result<Arc<BTreeSet<BlockStateId>>, DecodeError>;
 }
 
 #[derive(Clone, Debug)]
+/// A test of a block at a position.
 pub enum BlockPredicate {
+    /// Always.
     True,
+    /// Where nothing blocks placement.
     Unobstructed,
+    /// Where a state would survive.
     WouldSurvive {
+        /// The state.
         state: BlockStateId,
+        /// Offset from the position.
         offset: [i32; 3],
     },
+    /// Where a face is sturdy.
     HasSturdyFace {
+        /// The face.
         direction: Direction,
+        /// Offset from the position.
         offset: [i32; 3],
     },
+    /// Where a property holds.
     Property {
+        /// The property.
         property: BoundBlockProperty,
+        /// Offset from the position.
         offset: [i32; 3],
     },
+    /// In these biomes.
     MatchingBiomes(Arc<BTreeSet<super::biome::BiomeId>>),
+    /// In these fluids.
     MatchingFluids {
+        /// The fluids.
         fluids: super::fluid_predicate::BoundFluidSet,
+        /// Offset from the position.
         offset: [i32; 3],
     },
+    /// On these blocks.
     MatchingBlocks {
+        /// The states.
         states: Arc<BTreeSet<BlockStateId>>,
+        /// Offset from the position.
         offset: [i32; 3],
     },
+    /// On a block of a tag.
     MatchingBlockTag {
+        /// The tag.
         tag: String,
+        /// Offset from the position.
         offset: [i32; 3],
     },
+    /// Between two heights.
     HeightRange {
+        /// The lowest.
         min: VerticalAnchor,
+        /// The highest.
         max: VerticalAnchor,
     },
+    /// Where a predicate holds somewhere in a box.
     Volume {
+        /// The lowest.
         min: [i32; 3],
+        /// The highest.
         max: [i32; 3],
+        /// The inner predicate.
         predicate: Box<Self>,
     },
+    /// The opposite.
     Not(Box<Self>),
+    /// Every one of these.
     All(Vec<Self>),
+    /// Any of these.
     Any(Vec<Self>),
+    /// Inside the world.
     InsideWorldBounds([i32; 3]),
 }
 impl BlockPredicate {
+    /// From its JSON.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         Self::decode(json, 0, &mut 65536)
     }
@@ -107,6 +146,7 @@ impl BlockPredicate {
     ) -> Result<Self, DecodeError> {
         Self::decode_with_blocks(json, depth, remaining, None)
     }
+    /// From its JSON, resolving block names.
     pub fn from_json_with_blocks(
         json: &str,
         blocks: &impl PredicateBlockResolver,
@@ -262,6 +302,7 @@ impl BlockPredicate {
             _ => Err(DecodeError::Field("block predicate type")),
         }
     }
+    /// Whether it holds at a position.
     pub fn test(
         &self,
         world: &mut impl PlacementContext,

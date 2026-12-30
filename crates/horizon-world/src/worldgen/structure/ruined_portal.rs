@@ -16,12 +16,19 @@ use serde_json::{Value, json};
 use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Where a ruined portal sits.
 pub enum Vertical {
+    /// On the land surface.
     OnLandSurface,
+    /// Partly buried.
     PartlyBuried,
+    /// On the ocean floor.
     OnOceanFloor,
+    /// In a mountain.
     InMountain,
+    /// Underground.
     Underground,
+    /// In the Nether.
     InNether,
 }
 impl Vertical {
@@ -45,6 +52,7 @@ impl Vertical {
     }
 }
 #[derive(Clone, Debug)]
+/// One weighted ruined portal setup.
 pub struct Setup {
     placement: Vertical,
     air_pocket: f32,
@@ -56,6 +64,7 @@ pub struct Setup {
     weight: f32,
 }
 impl Setup {
+    /// From its JSON form.
     pub fn decode(v: &Value) -> Self {
         let float = |k: &str| v[k].as_f64().unwrap_or(0.) as f32;
         let flag = |k: &str| v[k].as_bool().unwrap_or(false);
@@ -79,6 +88,7 @@ impl Setup {
     }
 }
 #[derive(Clone, Copy, Debug)]
+/// The properties a placed portal piece uses.
 pub struct PortalProps {
     pub(super) placement: Vertical,
     pub(super) mossiness: f32,

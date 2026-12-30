@@ -1,7 +1,9 @@
 //! Vanilla's quantized float sine table with Java double-to-long indexing.
 use std::sync::OnceLock;
 
+/// Degrees to radians, as vanilla's float constant.
 pub const DEG_TO_RAD: f32 = f32::from_bits(0x3c8e_fa35);
+/// Radians to degrees.
 pub const RAD_TO_DEG: f32 = f32::from_bits(0x4265_2ee0);
 const SCALE: f64 = 10430.378350470453;
 static SINE: OnceLock<Box<[f32]>> = OnceLock::new();
@@ -16,9 +18,11 @@ pub fn sine_table() -> &'static [f32] {
             .into_boxed_slice()
     })
 }
+/// The sine, from the table.
 pub fn sin(angle: f64) -> f32 {
     sine_table()[((angle * SCALE) as i64 & 65535) as usize]
 }
+/// The cosine, from it.
 pub fn cos(angle: f64) -> f32 {
     sine_table()[((angle * SCALE + 16384.0) as i64 & 65535) as usize]
 }
@@ -94,7 +98,9 @@ pub fn atan2_degrees_double(y: f64, x: f64) -> f32 {
 
 /// `Mth.sin` / `Mth.cos` on a float, as the models call them.
 pub trait Mth {
+    /// Its table sine.
     fn msin(self) -> f32;
+    /// Its table cosine.
     fn mcos(self) -> f32;
 }
 impl Mth for f32 {

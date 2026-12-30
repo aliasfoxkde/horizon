@@ -13,36 +13,49 @@ pub const EVERY_STAGE: &str = "*";
 /// name `noise`).
 #[derive(Clone, Debug)]
 pub struct CustomTexture {
+    /// The stage the texture is for, or `EVERY_STAGE`.
     pub stage: String,
+    /// The texture's name.
     pub name: String,
+    /// Where its texels come from.
     pub source: TextureSource,
 }
 
+/// Where a custom texture's texels come from.
 #[derive(Clone, Debug)]
 pub enum TextureSource {
+    /// Texels decoded from a file.
     Image(Texture),
     /// A resource location for the game to resolve.
     Resource(String),
 }
 
+/// How many dimensions a texture has.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dim {
+    /// One dimension.
     D1,
+    /// Two, a normal image.
     D2,
+    /// Three, a volume.
     D3,
 }
 
+/// A decoded texture.
 #[derive(Clone, Debug)]
 pub struct Texture {
+    /// Its dimensions.
     pub dim: Dim,
     /// Width, height and depth (1 for the dimensions the texture lacks).
     pub size: [u32; 3],
     /// The internal format the pack asked for.
     pub format: Format,
+    /// The texel values.
     pub texels: Texels,
     /// Linear filtering, and clamping instead of repeating: on for a raw texture and off for a
     /// PNG, unless the `.mcmeta` beside it says otherwise.
     pub blur: bool,
+    /// Clamp instead of repeat.
     pub clamp: bool,
     /// A raw dump rather than a PNG.
     pub raw: bool,
@@ -51,12 +64,16 @@ pub struct Texture {
 /// Texel values, `components` per texel: 1, 2 or 4 (three widen to four, alpha 1).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Texels {
+    /// Floating-point texels.
     Float(Vec<f32>),
+    /// Signed integer texels.
     Int(Vec<i32>),
+    /// Unsigned integer texels.
     Uint(Vec<u32>),
 }
 
 impl Texture {
+    /// The texel's component count.
     pub fn components(&self) -> usize {
         components(self.format.channels)
     }
@@ -811,5 +828,106 @@ mod tests {
         assert!(
             matches!(&textures[2].source, TextureSource::Resource(r) if r == "minecraft:dynamic/lightmap_1")
         );
+    }
+
+    #[test]
+    fn bad_texture_entries_are_noted_and_every_png_colour_decodes() {
+        let pack = Pack::from_zip_bytes(
+            "p.zip",
+            zip(&[("shaders/textures/foo.png", "not a png")]),
+        )
+        .unwrap();
+        let props = Properties::parse(
+            "texture.noname = minecraft:textures/foo.png\n\
+             texture.foo.bar = minecraft:textures/foo.png\n",
+            &Macros::standard(),
+        );
+        let (mut textures, notes) = load_textures(&pack, &props);
+        assert_eq!(notes, ["`texture.noname`: no sampler name"]);
+        let read = |_: &str, _: &str| Some(b"not a png".to_vec());
+        let notes = resolve_resources(&mut textures, &read);
+        assert_eq!(notes.len(), 1, "{notes:?}");
+        assert!(notes[0].contains("is not a PNG"));
+
+        assert_eq!(components(2), 2);
+        for color in [png::ColorType::GrayscaleAlpha, png::ColorType::Grayscale] {
+            let mut encoded = Vec::new();
+            {
+                let mut encoder = png::Encoder::new(&mut encoded, 2, 1);
+                encoder.set_color(color);
+                encoder.set_depth(png::BitDepth::Eight);
+                let mut writer = encoder.write_header().unwrap();
+                let data: &[u8] = if color == png::ColorType::GrayscaleAlpha {
+                    &[10, 200, 20, 100]
+                } else {
+                    &[10, 20]
+                };
+                writer.write_image_data(data).unwrap();
+                writer.finish().unwrap();
+            }
+            assert!(decode_png(&encoded).is_some(), "{color:?}");
+        }
+    }
+
+    #[test]
+    fn values_convert_with_and_without_normalizing() {
+        assert_eq!(Value::U(5, 255.0).float(false), 5.0);
+        assert_eq!(Value::I(-5, 127.0).float(false), -5.0);
+        assert_eq!(Value::U(5, 255.0).float(true), 5.0 / 255.0);
+        assert_eq!(Value::I(-5, 127.0).float(true), (-5.0f32 / 127.0).max(-1.0));
+        assert_eq!(Value::U(5, 255.0).int(), 5);
+        assert_eq!(Value::I(-5, 127.0).int(), -5);
+        assert_eq!(Value::F(2.9).int(), 2);
+    }
+
+    #[test]
+    fn an_image_source_is_kept() {
+        let mut encoded = Vec::new();
+        {
+            let mut encoder = png::Encoder::new(&mut encoded, 1, 1);
+            encoder.set_color(png::ColorType::Grayscale);
+            encoder.set_depth(png::BitDepth::Eight);
+            let mut writer = encoder.write_header().unwrap();
+            writer.write_image_data(&[128]).unwrap();
+            writer.finish().unwrap();
+        }
+        let image = decode_png(&encoded).unwrap();
+        let mut ts = vec![CustomTexture {
+            stage: String::new(),
+            name: "kept".to_owned(),
+            source: TextureSource::Image(image),
+        }];
+        let notes = resolve_resources(&mut ts, &|_, _| None);
+        assert!(notes.is_empty(), "{notes:?}");
+        assert_eq!(ts.len(), 1);
+    }
+
+    #[test]
+    fn raw_dumps_read_every_pixel_format_and_type() {
+        for pf in ["RED", "GREEN", "BLUE", "ALPHA", "RG", "RGB", "BGR", "RGBA", "BGRA"] {
+            let words = ["TEXTURE_2D", "RGBA8", "2", "1", pf, "UNSIGNED_BYTE"];
+            assert!(raw(&[0u8; 64], &words).is_ok(), "{pf}");
+        }
+        for pt in [
+            "UNSIGNED_BYTE",
+            "BYTE",
+            "UNSIGNED_SHORT",
+            "SHORT",
+            "UNSIGNED_INT",
+            "INT",
+            "HALF_FLOAT",
+            "FLOAT",
+        ] {
+            let words = ["TEXTURE_2D", "RGBA8", "2", "1", "RGBA", pt];
+            assert!(raw(&[0u8; 64], &words).is_ok(), "{pt}");
+        }
+        let bad = |words: &[&str]| raw(&[0u8; 4], words).is_err();
+        assert!(bad(&["TEXTURE_4D", "RGBA8", "1", "1", "RGBA", "UNSIGNED_BYTE"]));
+        assert!(bad(&["TEXTURE_2D", "RGBA8", "1", "RGBA", "UNSIGNED_BYTE"]));
+        assert!(bad(&["TEXTURE_2D", "NOPE", "1", "1", "RGBA", "UNSIGNED_BYTE"]));
+        assert!(bad(&["TEXTURE_2D", "RGBA8", "0", "1", "RGBA", "UNSIGNED_BYTE"]));
+        assert!(bad(&["TEXTURE_2D", "RGBA8", "1", "1", "XYZ", "UNSIGNED_BYTE"]));
+        assert!(bad(&["TEXTURE_2D", "RGBA8", "1", "1", "RGBA", "NOPE"]));
+        assert!(raw(&[0u8; 1], &["TEXTURE_2D", "RGBA8", "1", "1", "RGBA", "UNSIGNED_BYTE"]).is_err());
     }
 }

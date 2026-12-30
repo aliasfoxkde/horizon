@@ -37,11 +37,17 @@ fn next_single_id() -> u64 {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// Why a shape could not be made.
 pub enum ShapeError {
+    /// Its coordinates are invalid.
     InvalidCoordinates,
+    /// Its occupancy does not match the grid.
     InvalidOccupancy,
+    /// It is too large.
     TooLarge,
+    /// A boolean operation produced an unbounded shape.
     UnboundedBoolean,
+    /// Its bounds are invalid.
     InvalidBounds,
 }
 impl fmt::Display for ShapeError {
@@ -516,9 +522,11 @@ impl VoxelShape {
             ShapeRepr::Complex(_) => None,
         }
     }
+    /// From coordinate lists and occupancy.
     pub fn from_grid(coords: [Vec<f64>; 3], occupied: &[bool]) -> Result<Self, ShapeError> {
         Self::build(coords, occupied, false, [false; 3])
     }
+    /// From cube sizes and occupancy.
     pub fn from_cube(sizes: [usize; 3], occupied: &[bool]) -> Result<Self, ShapeError> {
         if sizes.contains(&0) {
             return Err(ShapeError::InvalidCoordinates);
@@ -607,6 +615,7 @@ impl VoxelShape {
             single_cell_coords,
         })
     }
+    /// The empty shape.
     pub fn empty() -> Self {
         Self::empty_ref().clone()
     }
@@ -622,6 +631,7 @@ impl VoxelShape {
     pub fn is_empty_identity(&self) -> bool {
         self.same_identity(Self::empty_ref())
     }
+    /// The unit cube.
     pub fn block() -> Self {
         Self::block_ref().clone()
     }
@@ -635,6 +645,7 @@ impl VoxelShape {
         self.same_identity(Self::block_ref())
     }
     #[inline]
+    /// Whether it holds nothing.
     pub fn is_empty(&self) -> bool {
         match &self.repr {
             ShapeRepr::SingleBox { .. } => false,
@@ -642,6 +653,7 @@ impl VoxelShape {
         }
     }
     #[inline]
+    /// Its bounds, if it has any.
     pub fn bounds(&self) -> Option<Aabb> {
         match &self.repr {
             ShapeRepr::SingleBox { bounds, .. } => Some(*bounds),
@@ -649,6 +661,7 @@ impl VoxelShape {
         }
     }
     #[inline]
+    /// Its boxes.
     pub fn boxes(&self) -> &[Aabb] {
         match &self.repr {
             ShapeRepr::SingleBox { bounds, .. } => std::slice::from_ref(bounds),
@@ -704,6 +717,7 @@ impl VoxelShape {
     }
 
     #[inline]
+    /// Its coordinates along an axis.
     pub fn coordinates(&self, axis: Axis) -> &[f64] {
         match &self.repr {
             ShapeRepr::SingleBox { coords, .. } => &coords[axis as usize],
@@ -711,6 +725,7 @@ impl VoxelShape {
         }
     }
     #[inline]
+    /// Its grid size.
     pub fn sizes(&self) -> [usize; 3] {
         match &self.repr {
             ShapeRepr::SingleBox { .. } => [1, 1, 1],
@@ -718,6 +733,7 @@ impl VoxelShape {
         }
     }
     #[inline]
+    /// Whether its coordinates are a cube.
     pub fn is_cube(&self) -> bool {
         match &self.repr {
             ShapeRepr::SingleBox { .. } => false,
@@ -760,6 +776,7 @@ impl VoxelShape {
         }
     }
     #[inline]
+    /// Which axes use cube coordinates.
     pub fn cube_coordinate_axes(&self) -> [bool; 3] {
         match &self.repr {
             ShapeRepr::SingleBox { .. } => [false; 3],
@@ -789,6 +806,7 @@ impl VoxelShape {
         Self::build(coords, occupied, false, coordinate_cubes)
     }
     #[inline]
+    /// Its lowest on an axis.
     pub fn min(&self, axis: Axis) -> f64 {
         match &self.repr {
             ShapeRepr::SingleBox { coords, .. } => coords[axis as usize][0],
@@ -796,6 +814,7 @@ impl VoxelShape {
         }
     }
     #[inline]
+    /// Its highest.
     pub fn max(&self, axis: Axis) -> f64 {
         match &self.repr {
             ShapeRepr::SingleBox { coords, .. } => coords[axis as usize][1],
@@ -967,6 +986,7 @@ impl VoxelShape {
         }
     }
     #[inline]
+    /// Whether a cell is occupied.
     pub fn is_full(&self, x: i32, y: i32, z: i32) -> bool {
         match &self.repr {
             ShapeRepr::SingleBox { .. } => x == 0 && y == 0 && z == 0,
@@ -974,6 +994,7 @@ impl VoxelShape {
         }
     }
     #[inline]
+    /// The coordinate index around a value.
     pub fn find_index(&self, axis: Axis, value: f64) -> i32 {
         match &self.repr {
             ShapeRepr::SingleBox { coords, .. } => find_index_pair(coords[axis as usize], value),
@@ -981,6 +1002,7 @@ impl VoxelShape {
         }
     }
     #[inline]
+    /// How far a box can move along an axis before it hits.
     pub fn collide(&self, axis: Axis, aabb: Aabb, amount: f64) -> f64 {
         match &self.repr {
             ShapeRepr::SingleBox { coords, .. } => collide_single_box(coords, axis, aabb, amount),
@@ -998,6 +1020,7 @@ impl VoxelShape {
             }
         }
     }
+    /// The same for several shapes.
     pub fn collide_all<'a>(
         axis: Axis,
         aabb: Aabb,
@@ -1012,6 +1035,7 @@ impl VoxelShape {
         }
         amount
     }
+    /// Where a segment enters it.
     pub fn clip(&self, start: Vec3, end: Vec3, block: BlockPos) -> Option<BlockHit> {
         if self.is_empty() {
             return None;
@@ -1058,6 +1082,7 @@ impl VoxelShape {
             Aabb::clip_boxes(boxes, start, end, block)
         }
     }
+    /// The nearest point of it.
     pub fn closest_point(&self, point: Vec3) -> Option<Vec3> {
         let mut best = None;
         for aabb in self.boxes() {

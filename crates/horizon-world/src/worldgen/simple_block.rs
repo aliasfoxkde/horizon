@@ -19,10 +19,14 @@ pub struct SimpleBlockFeature {
     placement: Arc<BlockPlacement>,
     schedule_tick: bool,
 }
+/// Failure while placing a simple block.
 #[derive(Debug)]
 pub enum SimpleBlockError<E> {
+    /// The state provider failed.
     Provider(StateProviderError<E>),
+    /// A placement transition failed.
     Placement(BlockPlacementError<E>),
+    /// A placement query failed.
     Query(PlacementQueryError),
 }
 impl<E: std::fmt::Display> std::fmt::Display for SimpleBlockError<E> {
@@ -73,6 +77,7 @@ impl SimpleBlockFeature {
             schedule_tick,
         })
     }
+    /// Places the provided state and returns whether it did.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

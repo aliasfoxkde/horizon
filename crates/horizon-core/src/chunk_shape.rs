@@ -5,10 +5,15 @@
 /// state) from `y` up at absolute block column (`x`, `z`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ShapedRun<'a> {
+    /// The column's x.
     pub x: i32,
+    /// Its z.
     pub z: i32,
+    /// Its lowest y.
     pub y: i32,
+    /// How many blocks it fills.
     pub height: u32,
+    /// The block it fills with.
     pub block: &'a str,
 }
 

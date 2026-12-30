@@ -15,70 +15,133 @@ use std::{
     sync::Arc,
 };
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// When a block survives.
 pub enum SurvivalRule {
+    /// Needs fire support.
     Fire,
+    /// Needs sand and no neighbour.
     Cactus,
+    /// Needs dirt below.
     Path,
+    /// Needs a dim block below.
     Mushroom,
+    /// Needs a sturdy face.
     Multiface,
+    /// Needs something behind.
     Vine,
+    /// Hangs from something.
     HangingMoss,
+    /// Needs snow support.
     SnowLayer,
+    /// Needs to be underwater or on coral.
     SeaPickle,
+    /// Needs a ceiling anchor.
     Bell,
+    /// A growing plant's body.
     GrowingPlant,
+    /// A growing plant of a family.
     GrowingPlantFamily {
+        /// The head block.
         head: String,
+        /// The body.
         body: String,
+        /// Which way it grows.
         direction: Direction,
+        /// Whether it is kelp.
         kelp: bool,
     },
+    /// Needs mud or water.
     MangrovePropagule,
+    /// Needs a surface above or below.
     Speleothem,
+    /// Needs a neighbour or ground.
     Scaffolding,
+    /// Needs its base.
     PistonHead,
+    /// A chorus plant's part.
     ChorusPlant,
+    /// A chorus flower.
     ChorusFlower,
+    /// A pitcher crop.
     PitcherCrop,
+    /// Needs sand or adjacent water.
     SugarCane,
+    /// Needs water below.
     LilyPad,
+    /// Needs water below.
     Frogspawn,
+    /// Needs a ceiling.
     SporeBlossom,
+    /// Needs clay or mud.
     SmallDripleaf,
+    /// Needs water.
     TallSeagrass,
+    /// A big dripleaf.
     BigDripleaf,
+    /// Its stem.
     BigDripleafStem,
+    /// Needs dirt below.
     Farmland,
+    /// Needs jungle wood behind.
     Cocoa,
+    /// Needs farmland below.
     Crop,
+    /// Needs a valid partner.
     DoublePlant,
+    /// Needs its hinge block.
     Door,
-    TagBelow(String),
+    /// Needs a block of a tag below.
+    TagBelow(
+        /// The tag.
+        String,
+    ),
+    /// Needs cactus below.
     CactusFlower,
+    /// Needs water.
     Seagrass,
+    /// Needs a water source.
     BubbleColumn,
+    /// Needs a solid surface.
     RedstoneWire,
+    /// Always survives.
     Always,
+    /// Needs a solid block below.
     SolidBelow,
+    /// A solid one behind.
     SolidBehind,
+    /// Needs a non-air block below.
     NonAirBelow,
+    /// Needs a full block below.
     MossCarpet,
+    /// Needs a sturdy centre below.
     CenterBelow,
+    /// Needs a ceiling or sturdy block.
     Lantern,
+    /// Needs a full block above.
     FullAbove,
+    /// A full one behind.
     FullBehind,
+    /// A rigid or centre-sturdy block below.
     RigidOrCenterBelow,
+    /// A rigid one below.
     RigidBelow,
+    /// A full one below.
     FullBelow,
+    /// A centre-sturdy block above.
     CenterAbove,
+    /// Needs a sturdy face.
     FaceAttached,
+    /// Supports bamboo.
     SupportsBamboo,
 }
 /// Version-specific definition inputs, independent of evaluated survival results.
 #[derive(Clone, Debug, Default)]
 pub struct SurvivalDefinitions {
+    /// Each block's rule.
     pub rules: BTreeMap<String, SurvivalRule>,
+    /// Each block's odds to ignite.
     pub ignition_odds: BTreeMap<String, i32>,
+    /// Blocks that connect to fences.
     pub fence_gates: BTreeSet<String>,
 }
 #[derive(Clone, Copy)]
@@ -138,17 +201,27 @@ enum Rule {
     RigidOrCenterBelow,
     SupportsBamboo,
 }
+/// What survival checks ask of the world.
 pub trait SurvivalWorld: DynamicCollisionWorld {
+    /// The fluid at a position.
     fn fluid_state(&mut self, position: [i32; 3]) -> Result<FluidState, Self::Error>;
+    /// The raw light at a position.
     fn raw_brightness(&mut self, position: [i32; 3], sky_darken: i32) -> Result<i32, Self::Error>;
+    /// The block at a position.
     fn block_state(&mut self, position: [i32; 3]) -> Result<BlockStateId, Self::Error>;
 }
 #[derive(Debug)]
+/// Why a survival check failed.
 pub enum SurvivalError<E> {
+    /// The world failed.
     World(E),
+    /// A support query failed.
     Support(SupportQueryError<E>),
+    /// A collision query failed.
     Collision(CollisionQueryError<E>),
+    /// The registry could not be read.
     Registry(io::Error),
+    /// The block has no rule.
     Unsupported(BlockStateId),
 }
 impl<E: std::fmt::Display> std::fmt::Display for SurvivalError<E> {
@@ -184,6 +257,7 @@ fn rule_or_skip(
         Err(e) => Err(e),
     }
 }
+/// The survival rules loaded for a version.
 pub struct BlockSurvivalRegistry<'r> {
     registry: &'r BlockRegistry,
     support: Arc<BlockSupportRegistry<'r>>,
@@ -227,6 +301,7 @@ pub struct BlockSurvivalRegistry<'r> {
     bubble_down: BTreeSet<BlockStateId>,
 }
 impl<'r> BlockSurvivalRegistry<'r> {
+    /// Loads the rules for a block registry.
     pub fn new(
         registry: &'r BlockRegistry,
         properties: &BlockPropertiesRegistry<'r>,
@@ -703,6 +778,7 @@ impl<'r> BlockSurvivalRegistry<'r> {
         crate::native_worldgen_hooks::can_sustain_plant(state, ground, ground_pos)
             .or_else(|| crate::native_worldgen_hooks::may_place_on(state, ground, ground_pos))
     }
+    /// Whether a block survives where it is.
     pub fn can_survive<W: SurvivalWorld>(
         &self,
         world: &mut W,

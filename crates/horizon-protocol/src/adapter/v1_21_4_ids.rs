@@ -4,7 +4,9 @@
 
 /// Block states: 27866 in 1.21.4, 35723 pinned.
 pub const OLD_STATES: u32 = 27866;
+/// Number of block states in the pinned 26.3.
 pub const PINNED_STATES: u32 = 35723;
+/// Runs mapping 1.21.4 block state ids to pinned ids.
 #[rustfmt::skip]
 pub const BLOCK_STATE_UP: &[(u16, u16, u16)] = &[
     (0, 0, 27), (27, 28, 58), (85, 88, 78), (163, 169, 35), (198, 207, 27), (225, 237, 27), (252, 267, 252), (504, 603, 877),
@@ -21,6 +23,7 @@ pub const BLOCK_STATE_UP: &[(u16, u16, u16)] = &[
     (25177, 32365, 128), (25305, 32557, 64), (25369, 32493, 64), (25433, 32621, 128), (25561, 32813, 64), (25625, 32749, 64), (25689, 32877, 48), (25737, 33373, 24),
     (25761, 33566, 20), (25781, 33565, 1), (25782, 33606, 74), (25856, 33712, 2010),
 ];
+/// Runs mapping pinned block state ids back to 1.21.4 ids.
 #[rustfmt::skip]
 pub const BLOCK_STATE_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 27), (28, 27, 58), (88, 85, 78), (169, 163, 35), (207, 198, 27), (237, 225, 27), (267, 252, 252), (603, 504, 877),
@@ -59,6 +62,7 @@ pub const ITEM_UP: &[(u16, u16, u16)] = &[
     (1215, 1454, 3), (1218, 1458, 5), (1223, 1464, 4), (1227, 1469, 12), (1239, 1482, 3), (1242, 1490, 27), (1269, 1525, 47), (1316, 1573, 64),
     (1380, 1653, 5),
 ];
+/// Runs mapping pinned `minecraft:item` ids back to 1.21.4 ids.
 #[rustfmt::skip]
 pub const ITEM_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 26), (53, 26, 19), (73, 45, 13), (87, 58, 34), (121, 95, 3), (124, 114, 4), (128, 92, 3), (131, 98, 4),
@@ -86,6 +90,7 @@ pub const ENTITY_TYPE_UP: &[(u16, u16, u16)] = &[
     (0, 0, 20), (20, 21, 7), (27, 29, 4), (31, 34, 25), (56, 60, 24), (80, 85, 4), (84, 90, 8), (92, 99, 7),
     (99, 108, 1), (100, 110, 23), (123, 134, 22), (145, 157, 4),
 ];
+/// Runs mapping pinned `minecraft:entity_type` ids back to 1.21.4 ids.
 #[rustfmt::skip]
 pub const ENTITY_TYPE_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 20), (21, 20, 7), (29, 27, 4), (34, 31, 25), (60, 56, 24), (85, 80, 4), (90, 84, 8), (99, 92, 7),
@@ -96,6 +101,7 @@ pub const ENTITY_TYPE_DOWN: &[(u16, u16, u16)] = &[
 pub const PARTICLE_TYPE_UP: &[(u16, u16, u16)] = &[
     (0, 0, 4), (4, 11, 1), (5, 13, 30), (35, 47, 13), (48, 62, 64),
 ];
+/// Runs mapping pinned `minecraft:particle_type` ids back to 1.21.4 ids.
 #[rustfmt::skip]
 pub const PARTICLE_TYPE_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 4), (11, 4, 1), (13, 5, 30), (47, 35, 13), (62, 48, 64),
@@ -115,6 +121,7 @@ pub const SOUND_EVENT_UP: &[(u16, u16, u16)] = &[
     (1557, 1763, 32), (1589, 1796, 3), (1592, 1807, 3), (1596, 1810, 2), (1598, 1803, 2), (1600, 1812, 1), (1601, 1849, 32), (1633, 1882, 1),
     (1634, 1884, 3), (1637, 1899, 14),
 ];
+/// Runs mapping pinned `minecraft:sound_event` ids back to 1.21.4 ids.
 #[rustfmt::skip]
 pub const SOUND_EVENT_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 74), (75, 74, 4), (81, 78, 27), (117, 105, 111), (229, 216, 6), (236, 222, 5), (243, 227, 6), (260, 233, 19),
@@ -135,6 +142,7 @@ pub const DATA_COMPONENT_TYPE_UP: &[(u16, u16, u16)] = &[
     (0, 0, 5), (5, 6, 1), (6, 9, 9), (17, 19, 10), (27, 31, 6), (33, 45, 1), (34, 47, 1), (36, 48, 6),
     (42, 55, 9), (51, 65, 2), (53, 68, 12), (65, 81, 2),
 ];
+/// Runs mapping pinned `minecraft:data_component_type` ids back to 1.21.4 ids.
 #[rustfmt::skip]
 pub const DATA_COMPONENT_TYPE_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 5), (6, 5, 1), (9, 6, 9), (19, 17, 10), (31, 27, 6), (45, 33, 1), (47, 34, 1), (48, 36, 6),
@@ -145,6 +153,7 @@ pub const DATA_COMPONENT_TYPE_DOWN: &[(u16, u16, u16)] = &[
 pub const COMMAND_ARGUMENT_TYPE_UP: &[(u16, u16, u16)] = &[
     (0, 0, 17), (17, 18, 30), (47, 49, 6), (53, 61, 1),
 ];
+/// Runs mapping pinned `minecraft:command_argument_type` ids back to 1.21.4 ids.
 #[rustfmt::skip]
 pub const COMMAND_ARGUMENT_TYPE_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 17), (18, 17, 30), (49, 47, 6), (61, 53, 1),
@@ -166,6 +175,7 @@ pub const BLOCK_UP: &[(u16, u16, u16)] = &[
     (1013, 1176, 1), (1014, 1178, 2), (1016, 1181, 1), (1017, 1180, 1), (1018, 1182, 16), (1034, 1214, 1), (1035, 1223, 1), (1036, 1222, 1),
     (1037, 1225, 7), (1044, 1234, 51),
 ];
+/// Runs mapping pinned `minecraft:block` ids back to 1.21.4 ids.
 #[rustfmt::skip]
 pub const BLOCK_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 23), (24, 23, 11), (36, 34, 24), (61, 58, 12), (74, 70, 9), (84, 79, 9), (94, 88, 9), (106, 97, 29),
@@ -187,6 +197,7 @@ pub const BLOCK_DOWN: &[(u16, u16, u16)] = &[
 pub const BLOCK_ENTITY_TYPE_UP: &[(u16, u16, u16)] = &[
     (0, 0, 25), (26, 25, 14), (40, 40, 5),
 ];
+/// Runs mapping pinned `minecraft:block_entity_type` ids back to 1.21.4 ids.
 #[rustfmt::skip]
 pub const BLOCK_ENTITY_TYPE_DOWN: &[(u16, u16, u16)] = &[
     (0, 0, 25), (25, 26, 14), (40, 40, 5),

@@ -21,18 +21,29 @@ struct Layer {
     provider: BlockStateProvider,
 }
 #[derive(Clone, Debug)]
+/// A column of layered blocks.
 pub struct BlockColumnFeature {
+    /// The layers.
     layers: Vec<Layer>,
+    /// The direction.
     direction: Direction,
+    /// The allowed predicate.
     allowed: BlockPredicate,
+    /// Whether to prioritize the tip.
     prioritize_tip: bool,
 }
 #[derive(Debug)]
+/// Why placing a column failed.
 pub enum BlockColumnError<E> {
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// The provider failed.
     Provider(StateProviderError<E>),
+    /// A query failed.
     Query(PlacementQueryError),
+    /// The world failed.
     World(E),
+    /// The work limit was exceeded.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for BlockColumnError<E> {
@@ -48,6 +59,7 @@ impl<E: std::fmt::Display> std::fmt::Display for BlockColumnError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for BlockColumnError<E> {}
 impl BlockColumnFeature {
+    /// /// From its JSON form.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         Self::decode(json, bindings, 0, &mut 65536)
     }
@@ -106,6 +118,7 @@ impl BlockColumnFeature {
             prioritize_tip,
         })
     }
+    /// /// Places it at an origin.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

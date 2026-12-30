@@ -22,108 +22,217 @@ use serde_json::value::RawValue;
 use std::{cell::Cell, collections::BTreeSet};
 
 #[derive(Clone, Debug)]
+/// A feature with where it is placed.
 pub struct PlacedFeatureDefinition {
+    /// The feature placed.
     pub feature: Box<FeatureDefinition>,
+    /// Where and how often.
     pub placement: Vec<PlacementModifier>,
 }
 #[derive(Clone, Debug)]
+/// What a configured feature does.
 pub enum FeatureDefinition {
+    /// A basic feature.
     Basic(BasicFeature),
+    /// Spreads into neighbours.
     NeighborSpread {
+        /// The block.
         provider: super::state_provider::BlockStateProvider,
+        /// Blocks it may spread into.
         neighbors: std::sync::Arc<std::collections::BTreeSet<crate::registry::BlockStateId>>,
+        /// What it may replace.
         can_replace: super::block_predicate::BlockPredicate,
+        /// How many tries.
         attempts: super::value_provider::IntProvider,
+        /// The horizontal offset.
         xz_offset: super::value_provider::IntProvider,
+        /// The vertical one.
         y_offset: super::value_provider::IntProvider,
     },
+    /// A pillar.
     Pillar {
+        /// The block.
         provider: super::state_provider::BlockStateProvider,
+        /// What it may replace.
         can_replace: super::block_predicate::BlockPredicate,
+        /// Which way it grows.
         direction: horizon_core::geometry::Direction,
+        /// How likely each block is.
         chance: f32,
+        /// What tops it.
         cap: Option<Box<PlacedFeatureDefinition>>,
     },
+    /// A block column.
+    /// A block column failed.
     BlockColumn(super::block_column::BlockColumnFeature),
+    /// A block pile.
     BlockPile(super::block_pile::BlockPileFeature),
+    /// A disk.
     Disk(super::disk::DiskFeature),
+    /// A spring.
     Spring(super::spring::SpringFeature),
+    /// Vines.
     Vines(super::vines::VinesFeature),
+    /// Snow and freezing.
+    /// Snow and freezing failed.
     SnowAndFreeze(super::snow_freeze::SnowAndFreezeFeature),
+    /// A delta.
+    /// A delta failed.
     Delta(super::delta::DeltaFeature),
+    /// Bamboo.
+    /// Bamboo failed.
     Bamboo(super::bamboo::BambooFeature),
+    /// Replaces blobs.
+    /// Replacing blobs failed.
     ReplaceBlobs(super::replace_blobs::ReplaceBlobsFeature),
+    /// The end podium.
+    /// The end podium failed.
     EndPodium(super::end_podium::EndPodiumFeature),
+    /// An end gateway.
+    /// An end gateway failed.
     EndGateway(super::end_gateway::EndGatewayFeature),
+    /// A bonus chest.
+    /// A bonus chest failed.
     BonusChest(super::bonus_chest::BonusChestFeature),
+    /// A chorus plant.
+    /// A chorus plant failed.
     ChorusPlant(super::chorus_plant::ChorusPlantFeature),
+    /// A speleothem.
+    /// A speleothem failed.
     Speleothem(super::speleothem::SpeleothemFeature),
+    /// A spike.
+    /// A spike failed.
     Spike(super::spike::SpikeFeature),
+    /// Blue ice.
+    /// Blue ice failed.
     BlueIce(super::blue_ice::BlueIceFeature),
+    /// Underwater magma.
+    /// Underwater magma failed.
     UnderwaterMagma(super::underwater_magma::UnderwaterMagmaFeature),
+    /// A block blob.
+    /// A block blob failed.
     BlockBlob(super::block_blob::BlockBlobFeature),
+    /// A simple block.
+    /// A simple block failed.
     SimpleBlock(super::simple_block::SimpleBlockFeature),
+    /// A fill layer.
     FillLayer(FillLayerFeature),
+    /// A replaced block.
     ReplaceBlock(ReplaceBlockFeature),
+    /// Scattered ore.
     ScatteredOre(ScatteredOreFeature),
+    /// Ore.
     Ore(super::ore_feature::OreFeature),
+    /// A tree.
     Tree(Box<super::tree::TreeFeature>),
+    /// A vegetation patch.
     VegetationPatch(Box<super::vegetation::VegetationPatchFeature>),
+    /// Coral.
     Coral(Box<super::vegetation::CoralFeature>),
+    /// A huge mushroom.
     HugeMushroom(Box<super::vegetation::HugeMushroomFeature>),
+    /// Multiface growth.
     MultifaceGrowth(Box<super::vegetation::MultifaceGrowthFeature>),
+    /// A lake.
     Lake(Box<super::cave::LakeFeature>),
+    /// A monster room.
     MonsterRoom(Box<super::cave::MonsterRoomFeature>),
+    /// A geode.
     Geode(Box<super::cave::GeodeFeature>),
+    /// An iceberg.
     Iceberg(Box<super::iceberg::IcebergFeature>),
+    /// A root system.
     RootSystem(Box<super::root_system::RootSystemFeature>),
+    /// A speleothem cluster.
     SpeleothemCluster(Box<super::dripstone::SpeleothemClusterFeature>),
+    /// Large dripstone.
     LargeDripstone(Box<super::dripstone::LargeDripstoneFeature>),
+    /// A huge fungus.
     HugeFungus(Box<super::fungus::HugeFungusFeature>),
+    /// A sculk patch.
     SculkPatch(Box<super::sculk::SculkPatchFeature>),
+    /// An end spike.
     EndSpike(Box<super::end_spike::EndSpikeFeature>),
+    /// A projected patchy square.
     ProjectedPatchySquare(Box<super::projected::ProjectedPatchySquareFeature>),
+    /// A stepped column cluster.
     SteppedColumnCluster(Box<super::projected::SteppedColumnClusterFeature>),
+    /// A fallen tree.
     FallenTree(Box<super::tree::FallenTreeFeature>),
+    /// Does nothing.
     NoOp,
+    /// A structure template.
     Template(Box<super::structure::features::TemplateFeature>),
+    /// A fossil.
     Fossil(Box<super::structure::features::FossilFeature>),
     /// A feature type a mod registered (`super::mod_features`).
     Mod(Box<super::mod_features::ModFeatureDefinition>),
+    /// One of a weighted list.
     WeightedChoice(OptionalWeightedList<PlacedFeatureDefinition>),
+    /// Several in order.
     Sequence(Vec<PlacedFeatureDefinition>),
+    /// Several overlaid.
     Overlay(Vec<PlacedFeatureDefinition>),
+    /// One of two by a flag.
     BooleanChoice(Box<[PlacedFeatureDefinition; 2]>),
+    /// One at random.
     RandomChoice(Vec<PlacedFeatureDefinition>),
+    /// One by chance, or a fallback.
     ChanceChoice {
+        /// Each feature and its chance.
         features: Vec<(f32, PlacedFeatureDefinition)>,
+        /// Used when none hits.
         fallback: Box<PlacedFeatureDefinition>,
     },
 }
 #[derive(Debug)]
+/// Why a feature could not run.
 pub enum FeatureExecutionError<E> {
+    /// A basic feature failed.
     Basic(FeatureError<E>),
+    /// A state provider failed.
     Provider(super::state_provider::StateProviderError<E>),
+    /// A block column failed.
     BlockColumn(super::block_column::BlockColumnError<E>),
+    /// A block pile failed.
     BlockPile(super::block_pile::BlockPileError<E>),
+    /// A disk failed.
     Disk(super::disk::DiskError<E>),
+    /// A block blob failed.
     BlockBlob(super::block_blob::BlockBlobError<E>),
+    /// Snow and freezing failed.
     SnowAndFreeze(super::snow_freeze::SnowAndFreezeError<E>),
+    /// A delta failed.
     Delta(super::delta::DeltaError<E>),
+    /// Bamboo failed.
     Bamboo(super::bamboo::BambooError<E>),
+    /// Replacing blobs failed.
     ReplaceBlobs(super::replace_blobs::ReplaceBlobsError<E>),
+    /// The end podium failed.
     EndPodium(super::end_podium::EndPodiumError<E>),
+    /// An end gateway failed.
     EndGateway(super::end_gateway::EndGatewayError<E>),
+    /// A bonus chest failed.
     BonusChest(super::bonus_chest::BonusChestError<E>),
+    /// A chorus plant failed.
     ChorusPlant(super::chorus_plant::ChorusPlantError<E>),
+    /// A speleothem failed.
     Speleothem(super::speleothem::SpeleothemError<E>),
+    /// A spike failed.
     Spike(super::spike::SpikeError<E>),
+    /// Blue ice failed.
     BlueIce(super::blue_ice::BlueIceError<E>),
+    /// Underwater magma failed.
     UnderwaterMagma(super::underwater_magma::UnderwaterMagmaError<E>),
+    /// A simple block failed.
     SimpleBlock(super::simple_block::SimpleBlockError<E>),
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// A placement query failed.
     Query(PlacementQueryError),
+    /// It ran out of work budget.
     WorkLimit,
+    /// A pending modifier index is invalid.
     InvalidPendingIndex,
     /// A block-state transition required by a feature is absent from the registry.
     InvalidState,
@@ -195,9 +304,11 @@ fn list(raw: &RawValue) -> Result<Vec<Box<RawValue>>, DecodeError> {
     Ok(values)
 }
 impl PlacedFeatureDefinition {
+    /// From its JSON.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         Self::decode(json, 0, &mut 65536, &BTreeSet::new(), None)
     }
+    /// From its JSON, resolving block names.
     pub fn from_json_with_blocks(
         json: &str,
         blocks: &FeatureBlockBindings<'_>,
@@ -244,6 +355,7 @@ impl PlacedFeatureDefinition {
             .collect::<Result<_, _>>()?;
         Ok(Self { feature, placement })
     }
+    /// Places it in the world.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,
@@ -286,9 +398,11 @@ impl PlacedFeatureDefinition {
     }
 }
 impl FeatureDefinition {
+    /// From its JSON.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         Self::decode(json, 0, &mut 65536, &BTreeSet::new(), None)
     }
+    /// From its JSON, resolving block names.
     pub fn from_json_with_blocks(
         json: &str,
         blocks: &FeatureBlockBindings<'_>,
@@ -813,6 +927,7 @@ impl FeatureDefinition {
             },
         }
     }
+    /// Places it in the world.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

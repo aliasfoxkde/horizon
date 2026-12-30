@@ -2,39 +2,60 @@
 use horizon_core::geometry::Vec3;
 use std::fmt;
 #[derive(Clone, Copy, Debug)]
+/// A particle a splash spawns.
 pub enum SplashParticle {
+    /// A bubble.
     Bubble,
+    /// A splash.
     Splash,
 }
+/// What entering water asks of the world.
 pub trait WaterSplashWorld {
+    /// Its error.
     type Error;
+    /// An entity handle.
     type Entity: Copy + PartialEq;
+    /// A sound id.
     type Sound: Copy;
+    /// The entity that entered.
     fn this_entity(&self) -> Self::Entity;
+    /// Whoever controls it, if ridden.
     fn controlling_passenger(&mut self) -> Result<Option<Self::Entity>, Self::Error>;
+    /// An entity's velocity.
     fn velocity(&mut self, entity: Self::Entity) -> Result<Vec3, Self::Error>;
+    /// The sound for its speed.
     fn splash_sound(&mut self, high_speed: bool) -> Result<Self::Sound, Self::Error>;
+    /// A random float.
     fn random_float(&mut self) -> Result<f32, Self::Error>;
+    /// A random double.
     fn random_double(&mut self) -> Result<f64, Self::Error>;
+    /// Plays a sound.
     fn play_sound(
         &mut self,
         sound: Self::Sound,
         volume: f32,
         pitch: f32,
     ) -> Result<(), Self::Error>;
+    /// Where it is.
     fn position(&self) -> Vec3;
+    /// How wide it is.
     fn width(&self) -> f32;
+    /// Spawns a particle.
     fn particle(
         &mut self,
         kind: SplashParticle,
         position: Vec3,
         velocity: Vec3,
     ) -> Result<(), Self::Error>;
+    /// Sends the splash game event.
     fn splash_event(&mut self) -> Result<(), Self::Error>;
 }
 #[derive(Debug)]
+/// Why a splash failed.
 pub enum SplashError<E> {
+    /// The world failed.
     World(E),
+    /// The particle budget ran out.
     BudgetExceeded,
 }
 impl<E: fmt::Display> fmt::Display for SplashError<E> {
@@ -46,6 +67,7 @@ impl<E: fmt::Display> fmt::Display for SplashError<E> {
     }
 }
 impl<E: std::error::Error + 'static> std::error::Error for SplashError<E> {}
+/// The sound, particles and event of entering water, within a particle budget.
 pub fn water_splash<W: WaterSplashWorld>(
     world: &mut W,
     mut budget: usize,

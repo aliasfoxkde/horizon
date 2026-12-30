@@ -198,4 +198,20 @@ mod tests {
             Some("the work failed")
         );
     }
+
+    #[test]
+    fn a_non_string_panic_becomes_a_message() {
+        let caught = std::panic::catch_unwind(|| on_glsl_stack(|| std::panic::panic_any(42u8)));
+        let payload = caught.unwrap_err();
+        assert_eq!(
+            payload.downcast_ref::<String>().map(String::as_str),
+            Some("a panic without a message")
+        );
+        let caught = std::panic::catch_unwind(|| on_glsl_stack(|| panic!("{}", 5)));
+        let payload = caught.unwrap_err();
+        assert_eq!(
+            payload.downcast_ref::<String>().map(String::as_str),
+            Some("5")
+        );
+    }
 }

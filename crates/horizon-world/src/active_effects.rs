@@ -4,6 +4,7 @@ use {
     horizon_core::java_hash_map::{JavaHashMap, JavaKey},
 };
 
+/// A living entity's active status effects.
 pub struct ActiveEffects<H> {
     /// LivingEntity schedules effect synchronization from construction.
     pub dirty: bool,
@@ -19,21 +20,28 @@ impl<H: JavaKey> Default for ActiveEffects<H> {
         }
     }
 }
+/// What effect changes ask of the world.
 pub trait EffectHooks<H: JavaKey + Clone> {
+    /// Its error.
     type Error;
+    /// Where an effect came from.
     type Source: Clone;
+    /// A level handle.
     type Level: Copy;
+    /// Whether an effect may be added.
     fn can_be_affected(
         &mut self,
         storage: &mut ActiveEffects<H>,
         incoming: EffectInstance<H>,
     ) -> Result<bool, Self::Error>;
+    /// After one is added.
     fn on_added(
         &mut self,
         storage: &mut ActiveEffects<H>,
         incoming: EffectInstance<H>,
         source: Option<Self::Source>,
     ) -> Result<(), Self::Error>;
+    /// After one is replaced.
     fn on_updated(
         &mut self,
         storage: &mut ActiveEffects<H>,
@@ -48,23 +56,28 @@ pub trait EffectHooks<H: JavaKey + Clone> {
         effect: H,
         amplifier: i32,
     ) -> Result<(), Self::Error>;
+    /// After one starts.
     fn effect_started(
         &mut self,
         storage: &mut ActiveEffects<H>,
         effect: H,
         amplifier: i32,
     ) -> Result<(), Self::Error>;
+    /// The level.
     fn level(&mut self, storage: &mut ActiveEffects<H>) -> Result<Self::Level, Self::Error>;
+    /// Whether this side is the client.
     fn is_client(
         &mut self,
         storage: &mut ActiveEffects<H>,
         level: Self::Level,
     ) -> Result<bool, Self::Error>;
+    /// After some are removed.
     fn on_removed(
         &mut self,
         storage: &mut ActiveEffects<H>,
         effects: Vec<EffectInstance<H>>,
     ) -> Result<(), Self::Error>;
+    /// An effect instance, by default from storage.
     fn get_effect(
         &mut self,
         storage: &mut ActiveEffects<H>,
@@ -73,15 +86,19 @@ pub trait EffectHooks<H: JavaKey + Clone> {
         Ok(storage.get(&effect))
     }
     /// Entity.isRemoved is a final field-based query.
+    /// Whether the actor is gone.
     fn actor_removed(&self) -> bool;
 }
 impl<H: JavaKey + Clone> ActiveEffects<H> {
+    /// One effect, if active.
     pub fn get(&self, effect: &H) -> Option<EffectInstance<H>> {
         self.entries.get(effect).cloned()
     }
+    /// Whether one is active.
     pub fn has(&self, effect: &H) -> bool {
         self.entries.get(effect).is_some()
     }
+    /// Adds or updates one through the hooks, returning whether it changed.
     pub fn add<W: EffectHooks<H>>(
         &mut self,
         incoming: EffectInstance<H>,
@@ -116,6 +133,7 @@ impl<H: JavaKey + Clone> ActiveEffects<H> {
         world.effect_started(self, effect, amplifier)?;
         Ok(changed)
     }
+    /// Adds one, blending from any previous instance.
     pub fn force_add<W: EffectHooks<H>>(
         &mut self,
         incoming: EffectInstance<H>,
@@ -135,9 +153,11 @@ impl<H: JavaKey + Clone> ActiveEffects<H> {
         }
         Ok(())
     }
+    /// Removes one without telling the world.
     pub fn remove_no_update(&mut self, effect: &H) -> Option<EffectInstance<H>> {
         self.entries.remove(effect)
     }
+    /// Removes one, telling the world.
     pub fn remove<W: EffectHooks<H>>(
         &mut self,
         effect: &H,
@@ -150,6 +170,7 @@ impl<H: JavaKey + Clone> ActiveEffects<H> {
             Ok(false)
         }
     }
+    /// Removes every one on the server.
     pub fn remove_all<W: EffectHooks<H>>(&mut self, world: &mut W) -> Result<bool, W::Error> {
         let level = world.level(self)?;
         if world.is_client(self, level)? || self.entries.is_empty() {
@@ -161,6 +182,7 @@ impl<H: JavaKey + Clone> ActiveEffects<H> {
         world.on_removed(self, values)?;
         Ok(true)
     }
+    /// A displayed effect's blend factor.
     pub fn blend_factor<W: EffectHooks<H>>(
         &mut self,
         effect: H,

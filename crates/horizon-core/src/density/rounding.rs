@@ -1,10 +1,15 @@
 use super::*;
 
 #[derive(Clone, Copy, Debug)]
+/// How a value is rounded.
 pub enum RoundMode {
+    /// Down.
     Floor,
+    /// To nearest, as Java rounds.
     Round,
+    /// Up.
     Ceil,
+    /// Toward zero.
     Truncate,
 }
 impl RoundMode {
@@ -49,9 +54,13 @@ impl RoundMode {
 /// A missing multiple selects vanilla's literal-one specialization. A supplied
 /// sampler is evaluated even when its value is zero or always one.
 #[derive(Clone, Debug)]
+/// Rounds a density to a multiple.
 pub struct RoundSampler {
+    /// How it rounds.
     pub mode: RoundMode,
+    /// The density rounded.
     pub input: Arc<dyn DensitySampler>,
+    /// The multiple, if any.
     pub multiple: Option<Arc<dyn DensitySampler>>,
 }
 impl DensitySampler for RoundSampler {

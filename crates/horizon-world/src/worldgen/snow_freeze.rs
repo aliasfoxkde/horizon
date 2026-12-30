@@ -8,14 +8,18 @@ use super::{
 use crate::{heightmap::HeightmapType, registry::BlockStateId};
 use std::{collections::BTreeMap, sync::Arc};
 #[derive(Clone, Debug)]
+/// Freezes exposed water and places snow over a footprint.
 pub struct SnowAndFreezeFeature {
     ice: BlockStateId,
     snow: BlockStateId,
     snowy: Arc<BTreeMap<BlockStateId, BlockStateId>>,
 }
 #[derive(Debug)]
+/// Why freezing and snowing stopped.
 pub enum SnowAndFreezeError<E> {
+    /// The world failed.
     World(E),
+    /// A placement query failed.
     Query(PlacementQueryError),
 }
 impl<E: std::fmt::Display> std::fmt::Display for SnowAndFreezeError<E> {
@@ -28,6 +32,7 @@ impl<E: std::fmt::Display> std::fmt::Display for SnowAndFreezeError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for SnowAndFreezeError<E> {}
 impl SnowAndFreezeFeature {
+    /// Builds the feature from block bindings.
     pub fn new(bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let registry = bindings.registry();
         let get = |name| {
@@ -69,6 +74,7 @@ impl SnowAndFreezeFeature {
             snowy: Arc::new(snowy),
         })
     }
+    /// Applies the feature near the origin, returning whether anything changed.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

@@ -1,30 +1,50 @@
 //! Living item-blocking dispatch around direction and component reductions.
 use crate::view_direction;
 use horizon_core::geometry::Vec3;
+/// What blocking an item needs from the world.
 pub trait ItemBlockingWorld {
+    /// Its error.
     type Error;
+    /// An item handle.
     type Item: Copy;
+    /// A blocking component.
     type Component: Copy;
+    /// An entity handle.
     type Entity: Copy;
+    /// A level handle.
     type Level: Copy;
+    /// A hand.
     type Hand: Copy;
+    /// The item blocking, if any.
     fn blocking_item(&mut self) -> Result<Option<Self::Item>, Self::Error>;
+    /// Its blocking component.
     fn component(&mut self, item: Self::Item) -> Option<Self::Component>;
+    /// Whether the hit bypasses it.
     fn bypasses_component(&mut self, component: Self::Component) -> Result<bool, Self::Error>;
+    /// The entity directly behind the hit.
     fn direct_entity(&mut self) -> Result<Option<Self::Entity>, Self::Error>;
+    /// Whether it is an arrow.
     fn is_arrow(&self, entity: Self::Entity) -> bool;
+    /// Its pierce level.
     fn pierce_level(&mut self, arrow: Self::Entity) -> Result<i8, Self::Error>;
+    /// Where the source is.
     fn source_position(&mut self) -> Result<Option<Vec3>, Self::Error>;
+    /// The blocker's head yaw.
     fn head_yaw(&mut self) -> Result<f32, Self::Error>;
+    /// Its position.
     fn position(&mut self) -> Result<Vec3, Self::Error>;
+    /// How much of a hit the component blocks at an angle.
     fn resolve(
         &mut self,
         component: Self::Component,
         damage: f32,
         angle: f64,
     ) -> Result<f32, Self::Error>;
+    /// The level.
     fn level(&mut self) -> Result<Self::Level, Self::Error>;
+    /// The hand that used the item.
     fn used_hand(&mut self) -> Result<Self::Hand, Self::Error>;
+    /// Damages the blocking item.
     fn hurt_blocking_item(
         &mut self,
         component: Self::Component,
@@ -33,7 +53,9 @@ pub trait ItemBlockingWorld {
         hand: Self::Hand,
         blocked: f32,
     ) -> Result<(), Self::Error>;
+    /// Whether the source is a projectile.
     fn source_is_projectile(&mut self) -> Result<bool, Self::Error>;
+    /// Whether an entity is living.
     fn is_living(&self, entity: Self::Entity) -> bool;
     /// Uses the original server-level argument, not the later virtual level.
     fn block_using_item(
@@ -43,6 +65,7 @@ pub trait ItemBlockingWorld {
         fully_blocked: bool,
     ) -> Result<(), Self::Error>;
 }
+/// The damage left after blocking, dispatching the item-blocked callback.
 pub fn apply<W: ItemBlockingWorld>(world: &mut W, damage: f32) -> Result<f32, W::Error> {
     if damage <= 0.0 {
         return Ok(0.0);

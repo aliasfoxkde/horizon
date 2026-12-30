@@ -5,12 +5,17 @@ use serde_json::value::RawValue;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// One entry of a tag file.
 pub struct TagEntry {
+    /// The entry's id.
     pub id: String,
+    /// Whether it names another tag.
     pub tag: bool,
+    /// Whether a missing entry fails.
     pub required: bool,
 }
 impl TagEntry {
+    /// From its JSON, a string or an object.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         let raw: Box<RawValue> = serde_json::from_str(json)?;
         let (name, mandatory) = if raw.get().starts_with('"') {
@@ -34,6 +39,7 @@ impl TagEntry {
             required: mandatory,
         })
     }
+    /// Its written form.
     pub fn display(&self) -> String {
         format!(
             "{}{}{}",
@@ -44,14 +50,18 @@ impl TagEntry {
     }
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A tag file's entries and options.
 pub struct TagFile {
+    /// The entries.
     pub entries: Vec<TagEntry>,
+    /// Whether it replaces the tag entirely.
     pub replace: bool,
     /// NeoForge's `TagFile.remove`: entries taken out after this file's `entries`.
     pub remove: Vec<TagEntry>,
     entry_removals: Vec<bool>,
 }
 impl TagFile {
+    /// From its JSON form.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let list = |raw: &RawValue| -> Result<Vec<TagEntry>, DecodeError> {
@@ -98,25 +108,35 @@ pub(crate) fn identifier(name: &str) -> Result<String, DecodeError> {
     Ok(format!("{namespace}:{path}"))
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// An entry and the file it came from.
 pub struct TagEntryWithSource {
+    /// The entry.
     pub entry: TagEntry,
+    /// Where it came from.
     pub source: String,
     /// A `remove` entry (NeoForge's `TagLoader.EntryWithSource.remove`).
     pub remove: bool,
 }
 #[derive(Clone, Debug, Default)]
+/// Merged tag definitions, ready to resolve.
 pub struct TagDefinitions {
     entries: BTreeMap<String, Vec<TagEntryWithSource>>,
     insertion_order: Vec<String>,
 }
 #[derive(Clone, Debug)]
+/// Tags after resolution.
 pub struct BuiltTags<T> {
+    /// Resolved tags.
     pub tags: BTreeMap<String, Vec<T>>,
+    /// Entries of tags that were missing.
     pub missing: BTreeMap<String, Vec<TagEntryWithSource>>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why building tags failed.
 pub enum TagBuildError {
+    /// The dependency depth was exceeded.
     DependencyDepth,
+    /// An unsupported hash tree bucket.
     HashTreeBucket,
 }
 impl std::fmt::Display for TagBuildError {
@@ -174,6 +194,7 @@ impl TagDefinitions {
         }
         self.add(&name, source, TagFile::from_json(json)?)
     }
+    /// The raw definitions.
     pub fn definitions(&self) -> &BTreeMap<String, Vec<TagEntryWithSource>> {
         &self.entries
     }

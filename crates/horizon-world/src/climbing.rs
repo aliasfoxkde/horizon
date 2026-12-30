@@ -15,6 +15,7 @@ use std::{collections::BTreeSet, fmt, io};
 pub struct ClimbingState(u8);
 
 impl ClimbingState {
+    /// Nothing climbable or glidable.
     pub const EMPTY: Self = Self(0);
 
     const CLIMBABLE: u8 = 1 << 0;
@@ -49,27 +50,32 @@ impl ClimbingState {
     }
 
     #[inline]
+    /// Whether no fact is set.
     pub fn is_empty(self) -> bool {
         self.0 == 0
     }
 
     #[inline]
+    /// Whether it is in the climbable tag.
     pub fn is_climbable(self) -> bool {
         self.0 & Self::CLIMBABLE != 0
     }
 
     #[inline]
+    /// Whether it is in the glide-through tag.
     pub fn is_glide_through(self) -> bool {
         self.0 & Self::GLIDE_THROUGH != 0
     }
 
     #[inline]
+    /// An open trapdoor's facing index, if it is one.
     pub fn open_trapdoor_facing(self) -> Option<u8> {
         let encoded = (self.0 >> Self::TRAPDOOR_SHIFT) & Self::FACING_MASK;
         encoded.checked_sub(1)
     }
 
     #[inline]
+    /// A ladder's facing index, if it is one.
     pub fn ladder_facing(self) -> Option<u8> {
         let encoded = (self.0 >> Self::LADDER_SHIFT) & Self::FACING_MASK;
         encoded.checked_sub(1)
@@ -85,6 +91,7 @@ fn horizontal_facing(value: Option<&str>) -> Option<u8> {
         _ => None,
     }
 }
+/// Climbing facts for every block state.
 pub struct ClimbingRegistry<'r> {
     registry: &'r BlockRegistry,
     states: Vec<ClimbingState>,
@@ -133,10 +140,12 @@ impl<'r> ClimbingRegistry<'r> {
         }
         Ok(Self { registry, states })
     }
+    /// The registry it reads.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.registry
     }
     #[inline]
+    /// A state's facts, if it is known.
     pub fn get(&self, id: BlockStateId) -> Option<ClimbingState> {
         self.states.get(id.0 as usize).copied()
     }
@@ -146,17 +155,26 @@ impl<'r> ClimbingRegistry<'r> {
             .ok_or_else(|| invalid("climbing state outside registry"))
     }
     #[inline]
+    /// Whether a state is in the climbable tag.
     pub fn is_climbable_tag(&self, id: BlockStateId) -> io::Result<bool> {
         Ok(self.state(id)?.is_climbable())
     }
 }
+/// What climbing asks of the world.
 pub trait ClimbingWorld {
+    /// Its error.
     type Error;
+    /// Whether the entity is a spectator.
     fn is_spectator(&mut self) -> Result<bool, Self::Error>;
+    /// The entity's block position.
     fn block_position(&mut self) -> Result<BlockPos, Self::Error>;
+    /// The block state the entity is in.
     fn in_block_state(&mut self) -> Result<BlockStateId, Self::Error>;
+    /// Whether the entity is fall flying.
     fn is_fall_flying(&mut self) -> Result<bool, Self::Error>;
+    /// The block state at the position.
     fn block_state(&mut self, position: BlockPos) -> Result<BlockStateId, Self::Error>;
+    /// Sets the last climbable position.
     fn set_last_climbable_position(&mut self, position: BlockPos);
     /// `IBlockExtension.isLadder` for the block `state` at `position` the entity stands in, once
     /// the `#minecraft:climbable` tag answered `tagged`: the answer to use. The default keeps it.
@@ -177,8 +195,11 @@ pub trait ClimbingWorld {
     }
 }
 #[derive(Debug)]
+/// Why climbing failed.
 pub enum ClimbingError<E> {
+    /// The registry data failed.
     Data(io::Error),
+    /// The world failed.
     World(E),
 }
 impl<E: fmt::Display> fmt::Display for ClimbingError<E> {

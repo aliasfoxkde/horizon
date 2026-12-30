@@ -2,6 +2,7 @@
 use horizon_core::position::{BlockPos, ChunkPos};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Where generation may write.
 pub struct GenerationWriteZone {
     center: ChunkPos,
     radius: i32,
@@ -12,10 +13,12 @@ impl GenerationWriteZone {
     pub fn new(center: ChunkPos, radius: i32) -> Self {
         Self { center, radius }
     }
+    /// Whether a chunk is inside.
     pub fn contains_chunk(self, chunk: ChunkPos) -> bool {
         self.center.x.wrapping_sub(chunk.x).wrapping_abs() <= self.radius
             && self.center.z.wrapping_sub(chunk.z).wrapping_abs() <= self.radius
     }
+    /// Whether a block is.
     pub fn contains_block(self, position: BlockPos) -> bool {
         self.contains_chunk(position.chunk())
     }
@@ -29,16 +32,19 @@ pub struct UpgradeWriteHeight {
     max_y: i32,
 }
 impl UpgradeWriteHeight {
+    /// A zone extended below zero.
     pub const BELOW_ZERO: Self = Self {
         min_y: -64,
         max_y: -1,
     };
+    /// From a y range.
     pub fn new(min_y: i32, height: i32) -> Self {
         Self {
             min_y,
             max_y: min_y.wrapping_add(height).wrapping_sub(1),
         }
     }
+    /// Whether a y is inside.
     pub fn contains(self, y: i32) -> bool {
         y >= self.min_y && y <= self.max_y
     }

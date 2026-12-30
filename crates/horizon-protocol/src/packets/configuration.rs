@@ -78,7 +78,9 @@ pub enum ServerLinkKind {
 /// client keeps only `http`/`https` URIs, Util.parseAndValidateUntrustedUri).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ServerLink {
+    /// Its label.
     pub kind: ServerLinkKind,
+    /// The link itself.
     pub link: String,
 }
 impl Codec<ServerLink> for ServerLink {
@@ -165,16 +167,21 @@ packet_enum!(Clientbound, crate::ids::configuration::clientbound {
 /// ClientInformation.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ClientInformation {
+    /// The player's language.
     pub language: String,
+    /// Their view distance.
     pub view_distance: i8,
     /// ChatVisiblity: 0 full, 1 system, 2 hidden.
     pub chat_visibility: i32,
+    /// Whether chat colours show.
     pub chat_colors: bool,
     /// Skin layer bits (PlayerModelPart).
     pub model_customisation: u8,
     /// HumanoidArm: 0 left, 1 right.
     pub main_hand: i32,
+    /// Whether the player filters text.
     pub text_filtering: bool,
+    /// Whether the player allows listing.
     pub allows_listing: bool,
     /// ParticleStatus: 0 all, 1 decreased, 2 minimal.
     pub particle_status: i32,

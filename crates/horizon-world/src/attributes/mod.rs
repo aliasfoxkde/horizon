@@ -1,18 +1,25 @@
 //! Ordered attribute modifiers, native cache invalidation and permanent state.
 use crate::compression::invalid;
 use std::{fmt, io, sync::Arc};
+/// Entity attributes.
 pub mod entity;
+/// Live attribute instances.
 pub mod live;
 mod operation_map;
 use operation_map::OperationMap;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
+/// How a modifier combines with a value.
 pub enum Operation {
+    /// Added to the value.
     AddValue,
+    /// Added, multiplied by the base.
     AddMultipliedBase,
+    /// Added, multiplied by the total.
     AddMultipliedTotal,
 }
 impl Operation {
+    /// Every operation.
     pub const ALL: [Self; 3] = [
         Self::AddValue,
         Self::AddMultipliedBase,
@@ -31,6 +38,7 @@ struct ModifierData {
 #[derive(Clone, Debug)]
 pub struct Modifier(Arc<ModifierData>);
 impl Modifier {
+    /// From an identifier, amount and operation.
     pub fn new(id: &str, amount: f64, operation: Operation) -> io::Result<Self> {
         let (namespace, path) = id.split_once(':').unwrap_or(("minecraft", id));
         let namespace = if namespace.is_empty() {
@@ -53,15 +61,19 @@ impl Modifier {
             operation,
         })))
     }
+    /// Its id.
     pub fn id(&self) -> &str {
         &self.0.id
     }
+    /// Its amount.
     pub fn amount(&self) -> f64 {
         self.0.amount
     }
+    /// Its operation.
     pub fn operation(&self) -> Operation {
         self.0.operation
     }
+    /// Whether both are the same retained modifier.
     pub fn same_identity(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
     }
@@ -97,24 +109,29 @@ pub enum Display {
 /// damage. Vanilla's attributes keep the default: their colours stay where the tooltip reads them.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Tooltip {
+    /// Its sentiment.
     pub sentiment: Sentiment,
+    /// How its lines read.
     pub display: Display,
     /// The namespaced id of the attribute's base modifier (`getBaseId`), if it has one.
     pub base_modifier: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug)]
+/// An attribute's value definition.
 pub struct Definition {
     default: f64,
     range: Option<(f64, f64)>,
 }
 impl Definition {
+    /// An unbounded one.
     pub fn basic(default: f64) -> Self {
         Self {
             default,
             range: None,
         }
     }
+    /// A bounded one.
     pub fn ranged(default: f64, min: f64, max: f64) -> io::Result<Self> {
         if min > max || default < min || default > max {
             return Err(invalid("invalid ranged attribute bounds/default"));
@@ -124,6 +141,7 @@ impl Definition {
             range: Some((min, max)),
         })
     }
+    /// Its default.
     pub fn default_value(self) -> f64 {
         self.default
     }
@@ -141,6 +159,7 @@ impl Definition {
             range: self.range.map(|(low, high)| (low.min(min), high.max(max))),
         }
     }
+    /// Clamps a value to its bounds.
     pub fn sanitize(self, value: f64) -> f64 {
         let Some((min, max)) = self.range else {
             return value;
@@ -156,15 +175,20 @@ impl Definition {
         }
     }
 }
+/// Told when an instance changes.
 pub trait Observer {
+    /// Its error.
     type Error;
     /// Called after dirty=true and preceding writes. Reading the value here can
     /// clear the dirty flag, and an error preserves all writes already made.
     fn dirty(&mut self, attribute: &mut Instance) -> Result<(), Self::Error>;
 }
 #[derive(Debug)]
+/// Why an attribute operation failed.
 pub enum AttributeError<E> {
+    /// A modifier id repeats.
     DuplicateModifier(String),
+    /// The observer failed.
     Observer(E),
 }
 impl<E: fmt::Display> fmt::Display for AttributeError<E> {
@@ -177,11 +201,15 @@ impl<E: fmt::Display> fmt::Display for AttributeError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for AttributeError<E> {}
 #[derive(Clone, Debug)]
+/// A saved instance.
 pub struct Packed {
+    /// Its base value.
     pub base: f64,
+    /// Its modifiers.
     pub modifiers: Vec<Modifier>,
 }
 #[derive(Debug)]
+/// One entity's attribute value.
 pub struct Instance {
     definition: Definition,
     base: f64,
@@ -206,6 +234,7 @@ impl Clone for Instance {
     }
 }
 impl Instance {
+    /// From a definition.
     pub fn new(definition: Definition) -> Self {
         Self {
             definition,
@@ -217,24 +246,31 @@ impl Instance {
             operations: [None, None, None],
         }
     }
+    /// Its base.
     pub fn base_value(&self) -> f64 {
         self.base
     }
+    /// Whether it changed since it was cached.
     pub fn is_dirty(&self) -> bool {
         self.dirty.load(std::sync::atomic::Ordering::Acquire)
     }
+    /// Its computed value.
     pub fn cached_value(&self) -> f64 {
         f64::from_bits(self.cached.load(std::sync::atomic::Ordering::Relaxed))
     }
+    /// Its modifiers, in order.
     pub fn modifiers(&self) -> &[Modifier] {
         &self.by_id
     }
+    /// The ones that cannot be removed.
     pub fn permanent_modifiers(&self) -> &[Modifier] {
         &self.permanent
     }
+    /// One by id.
     pub fn modifier(&self, id: &str) -> Option<&Modifier> {
         self.by_id.iter().find(|m| m.id() == id)
     }
+    /// The ones of an operation.
     pub fn operation_modifiers(&self, op: Operation) -> impl Iterator<Item = &Modifier> {
         self.operations[op as usize].iter().flat_map(|m| m.values())
     }
@@ -245,6 +281,7 @@ impl Instance {
         self.dirty.store(true, std::sync::atomic::Ordering::Release);
         observer.dirty(self).map_err(AttributeError::Observer)
     }
+    /// Sets the base, telling the observer.
     pub fn set_base_value<O: Observer>(
         &mut self,
         value: f64,
@@ -261,6 +298,7 @@ impl Instance {
             .get_or_insert_with(OperationMap::default)
             .put(m);
     }
+    /// Adds a transient modifier.
     pub fn add_transient<O: Observer>(
         &mut self,
         m: Modifier,
@@ -273,6 +311,7 @@ impl Instance {
         self.insert_operation(m);
         self.mark_dirty(observer)
     }
+    /// Adds one, or replaces the same id.
     pub fn add_or_update_transient<O: Observer>(
         &mut self,
         m: Modifier,
@@ -286,6 +325,7 @@ impl Instance {
         self.insert_operation(m);
         self.mark_dirty(observer)
     }
+    /// Adds a permanent one.
     pub fn add_permanent<O: Observer>(
         &mut self,
         m: Modifier,
@@ -295,6 +335,7 @@ impl Instance {
         array_put(&mut self.permanent, m);
         Ok(())
     }
+    /// Replaces a permanent one.
     pub fn add_or_replace_permanent<O: Observer>(
         &mut self,
         m: Modifier,
@@ -303,6 +344,7 @@ impl Instance {
         self.remove(m.id(), observer)?;
         self.add_permanent(m, observer)
     }
+    /// Adds several permanent ones.
     pub fn add_permanent_many<O: Observer>(
         &mut self,
         mods: impl IntoIterator<Item = Modifier>,
@@ -313,6 +355,7 @@ impl Instance {
         }
         Ok(())
     }
+    /// Removes a modifier by id, returning whether it existed.
     pub fn remove<O: Observer>(
         &mut self,
         id: &str,
@@ -331,6 +374,7 @@ impl Instance {
         self.mark_dirty(observer)?;
         Ok(true)
     }
+    /// Removes several.
     pub fn remove_all<O: Observer>(
         &mut self,
         observer: &mut O,
@@ -341,6 +385,7 @@ impl Instance {
         }
         Ok(())
     }
+    /// Its value from the base and all modifiers.
     pub fn compute_value(&self) -> f64 {
         if !self.is_dirty() {
             return self.cached_value();
@@ -358,6 +403,7 @@ impl Instance {
         }
         self.definition.sanitize(value)
     }
+    /// Its cached value, recomputing when dirty.
     pub fn value(&self) -> f64 {
         use std::sync::atomic::Ordering;
         if self.dirty.load(Ordering::Acquire) {
@@ -367,6 +413,7 @@ impl Instance {
         }
         f64::from_bits(self.cached.load(Ordering::Relaxed))
     }
+    /// Takes another instance's base and modifiers.
     pub fn replace_from<O: Observer>(
         &mut self,
         source: &Self,
@@ -392,6 +439,7 @@ impl Instance {
         self.operations = [None, None, None];
         self.mark_dirty(observer)
     }
+    /// The base and permanent modifiers to save.
     pub fn pack(&self) -> Packed {
         Packed {
             base: self.base,

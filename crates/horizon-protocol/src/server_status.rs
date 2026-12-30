@@ -21,7 +21,9 @@ const MAX_ANSWER: usize = 256 * 1024;
 /// The players part of a status answer.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Players {
+    /// How many are online.
     pub online: u64,
+    /// How many may be.
     pub max: u64,
 }
 

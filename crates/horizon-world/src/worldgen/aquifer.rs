@@ -8,16 +8,22 @@ pub use noise_based::{
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A fluid surface.
 pub struct FluidStatus {
+    /// Its level.
     pub level: i32,
+    /// Its block.
     pub state: BlockStateId,
 }
 impl FluidStatus {
+    /// The block at a height: its fluid below the level, else air.
     pub const fn at(self, y: i32, air: BlockStateId) -> BlockStateId {
         if y < self.level { self.state } else { air }
     }
 }
+/// Chooses the fluid at a position.
 pub trait FluidPicker: std::fmt::Debug + Send + Sync {
+    /// The fluid there.
     fn compute(&self, position: [i32; 3]) -> FluidStatus;
 }
 impl<P: FluidPicker + ?Sized> FluidPicker for &P {
@@ -36,6 +42,7 @@ pub struct GlobalFluidPicker {
     disabled: bool,
 }
 impl GlobalFluidPicker {
+    /// Builds an enabled picker from sea level and fluid states.
     pub const fn new(
         sea_level: i32,
         default_fluid: BlockStateId,
@@ -73,11 +80,13 @@ impl FluidPicker for GlobalFluidPicker {
     }
 }
 #[derive(Debug)]
+/// Aquifer wrapper that never schedules fluid updates.
 pub struct DisabledAquifer<P> {
     picker: P,
     air: BlockStateId,
 }
 impl<P: FluidPicker> DisabledAquifer<P> {
+    /// For a picker and air state.
     pub const fn new(picker: P, air: BlockStateId) -> Self {
         Self { picker, air }
     }
@@ -90,6 +99,7 @@ impl<P: FluidPicker> DisabledAquifer<P> {
             Some(self.picker.compute(position).at(position[1], self.air))
         }
     }
+    /// Whether a fluid update should be scheduled: never, when disabled.
     pub const fn should_schedule_fluid_update(&self) -> bool {
         false
     }

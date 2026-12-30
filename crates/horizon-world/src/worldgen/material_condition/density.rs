@@ -149,6 +149,7 @@ fn rows_volume(expected: DensityVolume, rows: [i32; 2]) -> Option<DensityVolume>
     .ok()
 }
 impl<S: MaterialSurfaceQueries> MaterialDensitySources<S> {
+    /// The mutable sampler context shared by the cell bindings.
     pub fn sampler_context_mut(&mut self) -> &mut SamplerContext {
         &mut self.context
     }
@@ -185,9 +186,11 @@ impl<S: MaterialSurfaceQueries> MaterialDensitySources<S> {
         }
         Ok(())
     }
+    /// Consumes the sources, returning the surface and its context.
     pub fn into_parts(self) -> (S, SamplerContext) {
         (self.surface, self.context)
     }
+    /// Builds sources for a volume, sampler and context.
     pub fn new(
         surface: S,
         expected: DensityVolume,

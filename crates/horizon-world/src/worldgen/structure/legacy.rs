@@ -28,21 +28,26 @@ use {
     horizon_core::nbt::{Compound, JavaString, Tag},
 };
 
+/// A piece result.
 pub type Result<T> = std::result::Result<T, PlacementQueryError>;
 /// Data markers of a placed template: (metadata, absolute position).
 pub type Markers = Vec<(String, [i32; 3])>;
 
 /// The random draws legacy pieces make.
 pub trait PieceRandom: ProcessorRandom {
+    /// The next boolean.
     fn boolean(&mut self) -> bool;
+    /// The next double.
     fn double(&mut self) -> f64;
     /// The concrete random, for callers that need all of `RandomSource`.
     fn as_any(&mut self) -> &mut dyn std::any::Any;
 }
 impl<R: RandomSource + 'static> PieceRandom for R {
+    /// The next boolean.
     fn boolean(&mut self) -> bool {
         self.next_boolean()
     }
+    /// The next double.
     fn double(&mut self) -> f64 {
         self.next_double()
     }
@@ -53,15 +58,23 @@ impl<R: RandomSource + 'static> PieceRandom for R {
 
 /// Object-safe world access for piece post-processing.
 pub trait PieceWorld {
+    /// The block at a position.
     fn block(&mut self, pos: [i32; 3]) -> Result<BlockStateId>;
+    /// Sets one, returning whether it changed.
     fn set(&mut self, pos: [i32; 3], state: BlockStateId, flags: i32) -> Result<bool>;
+    /// The fluid there.
     fn fluid(&mut self, pos: [i32; 3]) -> Result<FluidState>;
+    /// A heightmap's height.
     fn height(&mut self, kind: HeightmapType, x: i32, z: i32) -> Result<i32>;
+    /// The lowest block.
     fn min_y(&mut self) -> Result<i32>;
+    /// The highest.
     fn max_y(&mut self) -> Result<i32>;
+    /// Writes a block entity.
     fn block_entity(&mut self, pos: [i32; 3], nbt: Compound) -> Result<()>;
     /// `addFreshEntity`: an entity from its NBT (absolute `Pos`).
     fn entity(&mut self, nbt: Compound) -> Result<()>;
+    /// Runs a position's post-processing.
     fn post_process(&mut self, pos: [i32; 3]) -> Result<()>;
     /// `scheduleTick(pos, fluid, delay)`: kept in the proto chunk until it is live.
     fn fluid_tick(
@@ -74,16 +87,22 @@ pub trait PieceWorld {
     fn seed(&mut self) -> Result<i64>;
     /// Draws from WorldGenLevel.getRandom (the region random).
     fn level_boolean(&mut self) -> Result<bool>;
+    /// The level random's next float.
     fn level_float(&mut self) -> Result<f32>;
+    /// An int below a bound.
     fn level_int(&mut self, bound: i32) -> Result<i32>;
+    /// The sea level.
     fn sea_level(&mut self) -> Result<i32>;
     /// Block.isFaceFull of the block's shape at `pos` on face `direction`.
     fn face_full(&mut self, pos: [i32; 3], direction: Direction) -> Result<bool>;
+    /// Whether a face is sturdy.
     fn face_sturdy(&mut self, pos: [i32; 3], face: Direction) -> Result<bool>;
+    /// Whether its centre is.
     fn center_sturdy(&mut self, pos: [i32; 3], face: Direction) -> Result<bool>;
     /// WorldGenLevel.getBiome (zoomed).
     fn biome(&mut self, pos: [i32; 3]) -> Result<BiomeId>;
     #[allow(clippy::too_many_arguments)]
+    /// Places a template.
     fn place_template(
         &mut self,
         resources: &StructureResources,
@@ -96,31 +115,39 @@ pub trait PieceWorld {
     ) -> Result<bool>;
 }
 impl<W: FeatureWorld + PlacementContext> PieceWorld for W {
+    /// The block at a position.
     fn block(&mut self, pos: [i32; 3]) -> Result<BlockStateId> {
         self.block_state(pos)
     }
+    /// Sets one, returning whether it changed.
     fn set(&mut self, pos: [i32; 3], state: BlockStateId, flags: i32) -> Result<bool> {
         self.set_block(pos, state, flags)
             .map_err(|_| PlacementQueryError::Failed("piece write".into()))
     }
+    /// The fluid there.
     fn fluid(&mut self, pos: [i32; 3]) -> Result<FluidState> {
         self.fluid_state(pos)
     }
+    /// A heightmap's height.
     fn height(&mut self, kind: HeightmapType, x: i32, z: i32) -> Result<i32> {
         PlacementContext::height(self, kind, x, z)
     }
+    /// The lowest block.
     fn min_y(&mut self) -> Result<i32> {
         PlacementContext::min_y(self)
     }
+    /// The highest.
     fn max_y(&mut self) -> Result<i32> {
         PlacementContext::max_y(self)
     }
     fn entity(&mut self, nbt: Compound) -> Result<()> {
         self.add_entity(nbt)
     }
+    /// Writes a block entity.
     fn block_entity(&mut self, pos: [i32; 3], nbt: Compound) -> Result<()> {
         self.set_block_entity(pos, nbt)
     }
+    /// Runs a position's post-processing.
     fn post_process(&mut self, pos: [i32; 3]) -> Result<()> {
         self.mark_postprocessing(pos)
     }
@@ -138,21 +165,26 @@ impl<W: FeatureWorld + PlacementContext> PieceWorld for W {
     fn level_boolean(&mut self) -> Result<bool> {
         self.next_world_boolean()
     }
+    /// The level random's next float.
     fn level_float(&mut self) -> Result<f32> {
         self.next_world_float()
     }
+    /// An int below a bound.
     fn level_int(&mut self, bound: i32) -> Result<i32> {
         self.next_world_int(bound)
     }
+    /// The sea level.
     fn sea_level(&mut self) -> Result<i32> {
         PlacementContext::sea_level(self)
     }
     fn face_full(&mut self, pos: [i32; 3], direction: Direction) -> Result<bool> {
         self.attachment_at(offset(pos, direction, 1), opposite(direction))
     }
+    /// Whether a face is sturdy.
     fn face_sturdy(&mut self, pos: [i32; 3], face: Direction) -> Result<bool> {
         PlacementContext::face_sturdy(self, pos, face)
     }
+    /// Whether its centre is.
     fn center_sturdy(&mut self, pos: [i32; 3], face: Direction) -> Result<bool> {
         PlacementContext::center_sturdy(self, pos, face)
     }
@@ -160,6 +192,7 @@ impl<W: FeatureWorld + PlacementContext> PieceWorld for W {
         self.biome_identity(pos)
     }
     #[allow(clippy::too_many_arguments)]
+    /// Places a template.
     fn place_template(
         &mut self,
         resources: &StructureResources,
@@ -185,19 +218,26 @@ impl<W: FeatureWorld + PlacementContext> PieceWorld for W {
 
 /// Everything a piece needs while post-processing one chunk.
 pub struct PieceContext<'a> {
+    /// The world being written.
     pub world: &'a mut dyn PieceWorld,
+    /// The structure resources.
     pub resources: &'a StructureResources,
     /// `BlockState.isSolidRender` of the blocks around the piece.
     pub blocks: &'a dyn SolidRender,
+    /// Its randomness.
     pub random: &'a mut dyn PieceRandom,
+    /// The box post-processed.
     pub chunk_box: BoundingBox,
+    /// The chunk.
     pub chunk: ChunkPos,
+    /// The piece's reference corner.
     pub reference: [i32; 3],
 }
 /// `BlockState.isSolidRender`: whether a block draws as a solid block. The
 /// structure pieces ask it of the blocks around them, the way
 /// `StructurePiece.reorient` does.
 pub trait SolidRender {
+    /// Whether a block draws as solid.
     fn solid_render(&self, state: BlockStateId) -> bool;
 }
 impl SolidRender for crate::worldgen::tree_blocks::TreeBlocks {
@@ -211,12 +251,15 @@ impl<T: SolidRender + ?Sized> SolidRender for std::sync::Arc<T> {
     }
 }
 impl PieceContext<'_> {
+    /// The default state of a named block.
     pub fn state(&self, name: &str) -> BlockStateId {
         state(self.resources, name, &[])
     }
+    /// A named block with properties.
     pub fn state_with(&self, name: &str, properties: &[(&str, &str)]) -> BlockStateId {
         state(self.resources, name, properties)
     }
+    /// The name of a state.
     pub fn name(&self, state: BlockStateId) -> &str {
         self.resources
             .registry
@@ -224,10 +267,12 @@ impl PieceContext<'_> {
             .map(|s| s.name.as_str())
             .unwrap_or("")
     }
+    /// Whether a position holds a named block.
     pub fn is_block(&mut self, pos: [i32; 3], name: &str) -> Result<bool> {
         let state = self.world.block(pos)?;
         Ok(self.name(state) == name)
     }
+    /// Whether a state is air.
     pub fn is_air(&self, state: BlockStateId) -> bool {
         matches!(
             self.name(state),
@@ -238,6 +283,7 @@ impl PieceContext<'_> {
     pub fn is_liquid(&self, state: BlockStateId) -> bool {
         matches!(self.name(state), "minecraft:water" | "minecraft:lava")
     }
+    /// A state's property value.
     pub fn property<'s>(&'s self, state: BlockStateId, key: &str) -> Option<&'s str> {
         self.resources
             .registry
@@ -245,6 +291,7 @@ impl PieceContext<'_> {
             .and_then(|s| s.properties.get(key))
             .map(String::as_str)
     }
+    /// With one property set.
     pub fn with_property(&self, state: BlockStateId, key: &str, value: &str) -> BlockStateId {
         let Some(mut descriptor) = self.resources.registry.state(state).cloned() else {
             return state;
@@ -357,6 +404,7 @@ pub fn write_block(
 
 /// A placed structure piece.
 pub trait LegacyPiece: std::fmt::Debug + Send + Sync {
+    /// Its box.
     fn bounding_box(&self) -> BoundingBox;
     /// The box once placed, as `StructureManager.structureHasPieceAt` reads it:
     /// `TemplateStructurePiece.postProcess` moves the box of a piece that settles on the terrain
@@ -375,6 +423,7 @@ pub trait LegacyPiece: std::fmt::Debug + Send + Sync {
     fn save(&self) -> Option<Compound> {
         None
     }
+    /// Runs a position's post-processing.
     fn post_process(&self, context: &mut PieceContext<'_>) -> Result<()>;
     /// Structure.afterPlace, run on the first piece once per chunk after all
     /// pieces were placed, with every piece's current box.
@@ -411,13 +460,18 @@ pub fn piece_tag(
 /// StructurePiece's orientation transform and block helpers.
 #[derive(Clone, Copy, Debug)]
 pub struct PieceFrame {
+    /// Its box.
     pub bounding_box: BoundingBox,
+    /// Its facing, if any.
     pub orientation: Option<Direction>,
+    /// Its mirror.
     pub mirror: Mirror,
+    /// Its rotation.
     pub rotation: Rotation,
     /// Blocks placeBlock must not replace (StructurePiece.canBeReplaced).
     pub keep: &'static [&'static str],
 }
+/// The horizontal directions, in vanilla's order.
 pub const HORIZONTAL: [Direction; 4] = [
     Direction::North,
     Direction::East,
@@ -428,6 +482,7 @@ pub const HORIZONTAL: [Direction; 4] = [
 pub fn random_horizontal(random: &mut impl RandomSource) -> Direction {
     HORIZONTAL[random.next_int_bound(4).unwrap_or(0) as usize]
 }
+/// The box of a piece at a corner facing a direction.
 pub fn make_bounding_box(
     x: i32,
     y: i32,
@@ -444,6 +499,7 @@ pub fn make_bounding_box(
     }
 }
 impl PieceFrame {
+    /// A frame with its mirror and rotation from the orientation.
     pub fn new(bounding_box: BoundingBox, orientation: Option<Direction>) -> Self {
         let (mirror, rotation) = match orientation {
             Some(Direction::South) => (Mirror::LeftRight, Rotation::None),
@@ -459,6 +515,7 @@ impl PieceFrame {
             keep: &[],
         }
     }
+    /// The world x of a local one.
     pub fn world_x(&self, x: i32, z: i32) -> i32 {
         match self.orientation {
             Some(Direction::North | Direction::South) => self.bounding_box.min[0] + x,
@@ -467,6 +524,7 @@ impl PieceFrame {
             _ => x,
         }
     }
+    /// The world y of a local one.
     pub fn world_y(&self, y: i32) -> i32 {
         if self.orientation.is_none() {
             y
@@ -474,6 +532,7 @@ impl PieceFrame {
             y + self.bounding_box.min[1]
         }
     }
+    /// The world z of a local one.
     pub fn world_z(&self, x: i32, z: i32) -> i32 {
         match self.orientation {
             Some(Direction::North) => self.bounding_box.max[2] - z,
@@ -482,6 +541,7 @@ impl PieceFrame {
             _ => z,
         }
     }
+    /// The world position of a local one.
     pub fn world_pos(&self, x: i32, y: i32, z: i32) -> [i32; 3] {
         [self.world_x(x, z), self.world_y(y), self.world_z(x, z)]
     }
@@ -526,6 +586,7 @@ impl PieceFrame {
         }
         write_block(c.world, c.resources, pos, state)
     }
+    /// The block at a local position.
     pub fn get(&self, c: &mut PieceContext<'_>, x: i32, y: i32, z: i32) -> Result<BlockStateId> {
         let pos = self.world_pos(x, y, z);
         if c.chunk_box.is_inside(pos) {
@@ -534,6 +595,7 @@ impl PieceFrame {
             Ok(c.state("air"))
         }
     }
+    /// Whether it is strictly inside.
     pub fn is_interior(&self, c: &mut PieceContext<'_>, x: i32, y: i32, z: i32) -> Result<bool> {
         let pos = self.world_pos(x, y + 1, z);
         if !c.chunk_box.is_inside(pos) {
@@ -544,6 +606,7 @@ impl PieceFrame {
                 .height(HeightmapType::OceanFloorWg, pos[0], pos[2])?)
     }
     #[allow(clippy::too_many_arguments)]
+    /// Places a filled box.
     pub fn generate_box(
         &self,
         c: &mut PieceContext<'_>,
@@ -596,6 +659,7 @@ impl PieceFrame {
         Ok(())
     }
     #[allow(clippy::too_many_arguments)]
+    /// Places one with a probability.
     pub fn generate_maybe_box(
         &self,
         c: &mut PieceContext<'_>,
@@ -630,6 +694,7 @@ impl PieceFrame {
         Ok(())
     }
     #[allow(clippy::too_many_arguments)]
+    /// Places a block with a probability.
     pub fn maybe_block(
         &self,
         c: &mut PieceContext<'_>,
@@ -645,6 +710,7 @@ impl PieceFrame {
         Ok(())
     }
     #[allow(clippy::too_many_arguments)]
+    /// Places an upper half sphere.
     pub fn upper_half_sphere(
         &self,
         c: &mut PieceContext<'_>,
@@ -678,6 +744,7 @@ impl PieceFrame {
         }
         Ok(())
     }
+    /// Fills a column downward.
     pub fn fill_column_down(
         &self,
         c: &mut PieceContext<'_>,
@@ -720,6 +787,7 @@ impl PieceFrame {
         create_chest(c, pos, table, None)
     }
     #[allow(clippy::too_many_arguments)]
+    /// Places a dispenser with loot, if the chunk holds it.
     pub fn create_dispenser(
         &self,
         c: &mut PieceContext<'_>,
@@ -743,6 +811,7 @@ impl PieceFrame {
         Ok(true)
     }
 }
+/// A direction's name.
 pub fn direction_name(d: Direction) -> &'static str {
     match d {
         Direction::Down => "down",
@@ -753,6 +822,7 @@ pub fn direction_name(d: Direction) -> &'static str {
         Direction::East => "east",
     }
 }
+/// Moved `n` along a direction.
 pub fn offset(pos: [i32; 3], d: Direction, n: i32) -> [i32; 3] {
     let s = d.normal();
     [pos[0] + s[0] * n, pos[1] + s[1] * n, pos[2] + s[2] * n]
@@ -845,6 +915,7 @@ fn reorient_facing(
     }
     Some(lock)
 }
+/// The opposite direction.
 pub fn opposite(d: Direction) -> Direction {
     match d {
         Direction::Down => Direction::Up,
@@ -855,6 +926,7 @@ pub fn opposite(d: Direction) -> Direction {
         Direction::East => Direction::West,
     }
 }
+/// The next direction clockwise.
 pub fn clockwise(d: Direction) -> Direction {
     match d {
         Direction::North => Direction::East,
@@ -864,6 +936,7 @@ pub fn clockwise(d: Direction) -> Direction {
         other => other,
     }
 }
+/// The next counter-clockwise.
 pub fn counter_clockwise(d: Direction) -> Direction {
     match d {
         Direction::North => Direction::West,
@@ -904,42 +977,67 @@ pub fn spawn_nbt(id: &str, pos: [i32; 3], finalize: bool, persistent: bool) -> C
     nbt
 }
 #[derive(Debug)]
+/// A piece placed from a structure template.
 pub struct TemplatePiece {
+    /// Its type name.
     pub type_name: &'static str,
+    /// How deep it is in the structure.
     pub gen_depth: i32,
+    /// Its template's name.
     pub template_name: String,
+    /// The template.
     pub template: Arc<StructureTemplate>,
+    /// Where it is placed.
     pub position: [i32; 3],
+    /// Its rotation.
     pub rotation: Rotation,
+    /// Its mirror.
     pub mirror: Mirror,
+    /// What it rotates around.
     pub pivot: [i32; 3],
+    /// The processors applied to it.
     pub processors: Arc<ProcessorList>,
+    /// Whether it waterlogs.
     pub waterlogging: bool,
     /// Ignore structure blocks (and air, for ocean ruins) before processors.
     pub ignore: Vec<String>,
+    /// Its box.
     pub bounding_box: BoundingBox,
+    /// How its template is handled.
     pub handler: TemplateHandler,
     /// Per-piece state mutated by vanilla post-processing (e.g. ruined
     /// portals record nothing; shipwrecks/igloos re-place at a height).
     pub state: Mutex<Option<i32>>,
 }
 #[derive(Clone, Copy, Debug)]
+/// Template-specific post-processing.
 pub enum TemplateHandler {
+    /// An igloo.
     Igloo,
+    /// A shipwreck.
     Shipwreck {
+        /// Whether it is beached.
         beached: bool,
     },
+    /// An ocean ruin.
     OceanRuin {
+        /// Whether it is warm.
         warm: bool,
+        /// Whether it is large.
         large: bool,
+        /// How intact it is.
         integrity: f32,
     },
+    /// A ruined portal.
     RuinedPortal(super::ruined_portal::PortalProps),
+    /// A woodland mansion.
     Mansion,
+    /// Nothing special.
     Plain,
 }
 impl TemplatePiece {
     #[allow(clippy::too_many_arguments)]
+    /// A frame with its mirror and rotation from the orientation.
     pub fn new(
         type_name: &'static str,
         template_name: &str,
@@ -970,6 +1068,7 @@ impl TemplatePiece {
             state: Mutex::new(None),
         }
     }
+    /// How its template is placed.
     pub fn settings(&self) -> PlaceSettings<'_> {
         let mut s = PlaceSettings::new(self.rotation);
         s.mirror = self.mirror;
@@ -1186,25 +1285,32 @@ mod tests {
         entities: Vec<([i32; 3], Compound)>,
     }
     impl PieceWorld for DispenserWorld {
+        /// The block at a position.
         fn block(&mut self, _: [i32; 3]) -> Result<BlockStateId> {
             Ok(self.block)
         }
+        /// Sets one, returning whether it changed.
         fn set(&mut self, pos: [i32; 3], state: BlockStateId, _: i32) -> Result<bool> {
             self.sets.push((pos, state));
             Ok(true)
         }
+        /// The fluid there.
         fn fluid(&mut self, _: [i32; 3]) -> Result<FluidState> {
             Ok(FluidState::EMPTY)
         }
+        /// A heightmap's height.
         fn height(&mut self, _: HeightmapType, _: i32, _: i32) -> Result<i32> {
             Err(PlacementQueryError::Unavailable)
         }
+        /// The lowest block.
         fn min_y(&mut self) -> Result<i32> {
             Ok(-64)
         }
+        /// The highest.
         fn max_y(&mut self) -> Result<i32> {
             Ok(384)
         }
+        /// Writes a block entity.
         fn block_entity(&mut self, pos: [i32; 3], nbt: Compound) -> Result<()> {
             self.entities.push((pos, nbt));
             Ok(())
@@ -1212,6 +1318,7 @@ mod tests {
         fn entity(&mut self, _: Compound) -> Result<()> {
             Ok(())
         }
+        /// Runs a position's post-processing.
         fn post_process(&mut self, _: [i32; 3]) -> Result<()> {
             Ok(())
         }
@@ -1224,27 +1331,33 @@ mod tests {
         fn level_boolean(&mut self) -> Result<bool> {
             Ok(false)
         }
+        /// The level random's next float.
         fn level_float(&mut self) -> Result<f32> {
             Ok(0.0)
         }
+        /// An int below a bound.
         fn level_int(&mut self, _: i32) -> Result<i32> {
             Ok(0)
         }
+        /// The sea level.
         fn sea_level(&mut self) -> Result<i32> {
             Ok(63)
         }
         fn face_full(&mut self, _: [i32; 3], _: Direction) -> Result<bool> {
             Ok(false)
         }
+        /// Whether a face is sturdy.
         fn face_sturdy(&mut self, _: [i32; 3], _: Direction) -> Result<bool> {
             Ok(false)
         }
+        /// Whether its centre is.
         fn center_sturdy(&mut self, _: [i32; 3], _: Direction) -> Result<bool> {
             Ok(false)
         }
         fn biome(&mut self, _: [i32; 3]) -> Result<crate::worldgen::biome::BiomeId> {
             Err(PlacementQueryError::Unavailable)
         }
+        /// Places a template.
         fn place_template(
             &mut self,
             _: &StructureResources,

@@ -3,18 +3,23 @@
 //! the Java they port.
 use horizon_core::nbt::{Compound, JavaString, Tag};
 
+/// A field key as a Java string.
 pub fn key(s: &str) -> JavaString {
     JavaString::from(s)
 }
+/// A string tag.
 pub fn string(s: &str) -> Tag {
     Tag::String(JavaString::from(s))
 }
+/// An empty compound.
 pub fn empty_map() -> Tag {
     Tag::Compound(Compound::new())
 }
+/// A boolean tag.
 pub fn boolean(b: bool) -> Tag {
     Tag::Byte(i8::from(b))
 }
+/// An int-array tag.
 pub fn int_list(values: &[i32]) -> Tag {
     Tag::IntArray(values.to_vec())
 }
@@ -22,14 +27,21 @@ pub fn int_list(values: &[i32]) -> Tag {
 /// A Java `Number` from a numeric tag (`Tag.asNumber`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Number {
+    /// A byte.
     Byte(i8),
+    /// A short.
     Short(i16),
+    /// An int.
     Int(i32),
+    /// A long.
     Long(i64),
+    /// A float.
     Float(f32),
+    /// A double.
     Double(f64),
 }
 impl Number {
+    /// Its value as an int.
     pub fn int_value(self) -> i32 {
         match self {
             Self::Byte(v) => i32::from(v),
@@ -40,6 +52,7 @@ impl Number {
             Self::Double(v) => v as i32,
         }
     }
+    /// As a long.
     pub fn long_value(self) -> i64 {
         match self {
             Self::Byte(v) => i64::from(v),
@@ -50,6 +63,7 @@ impl Number {
             Self::Double(v) => v as i64,
         }
     }
+    /// As a double.
     pub fn double_value(self) -> f64 {
         match self {
             Self::Byte(v) => f64::from(v),
@@ -60,6 +74,7 @@ impl Number {
             Self::Double(v) => v,
         }
     }
+    /// As a float.
     pub fn float_value(self) -> f32 {
         match self {
             Self::Double(v) => v as f32,
@@ -67,6 +82,7 @@ impl Number {
             other => other.double_value() as f32,
         }
     }
+    /// As a byte.
     pub fn byte_value(self) -> i8 {
         match self {
             Self::Byte(v) => v,
@@ -90,6 +106,7 @@ impl Number {
     }
 }
 
+/// A numeric tag as a number.
 pub fn as_number(tag: &Tag) -> Option<Number> {
     Some(match tag {
         Tag::Byte(v) => Number::Byte(*v),
@@ -101,16 +118,20 @@ pub fn as_number(tag: &Tag) -> Option<Number> {
         _ => return None,
     })
 }
+/// An optional numeric tag as an int.
 pub fn as_int(tag: Option<&Tag>, default: i32) -> i32 {
     tag.and_then(as_number).map_or(default, Number::int_value)
 }
+/// As a long.
 pub fn as_long(tag: Option<&Tag>, default: i64) -> i64 {
     tag.and_then(as_number).map_or(default, Number::long_value)
 }
+/// As a double.
 pub fn as_double(tag: Option<&Tag>, default: f64) -> f64 {
     tag.and_then(as_number)
         .map_or(default, Number::double_value)
 }
+/// As a float.
 pub fn as_float(tag: Option<&Tag>, default: f32) -> f32 {
     tag.and_then(as_number).map_or(default, Number::float_value)
 }
@@ -118,15 +139,18 @@ pub fn as_float(tag: Option<&Tag>, default: f32) -> f32 {
 pub fn as_bool_opt(tag: Option<&Tag>) -> Option<bool> {
     tag.and_then(as_number).map(|n| n.double_value() != 0.0)
 }
+/// A boolean, or a default.
 pub fn as_bool(tag: Option<&Tag>, default: bool) -> bool {
     as_bool_opt(tag).unwrap_or(default)
 }
+/// A string, if the tag is one.
 pub fn as_str(tag: Option<&Tag>) -> Option<String> {
     match tag {
         Some(Tag::String(s)) => Some(s.to_string_lossy()),
         _ => None,
     }
 }
+/// A string, or a default.
 pub fn as_string(tag: Option<&Tag>, default: &str) -> String {
     as_str(tag).unwrap_or_else(|| default.to_owned())
 }
@@ -141,6 +165,7 @@ pub fn stream(tag: Option<&Tag>) -> Vec<Tag> {
         _ => Vec::new(),
     }
 }
+/// Whether the tag is a list or a number array.
 pub fn is_list(tag: Option<&Tag>) -> bool {
     matches!(
         tag,
@@ -148,9 +173,11 @@ pub fn is_list(tag: Option<&Tag>) -> bool {
     )
 }
 
+/// A field's value.
 pub fn get<'a>(tag: &'a Tag, field: &str) -> Option<&'a Tag> {
     tag.get(field)
 }
+/// Its map, if it is one.
 pub fn map(tag: &Tag) -> Option<&Compound> {
     match tag {
         Tag::Compound(c) => Some(c),
@@ -166,12 +193,14 @@ pub fn set(tag: &mut Tag, field: &str, value: Tag) {
         c.insert(key(field), value);
     }
 }
+/// Removes a field, returning it.
 pub fn remove(tag: &mut Tag, field: &str) -> Option<Tag> {
     match tag {
         Tag::Compound(c) => c.remove(&key(field)),
         _ => None,
     }
 }
+/// Whether it has a field.
 pub fn has(tag: &Tag, field: &str) -> bool {
     tag.get(field).is_some()
 }

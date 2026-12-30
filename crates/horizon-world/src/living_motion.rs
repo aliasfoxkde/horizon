@@ -2,29 +2,48 @@
 use crate::living_air::modified_friction;
 use horizon_core::geometry::{Vec3, trig};
 
+/// World hooks needed for living entity motion calculations.
 pub trait LivingMotionWorld {
+    /// Its error.
     type Error;
+    /// Its velocity.
     fn velocity(&self) -> Vec3;
+    /// Sets it.
     fn set_velocity(&mut self, velocity: Vec3) -> Result<(), Self::Error>;
+    /// The jump strength attribute.
     fn jump_strength(&mut self) -> Result<f64, Self::Error>;
+    /// The block's jump factor.
     fn block_jump_factor(&mut self) -> Result<f32, Self::Error>;
+    /// Whether it has jump boost.
     fn has_jump_boost(&mut self) -> Result<bool, Self::Error>;
+    /// Its amplifier.
     fn jump_boost_amplifier(&mut self) -> Result<i32, Self::Error>;
+    /// Whether it sprints.
     fn sprinting(&mut self) -> Result<bool, Self::Error>;
+    /// Its yaw.
     fn yaw(&mut self) -> Result<f32, Self::Error>;
+    /// Marks it to be sent.
     fn mark_needs_sync(&mut self);
+    /// Whether gravity is off.
     fn no_gravity(&mut self) -> Result<bool, Self::Error>;
+    /// The gravity attribute.
     fn gravity_attribute(&mut self) -> Result<f64, Self::Error>;
+    /// Whether slow falling applies.
     fn has_slow_falling(&mut self) -> Result<bool, Self::Error>;
+    /// Whether its controlling passenger is a player.
     fn controlling_passenger_is_player(&mut self) -> Result<bool, Self::Error>;
+    /// The movement speed.
     fn speed(&mut self) -> Result<f32, Self::Error>;
+    /// Whether air moves it in every direction.
     fn omnidirectional_air_mover(&mut self) -> Result<bool, Self::Error>;
+    /// The air drag modifier.
     fn air_drag_modifier(&mut self) -> Result<f64, Self::Error>;
     /// The last word on `LivingEntity.getJumpPower` before `jumpFromGround` uses it.
     fn adjust_jump_power(&mut self, power: f32) -> f32 {
         power
     }
 }
+/// The jump boost's extra power.
 pub fn jump_boost_power<W: LivingMotionWorld>(world: &mut W) -> Result<f32, W::Error> {
     Ok(if world.has_jump_boost()? {
         0.1f32 * (world.jump_boost_amplifier()? as f32 + 1.0)
@@ -32,6 +51,7 @@ pub fn jump_boost_power<W: LivingMotionWorld>(world: &mut W) -> Result<f32, W::E
         0.0
     })
 }
+/// The jump power, scaled.
 pub fn jump_power<W: LivingMotionWorld>(world: &mut W, scale: f32) -> Result<f32, W::Error> {
     let strength = world.jump_strength()? as f32 * scale;
     let strength = strength * world.block_jump_factor()?;
@@ -50,6 +70,7 @@ pub fn add_delta_movement<W: LivingMotionWorld>(
     }
     Ok(())
 }
+/// Jumps off the ground.
 pub fn jump_from_ground<W: LivingMotionWorld>(world: &mut W) -> Result<(), W::Error> {
     let power = jump_power(world, 1.0)?;
     if power <= 1.0e-5f32 {
@@ -76,6 +97,7 @@ pub fn jump_from_ground<W: LivingMotionWorld>(world: &mut W) -> Result<(), W::Er
     world.mark_needs_sync();
     Ok(())
 }
+/// The gravity attribute's value.
 pub fn gravity<W: LivingMotionWorld>(world: &mut W) -> Result<f64, W::Error> {
     if world.no_gravity()? {
         Ok(0.0)
@@ -83,6 +105,7 @@ pub fn gravity<W: LivingMotionWorld>(world: &mut W) -> Result<f64, W::Error> {
         world.gravity_attribute()
     }
 }
+/// Gravity after slow falling and passengers.
 pub fn effective_gravity<W: LivingMotionWorld>(world: &mut W) -> Result<f64, W::Error> {
     if world.velocity().y <= 0.0 && world.has_slow_falling()? {
         let gravity = gravity(world)?;
@@ -95,6 +118,7 @@ pub fn effective_gravity<W: LivingMotionWorld>(world: &mut W) -> Result<f64, W::
         gravity(world)
     }
 }
+/// Pulls the velocity down.
 pub fn apply_gravity<W: LivingMotionWorld>(world: &mut W) -> Result<(), W::Error> {
     let gravity = gravity(world)?;
     if gravity != 0.0 {
@@ -103,6 +127,7 @@ pub fn apply_gravity<W: LivingMotionWorld>(world: &mut W) -> Result<(), W::Error
     }
     Ok(())
 }
+/// Swims up or down.
 pub fn swim_vertical<W: LivingMotionWorld>(world: &mut W, up: bool) -> Result<(), W::Error> {
     let old = world.velocity();
     let amount = f64::from(0.04f32);
@@ -112,6 +137,7 @@ pub fn swim_vertical<W: LivingMotionWorld>(world: &mut W, up: bool) -> Result<()
         old.z + 0.0,
     ))
 }
+/// The default flying speed.
 pub fn default_flying_speed<W: LivingMotionWorld>(world: &mut W) -> Result<f32, W::Error> {
     if world.controlling_passenger_is_player()? {
         Ok(world.speed()? * 0.1f32)
@@ -119,6 +145,7 @@ pub fn default_flying_speed<W: LivingMotionWorld>(world: &mut W) -> Result<f32, 
         Ok(0.02)
     }
 }
+/// The air drag.
 pub fn air_drag<W: LivingMotionWorld>(world: &mut W) -> Result<f32, W::Error> {
     let drag = if world.omnidirectional_air_mover()? {
         0.91
@@ -141,52 +168,68 @@ mod tests {
     }
     impl LivingMotionWorld for Jumper {
         type Error = ();
+        /// Its velocity.
         fn velocity(&self) -> Vec3 {
             self.velocity
         }
+        /// Sets it.
         fn set_velocity(&mut self, velocity: Vec3) -> Result<(), ()> {
             self.velocity = velocity;
             Ok(())
         }
+        /// The jump strength attribute.
         fn jump_strength(&mut self) -> Result<f64, ()> {
             Ok(0.42)
         }
+        /// The block's jump factor.
         fn block_jump_factor(&mut self) -> Result<f32, ()> {
             Ok(1.0)
         }
+        /// Whether it has jump boost.
         fn has_jump_boost(&mut self) -> Result<bool, ()> {
             Ok(false)
         }
+        /// Its amplifier.
         fn jump_boost_amplifier(&mut self) -> Result<i32, ()> {
             Ok(0)
         }
+        /// Whether it sprints.
         fn sprinting(&mut self) -> Result<bool, ()> {
             Ok(self.sprinting)
         }
+        /// Its yaw.
         fn yaw(&mut self) -> Result<f32, ()> {
             Ok(self.yaw)
         }
+        /// Marks it to be sent.
         fn mark_needs_sync(&mut self) {
             self.synced = true;
         }
+        /// Whether gravity is off.
         fn no_gravity(&mut self) -> Result<bool, ()> {
             Ok(false)
         }
+        /// The gravity attribute.
         fn gravity_attribute(&mut self) -> Result<f64, ()> {
             Ok(0.08)
         }
+        /// Whether slow falling applies.
         fn has_slow_falling(&mut self) -> Result<bool, ()> {
             Ok(false)
         }
+        /// Whether its controlling passenger is a player.
         fn controlling_passenger_is_player(&mut self) -> Result<bool, ()> {
             Ok(false)
         }
+        /// The movement speed.
         fn speed(&mut self) -> Result<f32, ()> {
             Ok(0.1)
         }
+        /// Whether air moves it in every direction.
         fn omnidirectional_air_mover(&mut self) -> Result<bool, ()> {
             Ok(false)
         }
+        /// The air drag modifier.
         fn air_drag_modifier(&mut self) -> Result<f64, ()> {
             Ok(0.0)
         }

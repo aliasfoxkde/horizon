@@ -15,6 +15,7 @@ pub struct BlockStateJsonCodec<'a> {
     counts: BTreeMap<String, usize>,
 }
 impl<'a> BlockStateJsonCodec<'a> {
+    /// Builds a codec over a registry, checking the integer property names.
     pub fn new(
         registry: &'a BlockRegistry,
         integers: BTreeSet<(String, String)>,
@@ -87,6 +88,7 @@ impl<'a> BlockStateJsonCodec<'a> {
             .id(&state)
             .ok_or_else(|| invalid("block state is absent from registry"))
     }
+    /// Encodes a state as compact or full vanilla JSON.
     pub fn encode(&self, id: BlockStateId, full: bool) -> io::Result<String> {
         let state = self
             .registry

@@ -1,29 +1,46 @@
 //! Support-dependent block positions and Entity movement factors.
 use horizon_core::{geometry::Vec3, position::BlockPos};
 
+/// The pre-1.21 block position offset.
 pub const LEGACY_SUPPORT_OFFSET: f32 = 0.2;
+/// The offset movement uses to find its support.
 pub const MOVEMENT_SUPPORT_OFFSET: f32 = 0.500001;
+/// The offset below which it is on its support.
 pub const ON_SUPPORT_OFFSET: f32 = 1.0e-5;
 
 /// State handles must remain valid for the duration of a query. Tag predicates
 /// are separate to preserve native short circuits and reloadable tag membership.
+/// What movement support asks of the world.
 pub trait MovementBlockWorld {
+    /// Its error.
     type Error;
+    /// A block state handle.
     type State: Copy;
+    /// The block at a position.
     fn block_state(&mut self, position: BlockPos) -> Result<Self::State, Self::Error>;
+    /// Whether it is a fence.
     fn is_fence(&mut self, state: Self::State) -> Result<bool, Self::Error>;
+    /// Whether it is a wall.
     fn is_wall(&mut self, state: Self::State) -> Result<bool, Self::Error>;
+    /// Whether it is a fence gate.
     fn is_fence_gate(&mut self, state: Self::State) -> Result<bool, Self::Error>;
+    /// Whether it is water.
     fn is_water(&mut self, state: Self::State) -> Result<bool, Self::Error>;
+    /// Whether it is a bubble column.
     fn is_bubble_column(&mut self, state: Self::State) -> Result<bool, Self::Error>;
+    /// Its jump factor.
     fn jump_factor(&mut self, state: Self::State) -> Result<f32, Self::Error>;
+    /// Its speed factor.
     fn speed_factor(&mut self, state: Self::State) -> Result<f32, Self::Error>;
 }
 #[derive(Clone, Copy, Debug)]
+/// Where an entity is when its block factors are read.
 pub struct MovementLocation {
+    /// Its exact position.
     pub position: Vec3,
     /// Entity.blockPosition's captured value; do not recompute it here.
     pub block_position: BlockPos,
+    /// Its supporting block, if known.
     pub supporting_block: Option<BlockPos>,
 }
 /// Entity.getOnPos(float). The offset is a float widened before subtraction.
@@ -70,6 +87,7 @@ fn below<W: MovementBlockWorld>(
     )?;
     world.block_state(position)
 }
+/// The jump factor of the block under an entity.
 pub fn block_jump_factor<W: MovementBlockWorld>(
     world: &mut W,
     location: MovementLocation,
@@ -81,6 +99,7 @@ pub fn block_jump_factor<W: MovementBlockWorld>(
     let lower = world.jump_factor(lower)?;
     Ok(if current == 1.0 { lower } else { current })
 }
+/// The speed factor of it.
 pub fn block_speed_factor<W: MovementBlockWorld>(
     world: &mut W,
     location: MovementLocation,

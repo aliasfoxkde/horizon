@@ -32,8 +32,11 @@ use {
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a pool element fits the terrain.
 pub enum Projection {
+    /// It keeps its shape.
     Rigid,
+    /// It follows the terrain.
     TerrainMatching,
 }
 impl Projection {
@@ -46,16 +49,24 @@ impl Projection {
     }
 }
 #[derive(Clone, Debug)]
+/// What a template pool entry places.
 pub enum PoolElement {
+    /// Nothing.
     Empty,
+    /// One template.
     Single {
+        /// The template.
         template: LazyTemplate,
+        /// Its processors.
         processors: ProcessorList,
         /// The element's `processors` as written: a list id or an inline list,
         /// saved back as it was.
         processors_source: Value,
+        /// Whether it is the legacy form.
         legacy: bool,
+        /// How it fits the terrain.
         projection: Projection,
+        /// Whether it waterlogs, if stated.
         waterlogging: Option<bool>,
         /// The piece's own terrain kernel in a structure that has one
         /// (`"horizon:enhanced_terrain_adaptation"`).
@@ -64,25 +75,41 @@ pub enum PoolElement {
         /// (`"horizon:ground_level"`).
         ground_level: i32,
     },
+    /// A feature.
     Feature {
+        /// Its id.
         feature: String,
+        /// How it fits the terrain.
         projection: Projection,
     },
+    /// A weighted list of elements.
     List {
+        /// The elements.
         elements: Vec<PoolElement>,
+        /// How they fit the terrain.
         projection: Projection,
     },
 }
 #[derive(Clone, Debug)]
+/// A jigsaw connector in a template.
 pub struct Jigsaw<'a> {
+    /// Its position.
     pub pos: [i32; 3],
+    /// The direction it faces.
     pub front: Direction,
+    /// Which way is up.
     pub top: Direction,
+    /// Whether it may roll.
     pub rollable: bool,
+    /// Its name, if it has one.
     pub name: Option<std::borrow::Cow<'a, str>>,
+    /// The pool it draws from.
     pub pool: std::borrow::Cow<'a, str>,
+    /// The connector it joins.
     pub target: std::borrow::Cow<'a, str>,
+    /// Its placement priority.
     pub placement_priority: i32,
+    /// Its selection priority.
     pub selection_priority: i32,
 }
 fn direction(name: &str) -> Direction {
@@ -258,6 +285,7 @@ impl PoolElement {
             ]),
         }
     }
+    /// Its projection.
     pub fn projection(&self) -> Projection {
         match self {
             Self::Empty => Projection::TerrainMatching,
@@ -266,6 +294,7 @@ impl PoolElement {
             | Self::List { projection, .. } => *projection,
         }
     }
+    /// Its size when rotated.
     pub fn size(&self, rotation: Rotation) -> [i32; 3] {
         match self {
             Self::Empty | Self::Feature { .. } => [0; 3],
@@ -276,6 +305,7 @@ impl PoolElement {
             }),
         }
     }
+    /// Its box when placed.
     pub fn bounding_box(&self, position: [i32; 3], rotation: Rotation) -> BoundingBox {
         match self {
             Self::Empty => BoundingBox::new(position, position),
@@ -329,6 +359,7 @@ impl PoolElement {
             }
         }
     }
+    /// How far its ground level is shifted.
     pub fn ground_level_delta(&self) -> i32 {
         match self {
             Self::Single { ground_level, .. } => *ground_level,
@@ -400,6 +431,7 @@ pub(super) fn can_attach(source: &Jigsaw, target: &Jigsaw) -> bool {
 }
 
 #[derive(Debug)]
+/// A decoded template pool.
 pub struct Pool {
     /// Each element repeated by its weight.
     pub(super) templates: Vec<Arc<PoolElement>>,
@@ -533,12 +565,14 @@ impl std::fmt::Debug for Pools {
     }
 }
 impl Pools {
+    /// From the raw pools, decoded when first used.
     pub fn new(raw: BTreeMap<String, String>) -> Self {
         Self {
             raw,
             decoded: RwLock::new(HashMap::new()),
         }
     }
+    /// One pool, decoded if needed.
     pub fn get(
         &self,
         name: &str,
@@ -603,22 +637,35 @@ impl Pools {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Where two pieces meet.
 pub struct Junction {
+    /// The x of the ground it joins.
     pub source_x: i32,
+    /// Its height.
     pub source_ground_y: i32,
+    /// Its z.
     pub source_z: i32,
     /// Saved only (`JigsawJunction.deltaY`, `destProjection`).
     pub delta_y: i32,
+    /// How the destination fits the terrain.
     pub dest_projection: Projection,
 }
 #[derive(Debug)]
+/// A placed pool element.
 pub struct PoolPiece {
+    /// Its element.
     pub element: Arc<PoolElement>,
+    /// Where it is.
     pub position: [i32; 3],
+    /// How far its ground level is shifted.
     pub ground_level_delta: i32,
+    /// Its rotation.
     pub rotation: Rotation,
+    /// Its box.
     pub bounding_box: BoundingBox,
+    /// The junctions it made.
     pub junctions: Vec<Junction>,
+    /// Whether it waterlogs.
     pub waterlogging: bool,
 }
 impl PoolPiece {
@@ -862,7 +909,9 @@ pub type PlaceFeature<'a, W, R> =
 
 /// The world queries jigsaw assembly needs from the chunk generator.
 pub trait JigsawContext {
+    /// The lowest block.
     fn min_y(&self) -> i32;
+    /// The highest.
     fn max_y(&self) -> i32;
     /// ChunkGenerator.getBaseHeight (getFirstFreeHeight).
     fn base_height(&mut self, x: i32, z: i32, kind: HeightmapType) -> i32;
@@ -1011,15 +1060,25 @@ impl Candidates {
     }
 }
 
+/// A jigsaw structure's assembly settings.
 pub struct JigsawConfig<'a> {
+    /// The pool it starts from.
     pub start_pool: &'a str,
+    /// The connector it starts at.
     pub start_jigsaw: Option<&'a str>,
+    /// How deep it may nest.
     pub max_depth: i32,
+    /// Whether it uses vanilla's expansion hack.
     pub use_expansion_hack: bool,
+    /// The heightmap it projects to.
     pub project_to: Option<HeightmapType>,
+    /// How far it may reach, horizontally and vertically.
     pub max_distance: [i32; 2],
+    /// Its aliases.
     pub aliases: &'a BTreeMap<String, String>,
+    /// Its padding.
     pub padding: [i32; 2],
+    /// Whether pieces waterlog.
     pub waterlogging: bool,
 }
 

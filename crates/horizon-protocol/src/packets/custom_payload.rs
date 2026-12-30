@@ -35,15 +35,20 @@ use crate::{
 /// Exact application bytes following a namespaced channel identifier.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CustomPayload {
+    /// Its channel.
     pub channel: String,
+    /// Its application bytes.
     pub data: Vec<u8>,
 }
 
 /// Details of a directional payload size refusal.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PayloadTooLarge {
+    /// The payload's channel.
     pub id: String,
+    /// Its size.
     pub size: usize,
+    /// The most it may be.
     pub limit: usize,
 }
 
@@ -55,9 +60,13 @@ pub const CLIENTBOUND_LIMIT: usize = 1_048_576;
 /// Common payload with a directional unknown-id limit, excluding the identifier.
 /// Registered payloads use their own codec constraints, not this discard cap.
 pub struct PayloadCodec<const CLIENTBOUND: bool, const PLAY: bool>;
+/// A serverbound configuration payload.
 pub type ServerboundPayload = PayloadCodec<false, false>;
+/// A clientbound one.
 pub type ClientboundPayload = PayloadCodec<true, false>;
+/// A serverbound play payload.
 pub type ServerboundPlayPayload = PayloadCodec<false, true>;
+/// A clientbound one.
 pub type ClientboundPlayPayload = PayloadCodec<true, true>;
 
 /// The single registered-codec lookup seam. The transport registration work

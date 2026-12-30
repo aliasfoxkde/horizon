@@ -2,9 +2,13 @@
 use crate::worldgen::feature_sort::FeatureIdentity;
 use crate::{heightmap::HeightmapType, worldgen::anchor::WorldGenerationContext};
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// Why a placement query failed.
 pub enum PlacementQueryError {
+    /// The world query is unavailable.
     Unavailable,
+    /// A predicate exceeded its work limit.
     WorkLimit,
+    /// It failed with a message.
     Failed(String),
 }
 impl std::fmt::Display for PlacementQueryError {
@@ -20,11 +24,16 @@ impl std::error::Error for PlacementQueryError {}
 /// Classification for layered placement: air states and exact WATER/LAVA blocks
 /// are empty; exact BEDROCK is excluded from ground; every other block is ground.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What a block is for layered placement.
 pub enum LayerBlock {
+    /// Air or an exact water or lava block.
     Empty,
+    /// Bedrock, which is not ground.
     Bedrock,
+    /// Anything else.
     Ground,
 }
+/// What feature placement asks of the world.
 pub trait PlacementContext {
     /// StructureTemplate.updateShapeAtEdge for one outer face of a placed
     /// voxel shape: update the state at `position` against its neighbor in
@@ -163,6 +172,7 @@ pub trait PlacementContext {
     ) -> Result<bool, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
+    /// Whether snow forms at this position in the given biome.
     fn biome_should_snow(
         &mut self,
         _biome: crate::worldgen::biome::BiomeId,
@@ -175,6 +185,7 @@ pub trait PlacementContext {
     fn block_brightness(&mut self, _position: [i32; 3]) -> Result<i32, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
+    /// The fluid state at this position.
     fn fluid_state(
         &mut self,
         _position: [i32; 3],
@@ -196,6 +207,7 @@ pub trait PlacementContext {
     fn sea_level(&mut self) -> Result<i32, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
+    /// Schedules a fluid tick at this position after the given delay.
     fn schedule_fluid_tick(
         &mut self,
         _position: [i32; 3],
@@ -231,9 +243,11 @@ pub trait PlacementContext {
     fn next_world_boolean(&mut self) -> Result<bool, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
+    /// Draws a float from the world's random stream.
     fn next_world_float(&mut self) -> Result<f32, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
+    /// Draws an int in `0..bound` from the world's random stream.
     fn next_world_int(&mut self, _bound: i32) -> Result<i32, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
@@ -284,12 +298,14 @@ pub trait PlacementContext {
     fn unobstructed_block(&mut self, _position: [i32; 3]) -> Result<bool, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
+    /// The biome identity at this position.
     fn biome_identity(
         &mut self,
         _position: [i32; 3],
     ) -> Result<crate::worldgen::biome::BiomeId, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
+    /// The top feature at this position, if any.
     fn top_feature(&self) -> Option<FeatureIdentity> {
         None
     }
@@ -302,6 +318,7 @@ pub trait PlacementContext {
     ) -> Result<bool, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
+    /// The block state at this position.
     fn block_state(
         &mut self,
         _position: [i32; 3],
@@ -316,15 +333,19 @@ pub trait PlacementContext {
     ) -> Result<bool, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
+    /// The world maximum build height.
     fn max_y(&mut self) -> Result<i32, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
+    /// Whether the position is inside the build height.
     fn inside_build_height(&mut self, position: [i32; 3]) -> Result<bool, PlacementQueryError> {
         Ok(position[1] >= self.min_y()? && position[1] <= self.max_y()?)
     }
+    /// Whether the y coordinate is outside the build height.
     fn outside_build_height(&mut self, y: i32) -> Result<bool, PlacementQueryError> {
         Ok(y < self.min_y()? || y > self.max_y()?)
     }
+    /// The layer block at this position.
     fn layer_block(&mut self, _position: [i32; 3]) -> Result<LayerBlock, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }
@@ -342,6 +363,7 @@ pub trait PlacementContext {
     ) -> Result<(), PlacementQueryError> {
         Ok(())
     }
+    /// The generation context this placement context belongs to.
     fn generation(&self) -> WorldGenerationContext;
     /// The block registry this world's state ids belong to, for code that reads state ids by
     /// name or attaches per-registry data; `None` where the world doesn't carry one.
@@ -356,6 +378,7 @@ pub trait PlacementContext {
     }
     /// World minimum, which can differ from the generator's minimum.
     fn min_y(&mut self) -> Result<i32, PlacementQueryError>;
+    /// The heightmap height at the column.
     fn height(&mut self, kind: HeightmapType, x: i32, z: i32) -> Result<i32, PlacementQueryError>;
     /// Whether any column of the square `x..=x + size`, `z..=z + size` has
     /// `height(kind)` at least `y`, read faster than column by column; `None`
@@ -371,15 +394,19 @@ pub trait PlacementContext {
     }
 }
 impl PlacementContext for WorldGenerationContext {
+    /// The generator maximum build height.
     fn max_y(&mut self) -> Result<i32, PlacementQueryError> {
         Ok(self.min_y.wrapping_add(self.height).wrapping_sub(1))
     }
+    /// Returns the context itself.
     fn generation(&self) -> WorldGenerationContext {
         *self
     }
+    /// The generator minimum build height.
     fn min_y(&mut self) -> Result<i32, PlacementQueryError> {
         Ok(self.min_y)
     }
+    /// The generator has no heightmap.
     fn height(&mut self, _: HeightmapType, _: i32, _: i32) -> Result<i32, PlacementQueryError> {
         Err(PlacementQueryError::Unavailable)
     }

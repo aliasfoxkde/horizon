@@ -9,15 +9,19 @@ use horizon_core::{
 /// A main-hand stack snapshot. Item names must be canonical registry identifiers.
 #[derive(Clone, Copy, Debug)]
 pub struct CollisionItem<'a> {
+    /// The item's id.
     pub item: &'a str,
+    /// How many.
     pub count: i32,
 }
 impl CollisionItem<'_> {
+    /// The canonical empty stack.
     pub const EMPTY: Self = Self {
         item: "minecraft:air",
         count: 0,
     };
 
+    /// Whether it holds an item, treating empty stacks as air.
     pub fn is_item(self, item: &str) -> bool {
         // ItemStack.typeHolder substitutes AIR for every empty stack, including
         // stacks whose stored item is non-air but whose count is nonpositive.
@@ -34,11 +38,17 @@ impl CollisionItem<'_> {
 /// from its runtime ID. Living means a non-player living entity. None preserves
 /// defaults for entity-less queries and callers which have not captured a class.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What an entity is, as its owner classified it.
 pub enum EntityContextKind {
+    /// An item entity.
     Item,
+    /// A player.
     Player,
+    /// A non-player living entity.
     Living,
+    /// Anything else.
     Other,
+    /// No entity.
     None,
 }
 impl EntityContextKind {
@@ -54,11 +64,15 @@ impl EntityContextKind {
 }
 
 #[derive(Clone, Copy, Debug)]
+/// The entity a collision query runs for.
 pub struct CollisionEntity<'a> {
+    /// Its identity.
     pub identity: EntityIdentity,
+    /// Its classification.
     pub kind: EntityContextKind,
     /// Entity.getY(), not the minimum Y of its bounding box.
     pub y: f64,
+    /// Whether it moved downward this tick.
     pub descending: bool,
     /// None for nonliving entities; Some(EMPTY) for an empty-handed living one.
     pub main_hand: Option<CollisionItem<'a>>,
@@ -71,6 +85,7 @@ enum Height {
 }
 
 #[derive(Clone, Copy, Debug)]
+/// Everything a collision query needs from the world.
 pub struct CollisionContext<'a> {
     height: Height,
     descending: bool,
@@ -83,6 +98,7 @@ pub struct CollisionContext<'a> {
     position_only: bool,
 }
 impl<'a> CollisionContext<'a> {
+    /// A context with nothing in it.
     pub const fn empty(always_fluid: bool) -> Self {
         Self {
             height: Height::Default,
@@ -97,6 +113,7 @@ impl<'a> CollisionContext<'a> {
         }
     }
 
+    /// A context for a query at a height.
     pub const fn position(y: f64) -> Self {
         Self {
             height: Height::Bottom(y),
@@ -158,29 +175,37 @@ impl<'a> CollisionContext<'a> {
         context
     }
 
+    /// The querying entity's kind.
     pub fn entity_kind(&self) -> EntityContextKind {
         self.kind
     }
 
+    /// Its identity, if any.
     pub fn entity(&self) -> Option<EntityIdentity> {
         self.entity
     }
+    /// It, if it is living.
     pub fn living_entity(&self) -> Option<EntityIdentity> {
         self.entity.filter(|_| self.living)
     }
+    /// Whether it moves down.
     pub fn is_descending(&self) -> bool {
         self.descending
     }
+    /// Whether it is a placement context.
     pub fn is_placement(&self) -> bool {
         self.placement
     }
+    /// Whether fluids always collide.
     pub fn always_collide_with_fluid(&self) -> bool {
         self.always_fluid
     }
+    /// Whether it holds an item.
     pub fn is_holding_item(&self, item: &str) -> bool {
         !self.position_only && self.held.is_item(item)
     }
 
+    /// Whether a shape is above a position.
     pub fn is_above(&self, shape: &VoxelShape, position: BlockPos, default: bool) -> bool {
         match self.height {
             Height::Default => default,

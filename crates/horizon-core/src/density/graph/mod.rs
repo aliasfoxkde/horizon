@@ -10,24 +10,39 @@ mod tests;
 pub use compiler::DensityCompiler;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// An index into the graph's functions.
 pub struct FunctionId(usize);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// An index into its noises.
 pub struct NoiseId(usize);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// An index into its holders.
 pub struct HolderId(usize);
 
 #[derive(Clone, Copy, Debug)]
+/// A unary operation.
 pub enum GraphUnary {
+    /// Absolute value.
     Abs,
+    /// Its square.
     Square,
+    /// Its cube.
     Cube,
+    /// A leaky ReLU at 0.5.
     HalfNegative,
+    /// At 0.25.
     QuarterNegative,
+    /// Its reciprocal.
     Reciprocal,
+    /// Its negation.
     Negate,
+    /// Squeezed toward its sign.
     Squeeze,
+    /// Its sign.
     Sign,
+    /// Its logarithm.
     Log,
+    /// Its square root.
     Sqrt,
 }
 impl GraphUnary {
@@ -48,12 +63,19 @@ impl GraphUnary {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A binary one.
 pub enum GraphBinary {
+    /// Adds.
     Add,
+    /// Subtracts.
     Subtract,
+    /// Multiplies.
     Multiply,
+    /// Divides.
     Divide,
+    /// The smaller.
     Minimum,
+    /// The larger.
     Maximum,
 }
 
@@ -61,96 +83,188 @@ pub enum GraphBinary {
 /// to existing immutable nodes, keeping the definition graph acyclic.
 #[derive(Clone, Debug)]
 pub enum GraphNode {
-    Constant(f32),
-    Spline(CubicSpline<FunctionId>),
+    /// A constant.
+    Constant(
+        /// The value.
+        f32,
+    ),
+    /// A spline of node coordinates.
+    Spline(
+        /// The spline.
+        CubicSpline<FunctionId>,
+    ),
+    /// A noise field.
     Noise {
+        /// The noise.
         noise: NoiseId,
+        /// The horizontal scale.
         xz_scale: f64,
+        /// The vertical scale.
         y_scale: f64,
+        /// Its x shift.
         shift_x: FunctionId,
+        /// Its y shift.
         shift_y: FunctionId,
+        /// Its z shift.
         shift_z: FunctionId,
     },
+    /// A noise shifted.
     OffsetNoise {
+        /// The noise.
         noise: NoiseId,
+        /// Its kind.
         kind: ShiftNoiseKind,
     },
-    BlendedNoise(BlendedNoise),
+    /// A blended noise.
+    BlendedNoise(
+        /// The noise settings.
+        BlendedNoise,
+    ),
+    /// The End islands.
     EndIslands,
-    WorldField(WorldField),
-    BlendDensity(FunctionId),
+    /// A world field.
+    WorldField(
+        /// The field.
+        WorldField,
+    ),
+    /// Blended density.
+    BlendDensity(
+        /// The node.
+        FunctionId,
+    ),
     /// A direct holder compares by value; a registry holder by identity.
     Reference {
+        /// Its input.
         input: FunctionId,
+        /// Its holder, when it has one.
         holder: Option<HolderId>,
     },
+    /// A gradient along an axis.
     Gradient {
+        /// The axis.
         axis: Axis,
+        /// How it tiles.
         tiling: TilingMode,
+        /// From block.
         from: i32,
+        /// To block.
         to: i32,
+        /// Its value at `from`.
         low: f32,
+        /// Its value at `to`.
         high: f32,
     },
+    /// A unary operation.
     Unary {
+        /// Its kind.
         kind: GraphUnary,
+        /// Its input.
         input: FunctionId,
     },
+    /// A binary one.
     Binary {
+        /// Its kind.
         kind: GraphBinary,
+        /// The left side.
         left: FunctionId,
+        /// The right side.
         right: FunctionId,
     },
+    /// A rounded value.
     Round {
+        /// How it rounds.
         mode: RoundMode,
+        /// Its input.
         input: FunctionId,
+        /// The multiple.
         multiple: FunctionId,
     },
+    /// A power.
     Power {
+        /// The base.
         base: FunctionId,
+        /// The exponent.
         exponent: FunctionId,
     },
+    /// A clamped value.
     Clamp {
+        /// Its input.
         input: FunctionId,
+        /// Its least.
         min: f32,
+        /// Its most.
         max: f32,
     },
+    /// A choice by range.
     Choice {
+        /// Its input.
         input: FunctionId,
+        /// Its least.
         min: f32,
+        /// Its most.
         max: f32,
+        /// The value inside.
         inside: FunctionId,
+        /// Outside.
         outside: FunctionId,
     },
+    /// A lerp.
     Lerp {
+        /// The blend.
         alpha: FunctionId,
+        /// The first value.
         first: FunctionId,
+        /// The second.
         second: FunctionId,
     },
+    /// A slice.
     Slice {
+        /// The axis.
         axis: Axis,
+        /// The block coordinate.
         coordinate: i32,
+        /// Its input.
         input: FunctionId,
     },
-    Cache(FunctionId),
+    /// A cached node.
+    Cache(
+        /// The node.
+        FunctionId,
+    ),
+    /// An interpolated one.
     Interpolated {
+        /// Its input.
         input: FunctionId,
+        /// Its horizontal scale.
         xz: i32,
+        /// Its vertical scale.
         y: i32,
     },
+    /// A surface.
     Surface {
+        /// The density.
         density: FunctionId,
+        /// The upper bound.
         upper: FunctionId,
+        /// The lower block.
         lower: i32,
+        /// The height.
         height: i32,
     },
+    /// An interval select.
     IntervalSelect {
+        /// Its input.
         input: FunctionId,
+        /// The thresholds.
         thresholds: Arc<[f32]>,
+        /// A branch per interval.
         branches: Vec<FunctionId>,
     },
+    /// The distance to a point.
     DistanceToPoint {
+        /// The point.
         point: [i32; 3],
+        /// The distance metric.
         metric: DistanceMetric,
     },
 }
@@ -336,21 +450,37 @@ impl GraphNode {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a node could not be added.
 pub enum CompileError {
+    /// A function id is unknown.
     UnknownFunction,
+    /// The nesting is too deep.
     NestingTooDeep,
+    /// The axes are invalid.
     InvalidAxes,
+    /// A cache was used before it was prepared.
     UnpreparedCache,
+    /// An interval is invalid.
     InvalidIntervals,
+    /// A noise id is unknown.
     UnknownNoise,
+    /// A noise was registered twice.
     DuplicateNoise,
+    /// A function was defined twice.
     DuplicateFunction,
+    /// A holder is unknown.
     UnknownHolder,
+    /// A seeded node was decoded without a compiler.
     MissingSeededContext,
+    /// The noise cache is poisoned.
     PoisonedNoiseCache,
+    /// A noise failed to build.
     Noise(crate::noise::NoiseBuildError),
+    /// A spline is invalid.
     Spline(SplineError),
+    /// An interval failed.
     Range(IntervalError),
+    /// Sampling failed.
     Sample(SampleError),
 }
 impl From<IntervalError> for CompileError {
@@ -383,6 +513,7 @@ impl std::error::Error for CompileError {}
 /// A density node whose sampler needs the world seed, which decoding doesn't have: a seeded
 /// compiler asks for it with its own seed (a mod's density function type).
 pub trait SeededDensity: std::fmt::Debug + Send + Sync {
+    /// Its sampler for a seed.
     fn sampler(&self, seed: i64) -> Arc<dyn DensitySampler>;
 }
 
@@ -408,6 +539,7 @@ struct Entry {
     hash_variant: bool,
 }
 #[derive(Clone, Debug, Default)]
+/// An immutable graph of density functions.
 pub struct DensityGraph {
     entries: Vec<Entry>,
     interned: HashMap<(Vec<u64>, bool), FunctionId>,
@@ -418,9 +550,11 @@ pub struct DensityGraph {
     function_names: HashMap<String, FunctionId>,
 }
 impl DensityGraph {
+    /// An empty graph.
     pub fn new() -> Self {
         Self::default()
     }
+    /// Adds a node, returning its id.
     pub fn insert(&mut self, node: GraphNode) -> Result<FunctionId, CompileError> {
         if let GraphNode::Reference {
             input,
@@ -607,6 +741,7 @@ impl DensityGraph {
             }
         }
     }
+    /// The function registered under a name.
     pub fn function(&self, name: &str) -> Option<FunctionId> {
         self.function_names.get(name).copied()
     }
@@ -618,6 +753,7 @@ impl DensityGraph {
     pub fn java_equals(&self, left: FunctionId, right: FunctionId) -> Result<bool, CompileError> {
         Ok(self.entry(left)?.equality_id == self.entry(right)?.equality_id)
     }
+    /// The axes it varies along.
     pub fn domain_axes(&self, id: FunctionId) -> Result<u8, CompileError> {
         let mut node = match &self.entry(id)?.definition {
             Definition::Bound { axes, .. } | Definition::Seeded { axes, .. } => return Ok(*axes),
@@ -655,6 +791,7 @@ impl DensityGraph {
         }
         Ok(axes & mask)
     }
+    /// Its value interval.
     pub fn range(&self, id: FunctionId) -> Result<Interval, CompileError> {
         let node = match &self.entry(id)?.definition {
             Definition::Bound { range, .. } | Definition::Seeded { range, .. } => {

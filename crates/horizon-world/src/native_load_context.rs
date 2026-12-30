@@ -11,7 +11,9 @@ use std::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum DataLoadOrigin {
+    /// Server data load.
     ServerDataLoad,
+    /// Client preload.
     ClientPreload,
 }
 
@@ -27,6 +29,7 @@ pub struct LoadInputs {
 }
 
 impl LoadInputs {
+    /// From registry contents and the settings root.
     pub fn new(registries: BTreeMap<String, Vec<String>>, settings_root: PathBuf) -> Self {
         Self {
             registries: registries
@@ -217,6 +220,7 @@ impl LoadContext {
         }
     }
 
+    /// Where the data was loaded from.
     pub fn origin(&self) -> DataLoadOrigin {
         self.origin
     }
@@ -236,7 +240,9 @@ impl LoadContext {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum LoopSide {
+    /// Server side.
     Server,
+    /// Client side.
     Client,
 }
 
@@ -254,6 +260,7 @@ pub struct LoopContext {
 mod recipe_properties;
 
 impl LoopContext {
+    /// Which side the loop runs on.
     pub fn side(&self) -> LoopSide {
         self.side
     }
@@ -281,9 +288,12 @@ impl LoopContext {
 /// Refused keys are absent. Limits are measured before whitespace trimming.
 pub const MAX_SETTING_BYTES: usize = 64 * 1024;
 const MAX_VISITED_NAMES: usize = 4096;
+/// The most settings keys captured.
 pub const MAX_SETTING_KEYS: usize = 1024;
+/// The most bytes the snapshot may take.
 pub const MAX_SNAPSHOT_BYTES: usize = 16 * 1024 * 1024;
 
+/// Captures the settings of the given mods, logging what was refused.
 pub fn capture_settings<'a>(
     settings_root: &Path,
     mod_ids: impl IntoIterator<Item = &'a str>,

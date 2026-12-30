@@ -19,11 +19,15 @@ use std::{
 pub const LEFT_OUT: &str = "carvers_left_out.json";
 
 #[derive(Clone, Debug)]
+/// A carver of either kind.
 pub enum WorldCarver {
+    /// A cave.
     Cave(CaveCarver),
+    /// A canyon.
     Canyon(CanyonCarver),
 }
 impl WorldCarver {
+    /// From its JSON form.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         match identifier(&serde_json::from_str::<String>(
@@ -36,12 +40,14 @@ impl WorldCarver {
             _ => Err(DecodeError::Field("world carver type")),
         }
     }
+    /// Whether it starts in a chunk.
     pub fn is_start_chunk(&self, random: &mut impl RandomSource) -> bool {
         match self {
             Self::Cave(c) => c.is_start_chunk(random),
             Self::Canyon(c) => c.is_start_chunk(random),
         }
     }
+    /// Carves into a chunk.
     pub fn carve<O: CarverOutput>(
         &self,
         context: WorldGenerationContext,
@@ -62,6 +68,7 @@ pub struct CarverCatalog {
     definitions: BTreeMap<String, Arc<WorldCarver>>,
 }
 impl CarverCatalog {
+    /// From the registry JSON of each carver.
     pub fn from_json(definitions: &BTreeMap<String, String>) -> Result<Self, DecodeError> {
         if definitions.len() > 8192 {
             return Err(DecodeError::Field("carver registry size"));
@@ -87,6 +94,7 @@ impl CarverCatalog {
     pub(crate) fn names(&self) -> impl Iterator<Item = &str> {
         self.definitions.keys().map(String::as_str)
     }
+    /// The carvers of a biome's carver set.
     pub fn decode_set(&self, json: &str) -> Result<Vec<Arc<WorldCarver>>, DecodeError> {
         self.decode_set_leaving_out(json, &BTreeSet::new())
             .map(|(carvers, _)| carvers)
@@ -126,10 +134,15 @@ impl CarverCatalog {
     }
 }
 #[derive(Debug)]
+/// Why carving a mask failed.
 pub enum MaskGenerationError<E> {
+    /// The world failed.
     Source(E),
+    /// The mask failed.
     Mask(CarvingMaskError),
+    /// A carver failed.
     Carver(CarverError<CarvingMaskError>),
+    /// Too many carvers ran.
     TooManyCarvers,
 }
 impl<E: std::fmt::Display> std::fmt::Display for MaskGenerationError<E> {

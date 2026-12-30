@@ -4,6 +4,7 @@ use crate::{
     item_stack_refs::StackRef,
     player_inventory::PlayerInventory,
 };
+/// What delivering a consumed item's extras asks of the world.
 pub trait ExtraItemHooks<I, K, V>: PickupHooks<I, K, V> {
     /// Native drop uses throwRandomly=false and Prediction::PREDICTED.
     fn drop_predicted(
@@ -12,6 +13,7 @@ pub trait ExtraItemHooks<I, K, V>: PickupHooks<I, K, V> {
         stack: StackRef<I, K, V>,
     ) -> Result<(), Self::Error>;
 }
+/// Adds the stack to the inventory, dropping it predictively if it does not fit.
 pub fn deliver<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, H: ExtraItemHooks<I, K, V>>(
     inventory: &mut PlayerInventory<I, K, V>,
     stack: StackRef<I, K, V>,

@@ -31,21 +31,26 @@ pub(crate) fn release_scratch() {
 
 /// Behavior and resolved tags for every state in the chunk's immutable registry.
 pub trait TerrainBlockStates {
+    /// The heightmap state.
     type State: HeightmapState;
+    /// The heightmap state for the id.
     fn heightmap_state(&self, id: BlockStateId) -> Self::State;
 }
 
+/// Supplies the fluid or air at a position while terrain generates.
 pub trait TerrainAquifer {
     /// Whether all non-positive densities give the same answer at a fixed position.
     fn sign_only(&self) -> bool {
         false
     }
+    /// The substance at a position for a density.
     fn compute_substance(
         &mut self,
         context: &mut SamplerContext,
         position: [i32; 3],
         density: f64,
     ) -> Result<Option<BlockStateId>, AquiferError>;
+    /// Whether to schedule a fluid update.
     fn should_schedule_fluid_update(&self) -> bool;
     /// The y above which every non-positive density is the aquifer's air. The
     /// fill skips those blocks without asking the aquifer; `None` keeps the
@@ -96,14 +101,23 @@ impl<P: FluidPicker, F: PositionalRandom, B: AquiferBlockStates> TerrainAquifer
 }
 
 #[derive(Debug)]
+/// Why terrain generation failed.
 pub enum TerrainError {
+    /// Storage failed.
     Storage(io::Error),
+    /// A heightmap failed.
     Heightmap(HeightmapError),
+    /// A density sample failed.
     Sample(SampleError),
+    /// The aquifer failed.
     Aquifer(AquiferError),
+    /// The registry has no air.
     MissingAir,
+    /// A state is invalid.
     InvalidState,
+    /// The volume is invalid.
     InvalidVolume,
+    /// A position is outside the build height.
     OutsideBuildHeight,
 }
 impl std::fmt::Display for TerrainError {
@@ -151,14 +165,21 @@ pub struct TerrainChunk<'r, B: TerrainBlockStates> {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum PreLightChunkStage {
     #[default]
+    /// Nothing generated.
     Empty,
+    /// Structure starts placed.
     StructureStarts,
+    /// Their references.
     StructureReferences,
+    /// Biomes filled.
     Biomes,
+    /// Terrain shaped.
     Terrain,
+    /// Features placed.
     Features,
 }
 impl PreLightChunkStage {
+    /// Every stage, in order.
     pub const ALL: [Self; 6] = [
         Self::Empty,
         Self::StructureStarts,
@@ -167,12 +188,15 @@ impl PreLightChunkStage {
         Self::Terrain,
         Self::Features,
     ];
+    /// Its chunk status.
     pub fn status(self) -> crate::chunk_status::ChunkStatus {
         crate::chunk_status::ChunkStatus::ALL[self as usize]
     }
+    /// Its name.
     pub fn name(self) -> &'static str {
         self.status().name().strip_prefix("minecraft:").unwrap()
     }
+    /// The heightmaps it needs.
     pub fn heightmaps(self) -> &'static [HeightmapType] {
         self.status().heightmaps()
     }
@@ -283,6 +307,7 @@ impl<'r, B: TerrainBlockStates> TerrainChunk<'r, B> {
         }
         bits
     }
+    /// A chunk at a stage.
     pub fn new(
         position: ChunkPos,
         min_y: i32,
@@ -330,12 +355,15 @@ impl<'r, B: TerrainBlockStates> TerrainChunk<'r, B> {
     pub fn filled_sections(&self) -> impl Iterator<Item = usize> + '_ {
         (0..self.blocks.non_air.len()).filter(|&i| self.blocks.non_air[i] != 0)
     }
+    /// The highest section with blocks.
     pub fn highest_filled_section_index(&self) -> Option<usize> {
         self.blocks.non_air.iter().rposition(|&count| count != 0)
     }
+    /// A state's registry facts.
     pub fn block_properties(&self, state: BlockStateId) -> B::State {
         self.blocks.properties.heightmap_state(state)
     }
+    /// Whether two states share a block.
     pub fn same_block(&self, left: BlockStateId, right: BlockStateId) -> bool {
         self.blocks
             .registry
@@ -343,6 +371,7 @@ impl<'r, B: TerrainBlockStates> TerrainChunk<'r, B> {
             .zip(self.blocks.registry.state(right))
             .is_some_and(|(left, right)| left.name == right.name)
     }
+    /// Its stage.
     pub fn generation_stage(&self) -> PreLightChunkStage {
         self.stage
     }
@@ -368,6 +397,7 @@ impl<'r, B: TerrainBlockStates> TerrainChunk<'r, B> {
             self.below_zero_retrogen = None;
         }
     }
+    /// Its below-zero retrogen, if any.
     pub fn below_zero_retrogen(&self) -> Option<&crate::retrogen::BelowZeroRetrogen> {
         self.below_zero_retrogen.as_ref()
     }
@@ -376,6 +406,7 @@ impl<'r, B: TerrainBlockStates> TerrainChunk<'r, B> {
     pub fn set_below_zero_retrogen(&mut self, data: Option<crate::retrogen::BelowZeroRetrogen>) {
         self.below_zero_retrogen = data;
     }
+    /// Whether it upgrades old data.
     pub fn is_upgrading(&self) -> bool {
         self.below_zero_retrogen.is_some()
     }
@@ -493,15 +524,19 @@ impl<'r, B: TerrainBlockStates> TerrainChunk<'r, B> {
                 .iter()
                 .all(|&kind| kind.is_opaque(properties))
     }
+    /// Its chunk position.
     pub fn position(&self) -> ChunkPos {
         self.position
     }
+    /// The lowest block y.
     pub fn min_y(&self) -> i32 {
         self.blocks.min_y
     }
+    /// How many blocks tall it is.
     pub fn height(&self) -> i32 {
         self.blocks.height
     }
+    /// The highest section index.
     pub fn highest_section_y(&self) -> i32 {
         self.blocks.highest_section_y()
     }
@@ -605,28 +640,36 @@ impl<'r, B: TerrainBlockStates> TerrainChunk<'r, B> {
             y = end + 1;
         }
     }
+    /// A section by index.
     pub fn section(&self, index: usize) -> Option<&BlockSection<'r>> {
         self.blocks.sections.get(index)
     }
+    /// A heightmap, if it was built.
     pub fn heightmap(&self, kind: HeightmapType) -> Option<&Heightmap> {
         self.heightmaps[kind as usize].as_ref()
     }
+    /// Its scheduled block ticks.
     pub fn block_ticks(&self) -> &ProtoChunkTicks {
         &self.block_ticks
     }
+    /// Them, mutably.
     pub fn block_ticks_mut(&mut self) -> &mut ProtoChunkTicks {
         &mut self.block_ticks
     }
+    /// Its scheduled fluid ticks.
     pub fn fluid_ticks(&self) -> &ProtoChunkTicks {
         &self.fluid_ticks
     }
+    /// Them, mutably.
     pub fn fluid_ticks_mut(&mut self) -> &mut ProtoChunkTicks {
         &mut self.fluid_ticks
     }
+    /// Its post-processing positions per section.
     pub fn postprocessing(&self) -> &[Vec<u16>] {
         &self.postprocessing
     }
 
+    /// Builds a heightmap if needed and returns it.
     pub fn ensure_heightmap(&mut self, kind: HeightmapType) -> &mut Heightmap {
         self.heightmaps[kind as usize].get_or_insert_with(|| {
             Heightmap::new(kind, self.blocks.min_y, self.blocks.height)
@@ -693,6 +736,7 @@ impl<'r, B: TerrainBlockStates> TerrainChunk<'r, B> {
         }
         Ok(added)
     }
+    /// Updates one for a block change, returning whether it changed.
     pub fn update_heightmap(
         &mut self,
         kind: HeightmapType,
@@ -711,6 +755,7 @@ impl<'r, B: TerrainBlockStates> TerrainChunk<'r, B> {
             .unwrap()
             .update(&self.blocks, x, y, z, state)?)
     }
+    /// Builds heightmaps from the current blocks in the given order.
     pub fn prime_heightmaps(&mut self, kinds: &[HeightmapType]) -> Result<(), TerrainError> {
         let mut order = [0usize; 6];
         let mut len = 0usize;

@@ -30,16 +30,25 @@ const DENSITY_BLENDING_RANGE_CHUNKS: i32 = 5 >> 2;
 /// `CompositeDirection.Direction8` in its declaration order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Direction8 {
+    /// North.
     North,
+    /// North-east.
     NorthEast,
+    /// East.
     East,
+    /// South-east.
     SouthEast,
+    /// South.
     South,
+    /// South-west.
     SouthWest,
+    /// West.
     West,
+    /// North-west.
     NorthWest,
 }
 impl Direction8 {
+    /// Every direction.
     pub const ALL: [Self; 8] = [
         Self::North,
         Self::NorthEast,
@@ -50,6 +59,7 @@ impl Direction8 {
         Self::West,
         Self::NorthWest,
     ];
+    /// Its dx and dz.
     pub fn step(self) -> (i32, i32) {
         match self {
             Self::North => (0, -1),
@@ -71,9 +81,11 @@ impl Direction8 {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Sides(u8);
 impl Sides {
+    /// Adds a direction.
     pub fn insert(&mut self, side: Direction8) {
         self.0 |= side.bit();
     }
+    /// Whether it holds one.
     pub fn contains(self, side: Direction8) -> bool {
         self.0 & side.bit() != 0
     }
@@ -430,6 +442,7 @@ pub trait OldWorld: Send + Sync {
 /// A structure start an old chunk saved (`structures.starts.<name>`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct SavedStart {
+    /// The template's name.
     pub name: String,
     /// The union of the pieces' `BB`: `[min x, min y, min z, max x, max y, max z]`.
     pub bounds: Option<[i32; 6]>,
@@ -440,7 +453,9 @@ pub struct SavedStart {
 /// `Blender.BlendingOutput`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BlendingOutput {
+    /// How far the new terrain fades in.
     pub alpha: f32,
+    /// How far it is shifted.
     pub offset: f32,
 }
 
@@ -468,6 +483,7 @@ impl Blender {
     pub fn empty() -> Self {
         Self::default()
     }
+    /// Whether it has nothing saved.
     pub fn is_empty(&self) -> bool {
         self.height_and_biome.is_empty() && self.density.is_empty() && self.carving.is_none()
     }
@@ -689,6 +705,7 @@ impl Blender {
             + f64::from(noise.get3(f64::from(z), f64::from(x), f64::from(y)) * 4.0f32);
         Some(distance.distance(sx, sy, sz) < 4.0)
     }
+    /// Whether carving is filtered.
     pub fn has_carving_filter(&self) -> bool {
         self.carving.is_some()
     }
@@ -889,12 +906,14 @@ impl OutputBuffer {
         (x >= 0 && z >= 0 && x < self.count_x && z < self.count_z)
             .then(|| (x + z * self.count_x) as usize)
     }
+    /// The alpha at a block.
     pub fn alpha(&self, block_x: i32, block_z: i32) -> f32 {
         match self.index(block_x, block_z) {
             Some(i) => self.alphas[i],
             None => self.blender.blend_offset_and_factor(block_x, block_z).alpha,
         }
     }
+    /// The offset there.
     pub fn offset(&self, block_x: i32, block_z: i32) -> f32 {
         match self.index(block_x, block_z) {
             Some(i) => self.offsets[i],
@@ -910,7 +929,9 @@ impl OutputBuffer {
 /// `OutputBuffer.createAlphaSampler` / `createOffsetSampler`.
 #[derive(Debug)]
 pub struct BlendFieldSampler {
+    /// The buffer written to.
     pub buffer: Arc<OutputBuffer>,
+    /// Whether it writes offset terrain.
     pub offset: bool,
 }
 impl DensitySampler for BlendFieldSampler {

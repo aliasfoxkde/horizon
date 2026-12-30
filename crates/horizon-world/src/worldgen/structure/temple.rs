@@ -15,11 +15,14 @@ use {
 };
 
 #[derive(Debug)]
+/// A desert pyramid.
 pub struct DesertPyramidPiece {
+    /// Its box.
     pub base: Scattered,
     placed_chest: Mutex<[bool; 4]>,
 }
 impl DesertPyramidPiece {
+    /// At a corner, facing a random direction.
     pub fn new(random: &mut impl RandomSource, west: i32, north: i32) -> Self {
         let direction = random_horizontal(random);
         Self {
@@ -65,6 +68,7 @@ impl DesertPyramidPiece {
         f.world_pos(rx, 0, rz)
     }
 }
+/// The box enclosing all of them.
 pub fn union(boxes: &[BoundingBox]) -> BoundingBox {
     let mut out = boxes[0];
     for b in &boxes[1..] {
@@ -451,12 +455,15 @@ impl LegacyPiece for DesertPyramidPiece {
 }
 
 #[derive(Debug)]
+/// A jungle temple.
 pub struct JungleTemplePiece {
+    /// The piece's scattered placement fields.
     pub base: Scattered,
     /// placedMainChest, placedHiddenChest, placedTrap1, placedTrap2.
     placed: Mutex<[bool; 4]>,
 }
 impl JungleTemplePiece {
+    /// Creates a jungle temple piece at the given corner.
     pub fn new(random: &mut impl RandomSource, west: i32, north: i32) -> Self {
         let direction = random_horizontal(random);
         Self {

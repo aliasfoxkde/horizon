@@ -4,34 +4,52 @@ use horizon_core::{geometry::Vec3, position::BlockPos};
 use std::collections::VecDeque;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What moved an entity.
 pub enum MoverType {
+    /// Its own movement.
     SelfMovement,
+    /// A player pushing it.
     Player,
+    /// A piston.
     Piston,
+    /// A shulker box.
     ShulkerBox,
+    /// A shulker.
     Shulker,
 }
 #[derive(Clone, Copy, Debug, Default)]
+/// What a move collided with.
 pub struct CollisionFlags {
+    /// Horizontally.
     pub horizontal: bool,
+    /// Vertically.
     pub vertical: bool,
+    /// With the ground below.
     pub below: bool,
+    /// With a minor (non-blocking) collision.
     pub minor: bool,
 }
 #[derive(Clone, Copy, Debug)]
+/// One recorded move.
 pub struct MovementRecord {
+    /// Where it started.
     pub from: Vec3,
+    /// Where it ended.
     pub to: Vec3,
+    /// The move before collision, if it was cut.
     pub original: Option<Vec3>,
 }
 #[derive(Clone, Debug, Default)]
+/// The last moves of an entity.
 pub struct MovementHistory {
     records: VecDeque<MovementRecord>,
 }
 impl MovementHistory {
+    /// Its records, newest last.
     pub fn records(&self) -> &VecDeque<MovementRecord> {
         &self.records
     }
+    /// Records a move, merging old ones past the cap.
     pub fn add(&mut self, record: MovementRecord) {
         if self.records.len() >= 100 {
             let first = self.records.pop_front().unwrap();
@@ -44,6 +62,7 @@ impl MovementHistory {
         }
         self.records.push_back(record);
     }
+    /// Drops every record.
     pub fn clear(&mut self) {
         self.records.clear();
     }
@@ -52,37 +71,61 @@ impl MovementHistory {
 /// are native phase boundaries; bind collision, support, landing, restitution
 /// and emission hooks to their corresponding world modules.
 pub trait EntityMoveWorld {
+    /// Its error.
     type Error;
+    /// Whether it skips physics.
     fn no_physics(&self) -> bool;
+    /// Where it is.
     fn position(&self) -> Vec3;
+    /// Moves it.
     fn set_position(&mut self, position: Vec3) -> Result<(), Self::Error>;
+    /// Records a move for callbacks.
     fn record_movement(&mut self, mover: MoverType, movement: Vec3) -> Result<(), Self::Error>;
+    /// What the last move collided with.
     fn collision_flags(&self) -> CollisionFlags;
+    /// Sets them.
     fn set_collision_flags(&mut self, flags: CollisionFlags);
+    /// How far a piston may push it.
     fn limit_piston_movement(&mut self, movement: Vec3) -> Result<Vec3, Self::Error>;
+    /// The multiplier it is stuck by.
     fn stuck_multiplier(&self) -> Vec3;
+    /// Sets it.
     fn set_stuck_multiplier(&mut self, value: Vec3);
+    /// Its velocity.
     fn velocity(&mut self) -> Result<Vec3, Self::Error>;
+    /// Sets it.
     fn set_velocity(&mut self, value: Vec3) -> Result<(), Self::Error>;
+    /// Pulls it back from an edge.
     fn back_off_edge(&mut self, movement: Vec3, mover: MoverType) -> Result<Vec3, Self::Error>;
+    /// Collides the movement against blocks.
     fn collide(&mut self, movement: Vec3) -> Result<Vec3, Self::Error>;
+    /// Its fall distance.
     fn fall_distance(&self) -> f64;
     /// FALLDAMAGE_RESETTING blocks and WATER fluids, entity collision context.
     /// Return true for a non-MISS hit.
     fn fall_reset_clip(&mut self, from: Vec3, to: Vec3) -> Result<bool, Self::Error>;
+    /// Resets it.
     fn reset_fall_distance(&mut self) -> Result<(), Self::Error>;
+    /// Its recent moves.
     fn movement_history(&mut self) -> &mut MovementHistory;
+    /// Whether this side decides its movement.
     fn locally_authoritative(&mut self) -> Result<bool, Self::Error>;
+    /// Finishes the move and its ground state.
     fn set_on_ground_with_movement(
         &mut self,
         below: bool,
         horizontal: bool,
         movement: Vec3,
     ) -> Result<(), Self::Error>;
+    /// Whether it grazed something horizontally.
     fn minor_horizontal_collision(&mut self, movement: Vec3) -> Result<bool, Self::Error>;
+    /// The position vanilla samples afterwards.
     fn legacy_on_position(&mut self) -> Result<BlockPos, Self::Error>;
+    /// The block at a position.
     fn block_state(&mut self, p: BlockPos) -> Result<BlockStateId, Self::Error>;
+    /// Whether it is on the ground.
     fn on_ground(&mut self) -> Result<bool, Self::Error>;
+    /// Applies fall damage, if any.
     fn check_fall_damage(
         &mut self,
         dy: f64,
@@ -90,8 +133,11 @@ pub trait EntityMoveWorld {
         state: BlockStateId,
         p: BlockPos,
     ) -> Result<(), Self::Error>;
+    /// Whether it is removed.
     fn removed(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it can move.
     fn can_simulate(&mut self) -> Result<bool, Self::Error>;
+    /// Bounces it after a collision.
     fn restitute(
         &mut self,
         state: BlockStateId,
@@ -99,9 +145,13 @@ pub trait EntityMoveWorld {
         collided_z: bool,
         resolved: Vec3,
     ) -> Result<(), Self::Error>;
+    /// Whether this is the client.
     fn client_side(&mut self) -> Result<bool, Self::Error>;
+    /// What its movement emits.
     fn movement_emission(&mut self) -> Result<MovementEmission, Self::Error>;
+    /// Whether it is a passenger.
     fn passenger(&mut self) -> Result<bool, Self::Error>;
+    /// Emits sounds and events after the move.
     fn apply_movement_emission(
         &mut self,
         emission: MovementEmission,
@@ -109,6 +159,7 @@ pub trait EntityMoveWorld {
         p: BlockPos,
         state: BlockStateId,
     ) -> Result<(), Self::Error>;
+    /// How fast the block it is on moves it.
     fn block_speed_factor(&mut self) -> Result<f32, Self::Error>;
 }
 fn java_zero(v: Vec3) -> bool {

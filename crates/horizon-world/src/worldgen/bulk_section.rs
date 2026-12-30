@@ -8,6 +8,7 @@ use crate::{heightmap::HeightmapType, registry::BlockStateId};
 use horizon_core::position::{BlockPos, SectionPos};
 use std::collections::BTreeMap;
 
+/// Bulk section access over a terrain region.
 pub struct TerrainBulkAccess<'a, 'r, B: TerrainBlockStates> {
     region: &'a mut TerrainRegion<'r, B>,
     min_section: i32,
@@ -17,6 +18,7 @@ pub struct TerrainBulkAccess<'a, 'r, B: TerrainBlockStates> {
     last: Option<(i64, SectionPos)>,
 }
 impl<'a, 'r, B: TerrainBlockStates> TerrainBulkAccess<'a, 'r, B> {
+    /// Over a region.
     pub fn new(region: &'a mut TerrainRegion<'r, B>) -> Result<Self, RegionError> {
         let first = region.chunks().next().ok_or(RegionError::InvalidChunks)?;
         let min_section = first.min_y() >> 4;
@@ -58,9 +60,11 @@ impl<'a, 'r, B: TerrainBlockStates> TerrainBulkAccess<'a, 'r, B> {
         self.last = Some((key, cached));
         Ok(Some(cached))
     }
+    /// Whether a section exists.
     pub fn has_section(&mut self, position: [i32; 3]) -> Result<bool, RegionError> {
         Ok(self.resolve(position)?.is_some())
     }
+    /// How many sections were acquired.
     pub fn acquired_section_count(&self) -> usize {
         self.acquired.len()
     }
@@ -99,9 +103,11 @@ impl<'a, 'r, B: TerrainBlockStates> TerrainBulkAccess<'a, 'r, B> {
             )?,
         ))
     }
+    /// A block through the world view.
     pub fn world_block(&self, position: [i32; 3]) -> Result<BlockStateId, RegionError> {
         self.region.block(position)
     }
+    /// The height at a column.
     pub fn height(
         &mut self,
         kind: HeightmapType,

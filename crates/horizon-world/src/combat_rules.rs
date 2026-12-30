@@ -10,11 +10,17 @@ fn clamp(value: f32, min: f32, max: f32) -> f32 {
         value.min(max)
     }
 }
+/// World hooks needed to compute armor damage reduction.
 pub trait ArmorWorld {
+    /// Error returned by the world hooks.
     type Error;
+    /// The attacker's weapon, if any.
     type Weapon: Copy;
+    /// The server level handle.
     type ServerLevel: Copy;
+    /// The attacker's weapon, if present.
     fn weapon(&mut self) -> Result<Option<Self::Weapon>, Self::Error>;
+    /// The server level, if available.
     fn server_level(&mut self) -> Result<Option<Self::ServerLevel>, Self::Error>;
     /// Called only with a nonnull weapon and a server level. Implementations
     /// apply the weapon's actual armor-effectiveness enchantment components.
@@ -25,6 +31,7 @@ pub trait ArmorWorld {
         effectiveness: f32,
     ) -> Result<f32, Self::Error>;
 }
+/// Applies armor and toughness reduction to incoming damage.
 pub fn after_armor<W: ArmorWorld>(
     world: &mut W,
     damage: f32,
@@ -45,6 +52,7 @@ pub fn after_armor<W: ArmorWorld>(
     }
     Ok(damage * (1.0 - effectiveness))
 }
+/// Applies enchantment protection reduction to incoming damage.
 pub fn after_magic(damage: f32, protection: f32) -> f32 {
     let protection = clamp(protection, 0.0, 20.0);
     damage * (1.0 - protection / 25.0)

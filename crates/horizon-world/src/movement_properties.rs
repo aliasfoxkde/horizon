@@ -15,29 +15,49 @@ use {
 };
 
 #[derive(Clone, Copy, Debug)]
+/// How a block affects movement.
 pub struct MovementCoefficients {
+    /// Its friction.
     pub friction: f32,
+    /// How it scales speed.
     pub speed_factor: f32,
+    /// How it scales jumps.
     pub jump_factor: f32,
+    /// How much it bounces.
     pub bounce_restitution: f32,
+    /// How much fall distance it removes.
     pub fall_distance_reduction: f32,
+    /// Whether it is a fence gate.
     pub fence_gate: bool,
 }
 #[derive(Clone, Copy, Debug)]
+/// A block as movement sees it.
 pub struct MovementBlock {
+    /// The block state.
     pub state: BlockStateId,
+    /// Its coefficients.
     pub coefficients: MovementCoefficients,
+    /// Whether it is a fence.
     pub fence: bool,
+    /// Whether it is a wall.
     pub wall: bool,
+    /// Blocks that stop bouncing.
     pub suppresses_bounce: bool,
+    /// Whether it is water.
     pub water: bool,
+    /// Whether it is a bubble column.
     pub bubble_column: bool,
+    /// Whether it is powder snow.
     pub powder_snow: bool,
 }
 #[derive(Default)]
+/// Blocks grouped by movement tags.
 pub struct MovementTags {
+    /// The fence blocks.
     pub fences: BTreeSet<String>,
+    /// The wall blocks.
     pub walls: BTreeSet<String>,
+    /// Blocks that stop bouncing.
     pub suppresses_bounce: BTreeSet<String>,
 }
 /// Definitions are private version-specific data; no runtime Java is required.
@@ -46,9 +66,11 @@ pub struct MovementProperties<'r> {
     definitions: BTreeMap<String, MovementCoefficients>,
 }
 impl<'r> MovementProperties<'r> {
+    /// The registry it reads.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.registry
     }
+    /// A state's coefficients.
     pub fn coefficients(&self, state: BlockStateId) -> io::Result<MovementCoefficients> {
         let state = self
             .registry
@@ -57,9 +79,11 @@ impl<'r> MovementProperties<'r> {
         Ok(self.definitions[&state.name])
     }
 
+    /// Loads the definitions from NBT.
     pub fn from_nbt(tag: &Tag, registry: &'r BlockRegistry) -> io::Result<Self> {
         Self::from_table(BlockTable::check(tag, registry, "movement")?)
     }
+    /// From a checked NBT table.
     pub fn from_table(table: BlockTable<'_, 'r>) -> io::Result<Self> {
         let (tag, registry) = (table.tag(), table.registry());
         if tag.get("DataVersion") != Some(&Tag::Int(DATA_VERSION)) {
@@ -137,11 +161,13 @@ impl<'r> MovementProperties<'r> {
         Ok(BoundMovementProperties { states })
     }
 }
+/// Movement properties indexed by block state.
 pub struct BoundMovementProperties {
     states: Vec<MovementBlock>,
 }
 impl BoundMovementProperties {
     #[inline]
+    /// The movement block of a state.
     pub fn get(&self, state: BlockStateId) -> io::Result<MovementBlock> {
         self.states
             .get(state.0 as usize)
@@ -181,13 +207,19 @@ impl BoundMovementProperties {
         Ok(Self { states })
     }
 }
+/// What movement properties ask of the world.
 pub trait MovementBlockProvider {
+    /// Its error.
     type Error;
+    /// The block state at a position.
     fn movement_block_state(&mut self, position: BlockPos) -> Result<BlockStateId, Self::Error>;
 }
 #[derive(Debug)]
+/// Why a movement lookup failed.
 pub enum MovementBlockError<E> {
+    /// The registry data failed.
     Data(io::Error),
+    /// The world failed.
     World(E),
 }
 impl<E: fmt::Display> fmt::Display for MovementBlockError<E> {
@@ -210,7 +242,9 @@ impl<E: std::error::Error + 'static> std::error::Error for MovementBlockError<E>
 /// `getSpeedFactor`), made where the game reads them, before the entity combines the block at
 /// its feet with the one below.
 pub trait BlockFactorEdits {
+    /// The jump factor.
     fn jump(&self, state: BlockStateId, factor: f32) -> f32;
+    /// The speed factor.
     fn speed(&self, state: BlockStateId, factor: f32) -> f32;
 }
 /// No edits: every block gives its own factor.
@@ -223,9 +257,13 @@ impl BlockFactorEdits for NoFactorEdits {
         factor
     }
 }
+/// Movement support over a registry and a world.
 pub struct RegistryMovementWorld<'a, W> {
+    /// The bound properties.
     pub properties: &'a BoundMovementProperties,
+    /// The world to read blocks from.
     pub world: &'a mut W,
+    /// The factor edits.
     pub edits: &'a dyn BlockFactorEdits,
 }
 impl<W: MovementBlockProvider> MovementBlockWorld for RegistryMovementWorld<'_, W> {

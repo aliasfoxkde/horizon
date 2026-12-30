@@ -3,10 +3,13 @@ use crate::{
     player_equipment::InteractionHand,
     synced_values::{DataError, Observer, SyncedValues},
 };
+/// Synced-values id holding the living entity's use flags byte.
 pub const FLAGS_ID: u8 = 8;
+/// Whether the entity is using an item, read from the flags byte.
 pub fn using_item(data: &SyncedValues<u8>) -> Result<bool, u8> {
     Ok(data.get(FLAGS_ID)? & 1 != 0)
 }
+/// The hand currently using the item, from the flags byte.
 pub fn used_hand(data: &SyncedValues<u8>) -> Result<InteractionHand, u8> {
     Ok(if data.get(FLAGS_ID)? & 2 != 0 {
         InteractionHand::Off
@@ -14,6 +17,7 @@ pub fn used_hand(data: &SyncedValues<u8>) -> Result<InteractionHand, u8> {
         InteractionHand::Main
     })
 }
+/// Sets or clears `mask` in the flags byte, notifying the observer.
 pub fn set_flag<O: Observer<u8>>(
     data: &mut SyncedValues<u8>,
     mask: i32,

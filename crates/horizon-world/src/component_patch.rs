@@ -3,15 +3,19 @@
 //! iteration order and values whose equality matches their native component.
 use std::{fmt, sync::Arc};
 #[derive(Clone, Debug)]
+/// Default components of an item.
 pub struct Prototype<K, V>(Arc<Vec<(K, V)>>);
 #[derive(Clone, Debug)]
+/// Changes over a prototype.
 pub struct Patch<K, V>(Arc<Vec<(K, Option<V>)>>);
 #[derive(Clone, Debug)]
+/// Components of a stack: a prototype with a patch.
 pub struct ComponentMap<K, V> {
     prototype: Prototype<K, V>,
     patch: Patch<K, V>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A prototype was needed but not given.
 pub struct MissingPrototype;
 impl fmt::Display for MissingPrototype {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -39,6 +43,7 @@ fn map_equal<K: Eq, V: PartialEq>(a: &[(K, V)], b: &[(K, V)]) -> bool {
             .all(|(k, v)| index(b, k).is_some_and(|i| b[i].1 == *v))
 }
 impl<K: Clone + Eq, V: Clone + PartialEq> Prototype<K, V> {
+    /// From entries, keeping the last of a repeated key.
     pub fn new(entries: impl IntoIterator<Item = (K, V)>) -> Self {
         let mut values = Vec::new();
         for (k, v) in entries {
@@ -46,9 +51,11 @@ impl<K: Clone + Eq, V: Clone + PartialEq> Prototype<K, V> {
         }
         Self(Arc::new(values))
     }
+    /// A key's value.
     pub fn get(&self, key: &K) -> Option<&V> {
         index(&self.0, key).map(|i| &self.0[i].1)
     }
+    /// Its entries, in order.
     pub fn entries(&self) -> &[(K, V)] {
         &self.0
     }
@@ -62,17 +69,20 @@ impl<K: Clone + Eq, V: Clone + PartialEq> Patch<K, V> {
         }
         Self(Arc::new(values))
     }
+    /// Its patch entries.
     pub fn entries(&self) -> &[(K, Option<V>)] {
         &self.0
     }
 }
 impl<K: Clone + Eq, V: Clone + PartialEq> ComponentMap<K, V> {
+    /// From a prototype.
     pub fn new(prototype: Prototype<K, V>) -> Self {
         Self {
             prototype,
             patch: Patch(Arc::new(Vec::new())),
         }
     }
+    /// From a patch, keeping it if it is already normalized.
     pub fn from_patch(prototype: Prototype<K, V>, patch: &Patch<K, V>) -> Self {
         let sanitized = patch.0.iter().all(|(k, v)| match v {
             Some(v) => Some(v) != prototype.get(k),
@@ -89,15 +99,18 @@ impl<K: Clone + Eq, V: Clone + PartialEq> ComponentMap<K, V> {
             result
         }
     }
+    /// Its prototype.
     pub fn prototype(&self) -> &Prototype<K, V> {
         &self.prototype
     }
+    /// A component by key.
     pub fn get(&self, key: &K) -> Option<&V> {
         match index(&self.patch.0, key) {
             Some(i) => self.patch.0[i].1.as_ref(),
             None => self.prototype.get(key),
         }
     }
+    /// Whether a key was changed.
     pub fn has_non_default(&self, key: &K) -> bool {
         index(&self.patch.0, key).is_some()
     }
@@ -117,6 +130,7 @@ impl<K: Clone + Eq, V: Clone + PartialEq> ComponentMap<K, V> {
             None => Ok(base),
         }
     }
+    /// Drops a key's change, returning the previous value.
     pub fn remove(&mut self, key: K) -> Option<V> {
         let base = self.prototype.get(&key).cloned();
         let entries = Arc::make_mut(&mut self.patch.0);
@@ -127,6 +141,7 @@ impl<K: Clone + Eq, V: Clone + PartialEq> ComponentMap<K, V> {
         };
         previous.unwrap_or(base)
     }
+    /// Applies a patch's changes.
     pub fn apply_patch(&mut self, patch: &Patch<K, V>) {
         let entries = Arc::make_mut(&mut self.patch.0);
         for (k, v) in patch.0.iter() {
@@ -141,15 +156,19 @@ impl<K: Clone + Eq, V: Clone + PartialEq> ComponentMap<K, V> {
     pub fn restore_patch(&mut self, patch: &Patch<K, V>) {
         self.patch = patch.clone();
     }
+    /// Drops every change.
     pub fn clear_patch(&mut self) {
         self.patch = Patch(Arc::new(Vec::new()));
     }
+    /// Its changes.
     pub fn as_patch(&self) -> Patch<K, V> {
         self.patch.clone()
     }
+    /// How many keys it holds.
     pub fn len(&self) -> usize {
         self.entries().count()
     }
+    /// Whether it holds none.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }

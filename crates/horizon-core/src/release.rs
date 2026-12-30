@@ -17,7 +17,7 @@ pub const VERSION: &str = match RELEASE {
 
 /// A nightly's date and commit (`2026-10-28 0c02067`): nightly-build.yml builds the opt-in Nightly
 /// channel with `HORIZON_NIGHTLY` set (docs/release-flow.md), and a snapshot the same way, with
-/// `HORIZON_VERSION` `snapshot-<date>` ([`kind`]). None for a release or a build from source.
+/// `HORIZON_VERSION` `snapshot-<date>` (the release kind). None for a release or a build from source.
 pub const NIGHTLY: Option<&str> = match option_env!("HORIZON_NIGHTLY") {
     Some(nightly) if !nightly.is_empty() => Some(nightly),
     _ => None,

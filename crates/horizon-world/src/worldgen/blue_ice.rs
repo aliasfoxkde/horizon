@@ -13,6 +13,7 @@ use horizon_core::{
 };
 use std::{collections::BTreeSet, sync::Arc};
 #[derive(Clone, Debug)]
+/// A blue-ice feature seeded from packed ice.
 pub struct BlueIceFeature {
     water: Arc<BTreeSet<BlockStateId>>,
     packed: Arc<BTreeSet<BlockStateId>>,
@@ -21,9 +22,13 @@ pub struct BlueIceFeature {
     output: BlockStateId,
 }
 #[derive(Debug)]
+/// Why placing a blue-ice feature stopped.
 pub enum BlueIceError<E> {
+    /// The world failed.
     World(E),
+    /// A placement query failed.
     Query(PlacementQueryError),
+    /// A random bound was invalid.
     Random(InvalidBound),
 }
 impl<E: std::fmt::Display> std::fmt::Display for BlueIceError<E> {
@@ -37,6 +42,7 @@ impl<E: std::fmt::Display> std::fmt::Display for BlueIceError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for BlueIceError<E> {}
 impl BlueIceFeature {
+    /// Builds the feature from block bindings.
     pub fn new(bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let water = bindings.predicate_block_set(r#""minecraft:water""#)?;
         let packed = bindings.predicate_block_set(r#""minecraft:packed_ice""#)?;
@@ -61,6 +67,7 @@ impl BlueIceFeature {
                 .ok_or(DecodeError::Field("blue ice block"))?,
         })
     }
+    /// Places the feature near the origin, returning whether it succeeded.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

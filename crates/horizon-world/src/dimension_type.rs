@@ -11,23 +11,33 @@ use crate::worldgen::overrides::LevelHeight;
 use crate::worldgen::value_provider::IntProvider;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What sky a dimension draws.
 pub enum Skybox {
+    /// No sky.
     None,
+    /// The overworld sky.
     Overworld,
+    /// The end sky.
     End,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a dimension shades by direction.
 pub enum CardinalLight {
+    /// Vanilla's default shading.
     Default,
+    /// The Nether's.
     Nether,
 }
 
 /// `BedRule.Rule`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BedRuleTest {
+    /// It may always.
     Always,
+    /// Only when it is dark outside.
     WhenDark,
+    /// It may not.
     Never,
 }
 
@@ -61,26 +71,34 @@ impl BedRuleTest {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// When beds work in a dimension.
 pub struct BedRule {
+    /// Whether a bed may be slept in.
     pub can_sleep: BedRuleTest,
+    /// Whether it sets the spawn.
     pub can_set_spawn: BedRuleTest,
+    /// Whether it explodes when used.
     pub destroy_on_use: bool,
+    /// Whether it explodes on leaving.
     pub destroy_on_leave: bool,
 }
 
 impl BedRule {
+    /// Beds work only when dark, as in the overworld.
     pub const CAN_SLEEP_WHEN_DARK: Self = Self {
         can_sleep: BedRuleTest::WhenDark,
         can_set_spawn: BedRuleTest::Always,
         destroy_on_use: false,
         destroy_on_leave: false,
     };
+    /// Beds explode when used, as in the Nether.
     pub const DESTROY_ON_USE: Self = Self {
         can_sleep: BedRuleTest::Never,
         can_set_spawn: BedRuleTest::Never,
         destroy_on_use: true,
         destroy_on_leave: false,
     };
+    /// Beds explode when left, as in the End.
     pub const DESTROY_ON_LEAVE: Self = Self {
         can_sleep: BedRuleTest::WhenDark,
         can_set_spawn: BedRuleTest::Never,
@@ -107,26 +125,47 @@ pub const MOON_BRIGHTNESS_PER_PHASE: [f32; 8] = [1.0, 0.75, 0.5, 0.25, 0.0, 0.25
 /// A dimension type, with the gameplay attributes `EnvironmentAttributes` defaults fill in.
 #[derive(Clone, Debug)]
 pub struct DimensionFacts {
+    /// Its identifier.
     pub id: String,
+    /// Whether its time is fixed.
     pub has_fixed_time: bool,
+    /// Whether the dragon fight runs.
     pub has_ender_dragon_fight: bool,
+    /// How its coordinates scale to the overworld.
     pub coordinate_scale: f64,
+    /// Its height limits.
     pub height: LevelHeight,
+    /// Its infinite-burn tag.
     pub infiniburn: String,
+    /// Its ambient light.
     pub ambient_light: f32,
+    /// The light monsters spawn at.
     pub monster_spawn_light_level: IntProvider,
+    /// The block light limit.
     pub monster_spawn_block_light_limit: i32,
+    /// Its sky.
     pub skybox: Skybox,
+    /// Its directional shading.
     pub cardinal_light: CardinalLight,
+    /// Its default clock.
     pub default_clock: Option<String>,
+    /// Its timelines.
     pub timelines: Vec<String>,
+    /// Whether water evaporates.
     pub water_evaporates: bool,
+    /// Whether lava flows fast.
     pub fast_lava: bool,
+    /// Whether respawn anchors work.
     pub respawn_anchor_works: bool,
+    /// Whether portals spawn piglins.
     pub nether_portal_spawns_piglin: bool,
+    /// Whether piglins zombify.
     pub piglins_zombify: bool,
+    /// Whether snow golems melt.
     pub snow_golem_melts: bool,
+    /// Whether raids start.
     pub can_start_raid: bool,
+    /// Its sky light.
     pub sky_light_level: f32,
     /// `EnvironmentAttributes.CLOUD_HEIGHT`: where the dimension's clouds start
     /// (its 192.33 default where the dimension type doesn't set one).
@@ -134,7 +173,9 @@ pub struct DimensionFacts {
     /// `EnvironmentAttributes.CLOUD_COLOR`'s alpha: 0 where the dimension has
     /// no clouds at all (`Entity.isInClouds`), 0.8 in the overworld.
     pub cloud_color_alpha: f32,
+    /// The bed rule for sleeping and respawning.
     pub bed_rule: BedRule,
+    /// The bed rule for straw beds.
     pub straw_bed_rule: BedRule,
 }
 
@@ -315,6 +356,7 @@ impl DimensionFacts {
         }
     }
 
+    /// The Overworld's dimension type.
     pub fn overworld() -> &'static Self {
         &VANILLA[0]
     }
@@ -552,6 +594,7 @@ impl DimensionFacts {
         Ok(out)
     }
 
+    /// Whether a timeline with this identifier applies.
     pub fn has_timeline(&self, id: &str) -> bool {
         self.timelines.iter().any(|t| t == id)
     }

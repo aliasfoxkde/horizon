@@ -7,9 +7,13 @@ use horizon_core::{
 };
 
 #[derive(Clone, Copy, Debug)]
+/// A block as the collision scan sees it.
 pub struct CollisionBlock {
+    /// Its state.
     pub state: BlockStateId,
+    /// Whether its shape may reach outside its cell.
     pub large_collision_shape: bool,
+    /// Whether it is a moving piston.
     pub moving_piston: bool,
     /// The shape is empty under every context (air, plants): a scan skips
     /// the block without asking for its shape. Providers whose shapes come
@@ -17,16 +21,21 @@ pub struct CollisionBlock {
     pub empty_shape: bool,
 }
 
+/// What the collision scan asks of the world.
 pub trait BlockCollisionWorld {
+    /// Its error.
     type Error;
+    /// A chunk handle.
     type Chunk: Copy;
     /// None is a missing collision chunk; native iteration retries missing chunks.
     fn collision_chunk(&mut self, position: ChunkPos) -> Result<Option<Self::Chunk>, Self::Error>;
+    /// A block in a chunk.
     fn collision_block(
         &mut self,
         chunk: Self::Chunk,
         position: BlockPos,
     ) -> Result<CollisionBlock, Self::Error>;
+    /// Whether a block suffocates at a position.
     fn is_suffocating(
         &mut self,
         chunk: Self::Chunk,
@@ -69,11 +78,17 @@ pub trait BlockCollisionWorld {
 }
 
 #[derive(Debug)]
+/// Why a collision scan failed.
 pub enum CollisionScanError<E> {
+    /// The bounds are not finite.
     InvalidBounds,
+    /// They exceed the int cursor domain.
     TooLarge,
+    /// The candidate budget ran out.
     VisitBudget,
+    /// The world failed.
     World(E),
+    /// A shape operation failed.
     Shape(ShapeError),
 }
 impl<E: std::fmt::Display> std::fmt::Display for CollisionScanError<E> {
@@ -92,8 +107,11 @@ impl<E: std::fmt::Display> std::fmt::Display for CollisionScanError<E> {
 impl<E: std::error::Error + 'static> std::error::Error for CollisionScanError<E> {}
 
 #[derive(Debug)]
+/// One block the scan hit.
 pub struct BlockCollisionHit {
+    /// Where.
     pub position: BlockPos,
+    /// Its shape.
     pub shape: VoxelShape,
 }
 
@@ -249,6 +267,7 @@ fn fast_box_overlap(shape: &VoxelShape, offset: Vec3, bounds: Aabb) -> FastOverl
     }
 }
 
+/// A cursor over a block box's cells, asking the world for their collision.
 pub struct BlockCollisionScan<'w, 'c, W: BlockCollisionWorld> {
     world: &'w mut W,
     context: CollisionContext<'c>,

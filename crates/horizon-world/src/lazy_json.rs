@@ -1,10 +1,11 @@
-//! JSON data kept as its text and read into a [`Value`] the first time it is
+//! JSON data kept as its text and read into a `Value` the first time it is
 //! used. A `Value` holds a B-tree node (~0.5 KB) per object: data packs'
 //! small, many files (loot tables, advancement criteria) took ~10× their
 //! JSON's size, most of it never read.
 use serde_json::Value;
 use std::sync::OnceLock;
 
+/// JSON text parsed into a value only when first read.
 pub struct LazyJson {
     json: Box<str>,
     value: OnceLock<Value>,

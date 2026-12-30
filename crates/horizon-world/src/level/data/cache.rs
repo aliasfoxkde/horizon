@@ -1079,7 +1079,7 @@ pub mod shared {
     pub use super::SourceStamps;
     use super::*;
 
-    /// The cache folder ([`super::set_dir`]), if one was set. Without it the
+    /// The cache folder (`super::set_dir`), if one was set. Without it the
     /// caller uses its source loader and stores nothing.
     pub fn dir() -> Option<&'static Path> {
         DIR.get().map(PathBuf::as_path)

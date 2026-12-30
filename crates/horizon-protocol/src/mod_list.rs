@@ -29,8 +29,11 @@ pub enum Side {
 /// A mod that is on.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
+    /// Its id.
     pub id: String,
+    /// Its version.
     pub version: String,
+    /// Which halves need it.
     pub side: Side,
 }
 
@@ -109,13 +112,18 @@ pub struct Difference {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A mod both halves have at different versions.
 pub struct VersionDifference {
+    /// Its id.
     pub id: String,
+    /// The server's version.
     pub server: String,
+    /// The client's.
     pub client: String,
 }
 
 impl Difference {
+    /// Whether the two halves match.
     pub fn is_empty(&self) -> bool {
         self.missing.is_empty() && self.extra.is_empty() && self.changed.is_empty()
     }

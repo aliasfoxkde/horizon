@@ -73,7 +73,9 @@ pub trait CheckQueries {
     /// from the noise's bottom up: in a noise column a block that is not air
     /// and does not block motion is a liquid.
     fn liquid_column(&mut self, x: i32, z: i32) -> (Vec<bool>, Vec<bool>);
+    /// The noise biome at the quart.
     fn noise_biome(&mut self, quart: [i32; 3]) -> BiomeId;
+    /// The sea level.
     fn sea_level(&self) -> i32;
     /// The noise's bottom, where the columns start.
     fn bottom(&self) -> i32;

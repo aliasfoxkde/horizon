@@ -55,6 +55,7 @@ const CASTLE_WEIGHTS: [Weight; 7] = [
 ];
 
 #[derive(Debug)]
+/// A nether fortress piece placed at a frame.
 pub struct FortressPiece {
     kind: Kind,
     frame: PieceFrame,

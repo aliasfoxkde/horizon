@@ -712,4 +712,28 @@ mod tests {
         };
         assert!(rewrite(&pp).is_none());
     }
+
+    #[test]
+    fn struct_declarations_that_cannot_be_rewritten_are_left_alone() {
+        let out = rewritten(
+            "shared ivec4 v;\n\
+             void f() { atomicAdd(v.x, 1); }\n\
+             shared struct;\n\
+             shared struct { ivec4 b; } ;\n\
+             shared struct { struct { ivec4 e; } inner; } t;\n\
+             shared struct { highp ivec4 h; uint n; ivec4 unused; } s;\n\
+             shared struct { ; ivec4 g; } u;\n\
+             shared struct { ivec4 c; } d\n",
+        );
+        assert!(out.contains("v_hz"), "{out}");
+    }
+
+    #[test]
+    fn std430_covers_matrices_and_rejects_odd_vectors() {
+        assert_eq!(std430("mat2"), Some((8, 16)));
+        assert_eq!(std430("mat3x2"), Some((8, 24)));
+        assert_eq!(std430("mat4"), Some((16, 64)));
+        assert_eq!(std430("vec5"), None);
+        assert_eq!(std430("ivec5"), None);
+    }
 }

@@ -413,4 +413,22 @@ layout(std430, binding = 4) buffer B { bool flag; };
         assert!(errors[0].message.contains("`flag` is also declared"));
         assert_eq!(errors[0].line, 2);
     }
+
+    #[test]
+    fn qualifiers_size_first_arrays_and_comma_declarators() {
+        let out = code(
+            "#version 430\nlayout(std430, binding = 4) readonly buffer State { bool[4] flags, on; } s;\n\
+             void main() { bool b = s.flags[0]; }\n",
+        )
+        .unwrap();
+        assert!(out.contains("uint"), "{out}");
+    }
+
+    #[test]
+    fn a_buffer_without_a_body_is_skipped() {
+        assert_eq!(
+            code("#version 430\nbuffer Unbraced;\nvoid main() { }\n"),
+            None
+        );
+    }
 }

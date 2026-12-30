@@ -58,14 +58,20 @@ use {
 /// Which mod's copy of the code: they differ in a few post-layout steps.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Library {
+    /// Moogs.
     Moogs,
+    /// Repurposed.
     Repurposed,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a structure is buried.
 pub enum Burying {
+    /// By its lowest corner.
     LowestCorner,
+    /// By the average land height.
     AverageLand,
+    /// By its lowest side.
     LowestSide,
 }
 
@@ -79,9 +85,13 @@ pub enum Layout {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a structure finds land.
 pub enum LandSearch {
+    /// The highest land.
     Highest,
+    /// The lowest.
     Lowest,
+    /// A fixed height.
     Fixed,
 }
 
@@ -111,6 +121,7 @@ pub struct Config {
 }
 
 impl Config {
+    /// From its JSON form.
     pub fn decode(v: &Value) -> Self {
         let int = |k: &str| v[k].as_i64().map(|n| n as i32);
         let mut pieces: Vec<(Identifier, Counted)> = Vec::new();

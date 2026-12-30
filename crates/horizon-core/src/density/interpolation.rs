@@ -14,6 +14,7 @@ pub struct InterpolatedSampler {
     identity: Option<(u64, usize)>,
 }
 impl InterpolatedSampler {
+    /// Over an input sampled on cells of the given sizes.
     pub fn new(
         input: Arc<dyn DensitySampler>,
         cell_size_xz: i32,

@@ -23,6 +23,7 @@ pub struct CarvingBlocks {
     flags: Vec<u8>,
 }
 impl CarvingBlocks {
+    /// Resolves carvable flags from a block registry and the uncarvable tag.
     pub fn from_registry(
         registry: &BlockRegistry,
         uncarvable: &BTreeSet<String>,

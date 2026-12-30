@@ -58,6 +58,7 @@ static INTERNED: Mutex<Option<Interned>> = Mutex::new(None);
 #[derive(Default)]
 pub struct SharedStrings(Interned);
 impl SharedStrings {
+    /// The shared static copy of the string.
     pub fn get(&mut self, text: &str) -> &'static String {
         if let Some(shared) = self.0.get(text) {
             return shared;
@@ -82,6 +83,7 @@ impl SharedStrings {
 pub struct BlockProperties(Box<[(Text, Text)]>);
 
 impl BlockProperties {
+    /// An empty map.
     pub fn new() -> Self {
         Self::default()
     }
@@ -91,12 +93,14 @@ impl BlockProperties {
     {
         self.0.binary_search_by(|(k, _)| (**k).borrow().cmp(key))
     }
+    /// The shared string for some text.
     pub fn get<Q: Ord + ?Sized>(&self, key: &Q) -> Option<&String>
     where
         String: Borrow<Q>,
     {
         self.position(key).ok().map(|i| &*self.0[i].1)
     }
+    /// A value by key, mutably.
     pub fn get_mut<Q: Ord + ?Sized>(&mut self, key: &Q) -> Option<&mut String>
     where
         String: Borrow<Q>,
@@ -104,6 +108,7 @@ impl BlockProperties {
         let i = self.position(key).ok()?;
         Some(self.0[i].1.to_mut())
     }
+    /// Whether a key is present.
     pub fn contains_key<Q: Ord + ?Sized>(&self, key: &Q) -> bool
     where
         String: Borrow<Q>,
@@ -122,6 +127,7 @@ impl BlockProperties {
             }
         }
     }
+    /// Removes a key, returning its value.
     pub fn remove<Q: Ord + ?Sized>(&mut self, key: &Q) -> Option<String>
     where
         String: Borrow<Q>,
@@ -132,18 +138,23 @@ impl BlockProperties {
         self.0 = pairs.into_boxed_slice();
         Some(value.into_string())
     }
+    /// How many properties it has.
     pub fn len(&self) -> usize {
         self.0.len()
     }
+    /// Whether it has none.
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
+    /// Its entries.
     pub fn iter(&self) -> Iter<'_> {
         Iter(self.0.iter())
     }
+    /// Its keys.
     pub fn keys(&self) -> impl DoubleEndedIterator<Item = &String> + ExactSizeIterator {
         self.0.iter().map(|(k, _)| &**k)
     }
+    /// Its values.
     pub fn values(&self) -> impl DoubleEndedIterator<Item = &String> + ExactSizeIterator {
         self.0.iter().map(|(_, v)| &**v)
     }
@@ -170,6 +181,7 @@ impl BlockProperties {
     }
 }
 
+/// An iterator over a properties map.
 pub struct Iter<'a>(std::slice::Iter<'a, (Text, Text)>);
 impl<'a> Iterator for Iter<'a> {
     type Item = (&'a String, &'a String);
@@ -201,6 +213,7 @@ impl IntoIterator for BlockProperties {
         IntoIter(self.0.into_vec().into_iter())
     }
 }
+/// An owning iterator over one.
 pub struct IntoIter(std::vec::IntoIter<(Text, Text)>);
 impl Iterator for IntoIter {
     type Item = (String, String);

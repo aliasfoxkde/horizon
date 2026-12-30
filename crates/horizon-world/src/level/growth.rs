@@ -6,7 +6,7 @@ use crate::{registry::BlockStateId, worldgen::live::LiveFeatures};
 use horizon_core::{position::BlockPos, random::RandomSource};
 use std::sync::{Arc, RwLock};
 
-/// Runtime extensions of [`Behaviours`] that depend on the worldgen bundle.
+/// Runtime extensions of [`crate::level::Behaviours`] that depend on the worldgen bundle.
 #[derive(Default)]
 pub struct Growth {
     /// The open world's feature registry. Replaced whole when another world

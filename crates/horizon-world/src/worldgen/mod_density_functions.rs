@@ -27,6 +27,7 @@ pub trait ModDensityFunction: Send + Sync {
     fn range(&self) -> [f32; 2];
     /// `false`: the value never depends on y.
     fn varies_with_y(&self) -> bool;
+    /// Samples the density at the position.
     fn sample(&self, position: [i32; 3], seed: i64) -> f32;
     /// `count` positions from `origin`, `step` apart, into `out` (exactly that many values, y
     /// fastest, then x, then z).

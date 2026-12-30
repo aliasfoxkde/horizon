@@ -10,6 +10,7 @@ use super::{
 use crate::registry::BlockStateId;
 use horizon_core::random::{InvalidBound, RandomSource};
 #[derive(Clone, Debug)]
+/// Places a tapered spike of one block state with mirrored lower layers.
 pub struct SpikeFeature {
     state: BlockStateId,
     can_place_on: BlockPredicate,
@@ -17,10 +18,15 @@ pub struct SpikeFeature {
     air: [BlockStateId; 3],
 }
 #[derive(Debug)]
+/// Failure while placing a spike.
 pub enum SpikeError<E> {
+    /// The world returned an error.
     World(E),
+    /// A placement query failed.
     Query(PlacementQueryError),
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// The placement work limit was reached.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for SpikeError<E> {
@@ -35,6 +41,7 @@ impl<E: std::fmt::Display> std::fmt::Display for SpikeError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for SpikeError<E> {}
 impl SpikeFeature {
+    /// Decodes the spike feature from JSON.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         Self::decode(json, bindings, 0, &mut 65536)
     }
@@ -69,6 +76,7 @@ impl SpikeFeature {
             air: bindings.air,
         })
     }
+    /// Places the spike around `origin`, returning whether anything was placed.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

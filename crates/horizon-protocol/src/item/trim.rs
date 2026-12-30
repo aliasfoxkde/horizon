@@ -6,19 +6,29 @@ use crate::{
 use horizon_core::nbt::Tag;
 
 #[derive(Clone, Debug, PartialEq)]
+/// An armor trim holder: a registry id or the value.
 pub enum TrimHolder<T> {
+    /// A registry id.
     Id(i32),
+    /// The value itself.
     Direct(T),
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A trim material.
 pub struct TrimMaterial {
+    /// Its palette texture.
     pub palette_id: String,
+    /// Its description.
     pub description: Tag,
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A trim pattern.
 pub struct TrimPattern {
+    /// Its texture.
     pub asset_id: String,
+    /// Its description.
     pub description: Tag,
+    /// Whether it is a decal.
     pub decal: bool,
 }
 impl<T: crate::retained::OwnedHeap> crate::retained::OwnedHeap for TrimHolder<T> {

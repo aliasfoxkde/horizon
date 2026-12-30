@@ -18,12 +18,19 @@ use horizon_core::{
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug)]
+/// Why a biome source could not be resolved or sampled.
 pub enum BiomeSourceError {
+    /// A definition failed to decode.
     Decode(DecodeError),
+    /// A biome lookup failed.
     Biome(BiomeError),
+    /// A checkerboard source failed.
     Checkerboard(CheckerboardError),
+    /// A density sample failed.
     Sample(SampleError),
+    /// Mod regions failed.
     Regions(RegionError),
+    /// A preset is not in the tables.
     MissingPreset,
     /// A mod's biome source that is gone or no longer fits the world's biomes.
     Registered(String),
@@ -61,10 +68,15 @@ impl From<RegionError> for BiomeSourceError {
 }
 
 #[derive(Debug)]
+/// A biome source resolved against a world's registries.
 pub enum ResolvedBiomeSource {
+    /// One biome everywhere.
     Fixed(FixedBiomeSource<String>),
+    /// A checkerboard.
     Checkerboard(CheckerboardBiomeSource<String>),
+    /// The End's mainland and islands.
     End(EndBiomeSource<String>),
+    /// A multi-noise source.
     MultiNoise(MultiNoiseBiomeSource),
     /// A multi-noise preset with a world's mod regions.
     Regions(RegionBiomeSource),
@@ -113,6 +125,7 @@ impl BiomeSourceDefinition {
     }
 }
 impl ResolvedBiomeSource {
+    /// Every biome it can return.
     pub fn possible_biomes(&self) -> BTreeSet<&str> {
         match self {
             Self::Fixed(source) => [source.biome.as_str()].into(),
@@ -172,15 +185,23 @@ impl ResolvedBiomeSource {
     }
 }
 #[derive(Debug)]
+/// A source borrowed for sampling.
 pub enum BiomeSourceResolver<'a> {
+    /// One biome everywhere.
     Fixed(&'a FixedBiomeSource<String>),
+    /// A checkerboard.
     Checkerboard(&'a CheckerboardBiomeSource<String>),
+    /// The End, with its erosion.
     End(&'a EndBiomeSource<String>, &'a dyn DensitySampler),
+    /// A multi-noise source.
     MultiNoise(BiomeResolver<'a>),
+    /// The mod regions.
     Regions(RegionResolver<'a>),
+    /// A mod-registered source.
     Registered(&'a LevelBiomeSource<String>),
 }
 impl<'a> BiomeSourceResolver<'a> {
+    /// The biome at a quart position.
     pub fn sample(
         &mut self,
         context: &mut SamplerContext,
@@ -226,6 +247,7 @@ impl<'a> BiomeSourceResolver<'a> {
             _ => Ok(None),
         }
     }
+    /// The same, reusing a prepared climate volume.
     pub fn sample_prepared(
         &mut self,
         context: &mut SamplerContext,

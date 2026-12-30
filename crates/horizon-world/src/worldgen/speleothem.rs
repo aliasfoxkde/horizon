@@ -14,6 +14,7 @@ use horizon_core::{
     random::{InvalidBound, RandomSource},
 };
 use std::{collections::BTreeSet, sync::Arc};
+/// Pointed formations with base patches and contained-water placement.
 #[derive(Clone, Debug)]
 pub struct SpeleothemFeature {
     base: BlockStateId,
@@ -26,10 +27,15 @@ pub struct SpeleothemFeature {
     chances: [f32; 4],
 }
 #[derive(Debug)]
+/// Failure while placing a speleothem.
 pub enum SpeleothemError<E> {
+    /// The world failed.
     World(E),
+    /// A placement query failed.
     Query(PlacementQueryError),
+    /// A random bound was invalid.
     Random(InvalidBound),
+    /// The pointed block lacks required properties.
     InvalidPointedState,
 }
 impl<E: std::fmt::Display> std::fmt::Display for SpeleothemError<E> {
@@ -44,6 +50,7 @@ impl<E: std::fmt::Display> std::fmt::Display for SpeleothemError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for SpeleothemError<E> {}
 impl SpeleothemFeature {
+    /// Decodes the feature from its JSON and the feature bindings.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let registry = bindings.registry();
@@ -135,6 +142,7 @@ impl SpeleothemFeature {
         }
         Ok(())
     }
+    /// Places the speleothem and returns whether it did.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

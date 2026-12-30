@@ -5,7 +5,9 @@ use horizon_core::{
     position::BlockPos,
 };
 
+/// World access needed to push entities out of newly occupied block space.
 pub trait BlockPushWorld {
+    /// The world's error type.
     type Error;
     /// Native no-context block collision query, first old state, then new state.
     fn collision_shape(
@@ -19,6 +21,7 @@ pub trait BlockPushWorld {
     /// Read each current box just before its teleport: an earlier teleport can
     /// change later entities. Handles must remain valid throughout this call.
     fn entity_bounds(&self, entity: EntityIdentity) -> Aabb;
+    /// Teleport an entity by a relative movement.
     fn teleport_relative(
         &mut self,
         entity: EntityIdentity,
@@ -26,8 +29,11 @@ pub trait BlockPushWorld {
     ) -> Result<(), Self::Error>;
 }
 #[derive(Debug)]
+/// Failure while pushing entities up.
 pub enum BlockPushError<E> {
+    /// The world failed.
     World(E),
+    /// A shape operation failed.
     Shape(ShapeError),
 }
 impl<E: std::fmt::Display> std::fmt::Display for BlockPushError<E> {
@@ -39,6 +45,7 @@ impl<E: std::fmt::Display> std::fmt::Display for BlockPushError<E> {
     }
 }
 impl<E: std::error::Error + 'static> std::error::Error for BlockPushError<E> {}
+/// Pushes entities out of the space a block replacement newly occupies, returning the new state.
 pub fn push_entities_up<W: BlockPushWorld>(
     world: &mut W,
     old: BlockStateId,

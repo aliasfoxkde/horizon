@@ -218,4 +218,29 @@ mod tests {
             "struct S { int a; float b, c; };\nS s = S(int(1u), float(2),\n float(x));"
         );
     }
+
+    #[test]
+    fn malformed_structs_are_ignored() {
+        let toks = [
+            "struct", ";", "struct", "T", ";", "struct", "U", "{", "int", "a", ";", "struct",
+        ];
+        assert!(structs(&toks).is_empty());
+    }
+
+    #[test]
+    fn bad_sizes_are_left_alone_and_outer_spaces_are_kept() {
+        assert_eq!(
+            rewrite("int k[2] = int[2 3](1, 2);"),
+            "int k[2] = int[2 3](1, 2);"
+        );
+        let out = rewrite("int m[2] = int[2]( 1, 2 );");
+        assert!(out.contains("int(1)"), "{out}");
+        assert!(out.contains("int(2)"), "{out}");
+        // No closing bracket: left alone. An empty argument stays empty.
+        assert_eq!(
+            rewrite("int k[2] = int[2](1, 2;"),
+            "int k[2] = int[2](1, 2;"
+        );
+        assert!(rewrite("int m[2] = int[2]( );").contains("int[2]( )"));
+    }
 }

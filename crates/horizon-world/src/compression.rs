@@ -7,10 +7,15 @@ use std::{
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
+/// A region file compression codec.
 pub enum Compression {
+    /// Gzip, the vanilla default.
     Gzip = 1,
+    /// Zlib (deflate).
     Zlib = 2,
+    /// Uncompressed.
     None = 3,
+    /// LZ4 with lz4-java block framing.
     Lz4 = 4,
 }
 
@@ -66,6 +71,7 @@ impl TryFrom<u8> for Compression {
 }
 
 impl Compression {
+    /// Decodes the bytes, refusing more than `max_output` of output.
     pub fn decode(self, bytes: &[u8], max_output: usize) -> io::Result<Vec<u8>> {
         let mut output = Vec::new();
         self.decode_into(bytes, max_output, &mut output)?;
@@ -104,6 +110,7 @@ impl Compression {
         }
     }
 
+    /// Encodes the bytes with this codec.
     pub fn encode(self, bytes: &[u8]) -> io::Result<Vec<u8>> {
         match self {
             Self::None => Ok(bytes.to_vec()),

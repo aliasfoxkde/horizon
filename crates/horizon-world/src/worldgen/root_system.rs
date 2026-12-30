@@ -23,6 +23,7 @@ fn query<E>(error: PlacementQueryError) -> FeatureExecutionError<E> {
 }
 
 #[derive(Clone, Debug)]
+/// Places a tree with a hanging root system beneath it.
 pub struct RootSystemFeature {
     tree: Box<PlacedFeatureDefinition>,
     required_vertical_space: i32,

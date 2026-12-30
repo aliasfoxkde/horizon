@@ -5,42 +5,71 @@ use horizon_core::{
     position::BlockPos,
 };
 
+/// What airborne movement asks of the world.
 pub trait LivingAirWorld {
+    /// Its error.
     type Error;
+    /// The block whose friction applies.
     fn movement_support_position(&mut self) -> Result<BlockPos, Self::Error>;
+    /// Whether it is on the ground.
     fn on_ground(&mut self) -> Result<bool, Self::Error>;
+    /// A block's friction.
     fn block_friction(&mut self, position: BlockPos) -> Result<f32, Self::Error>;
+    /// The friction modifier.
     fn friction_modifier(&mut self) -> Result<f64, Self::Error>;
+    /// The walking speed.
     fn speed(&mut self) -> Result<f32, Self::Error>;
     /// Includes entity-type overrides (notably Player).
     fn flying_speed(&mut self) -> Result<f32, Self::Error>;
+    /// Its yaw.
     fn yaw(&mut self) -> Result<f32, Self::Error>;
+    /// Its velocity.
     fn velocity(&self) -> Vec3;
+    /// Sets it.
     fn set_velocity(&mut self, velocity: Vec3) -> Result<(), Self::Error>;
+    /// Whether it is on something climbable.
     fn on_climbable(&mut self) -> Result<bool, Self::Error>;
+    /// Resets its fall distance.
     fn reset_fall_distance(&mut self) -> Result<(), Self::Error>;
+    /// Whether it is in scaffolding.
     fn in_scaffolding(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it suppresses ladder sliding.
     fn suppressing_ladder_slide(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it is a player.
     fn is_player_class(&self) -> bool;
     /// Bind to Entity.move(SELF, movement), including collision and landing.
     /// The `gate` is the invocation's move gate (arismoko/horizon#2414): the caller received
     /// it armed with the decision, and the mover applies what it decided.
     fn move_self(&mut self, gate: &mut MoveGate, movement: Vec3) -> Result<(), Self::Error>;
+    /// Whether it collided horizontally.
     fn horizontal_collision(&self) -> bool;
+    /// Whether it is jumping.
     fn jumping(&self) -> bool;
+    /// Whether it was in powder snow.
     fn was_in_powder_snow(&self) -> bool;
+    /// Whether it can walk on powder snow.
     fn can_walk_powder_snow(&mut self) -> Result<bool, Self::Error>;
+    /// Its levitation amplifier, if levitating.
     fn levitation_amplifier(&mut self) -> Result<Option<i32>, Self::Error>;
+    /// Whether it is client-side.
     fn is_client_side(&mut self) -> Result<bool, Self::Error>;
+    /// Whether the chunk at the position is loaded.
     fn has_chunk_at(&mut self, position: BlockPos) -> Result<bool, Self::Error>;
+    /// Its effective gravity.
     fn effective_gravity(&mut self) -> Result<f64, Self::Error>;
+    /// Its y coordinate.
     fn y(&self) -> f64;
+    /// The world minimum y.
     fn minimum_y(&mut self) -> Result<i32, Self::Error>;
+    /// Whether it discards friction.
     fn discard_friction(&mut self) -> Result<bool, Self::Error>;
+    /// The air drag modifier.
     fn air_drag_modifier(&mut self) -> Result<f64, Self::Error>;
+    /// Whether air moves it in every direction.
     fn omnidirectional_air_mover(&mut self) -> Result<bool, Self::Error>;
 }
 
+/// Friction softened by a modifier.
 pub fn modified_friction(friction: f32, modifier: f32) -> f32 {
     (1.0 - (1.0 - friction) * modifier).clamp(0.0, 1.0)
 }
@@ -66,6 +95,7 @@ pub fn input_vector(input: Vec3, speed: f32, yaw: f32) -> Vec3 {
         input.z * cos + input.x * sin,
     )
 }
+/// Adds a relative input move to the velocity.
 pub fn move_relative<W: LivingAirWorld>(
     world: &mut W,
     input: Vec3,
@@ -75,6 +105,7 @@ pub fn move_relative<W: LivingAirWorld>(
     let old = world.velocity();
     world.set_velocity(Vec3::new(old.x + input.x, old.y + input.y, old.z + input.z))
 }
+/// Clamps the velocity while climbing.
 pub fn handle_on_climbable<W: LivingAirWorld>(
     world: &mut W,
     mut velocity: Vec3,
@@ -98,6 +129,7 @@ pub fn handle_on_climbable<W: LivingAirWorld>(
     }
     Ok(velocity)
 }
+/// The speed after friction, or the flying speed in the air.
 pub fn friction_influenced_speed<W: LivingAirWorld>(
     world: &mut W,
     friction: f32,
@@ -113,6 +145,7 @@ pub fn friction_influenced_speed<W: LivingAirWorld>(
         world.flying_speed()
     }
 }
+/// The whole walking integration for one tick.
 pub fn relative_friction_movement<W: LivingAirWorld>(
     world: &mut W,
     gate: &mut MoveGate,

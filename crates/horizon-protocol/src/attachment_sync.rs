@@ -40,10 +40,12 @@ pub fn value_limits() -> nbt::Limits {
 /// A holder's changes as they travel.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Message {
+    /// The holder they change.
     pub holder: Holder,
     /// The changes are the holder's whole synced state: drop what the client
     /// holds first.
     pub replace: bool,
+    /// The changes.
     pub changes: Vec<AttachmentSync>,
 }
 

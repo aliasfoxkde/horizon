@@ -44,6 +44,7 @@ impl SamplerContext {
         self.planes = Some(Default::default());
         self
     }
+    /// Drops the cached samples, keeping their buffers.
     pub fn clear_caches(&mut self) {
         if let Some(caches) = &mut self.caches {
             for mut cell in caches.drain(..) {
@@ -76,12 +77,14 @@ pub struct CachingDensitySampler {
     input: Arc<dyn DensitySampler>,
 }
 impl CachingDensitySampler {
+    /// A cache node with its id and input.
     pub fn new(id: usize, input: Arc<dyn DensitySampler>) -> Result<Self, SampleError> {
         if id > 65535 {
             return Err(SampleError::CacheIdOutOfRange);
         }
         Ok(Self { id, input })
     }
+    /// Its id.
     pub fn id(&self) -> usize {
         self.id
     }

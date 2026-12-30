@@ -11,21 +11,29 @@ const MAX_HEIGHT: i32 = 21;
 /// The result of `PortalShape.findAnyShape`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PortalShape {
+    /// Whether the portal runs along x.
     pub x_axis: bool,
+    /// The direction of its right side.
     pub right: Direction,
+    /// Its bottom-left corner.
     pub bottom_left: BlockPos,
+    /// Its width.
     pub width: i32,
+    /// Its height.
     pub height: i32,
+    /// How many portal blocks it has.
     pub portal_blocks: i32,
 }
 
 impl PortalShape {
+    /// Whether its size is valid.
     pub const fn is_valid(&self) -> bool {
         self.width >= MIN_WIDTH
             && self.width <= MAX_WIDTH
             && self.height >= MIN_HEIGHT
             && self.height <= MAX_HEIGHT
     }
+    /// Whether it is fully framed.
     pub const fn is_complete(&self) -> bool {
         self.is_valid() && self.portal_blocks == self.width * self.height
     }

@@ -14,7 +14,9 @@ use std::{
     sync::atomic::{self, AtomicU64},
 };
 
+/// A key hashed the way Java hashes it.
 pub trait JavaKey: Eq {
+    /// Its Java hash code.
     fn java_hash(&self) -> i32;
     /// Comparable comparison when both keys have the appropriate same Java
     /// class. None and Equal both require subtree searches for unequal keys.
@@ -81,6 +83,7 @@ impl Bucket {
     };
 }
 
+/// A hash map that keeps Java's iteration order.
 pub struct JavaHashMap<K, V> {
     /// Tells this map's cursors from other maps' cursors.
     id: u64,
@@ -100,6 +103,7 @@ pub struct JavaHashMap<K, V> {
     mod_count: u64,
 }
 
+/// An iterator over a map's entries.
 pub struct Cursor {
     map: u64,
     expected_mod_count: u64,
@@ -108,13 +112,18 @@ pub struct Cursor {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a cursor call failed.
 pub enum CursorError {
+    /// The map changed.
     ConcurrentModification,
+    /// No entry was returned yet.
     NoCurrentEntry,
+    /// The cursor is another map's.
     WrongMap,
 }
 
 impl Cursor {
+    /// Whether more entries follow.
     pub fn has_next(&self) -> bool {
         self.next != NIL
     }
@@ -152,9 +161,11 @@ fn threshold_for(capacity: usize) -> usize {
 }
 
 impl<K: JavaKey, V> JavaHashMap<K, V> {
+    /// How many entries it holds.
     pub fn len(&self) -> usize {
         self.len
     }
+    /// Whether it holds none.
     pub fn is_empty(&self) -> bool {
         self.len == 0
     }
@@ -209,10 +220,12 @@ impl<K: JavaKey, V> JavaHashMap<K, V> {
             ..Self::default()
         }
     }
+    /// The value of a key.
     pub fn get(&self, key: &K) -> Option<&V> {
         let (_, i) = self.find(key)?;
         Some(&self.node(i).value)
     }
+    /// Every entry, in Java's iteration order.
     pub fn entries(&self) -> impl Iterator<Item = (&K, &V)> {
         let mut next = self.first_node_from(0);
         std::iter::from_fn(move || {
@@ -224,6 +237,7 @@ impl<K: JavaKey, V> JavaHashMap<K, V> {
             Some((&node.key, &node.value))
         })
     }
+    /// Inserts or replaces, returning the old value.
     pub fn put(&mut self, key: K, value: V) -> Option<V> {
         let hash = spread(key.java_hash());
         if self.buckets.is_empty() {
@@ -268,10 +282,12 @@ impl<K: JavaKey, V> JavaHashMap<K, V> {
         }
         None
     }
+    /// Removes a key, returning its value.
     pub fn remove(&mut self, key: &K) -> Option<V> {
         let (b, i) = self.find(key)?;
         Some(self.remove_node(b, i, true))
     }
+    /// Removes every entry.
     pub fn clear(&mut self) {
         self.mod_count += 1;
         if self.len > 0 {
@@ -282,6 +298,7 @@ impl<K: JavaKey, V> JavaHashMap<K, V> {
         self.free.clear();
         self.links.clear();
     }
+    /// An iterator over its entries.
     pub fn cursor(&self) -> Cursor {
         Cursor {
             map: self.id,
@@ -308,6 +325,7 @@ impl<K: JavaKey, V> JavaHashMap<K, V> {
         let node = self.node(i);
         Ok(Some((&node.key, &node.value)))
     }
+    /// Removes the entry the cursor returned last.
     pub fn remove_current(&mut self, c: &mut Cursor) -> Result<(), CursorError> {
         if c.map != self.id {
             return Err(CursorError::WrongMap);

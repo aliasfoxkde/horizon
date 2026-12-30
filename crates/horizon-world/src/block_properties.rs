@@ -17,14 +17,21 @@ use {
 };
 
 #[derive(Clone, Copy, Debug)]
+/// Flags a block definition can force.
 pub struct BlockDefinitionProperties {
+    /// Whether it is solid regardless.
     pub force_solid_on: bool,
+    /// Whether it is never solid.
     pub force_solid_off: bool,
+    /// Whether it can be replaced.
     pub replaceable: bool,
+    /// Whether it is liquid.
     pub liquid: bool,
+    /// Whether it can occlude light.
     pub can_occlude: bool,
 }
 impl BlockDefinitionProperties {
+    /// The face-occlusion mask of a shape.
     pub fn calculate_full_occlusion_faces(self, occlusion: &VoxelShape) -> Result<u8, ShapeError> {
         let mut mask = 0;
         if self.can_occlude {
@@ -39,6 +46,7 @@ impl BlockDefinitionProperties {
         }
         Ok(mask)
     }
+    /// Whether it renders solid.
     pub fn calculate_solid_render(self, occlusion: &VoxelShape) -> Result<bool, ShapeError> {
         Ok(self.can_occlude && !occlusion.join_is_not_empty(&VoxelShape::block(), ShapeOp::XOR)?)
     }
@@ -61,10 +69,15 @@ impl BlockDefinitionProperties {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// One property of a block state.
 pub enum BlockProperty {
+    /// Solid.
     Solid,
+    /// Replaceable.
     Replaceable,
+    /// Liquid.
     Liquid,
+    /// Solid render.
     SolidRender,
 }
 impl BlockProperty {
@@ -84,6 +97,7 @@ pub struct BoundBlockProperty {
     mask: u8,
 }
 impl BoundBlockProperty {
+    /// Whether a state is in it.
     pub fn contains(&self, id: BlockStateId) -> bool {
         self.states
             .get(id.0 as usize)
@@ -100,6 +114,7 @@ pub struct BoundOcclusionFaces {
     pub(crate) states: Arc<[u8]>,
 }
 impl BoundOcclusionFaces {
+    /// Whether a state is a full block on a face.
     pub fn is_full(&self, state: BlockStateId, direction: Direction) -> io::Result<bool> {
         self.states
             .get(state.0 as usize)
@@ -108,6 +123,7 @@ impl BoundOcclusionFaces {
     }
 }
 
+/// The definition flags of every block, loaded from NBT.
 pub struct BlockPropertiesRegistry<'r> {
     pub(crate) registry: &'r BlockRegistry,
     pub(crate) definitions: BTreeMap<String, BlockDefinitionProperties>,
@@ -115,12 +131,14 @@ pub struct BlockPropertiesRegistry<'r> {
     pub(crate) occlusion_faces: BoundOcclusionFaces,
 }
 impl<'r> BlockPropertiesRegistry<'r> {
+    /// From a registry report's NBT.
     pub fn from_nbt(tag: &Tag, collisions: &CachedCollisionRegistry<'r>) -> io::Result<Self> {
         Self::from_table(
             BlockTable::check(tag, collisions.registry(), "block property")?,
             collisions,
         )
     }
+    /// From an already built block table.
     pub fn from_table(
         table: BlockTable<'_, '_>,
         collisions: &CachedCollisionRegistry<'r>,
@@ -217,21 +235,26 @@ impl<'r> BlockPropertiesRegistry<'r> {
             },
         })
     }
+    /// Binds the occlusion faces.
     pub fn bind_occlusion_faces(&self) -> BoundOcclusionFaces {
         self.occlusion_faces.clone()
     }
+    /// Its block registry.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.registry
     }
+    /// A block's definition properties.
     pub fn definition(&self, name: &str) -> Option<BlockDefinitionProperties> {
         self.definitions.get(name).copied()
     }
+    /// One property of a state.
     pub fn property(&self, id: BlockStateId, property: BlockProperty) -> io::Result<bool> {
         self.states
             .get(id.0 as usize)
             .map(|flags| flags & property.mask() != 0)
             .ok_or_else(|| invalid("block property state outside registry"))
     }
+    /// Binds one property.
     pub fn bind(&self, property: BlockProperty) -> BoundBlockProperty {
         BoundBlockProperty {
             states: Arc::clone(&self.states),

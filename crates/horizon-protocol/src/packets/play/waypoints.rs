@@ -6,16 +6,27 @@ use crate::{
 
 /// ClientboundTrackedWaypointPacket.Operation, by ordinal.
 pub mod waypoint_operation {
+    /// Start tracking.
     pub const TRACK: i32 = 0;
+    /// Stop tracking.
     pub const UNTRACK: i32 = 1;
+    /// Change one.
     pub const UPDATE: i32 = 2;
 }
 
 /// TrackedWaypoint's identifier: `Either<UUID, String>`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum WaypointId {
-    Uuid(u128),
-    Name(String),
+    /// A player or entity.
+    Uuid(
+        /// Its id.
+        u128,
+    ),
+    /// A named point.
+    Name(
+        /// Its name.
+        String,
+    ),
 }
 
 /// What a TrackedWaypoint points at (its `Type` and contents).
@@ -36,10 +47,13 @@ pub enum WaypointTarget {
 pub struct TrackedWaypoint {
     /// `waypoint_operation`.
     pub operation: i32,
+    /// Its identifier.
     pub id: WaypointId,
     /// Waypoint.Icon: the style (a `waypoint_style_asset` key) and an RGB colour.
     pub style: String,
+    /// Its RGB colour.
     pub color: Option<i32>,
+    /// What it points at.
     pub target: WaypointTarget,
 }
 

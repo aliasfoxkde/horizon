@@ -1,37 +1,63 @@
 //! Outer living damage dispatch, cooldown writes and post-hit service ordering.
 use crate::living_damage::{DamageContainer, Reduction, STAT_LIMIT, stat_amount};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Tags a damage source can carry.
 pub enum HurtTag {
+    /// It burns.
     Fire,
+    /// It freezes.
     Freezing,
+    /// It damages the helmet.
     DamagesHelmet,
+    /// It ignores the hurt cooldown.
     BypassesCooldown,
+    /// It plays no hurt animation.
     NoImpact,
+    /// It knocks nothing back.
     NoKnockback,
 }
 #[derive(Clone, Debug)]
+/// An entity's hurt bookkeeping.
 pub struct HurtState<S> {
+    /// Ticks it cannot act.
     pub no_action_time: i32,
+    /// The invulnerability cooldown.
     pub cooldown: i32,
+    /// The damage last taken.
     pub last_hurt: f32,
+    /// How long the hurt shows.
     pub hurt_duration: i32,
+    /// How long it has shown.
     pub hurt_time: i32,
+    /// The source of the last hurt.
     pub last_source: Option<S>,
+    /// When it happened.
     pub last_stamp: i64,
 }
 /// One invocation retains the same incoming source and server level. Services
 /// receive live state so reentrant callbacks preserve native write ordering.
 pub trait HurtWorld {
+    /// Its error.
     type Error;
+    /// The damage source.
     type Source: Copy;
+    /// The item used.
     type UseItem: Copy;
+    /// The blocking item.
     type Blocking: Copy;
+    /// A sound id.
     type Sound: Copy;
+    /// The incoming source.
     fn source(&self) -> Self::Source;
+    /// Whether the hurt entity is a server player.
     fn is_server_player(&self) -> bool;
+    /// Whether it cannot be hurt.
     fn invulnerable(&mut self, s: &mut HurtState<Self::Source>) -> Result<bool, Self::Error>;
+    /// Whether it is dead or dying.
     fn dead_or_dying(&mut self, s: &mut HurtState<Self::Source>) -> Result<bool, Self::Error>;
+    /// Whether the source carries a tag.
     fn tag(&mut self, s: &mut HurtState<Self::Source>, tag: HurtTag) -> Result<bool, Self::Error>;
+    /// Whether it resists fire.
     fn fire_resistance(&mut self, s: &mut HurtState<Self::Source>) -> Result<bool, Self::Error>;
     /// The hit once the guards above passed (`LivingIncomingDamageEvent`): it may change the
     /// container's new damage and post-attack invulnerability ticks, and true refuses the
@@ -43,16 +69,23 @@ pub trait HurtWorld {
     ) -> Result<bool, Self::Error> {
         Ok(false)
     }
+    /// Whether it sleeps.
     fn sleeping(&mut self, s: &mut HurtState<Self::Source>) -> Result<bool, Self::Error>;
+    /// Wakes it.
     fn stop_sleeping(&mut self, s: &mut HurtState<Self::Source>) -> Result<(), Self::Error>;
+    /// The item it uses.
     fn use_item(&mut self, s: &mut HurtState<Self::Source>) -> Result<Self::UseItem, Self::Error>;
+    /// The damage left after blocking.
     fn apply_blocking(
         &mut self,
         s: &mut HurtState<Self::Source>,
         damage: f32,
     ) -> Result<f32, Self::Error>;
+    /// Whether freezing hurts extra.
     fn freeze_hurts_extra(&mut self, s: &mut HurtState<Self::Source>) -> Result<bool, Self::Error>;
+    /// Whether the helmet slot is empty.
     fn helmet_empty(&mut self, s: &mut HurtState<Self::Source>) -> Result<bool, Self::Error>;
+    /// Damages the helmet.
     fn hurt_helmet(
         &mut self,
         s: &mut HurtState<Self::Source>,
@@ -65,38 +98,54 @@ pub trait HurtWorld {
         container: &mut DamageContainer,
         damage: f32,
     ) -> Result<(), Self::Error>;
+    /// Resolves a mob hurt.
     fn resolve_mob(&mut self, s: &mut HurtState<Self::Source>) -> Result<(), Self::Error>;
+    /// Resolves a player one.
     fn resolve_player(&mut self, s: &mut HurtState<Self::Source>) -> Result<(), Self::Error>;
+    /// The blocking item of a used item.
     fn blocking_component(&mut self, item: Self::UseItem) -> Option<Self::Blocking>;
+    /// Handles a blocked hit.
     fn on_blocked(
         &mut self,
         s: &mut HurtState<Self::Source>,
         block: Self::Blocking,
     ) -> Result<(), Self::Error>;
+    /// Tells clients.
     fn broadcast_damage(&mut self, s: &mut HurtState<Self::Source>) -> Result<(), Self::Error>;
+    /// Marks it hurt.
     fn mark_hurt(&mut self, s: &mut HurtState<Self::Source>) -> Result<(), Self::Error>;
+    /// Knocks it back.
     fn knockback(
         &mut self,
         s: &mut HurtState<Self::Source>,
         damage: f32,
         blocked: bool,
     ) -> Result<(), Self::Error>;
+    /// Whether a totem saved it.
     fn death_protection(&mut self, s: &mut HurtState<Self::Source>) -> Result<bool, Self::Error>;
+    /// The death sound.
     fn death_sound(&mut self, s: &mut HurtState<Self::Source>) -> Result<Self::Sound, Self::Error>;
+    /// Plays a sound.
     fn make_sound(
         &mut self,
         s: &mut HurtState<Self::Source>,
         sound: Self::Sound,
     ) -> Result<(), Self::Error>;
+    /// Plays the secondary hurt sound.
     fn secondary_sound(&mut self, s: &mut HurtState<Self::Source>) -> Result<(), Self::Error>;
+    /// Kills the entity.
     fn die(&mut self, s: &mut HurtState<Self::Source>) -> Result<(), Self::Error>;
+    /// Plays the hurt sound.
     fn hurt_sound(&mut self, s: &mut HurtState<Self::Source>) -> Result<(), Self::Error>;
+    /// The game time.
     fn game_time(&mut self, s: &mut HurtState<Self::Source>) -> Result<i64, Self::Error>;
+    /// Applies hurt effects.
     fn effects_on_hurt(
         &mut self,
         s: &mut HurtState<Self::Source>,
         damage: f32,
     ) -> Result<(), Self::Error>;
+    /// Reports a player hurt to its criterion.
     fn player_hurt_criterion(
         &mut self,
         s: &mut HurtState<Self::Source>,
@@ -104,6 +153,7 @@ pub trait HurtWorld {
         damage: f32,
         blocked: bool,
     ) -> Result<(), Self::Error>;
+    /// Awards blocking a hit.
     fn award_blocked(
         &mut self,
         s: &mut HurtState<Self::Source>,
@@ -162,6 +212,7 @@ impl<U> PendingHurt<U> {
         self.helmet.then_some(self.damage)
     }
 }
+/// Applies a hit on the server.
 pub fn hurt_server<W: HurtWorld>(
     s: &mut HurtState<W::Source>,
     w: &mut W,
@@ -242,11 +293,14 @@ pub fn hurt_after_helmet<W: HurtWorld>(
 /// A cooldown decision retained while the owner wears ordinary equipment.
 #[derive(Debug)]
 pub struct SelectedHurt<U> {
+    /// The hit retained.
     pub hit: PendingHurt<U>,
+    /// Its damage.
     pub damage: f32,
     fresh: bool,
     cooldown: i32,
 }
+/// Selects the hurt while the owner wears ordinary equipment.
 pub fn select_equipment_hurt<W: HurtWorld>(
     s: &mut HurtState<W::Source>,
     w: &mut W,
@@ -288,6 +342,7 @@ pub fn select_equipment_hurt<W: HurtWorld>(
         cooldown,
     }))
 }
+/// Finishes a hit once equipment was chosen; false for one it refused.
 pub fn finish_equipment_hurt<W: HurtWorld>(
     s: &mut HurtState<W::Source>,
     w: &mut W,

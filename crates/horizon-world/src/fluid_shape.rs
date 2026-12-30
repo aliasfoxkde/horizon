@@ -19,9 +19,11 @@ impl Default for FluidShapeCache {
     }
 }
 impl FluidShapeCache {
+    /// How many states already have a cached shape.
     pub fn cached_states(&self) -> usize {
         self.shapes.iter().filter(|v| v.is_some()).count()
     }
+    /// The collision shape of a fluid state at a position, cached per state.
     pub fn shape<W: FluidHeightWorld>(
         &mut self,
         world: &mut W,

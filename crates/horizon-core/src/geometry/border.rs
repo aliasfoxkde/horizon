@@ -3,8 +3,11 @@
 use super::{Aabb, ShapeError, ShapeOp, Vec3, VoxelShape, clamp, java_max, java_min};
 
 #[derive(Debug)]
+/// Why a border could not be made.
 pub enum BorderError {
+    /// Its parameters are invalid.
     InvalidParameters,
+    /// A shape failed.
     Shape(ShapeError),
 }
 impl std::fmt::Display for BorderError {
@@ -19,9 +22,13 @@ impl From<ShapeError> for BorderError {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What the border is doing.
 pub enum BorderStatus {
+    /// It is still.
     Stationary,
+    /// It grows.
     Growing,
+    /// It shrinks.
     Shrinking,
 }
 #[derive(Clone, Debug)]
@@ -41,12 +48,14 @@ enum Extent {
     },
 }
 #[derive(Clone, Debug)]
+/// The world border's extent.
 pub struct BorderGeometry {
     center: [f64; 2],
     absolute_max: i32,
     extent: Extent,
 }
 impl BorderGeometry {
+    /// A border of a size around a centre, limited.
     pub fn new(center: [f64; 2], size: f64, absolute_max: i32) -> Result<Self, BorderError> {
         if !center.into_iter().all(f64::is_finite)
             || !size.is_finite()
@@ -90,12 +99,15 @@ impl BorderGeometry {
         ))?;
         infinity.join(&inside, ShapeOp::ONLY_FIRST)
     }
+    /// Its centre.
     pub fn center(&self) -> [f64; 2] {
         self.center
     }
+    /// Its coordinate limit.
     pub fn absolute_max(&self) -> i32 {
         self.absolute_max
     }
+    /// Moves it.
     pub fn set_center(&mut self, center: [f64; 2]) -> Result<(), BorderError> {
         if !center.into_iter().all(f64::is_finite) {
             return Err(BorderError::InvalidParameters);
@@ -106,6 +118,7 @@ impl BorderGeometry {
         self.center = center;
         Ok(())
     }
+    /// Sets the limit.
     pub fn set_absolute_max(&mut self, limit: i32) -> Result<(), BorderError> {
         if limit < 0 {
             return Err(BorderError::InvalidParameters);
@@ -116,6 +129,7 @@ impl BorderGeometry {
         self.absolute_max = limit;
         Ok(())
     }
+    /// Sets its size, stopping any motion.
     pub fn set_size(&mut self, size: f64) -> Result<(), BorderError> {
         if !size.is_finite() || size < 0.0 {
             return Err(BorderError::InvalidParameters);
@@ -156,6 +170,7 @@ impl BorderGeometry {
             to
         }
     }
+    /// Advances any motion by a tick.
     pub fn tick(&mut self) -> Result<(), BorderError> {
         if let Extent::Moving {
             from,
@@ -175,23 +190,27 @@ impl BorderGeometry {
         }
         Ok(())
     }
+    /// Its current size.
     pub fn size(&self) -> f64 {
         match self.extent {
             Extent::Static { size, .. } | Extent::Moving { size, .. } => size,
         }
     }
+    /// The size it moves to.
     pub fn lerp_target(&self) -> f64 {
         match self.extent {
             Extent::Static { size, .. } => size,
             Extent::Moving { to, .. } => to,
         }
     }
+    /// The ticks left.
     pub fn lerp_time(&self) -> i64 {
         match self.extent {
             Extent::Static { .. } => 0,
             Extent::Moving { remaining, .. } => remaining,
         }
     }
+    /// Blocks per tick.
     pub fn lerp_speed(&self) -> f64 {
         match self.extent {
             Extent::Static { .. } => 0.0,
@@ -200,6 +219,7 @@ impl BorderGeometry {
             } => (from - to).abs() / duration as f64,
         }
     }
+    /// What it is doing.
     pub fn status(&self) -> BorderStatus {
         match self.extent {
             Extent::Static { .. } => BorderStatus::Stationary,
@@ -224,12 +244,14 @@ impl BorderGeometry {
             ),
         }
     }
+    /// The shape entities collide with.
     pub fn collision_shape(&self) -> Result<VoxelShape, ShapeError> {
         match &self.extent {
             Extent::Static { shape, .. } => Ok(shape.clone()),
             Extent::Moving { .. } => Self::shape_for(self.bounds(0.0)),
         }
     }
+    /// The distance from a point to it.
     pub fn distance_to_border(&self, x: f64, z: f64) -> f64 {
         let [min_x, min_z, max_x, max_z] = self.bounds(0.0);
         java_min(
@@ -237,10 +259,12 @@ impl BorderGeometry {
             max_z - z,
         )
     }
+    /// Whether a point is inside, within a margin.
     pub fn is_within_bounds(&self, x: f64, z: f64, margin: f64) -> bool {
         let [min_x, min_z, max_x, max_z] = self.bounds(0.0);
         x >= min_x - margin && x < max_x + margin && z >= min_z - margin && z < max_z + margin
     }
+    /// Whether an entity near a point is close to it.
     pub fn is_inside_close_to_border(&self, entity_x: f64, entity_z: f64, bounds: Aabb) -> bool {
         let size = bounds.size();
         let margin = java_max(java_max(size.x.abs(), size.z.abs()), 1.0);

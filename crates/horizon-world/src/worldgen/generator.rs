@@ -63,8 +63,11 @@ use std::{
 };
 
 #[derive(Debug)]
+/// Why generation failed.
 pub enum GeneratorError {
+    /// A file failed.
     Io(io::Error),
+    /// A resource failed to decode.
     Decode(DecodeError),
     /// A resource is missing or inconsistent with the block registry.
     Resource(String),
@@ -107,10 +110,15 @@ fn resource(message: impl Into<String>) -> GeneratorError {
 /// Heightmap-relevant block behavior, one entry per registry state.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct GenBlockState {
+    /// Whether it is air.
     pub air: bool,
+    /// Whether it is the air block.
     pub air_block: bool,
+    /// Whether it holds fluid.
     pub fluid: bool,
+    /// Whether it blocks motion.
     pub motion: bool,
+    /// Whether it blocks motion ignoring leaves.
     pub no_leaves: bool,
 }
 impl HeightmapState for GenBlockState {
@@ -134,6 +142,7 @@ impl HeightmapState for GenBlockState {
 #[derive(Clone, Debug)]
 pub struct GenBlockStates(Arc<[GenBlockState]>);
 impl GenBlockStates {
+    /// One state's facts, default when unknown.
     pub fn get(&self, id: BlockStateId) -> GenBlockState {
         self.0.get(id.0 as usize).copied().unwrap_or_default()
     }
@@ -218,6 +227,7 @@ fn joined<T>(thread: std::thread::JoinHandle<T>) -> T {
 /// heightmaps primed. Fluid positions scheduled for postprocessing are kept in
 /// `terrain.postprocessing()`.
 pub struct ProtoChunk {
+    /// Its blocks and heightmaps.
     pub terrain: TerrainChunk<'static, GenBlockStates>,
     biomes: Arc<BiomeChunk<BiomeId>>,
     data: Arc<GeneratorData>,
@@ -256,9 +266,11 @@ impl ProtoChunk {
                 + self.entities.capacity() * std::mem::size_of::<horizon_core::nbt::Compound>(),
         ]
     }
+    /// Its chunk position.
     pub fn position(&self) -> ChunkPos {
         self.terrain.position()
     }
+    /// The block at a local position.
     pub fn block(&self, x: i32, y: i32, z: i32) -> BlockStateId {
         self.terrain.block(x, y, z)
     }
@@ -299,6 +311,7 @@ impl ProtoChunk {
         self.block_entities
             .retain(|_| !covered.next().unwrap_or(false));
     }
+    /// Its name.
     pub fn block_name(&self, x: i32, y: i32, z: i32) -> &str {
         &self
             .data
@@ -312,12 +325,16 @@ impl ProtoChunk {
     pub fn biome_id_at(&self, x: i32, y: i32, z: i32) -> BiomeId {
         *self.biomes.noise_biome([x >> 2, y >> 2, z >> 2])
     }
+    /// The biome there.
     pub fn biome_at(&self, x: i32, y: i32, z: i32) -> &str {
         self.data.biome_name(self.biome_id_at(x, y, z))
     }
+    /// Its biome storage.
     pub fn biomes(&self) -> &BiomeChunk<BiomeId> {
         &self.biomes
     }
+    /// The shared generator data.
+    /// The shared generator data.
     pub fn data(&self) -> &Arc<GeneratorData> {
         &self.data
     }
@@ -336,6 +353,7 @@ impl ProtoChunk {
             })
             .collect()
     }
+    /// Whether features were placed.
     pub fn is_decorated(&self) -> bool {
         self.decorated
     }
@@ -446,11 +464,13 @@ const CARVER_CACHE_LIMIT: usize = 65536;
 pub struct CacheCensus {
     /// Chunks in the biome cache, and their bytes.
     pub biome_chunks: usize,
+    /// Bytes the biomes took.
     pub biome_bytes: usize,
     /// Carver origins whose biome is cached.
     pub carver_entries: usize,
     /// Chunks in the structure start cache, and how many of them hold starts.
     pub start_chunks: usize,
+    /// Structure start lists created.
     pub start_lists: usize,
 }
 /// Coordinates only equal missing neighbour keys. Weak entries retain no
@@ -2113,10 +2133,13 @@ fn lap(clock: &mut std::time::Instant) -> std::time::Duration {
 /// Cumulative wall time spent by one worker in each proto-chunk stage.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct StageTimings {
+    /// How many chunks ran.
     pub chunks: u64,
+    /// Time in biome filling.
     pub biomes: std::time::Duration,
     /// Noise fill including aquifer setup.
     pub noise: std::time::Duration,
+    /// Time in surface building.
     pub surface: std::time::Duration,
     /// Structure starts/references and terrain adaptation.
     pub structures: std::time::Duration,
@@ -3484,6 +3507,7 @@ impl OverworldGenerator {
             chunk_shaper: None,
         })
     }
+    /// The generator's shared data.
     pub fn data(&self) -> &Arc<GeneratorData> {
         self.pipeline.data()
     }
@@ -3514,6 +3538,7 @@ impl OverworldGenerator {
     pub fn end_island_origins(&self, chunk: ChunkPos) -> Vec<[i32; 3]> {
         self.pipeline.end_island_origins(chunk)
     }
+    /// Its sea level.
     pub fn sea_level(&self) -> i32 {
         self.pipeline.sea_level()
     }
@@ -3595,12 +3620,17 @@ impl OverworldGenerator {
 /// A surface-only noise column for far terrain. Heights are exclusive top faces.
 #[derive(Clone, Copy, Debug)]
 pub struct SurfaceSample {
+    /// The surface height.
     pub height: i32,
+    /// The surface block.
     pub state: BlockStateId,
+    /// The water above it, if any: its height and block.
     pub water: Option<(i32, BlockStateId)>,
+    /// The biome.
     pub biome: BiomeId,
 }
 
+/// A far column: its surface sample, and sparse blocks as (y, count, state).
 pub type LodColumn = (Option<SurfaceSample>, Vec<(i32, i32, BlockStateId)>);
 
 /// Per-thread generation state.
@@ -3671,6 +3701,7 @@ impl GeneratorWorker {
         self.pipeline
             .lod_grid(&mut self.state, x, z, width, side, approximate)
     }
+    /// Biomes at quart positions, from the noise source alone.
     pub fn noise_biomes(&mut self, quarts: &[[i32; 3]]) -> Vec<Option<String>> {
         self.pipeline.noise_biomes(&mut self.state, quarts)
     }
@@ -3731,6 +3762,7 @@ impl GeneratorWorker {
     fn may_start_answers(&mut self, chunk: ChunkPos) -> Vec<(String, bool)> {
         self.pipeline.may_start_answers(&mut self.state, chunk)
     }
+    /// The accumulated stage timings.
     pub fn stage_timings(&self) -> StageTimings {
         self.state.timings
     }
@@ -3749,6 +3781,7 @@ impl GeneratorWorker {
     pub fn set_structures_only(&mut self, only: bool) {
         self.state.structures_only = only;
     }
+    /// Sets the mob spawner structures use.
     pub fn set_structure_mobs(&mut self, mobs: Arc<dyn StructureMobs>) {
         self.state.structure_mobs = Some(mobs);
     }

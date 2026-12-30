@@ -3,24 +3,31 @@ mod iter;
 pub use iter::{BlockBoxIter, BlockIterationTooLarge};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+/// A block position.
 pub struct BlockPos {
+    /// The x coordinate.
     pub x: i32,
+    /// The y coordinate.
     pub y: i32,
+    /// The z coordinate.
     pub z: i32,
 }
 
 impl BlockPos {
+    /// A position.
     pub const fn new(x: i32, y: i32, z: i32) -> Self {
         Self { x, y, z }
     }
 
     /// Values outside the signed 26/12/26-bit ranges are truncated as in vanilla.
+    /// Its packed form.
     pub const fn pack(self) -> i64 {
         (((self.x as u64 & 0x3ff_ffff) << 38)
             | ((self.z as u64 & 0x3ff_ffff) << 12)
             | (self.y as u64 & 0xfff)) as i64
     }
 
+    /// From its packed form.
     pub const fn unpack(value: i64) -> Self {
         Self::new(
             (value >> 38) as i32,
@@ -30,6 +37,7 @@ impl BlockPos {
     }
 
     #[inline]
+    /// Moved.
     pub const fn offset(self, dx: i32, dy: i32, dz: i32) -> Self {
         Self::new(
             self.x.wrapping_add(dx),
@@ -38,12 +46,14 @@ impl BlockPos {
         )
     }
 
+    /// Its section.
     pub const fn section(self) -> SectionPos {
         // Arithmetic shift floors negative coordinates; integer / 16 does not.
         SectionPos::new(self.x >> 4, self.y >> 4, self.z >> 4)
     }
 
     #[inline]
+    /// Its chunk.
     pub const fn chunk(self) -> ChunkPos {
         ChunkPos::new(self.x >> 4, self.z >> 4)
     }
@@ -60,28 +70,36 @@ impl BlockPos {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+/// A 16-block section position.
 pub struct SectionPos {
+    /// The x coordinate.
     pub x: i32,
+    /// The y coordinate.
     pub y: i32,
+    /// The z coordinate.
     pub z: i32,
 }
 
 impl SectionPos {
+    /// A position.
     pub const fn new(x: i32, y: i32, z: i32) -> Self {
         Self { x, y, z }
     }
 
+    /// The section holding a point.
     pub fn containing(at: crate::geometry::Vec3) -> Self {
         let [x, y, z] = at.components().map(crate::geometry::floor_i32);
         BlockPos::new(x, y, z).section()
     }
 
+    /// Its packed form.
     pub const fn pack(self) -> i64 {
         (((self.x as u64 & 0x3f_ffff) << 42)
             | ((self.z as u64 & 0x3f_ffff) << 20)
             | (self.y as u64 & 0xf_ffff)) as i64
     }
 
+    /// From it.
     pub const fn unpack(value: i64) -> Self {
         Self::new(
             (value >> 42) as i32,
@@ -90,6 +108,7 @@ impl SectionPos {
         )
     }
 
+    /// The block at a section-relative index.
     pub const fn relative_to_block(self, relative: u16) -> BlockPos {
         BlockPos::new(
             self.x
@@ -104,28 +123,36 @@ impl SectionPos {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+/// A chunk position.
 pub struct ChunkPos {
+    /// The x coordinate.
     pub x: i32,
+    /// The z coordinate.
     pub z: i32,
 }
 
 impl ChunkPos {
+    /// A position.
     pub const fn new(x: i32, z: i32) -> Self {
         Self { x, z }
     }
 
+    /// Its packed form.
     pub const fn pack(self) -> i64 {
         ((self.x as u32 as u64) | ((self.z as u32 as u64) << 32)) as i64
     }
 
+    /// From it.
     pub const fn unpack(value: i64) -> Self {
         Self::new(value as i32, (value >> 32) as i32)
     }
 
+    /// The region it is in.
     pub const fn region(self) -> Self {
         Self::new(self.x >> 5, self.z >> 5)
     }
 
+    /// Its place in that region.
     pub const fn region_local(self) -> (u8, u8) {
         ((self.x & 31) as u8, (self.z & 31) as u8)
     }

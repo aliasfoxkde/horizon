@@ -32,6 +32,7 @@ enum Choice {
     },
 }
 impl NoiseProvider {
+    /// Decodes a noise state provider of `kind`.
     pub fn decode(
         object: &Object,
         bindings: &StateProviderBindings<'_>,
@@ -65,6 +66,7 @@ impl NoiseProvider {
             choice,
         })
     }
+    /// Samples the provider at a position.
     pub fn sample<E>(
         &self,
         random: &mut impl RandomSource,

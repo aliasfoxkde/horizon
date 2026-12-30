@@ -13,6 +13,7 @@ use serde_json::value::RawValue;
 use std::{collections::BTreeSet, sync::Arc};
 
 #[derive(Clone, Debug)]
+/// A replacement rule test over block states, positions and randomness.
 pub struct RuleTest(Node);
 #[derive(Clone, Debug)]
 enum Node {
@@ -106,6 +107,7 @@ impl MatterPhase {
     }
 }
 impl RuleTest {
+    /// Decodes a rule test from JSON.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         Self::decode(json, bindings, 0, &mut 65536)
     }
@@ -213,6 +215,7 @@ impl RuleTest {
             }
         }
     }
+    /// Whether the rule matches a state at a position.
     pub fn test(
         &self,
         state: BlockStateId,

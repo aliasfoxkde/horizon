@@ -12,12 +12,17 @@ use {
     },
     horizon_core::equipment_slot::EquipmentSlot,
 };
+/// The stack being used.
 pub type ActiveStack<I, K, V> = UseState<StackRef<I, K, V>>;
+/// The inventory and flags a use touches.
 pub struct UseView<'a, I, K, V> {
+    /// The player's inventory.
     pub inventory: &'a mut PlayerInventory<I, K, V>,
+    /// Its synced use flags.
     pub flags: &'a mut SyncedValues<u8>,
 }
 impl<I, K, V> UseView<'_, I, K, V> {
+    /// A shorter-lived view of the same borrows.
     pub fn reborrow(&mut self) -> UseView<'_, I, K, V> {
         UseView {
             inventory: self.inventory,
@@ -25,20 +30,26 @@ impl<I, K, V> UseView<'_, I, K, V> {
         }
     }
 }
+/// What using an item asks of the rest of the game.
 pub trait UseServices<I, K, V> {
+    /// Its error.
     type Error;
+    /// A level handle.
     type Level: Copy;
+    /// The level of the player.
     fn level(
         &mut self,
         view: UseView<'_, I, K, V>,
         state: &mut ActiveStack<I, K, V>,
     ) -> Result<Self::Level, Self::Error>;
+    /// Whether this side is the client.
     fn is_client(
         &mut self,
         view: UseView<'_, I, K, V>,
         state: &mut ActiveStack<I, K, V>,
         level: Self::Level,
     ) -> Result<bool, Self::Error>;
+    /// The remaining use ticks.
     fn remaining_ticks(
         &mut self,
         _view: UseView<'_, I, K, V>,
@@ -46,6 +57,7 @@ pub trait UseServices<I, K, V> {
     ) -> Result<i32, Self::Error> {
         Ok(state.remaining)
     }
+    /// Ticks the item in use.
     fn item_tick(
         &mut self,
         view: UseView<'_, I, K, V>,
@@ -54,12 +66,14 @@ pub trait UseServices<I, K, V> {
         level: Self::Level,
         remaining: i32,
     ) -> Result<(), Self::Error>;
+    /// Whether the item is used on release.
     fn use_on_release(
         &mut self,
         view: UseView<'_, I, K, V>,
         state: &mut ActiveStack<I, K, V>,
         item: StackRef<I, K, V>,
     ) -> Result<bool, Self::Error>;
+    /// Releases the item in use.
     fn release_item(
         &mut self,
         view: UseView<'_, I, K, V>,
@@ -68,6 +82,7 @@ pub trait UseServices<I, K, V> {
         level: Self::Level,
         remaining: i32,
     ) -> Result<(), Self::Error>;
+    /// Finishes the item in use, returning the resulting stack.
     fn finish_item(
         &mut self,
         view: UseView<'_, I, K, V>,
@@ -75,12 +90,14 @@ pub trait UseServices<I, K, V> {
         item: StackRef<I, K, V>,
         level: Self::Level,
     ) -> Result<StackRef<I, K, V>, Self::Error>;
+    /// Finishes the vibration caused by the item in use.
     fn finish_vibration(
         &mut self,
         view: UseView<'_, I, K, V>,
         state: &mut ActiveStack<I, K, V>,
         item: StackRef<I, K, V>,
     ) -> Result<(), Self::Error>;
+    /// Called when an equipment slot changes while using.
     fn on_equip(
         &mut self,
         view: UseView<'_, I, K, V>,
@@ -89,6 +106,7 @@ pub trait UseServices<I, K, V> {
         old: StackRef<I, K, V>,
         new: StackRef<I, K, V>,
     ) -> Result<(), Self::Error>;
+    /// Called when a use flag is synced.
     fn on_synced(
         &mut self,
         view: UseView<'_, I, K, V>,
@@ -96,13 +114,19 @@ pub trait UseServices<I, K, V> {
         id: u8,
     ) -> Result<(), Self::Error>;
 }
+/// A player's live item use.
 pub struct InventoryUse<I, K, V, S> {
+    /// Their inventory.
     pub inventory: PlayerInventory<I, K, V>,
+    /// Its use flags.
     pub flags: SyncedValues<u8>,
+    /// The game services it calls.
     pub services: S,
+    /// The empty stack.
     empty: StackRef<I, K, V>,
 }
 impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, S> InventoryUse<I, K, V, S> {
+    /// Over an inventory, its flags and the services.
     pub fn new(
         inventory: PlayerInventory<I, K, V>,
         flags: SyncedValues<u8>,
@@ -118,6 +142,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, S> InventoryUse<I, K, V,
         })
     }
 }
+/// Observes use-flag changes and forwards them to the services.
 struct FlagObserver<'a, I, K, V, S> {
     inventory: &'a mut PlayerInventory<I, K, V>,
     state: &'a mut ActiveStack<I, K, V>,
@@ -125,6 +150,7 @@ struct FlagObserver<'a, I, K, V, S> {
 }
 impl<I, K, V, S: UseServices<I, K, V>> Observer<u8> for FlagObserver<'_, I, K, V, S> {
     type Error = S::Error;
+    /// Forwards the flag change to the services.
     fn updated(&mut self, flags: &mut SyncedValues<u8>, id: u8) -> Result<(), Self::Error> {
         self.services.on_synced(
             UseView {
@@ -143,18 +169,23 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, S: UseServices<I, K, V>>
     type Item = StackRef<I, K, V>;
     type Hand = InteractionHand;
     type Level = S::Level;
+    /// The empty stack.
     fn empty_item(&self) -> Self::Item {
         self.empty.clone()
     }
+    /// Whether the stack is empty.
     fn is_empty(&self, item: Self::Item) -> bool {
         item.read().is_empty()
     }
+    /// Whether the two stacks are the same item type.
     fn same_item_type(&self, a: Self::Item, b: Self::Item) -> bool {
         a.read().same_item(&b.read())
     }
+    /// Whether an item is in use.
     fn using_item(&mut self, _: &mut ActiveStack<I, K, V>) -> Result<bool, Self::Error> {
         Ok(living_use_flags::using_item(&self.flags).expect("validated flags"))
     }
+    /// The hand that used the item.
     fn used_hand(&mut self, _: &mut ActiveStack<I, K, V>) -> Result<InteractionHand, Self::Error> {
         Ok(living_use_flags::used_hand(&self.flags).expect("validated flags"))
     }
@@ -317,6 +348,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, S: UseServices<I, K, V>>
 /// Duration dispatch used when client synchronization discovers a newly held
 /// active stack. Implementations retain the captured stack across callbacks.
 pub trait DurationServices<I, K, V>: UseServices<I, K, V> {
+    /// The use duration.
     fn duration(
         &mut self,
         view: UseView<'_, I, K, V>,
@@ -360,6 +392,7 @@ pub fn flags_updated<
 impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, S: UseServices<I, K, V>>
     InventoryUse<I, K, V, S>
 {
+    /// Applies flag changes, telling the observer.
     pub fn assign_flags(
         &mut self,
         state: &mut ActiveStack<I, K, V>,
@@ -372,6 +405,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, S: UseServices<I, K, V>>
         };
         self.flags.assign(values, &mut observer)
     }
+    /// Sets one flag bit, telling the observer.
     pub fn set_flag(
         &mut self,
         state: &mut ActiveStack<I, K, V>,
@@ -389,6 +423,7 @@ impl<I: Copy + Eq, K: Clone + Eq, V: Clone + PartialEq, S: UseServices<I, K, V>>
 
 /// Services needed by startUsingItem in addition to the stored lifecycle.
 pub trait StartServices<I, K, V>: DurationServices<I, K, V> {
+    /// Synchronizes equipment.
     fn synchronize_equipment(
         &mut self,
         view: UseView<'_, I, K, V>,
@@ -397,12 +432,14 @@ pub trait StartServices<I, K, V>: DurationServices<I, K, V> {
         hand: InteractionHand,
         item: StackRef<I, K, V>,
     ) -> Result<(), Self::Error>;
+    /// Starts a vibration.
     fn start_vibration(
         &mut self,
         view: UseView<'_, I, K, V>,
         state: &mut ActiveStack<I, K, V>,
         item: StackRef<I, K, V>,
     ) -> Result<(), Self::Error>;
+    /// Whether the item is a kinetic weapon.
     fn has_kinetic_weapon(&self, item: &StackRef<I, K, V>) -> bool;
     /// The caller owns the actual enemy map. Reset it at this native point.
     fn reset_recent_kinetic_enemies(

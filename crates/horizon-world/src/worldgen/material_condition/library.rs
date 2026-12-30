@@ -45,6 +45,7 @@ pub struct MaterialRuleLibrary {
     compiled: BTreeMap<usize, Arc<MaterialRule>>,
 }
 impl MaterialRuleLibrary {
+    /// Decodes material rule definitions and compiles their density samplers.
     pub fn from_json(
         definitions: &BTreeMap<String, String>,
         conditions: &MaterialConditionRegistry,
@@ -84,6 +85,7 @@ impl MaterialRuleLibrary {
             compiled: BTreeMap::new(),
         })
     }
+    /// Every defined material rule name.
     pub fn names(&self) -> impl Iterator<Item = &str> {
         self.definitions.keys().map(String::as_str)
     }

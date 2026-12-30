@@ -4,6 +4,7 @@ use horizon_core::random::{InvalidBound, RandomSource};
 use serde_json::value::RawValue;
 
 #[derive(Clone, Debug)]
+/// A list where each entry has a weight.
 pub struct WeightedList<T> {
     entries: Vec<(T, i32)>,
     cumulative: Vec<i32>,
@@ -39,9 +40,11 @@ impl<T> WeightedList<T> {
             total,
         })
     }
+    /// Its entries and weights.
     pub fn entries(&self) -> &[(T, i32)] {
         &self.entries
     }
+    /// A weighted random entry, if any.
     pub fn sample(&self, random: &mut impl RandomSource) -> Result<&T, InvalidBound> {
         // Even a singleton with total weight one consumes a bounded draw.
         let index = random.next_int_bound(self.total)?;
@@ -83,12 +86,15 @@ impl<T> WeightedList<T> {
 #[derive(Clone, Debug)]
 pub struct OptionalWeightedList<T>(WeightedList<T>);
 impl<T> OptionalWeightedList<T> {
+    /// From entries and weights.
     pub fn new(entries: Vec<(T, i32)>) -> Result<Self, DecodeError> {
         WeightedList::build(entries, true).map(Self)
     }
+    /// Its entries and weights.
     pub fn entries(&self) -> &[(T, i32)] {
         self.0.entries()
     }
+    /// A weighted random entry, if any.
     pub fn sample(&self, random: &mut impl RandomSource) -> Result<Option<&T>, InvalidBound> {
         if self.0.total == 0 {
             Ok(None)

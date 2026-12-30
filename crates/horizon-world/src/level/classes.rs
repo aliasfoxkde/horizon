@@ -9,10 +9,15 @@ macro_rules! classes {
     ($($name:ident = $java:literal => $tag:literal,)*) => {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         #[repr(u16)]
-        pub enum Class { $($name,)* }
+        /// A recognised vanilla block class.
+        pub enum Class { $(/// One class.
+        $name,)* }
         impl Class {
+            /// Every class.
             pub const ALL: &'static [Class] = &[$(Class::$name,)*];
+            /// Its namespace tag.
             pub fn tag(self) -> &'static str { match self { $(Self::$name => $tag,)* } }
+            /// The class a Java name maps to.
             pub fn from_java(name: &str) -> Option<Self> {
                 match name { $($java => Some(Class::$name),)* _ => None }
             }
@@ -298,16 +303,25 @@ classes! {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
 pub enum Interface {
+    /// Blocks whose waterlogged fluid state is simple.
     SimpleWaterlogged,
+    /// Blocks that hold a fluid, like a waterlogged slab.
     LiquidBlockContainer,
+    /// Blocks a bucket can empty into or fill from.
     BucketPickup,
+    /// Blocks bone meal can grow.
     Bonemealable,
+    /// Blocks that fall when unsupported.
     Fallable,
+    /// Blocks that host a block entity.
     Entity,
+    /// Copper blocks that weather over time.
     WeatheringCopper,
+    /// Cave vines, with their glow berries.
     CaveVines,
 }
 impl Interface {
+    /// The interface a Java name maps to.
     pub fn from_java(name: &str) -> Option<Self> {
         Some(match name {
             "SimpleWaterloggedBlock" => Self::SimpleWaterlogged,
@@ -321,6 +335,7 @@ impl Interface {
             _ => return None,
         })
     }
+    /// The bit for this interface in a mask.
     pub const fn mask(self) -> u16 {
         1 << self as u8
     }
@@ -330,10 +345,12 @@ impl Interface {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ClassSet([u64; 5]);
 impl ClassSet {
+    /// Adds a class to the set.
     pub fn insert(&mut self, class: Class) {
         let i = class as usize;
         self.0[i / 64] |= 1 << (i % 64);
     }
+    /// Whether the set holds the class.
     pub fn contains(self, class: Class) -> bool {
         let i = class as usize;
         self.0[i / 64] & (1 << (i % 64)) != 0

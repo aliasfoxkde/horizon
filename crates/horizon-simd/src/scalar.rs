@@ -1,4 +1,4 @@
-use crate::{Isa, Simd, private};
+use crate::{private, Isa, Simd};
 
 /// Always-available scalar reference token (1×`f32`).
 #[derive(Clone, Copy, Debug, Default)]

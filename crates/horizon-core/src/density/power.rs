@@ -3,7 +3,9 @@ use super::*;
 /// Both operands evaluate in base/exponent order, including zero and one bases.
 #[derive(Clone, Debug)]
 pub struct PowerSampler {
+    /// The base.
     pub base: Arc<dyn DensitySampler>,
+    /// The exponent.
     pub exponent: Arc<dyn DensitySampler>,
 }
 impl DensitySampler for PowerSampler {

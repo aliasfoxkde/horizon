@@ -1,11 +1,11 @@
-//! The shared inputs of [`super::Signals`], without a storage write or a random source.
+//! The shared inputs of [`crate::level::Signals`], without a storage write or a random source.
 use super::LevelAccess;
 use crate::registry::BlockStateId;
 use horizon_core::{geometry::Direction, position::BlockPos};
 
 /// The level reads and block callbacks used by the signal evaluator.
 /// A shared owner implements only these reads; mutable simulations delegate their
-/// existing [`LevelAccess`] through the blanket implementation below.
+/// existing [`crate::level::LevelAccess`] through the blanket implementation below.
 pub trait SignalAccess {
     /// The state at `pos`, including air outside loaded storage.
     fn block_state(&self, pos: BlockPos) -> BlockStateId;

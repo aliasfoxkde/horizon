@@ -6,7 +6,9 @@ use crate::{
 
 /// ClientIntent ids.
 pub const STATUS: i32 = 1;
+/// Connecting to log in.
 pub const LOGIN: i32 = 2;
+/// Moving to another server.
 pub const TRANSFER: i32 = 3;
 
 packet!(Intention {

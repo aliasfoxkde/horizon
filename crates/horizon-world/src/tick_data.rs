@@ -8,11 +8,15 @@ use std::io;
 use {crate::compression::invalid, horizon_core::nbt::Tag};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Whether a saved tick is a block tick or a fluid tick.
 pub enum TickKind {
+    /// A scheduled block tick.
     Block,
+    /// A scheduled fluid tick.
     Fluid,
 }
 impl TickKind {
+    /// The save-field name holding ticks of this kind.
     pub const fn field(self) -> &'static str {
         match self {
             Self::Block => "block_ticks",
@@ -21,6 +25,7 @@ impl TickKind {
     }
 }
 
+/// Reads a saved tick list, resolving type names through `resolve`.
 pub fn read_list(
     tag: &Tag,
     mut resolve: impl FnMut(&str) -> Option<TickTypeId>,
@@ -59,6 +64,7 @@ pub fn read_list(
         .collect()
 }
 
+/// Writes saved ticks as an NBT list, naming types through `name`.
 pub fn write_list(
     ticks: &[SavedTick],
     mut name: impl FnMut(TickTypeId) -> Option<String>,

@@ -4,59 +4,99 @@ use std::collections::BTreeMap;
 
 /// Global raw transport revision, independent of application declaration versions.
 pub const RAW_PROTOCOL: u8 = 1;
+/// The negotiation channel.
 pub const CHANNEL: &str = "horizon:payloads";
+/// The most declarations one manifest may hold.
 pub const MAX_RECORDS: usize = 4096;
+/// The most bytes a manifest may take.
 pub const MAX_MANIFEST_BYTES: usize = 1_048_576;
 const MAX_STRING: usize = 32767;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+/// When a payload may be used.
 pub enum Phase {
+    /// During configuration.
     Configuration,
+    /// During play.
     Play,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// When a payload is registered.
 pub enum RegistrationPhase {
+    /// During configuration.
     Configuration,
+    /// During play.
     Play,
+    /// In both.
     Common,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Which way a payload travels.
 pub enum Flow {
+    /// From the server.
     ToClient,
+    /// To it.
     ToServer,
+    /// Both ways.
     Bidirectional,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// Why negotiation failed.
 pub enum Error {
+    /// The manifest could not be decoded.
     Codec(String),
+    /// The metadata is too large.
     MetadataTooLarge,
+    /// It holds too many declarations.
     TooManyRecords,
+    /// A declaration's flags are invalid.
     InvalidFlags,
+    /// A payload id is invalid.
     InvalidId(String),
+    /// A version is invalid.
     InvalidVersion,
+    /// A payload was declared twice.
     Duplicate {
+        /// The phase it was declared in.
         phase: Phase,
+        /// Its id.
         id: String,
     },
+    /// Bytes followed the manifest.
     TrailingBytes,
+    /// An offer was not expected.
     UnexpectedOffer,
+    /// The negotiation already finished.
     Frozen,
+    /// The peer sent no protocol response.
     MissingProtocolResponse,
+    /// The peer speaks another protocol version.
     ProtocolVersion {
+        /// The peer's, if it named one.
         peer: Option<u8>,
     },
+    /// A declaration the peer cannot use.
     Incompatible {
+        /// The phase.
         phase: Phase,
+        /// The payload id.
         id: String,
+        /// Why.
         reason: Mismatch,
+        /// What we declared: flow and version.
         local: Option<(String, Flow)>,
+        /// What the peer declared.
         peer: Option<(String, Flow)>,
     },
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a declaration does not match the peer's.
 pub enum Mismatch {
+    /// The peer does not have it.
     Missing,
+    /// Its version differs.
     Version,
+    /// Its direction differs.
     Direction,
     /// Typed declarations of one version whose value types have other schemas.
     Schema,
@@ -123,35 +163,44 @@ pub struct Entry {
     optional: bool,
 }
 impl Entry {
+    /// When it may be used.
     pub fn phase(&self) -> Phase {
         self.phase
     }
+    /// Its id.
     pub fn id(&self) -> &str {
         &self.id
     }
+    /// Which way it travels.
     pub fn flow(&self) -> Flow {
         self.flow
     }
+    /// Its version.
     pub fn version(&self) -> &str {
         &self.version
     }
+    /// Whether it is optional.
     pub fn optional(&self) -> bool {
         self.optional
     }
 }
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// A set of declarations to negotiate.
 pub struct Manifest {
     entries: Vec<Entry>,
 }
 impl Manifest {
+    /// Its declarations, by phase and id.
     pub fn entries(&self) -> &[Entry] {
         &self.entries
     }
+    /// Starts building one.
     pub fn builder() -> ManifestBuilder {
         ManifestBuilder::default()
     }
 }
 #[derive(Default)]
+/// Builds a manifest.
 pub struct ManifestBuilder {
     entries: BTreeMap<(Phase, String), Entry>,
     record_bytes: usize,
@@ -166,6 +215,7 @@ fn varint_bytes(n: usize) -> usize {
     }
 }
 impl ManifestBuilder {
+    /// Adds a declaration.
     pub fn register(
         &mut self,
         phase: RegistrationPhase,
@@ -231,6 +281,7 @@ impl ManifestBuilder {
         }
         Ok(())
     }
+    /// Builds it.
     pub fn finish(self) -> Result<Manifest, Error> {
         let manifest = Manifest {
             entries: self.entries.into_values().collect(),
@@ -246,10 +297,13 @@ impl ManifestBuilder {
 /// No old envelope or unmarked control compatibility is supported.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Control {
+    /// Asks the peer for its manifest.
     Query,
+    /// Sends one's own.
     Offer(Manifest),
 }
 impl Control {
+    /// Its wire form.
     pub fn encode(&self) -> Result<Vec<u8>, Error> {
         let mut w = Writer::new();
         match self {
@@ -275,6 +329,7 @@ impl Control {
         }
         Ok(w.data)
     }
+    /// From its wire form.
     pub fn decode(bytes: &[u8]) -> Result<Self, Error> {
         // Bound the complete borrowed input before allocating any metadata.
         if bytes.len() > MAX_MANIFEST_BYTES {
@@ -341,6 +396,7 @@ pub struct Negotiation {
     frozen: Option<Vec<Entry>>,
 }
 impl Negotiation {
+    /// Over our own manifest.
     pub fn new(local: Manifest) -> Self {
         Self {
             local,
@@ -367,9 +423,11 @@ impl Negotiation {
         self.queried |= query;
         query.then_some(Control::Query)
     }
+    /// The declarations both sides accepted, once frozen.
     pub fn accepted(&self) -> Option<&[Entry]> {
         self.frozen.as_deref()
     }
+    /// Takes a message and answers it, if it needs an answer.
     pub fn receive(&mut self, control: Control) -> Result<Option<Control>, Error> {
         self.heard = true;
         if self.frozen.is_some() {

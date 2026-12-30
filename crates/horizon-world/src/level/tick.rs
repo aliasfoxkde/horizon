@@ -291,7 +291,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
     }
 
     /// Whether `current`, the block a dispatch that began on `state` reaches its template with,
-    /// must not run it ([`LevelAccess::template_suppressed`]). `before` is the answer for `state`
+    /// must not run it ([`crate::level::LevelAccess::template_suppressed`]). `before` is the answer for `state`
     /// from before the hooks; it counts only while the target is still that block, as a hook may
     /// have put another in its place.
     fn suppressed_after_hooks(
@@ -1929,8 +1929,11 @@ fn first_stage(start: &str, previous: impl Fn(&str) -> Option<String>) -> Option
 /// `Biome.Precipitation` at a position.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PrecipitationKind {
+    /// No precipitation.
     None,
+    /// Rain.
     Rain,
+    /// Snow.
     Snow,
 }
 /// Biome answers for one precipitation tick (`ServerLevel.tickPrecipitation`).
@@ -1950,7 +1953,7 @@ impl Behaviours {
     /// Run due scheduled ticks for the level's current game time, in vanilla
     /// order: block ticks then fluid ticks (65536 each at most). The caller
     /// runs them inside the level tick's `handlingTick`
-    /// ([`Ticks::begin_handling_tick`]).
+    /// ([`crate::level::ticks::Ticks::begin_handling_tick`]).
     pub fn tick_scheduled<L: LevelAccess + ?Sized>(&self, level: &mut L, ticks: &mut Ticks) {
         let time = level.game_time();
         {
@@ -1992,7 +1995,7 @@ impl Behaviours {
     /// false, then `scheduled_finish`; block ticks first, then fluid ticks.
     /// Returns whether ticks are due (false: nothing to step or finish).
     /// Inside the level tick's `handlingTick`
-    /// ([`Ticks::begin_handling_tick`]), like `tick_scheduled`.
+    /// ([`crate::level::ticks::Ticks::begin_handling_tick`]), like `tick_scheduled`.
     pub fn scheduled_begin<L: LevelAccess + ?Sized>(
         &self,
         level: &mut L,
@@ -2077,7 +2080,7 @@ impl Behaviours {
         // `ServerChunkCache.tick` random-ticks inside the level tick's
         // `handlingTick` (ServerLevel.java:360 sets it, :406 runs
         // `chunkSource.tick`, :412 clears it): the caller holds it for the
-        // whole tick ([`Ticks::begin_handling_tick`]), so a piston reached by
+        // whole tick ([`crate::level::ticks::Ticks::begin_handling_tick`]), so a piston reached by
         // a random tick's neighbour change reports event 2 for a pushed block
         // still in flight, as `PistonBaseBlock.checkIfExtend`
         // (PistonBaseBlock.java:108) asks.
@@ -2182,17 +2185,19 @@ impl Behaviours {
     }
 }
 
-/// How [`Behaviours::tick_chunk_random_masked`] should update the current
+/// How [`crate::level::Behaviours::tick_chunk_random_masked`] should update the current
 /// section mask. `Keep` reuses the mask already held by the tick loop, so a
 /// callback can answer repeated asks without cloning its `Rc`.
 #[derive(Debug)]
 pub enum RandomTickMaskUpdate {
+    /// Keeps the mask already held by the tick loop.
     Keep,
+    /// Replaces the mask, or clears it with `None`.
     Replace(Option<Rc<RandomTickMask>>),
 }
 
 /// Which of a section's 4,096 blocks a random tick can do anything for
-/// ([`Behaviours::random_tick_candidate`]), one bit each in the section's
+/// ([`crate::level::Behaviours::random_tick_candidate`]), one bit each in the section's
 /// index order (`y << 8 | z << 4 | x`). Vanilla reads the block at every drawn
 /// position; most hold stone, dirt or air, and the read is a cache miss.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -2216,6 +2221,7 @@ impl RandomTickMask {
         Self(bits)
     }
     #[inline]
+    /// Whether the block at `pos` can do anything on a random tick.
     pub fn may_tick(&self, pos: BlockPos) -> bool {
         let i = ((pos.y & 15) << 8 | (pos.z & 15) << 4 | (pos.x & 15)) as usize;
         self.0[i >> 6] >> (i & 63) & 1 != 0

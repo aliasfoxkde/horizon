@@ -8,16 +8,25 @@ use horizon_core::{
 use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug)]
+/// The states clay bands draw from.
 pub struct ClayBandBlocks {
+    /// Terracotta.
     pub terracotta: BlockStateId,
+    /// Orange terracotta.
     pub orange: BlockStateId,
+    /// Yellow terracotta.
     pub yellow: BlockStateId,
+    /// Brown terracotta.
     pub brown: BlockStateId,
+    /// Red terracotta.
     pub red: BlockStateId,
+    /// White terracotta.
     pub white: BlockStateId,
+    /// Light gray terracotta.
     pub light_gray: BlockStateId,
 }
 impl ClayBandBlocks {
+    /// From the block registry, or none when a block is missing.
     pub fn from_registry(registry: &BlockRegistry) -> Option<Self> {
         Some(Self {
             terracotta: registry.default_state("minecraft:terracotta")?,
@@ -31,6 +40,7 @@ impl ClayBandBlocks {
     }
 }
 #[derive(Clone, Debug)]
+/// The 192 badlands clay bands.
 pub struct ClayBands([BlockStateId; 192]);
 impl ClayBands {
     /// The input is MaterialSystem's clay_bands child stream. Every conditional
@@ -79,6 +89,7 @@ impl ClayBands {
             bands[start..end].fill(state);
         }
     }
+    /// Every band.
     pub fn states(&self) -> &[BlockStateId; 192] {
         &self.0
     }
@@ -96,6 +107,7 @@ fn round_float(value: f32) -> i32 {
     (f64::from(value) + 0.5).floor() as i32
 }
 #[derive(Debug)]
+/// The badlands surface: clay bands and noise-driven depths.
 pub struct MaterialSurface<P> {
     bands: ClayBands,
     random: P,
@@ -121,13 +133,16 @@ impl<P: PositionalRandom> MaterialSurface<P> {
             secondary,
         }
     }
+    /// Its clay bands.
     pub fn bands(&self) -> &ClayBands {
         &self.bands
     }
+    /// The band at a position.
     pub fn band(&self, [x, y, z]: [i32; 3]) -> Option<BlockStateId> {
         self.bands
             .at_noise(y, self.clay_offset.get3(f64::from(x), 0., f64::from(z)))
     }
+    /// How deep the surface goes.
     pub fn surface_depth(&self, x: i32, z: i32) -> i32 {
         self.depth_from_noise(x, z, self.surface.get3(f64::from(x), 0., f64::from(z)))
     }
@@ -140,6 +155,7 @@ impl<P: PositionalRandom> MaterialSurface<P> {
                 .next_double()
                 * 0.25) as i32
     }
+    /// The secondary surface noise.
     pub fn surface_secondary(&self, x: i32, z: i32) -> f64 {
         f64::from(self.secondary.get3(f64::from(x), 0., f64::from(z)))
     }

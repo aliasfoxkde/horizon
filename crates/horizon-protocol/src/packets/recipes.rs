@@ -14,10 +14,13 @@ pub use update::UpdateRecipes;
 /// `HolderSet<Item>` on the network: a tag by name, or item ids.
 #[derive(Clone, Debug, PartialEq)]
 pub enum HolderSet {
+    /// A tag, by name.
     Tag(String),
+    /// Item ids.
     Items(Vec<i32>),
 }
 impl HolderSet {
+    /// Reads one.
     pub fn read(r: &mut Reader) -> Result<Self> {
         let n = r.varint()?;
         if n == 0 {
@@ -36,6 +39,7 @@ impl HolderSet {
                 .collect::<Result<_>>()?,
         ))
     }
+    /// Writes one.
     pub fn write(&self, w: &mut Writer) {
         match self {
             Self::Tag(name) => {
@@ -60,10 +64,15 @@ impl HolderSet {
 /// the pattern itself.
 #[derive(Clone, Debug, PartialEq)]
 pub enum TrimPattern {
+    /// A pattern id.
     Id(i32),
+    /// The pattern itself.
     Direct {
+        /// Its asset.
         asset: String,
+        /// Its description.
         description: Tag,
+        /// Whether it is a decal.
         decal: bool,
     },
 }
@@ -71,27 +80,44 @@ pub enum TrimPattern {
 /// `SlotDisplay`: what a recipe book slot shows.
 #[derive(Clone, Debug, PartialEq)]
 pub enum SlotDisplay {
+    /// Nothing.
     Empty,
+    /// Any fuel.
     AnyFuel,
+    /// The source with any potion.
     WithAnyPotion(Box<SlotDisplay>),
     /// The source, kept to the stacks with this data component type.
     OnlyWithComponent(Box<SlotDisplay>, i32),
+    /// An item id.
     Item(i32),
+    /// An item stack.
     ItemStack(Stack),
+    /// A tag's items.
     Tag(HolderSet),
+    /// The target dyed.
     Dyed {
+        /// The dye.
         dye: Box<SlotDisplay>,
+        /// What is dyed.
         target: Box<SlotDisplay>,
     },
+    /// A smithing trim preview.
     SmithingTrim {
+        /// The base item.
         base: Box<SlotDisplay>,
+        /// The material.
         material: Box<SlotDisplay>,
+        /// The trim pattern.
         pattern: TrimPattern,
     },
+    /// The input and what it leaves behind.
     WithRemainder {
+        /// The input.
         input: Box<SlotDisplay>,
+        /// Its remainder.
         remainder: Box<SlotDisplay>,
     },
+    /// Any of several displays.
     Composite(Vec<SlotDisplay>),
 }
 
@@ -176,6 +202,7 @@ impl SlotDisplay {
         }
     }
 
+    /// Reads one.
     pub fn read(r: &mut Reader) -> Result<Self> {
         Self::read_at(r, 0)
     }
@@ -413,36 +440,63 @@ fn write_list(list: &[SlotDisplay], w: &mut Writer) {
 /// `RecipeDisplay`: a recipe as the recipe book draws it.
 #[derive(Clone, Debug, PartialEq)]
 pub enum RecipeDisplay {
+    /// A shapeless recipe.
     Shapeless {
+        /// Its ingredients.
         ingredients: Vec<SlotDisplay>,
+        /// Its result.
         result: SlotDisplay,
+        /// Its station.
         station: SlotDisplay,
     },
+    /// A shaped one.
     Shaped {
+        /// The pattern's width.
         width: i32,
+        /// Its height.
         height: i32,
+        /// The ingredients, row by row.
         ingredients: Vec<SlotDisplay>,
+        /// The result.
         result: SlotDisplay,
+        /// The station.
         station: SlotDisplay,
     },
+    /// A furnace recipe.
     Furnace {
+        /// The ingredient.
         ingredient: SlotDisplay,
+        /// The fuel.
         fuel: SlotDisplay,
+        /// The result.
         result: SlotDisplay,
+        /// The station.
         station: SlotDisplay,
+        /// How long it takes.
         duration: i32,
+        /// What it gives in experience.
         experience: f32,
     },
+    /// A stonecutter recipe.
     Stonecutter {
+        /// The input.
         input: SlotDisplay,
+        /// The result.
         result: SlotDisplay,
+        /// The station.
         station: SlotDisplay,
     },
+    /// A smithing recipe.
     Smithing {
+        /// The template.
         template: SlotDisplay,
+        /// The base item.
         base: SlotDisplay,
+        /// The addition.
         addition: SlotDisplay,
+        /// The result.
         result: SlotDisplay,
+        /// The station.
         station: SlotDisplay,
     },
 }
@@ -527,6 +581,7 @@ impl RecipeDisplay {
                 .for_each(each),
         }
     }
+    /// The display it stands for, resolving composites.
     pub fn result(&self) -> &SlotDisplay {
         match self {
             Self::Shapeless { result, .. }
@@ -657,7 +712,9 @@ impl Codec<RecipeDisplay> for RecipeDisplay {
 /// (1 show a notification, 2 highlight as new).
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecipeBookEntry {
+    /// Its recipe id.
     pub id: i32,
+    /// What it displays.
     pub display: RecipeDisplay,
     /// The recipe group (0 none, else the group's index + 1).
     pub group: i32,
@@ -665,6 +722,7 @@ pub struct RecipeBookEntry {
     pub category: i32,
     /// The ingredients the "craftable" filter checks, if the recipe has any.
     pub requirements: Option<Vec<HolderSet>>,
+    /// Its flags.
     pub flags: i8,
 }
 
@@ -672,10 +730,13 @@ pub struct RecipeBookEntry {
 /// client's book.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecipeBookAdd {
+    /// The entries.
     pub entries: Vec<RecipeBookEntry>,
+    /// Whether they replace the book.
     pub replace: bool,
 }
 impl RecipeBookEntry {
+    /// Reads one.
     pub fn read(r: &mut Reader) -> Result<Self> {
         let id = r.varint()?;
         let display = RecipeDisplay::read(r)?;
@@ -736,6 +797,7 @@ impl Codec<RecipeBookAdd> for RecipeBookAdd {
 /// ClientboundRecipeBookRemovePacket: the display ids.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecipeBookRemove {
+    /// The display ids.
     pub ids: Vec<i32>,
 }
 impl Codec<RecipeBookRemove> for RecipeBookRemove {
@@ -758,6 +820,7 @@ impl Codec<RecipeBookRemove> for RecipeBookRemove {
 /// order (crafting, furnace, blast furnace, smoker).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RecipeBookSettings {
+    /// Each book's open and filtering flags.
     pub books: [(bool, bool); 4],
 }
 impl Codec<RecipeBookSettings> for RecipeBookSettings {
@@ -780,6 +843,7 @@ impl Codec<RecipeBookSettings> for RecipeBookSettings {
 /// has looked at, so the server stops treating it as a new one.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecipeBookSeenRecipe {
+    /// The display id.
     pub recipe: i32,
 }
 impl Codec<RecipeBookSeenRecipe> for RecipeBookSeenRecipe {
@@ -797,8 +861,11 @@ impl Codec<RecipeBookSeenRecipe> for RecipeBookSeenRecipe {
 /// filtering flags, with its `RecipeBookType` ordinal as a VarInt.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecipeBookChangeSettings {
+    /// The book's type.
     pub book_type: i32,
+    /// Whether it is open.
     pub open: bool,
+    /// Whether it filters.
     pub filtering: bool,
 }
 impl Codec<RecipeBookChangeSettings> for RecipeBookChangeSettings {
@@ -824,7 +891,9 @@ impl Codec<RecipeBookChangeSettings> for RecipeBookChangeSettings {
 /// whose items were missing.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlaceGhostRecipe {
+    /// The menu's id.
     pub container: i32,
+    /// The recipe displayed.
     pub display: RecipeDisplay,
 }
 impl Codec<PlaceGhostRecipe> for PlaceGhostRecipe {
@@ -844,8 +913,11 @@ impl Codec<PlaceGhostRecipe> for PlaceGhostRecipe {
 /// the open menu, as many times as possible when `use_max` (shift).
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlaceRecipe {
+    /// The menu's id.
     pub container: i32,
+    /// The display id.
     pub recipe: i32,
+    /// Whether to place as many as possible.
     pub use_max: bool,
 }
 impl Codec<PlaceRecipe> for PlaceRecipe {

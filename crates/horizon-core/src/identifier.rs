@@ -8,10 +8,14 @@ struct Data {
     hash: i32,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A validated `namespace:path` resource id.
 pub struct Identifier(Arc<Data>);
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why an identifier is invalid.
 pub enum IdentifierError {
+    /// Its namespace is invalid.
     Namespace,
+    /// Its path is invalid.
     Path,
 }
 impl fmt::Display for IdentifierError {
@@ -31,6 +35,7 @@ fn hash(s: &str) -> i32 {
         .fold(0i32, |h, c| h.wrapping_mul(31).wrapping_add(i32::from(c)))
 }
 impl Identifier {
+    /// From its namespace and path.
     pub fn from_parts(namespace: &str, path: &str) -> Result<Self, IdentifierError> {
         if namespace == ".." || !namespace.bytes().all(valid) {
             return Err(IdentifierError::Namespace);
@@ -52,6 +57,7 @@ impl Identifier {
         }
         Self::from_parts(namespace, path).ok()
     }
+    /// Parses `namespace:path`, defaulting the namespace to `minecraft`.
     pub fn parse(text: &str) -> Result<Self, IdentifierError> {
         let (namespace, path) = text.split_once(':').unwrap_or(("minecraft", text));
         Self::from_parts(
@@ -63,12 +69,15 @@ impl Identifier {
             path,
         )
     }
+    /// Its namespace.
     pub fn namespace(&self) -> &str {
         &self.0.namespace
     }
+    /// Its path.
     pub fn path(&self) -> &str {
         &self.0.path
     }
+    /// Its Java hash code.
     pub fn hash_code(&self) -> i32 {
         self.0.hash
     }

@@ -78,6 +78,7 @@ pub struct Message {
     pub window: i32,
     /// The block that opened the menu; None for a menu opened without one.
     pub pos: Option<[i32; 3]>,
+    /// The menu's own extra data.
     pub data: Vec<u8>,
 }
 

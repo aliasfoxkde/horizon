@@ -10,14 +10,22 @@ use crate::{
 use horizon_core::{geometry::Direction, position::BlockPos};
 use std::{collections::BTreeSet, fmt, io};
 #[derive(Clone, Copy)]
+/// One block state's fluid content.
 pub struct FluidBlock {
+    /// The block state id.
     id: BlockStateId,
+    /// Its fluid content.
     fluid: FluidState,
+    /// Whether it blocks fluid flow.
     blocks_flow: bool,
+    /// Whether it is an ice class.
     ice: bool,
 }
+/// Fluid contents by block state.
 pub struct FluidRegistry<'r> {
+    /// The block registry.
     registry: &'r BlockRegistry,
+    /// The fluid content of each block state.
     states: Vec<FluidBlock>,
 }
 impl<'r> FluidRegistry<'r> {
@@ -47,6 +55,7 @@ impl<'r> FluidRegistry<'r> {
             .collect::<io::Result<Vec<_>>>()?;
         Ok(Self { registry, states })
     }
+    /// The block registry.
     pub fn registry(&self) -> &'r BlockRegistry {
         self.registry
     }
@@ -56,9 +65,11 @@ impl<'r> FluidRegistry<'r> {
             .copied()
             .ok_or_else(|| invalid("fluid block state outside registry"))
     }
+    /// A state's fluid.
     pub fn fluid(&self, id: BlockStateId) -> io::Result<FluidState> {
         Ok(self.state(id)?.fluid)
     }
+    /// Whether it blocks flow.
     pub fn blocks_flow(&self, id: BlockStateId) -> io::Result<bool> {
         Ok(self.state(id)?.blocks_flow)
     }
@@ -66,13 +77,19 @@ impl<'r> FluidRegistry<'r> {
 /// Both queries return state IDs from the same registry. Separate entry points
 /// preserve native world dispatch when reading a block versus its fluid cell.
 pub trait FluidBlockWorld: DynamicSupportWorld {
+    /// The block state at the position.
     fn block_state(&mut self, position: BlockPos) -> Result<BlockStateId, Self::Error>;
+    /// The fluid block state at the position.
     fn fluid_block_state(&mut self, position: BlockPos) -> Result<BlockStateId, Self::Error>;
 }
 #[derive(Debug)]
+/// Why a fluid query failed.
 pub enum FluidQueryError<E> {
+    /// The world failed.
     World(E),
+    /// The fluid data failed.
     Data(io::Error),
+    /// A support query failed.
     Support(SupportQueryError<E>),
 }
 impl<E: fmt::Display> fmt::Display for FluidQueryError<E> {
@@ -85,12 +102,17 @@ impl<E: fmt::Display> fmt::Display for FluidQueryError<E> {
     }
 }
 impl<E: std::error::Error + 'static> std::error::Error for FluidQueryError<E> {}
+/// A world view over the fluid and support registries.
 pub struct RegistryFluidWorld<'a, 'r, W> {
+    /// The fluid registry.
     registry: &'a FluidRegistry<'r>,
+    /// The block support registry.
     support: &'a BlockSupportRegistry<'r>,
+    /// The underlying world.
     world: &'a mut W,
 }
 impl<'a, 'r, W> RegistryFluidWorld<'a, 'r, W> {
+    /// Over one world, which must share one block registry.
     pub fn new(
         registry: &'a FluidRegistry<'r>,
         support: &'a BlockSupportRegistry<'r>,
@@ -154,13 +176,21 @@ use horizon_core::geometry::{Aabb, Vec3};
 /// Entity fields and loaded chunk views needed by the registered immersion scan.
 /// Cell height/current behavior comes from this module's registry/support binding.
 pub trait FluidEntityWorld: FluidBlockWorld + FluidMembership {
+    /// A loaded chunk handle.
     type Chunk: Copy;
+    /// The entity's interaction bounding box.
     fn interaction_box(&mut self) -> Result<Option<Aabb>, Self::Error>;
+    /// The chunk at the column, if loaded.
     fn loaded_chunk(&mut self, x: i32, z: i32) -> Result<Option<Self::Chunk>, Self::Error>;
+    /// The chunk's fluid sections.
     fn chunk_sections(&mut self, chunk: Self::Chunk) -> Result<FluidSections<'_>, Self::Error>;
+    /// The entity bounding box minimum y.
     fn bounding_box_min_y(&self) -> f64;
+    /// The entity's block x.
     fn block_x(&self) -> i32;
+    /// The entity's eye y.
     fn eye_y(&mut self) -> Result<f64, Self::Error>;
+    /// The entity's block z.
     fn block_z(&self) -> i32;
 }
 impl<W: FluidMembership> FluidMembership for RegistryFluidWorld<'_, '_, W> {

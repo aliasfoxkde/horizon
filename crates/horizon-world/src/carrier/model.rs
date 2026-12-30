@@ -5,19 +5,19 @@
 //! "Carrier data model and bounded codec"): the persisted shape of a
 //! carrier — UUID, generation, simulation revision, transform and local
 //! cells — with no gameplay integration. The transform reuses
-//! [`RigidTransform`] and [`Rotation`] from slice 5's contact kernel;
+//! [`crate::carrier::contact::RigidTransform`] and [`crate::carrier::contact::Rotation`] from slice 5's contact kernel;
 //! cells are stored sorted by position, without duplicates, and air is
 //! never stored.
 //!
 //! Trust-boundary limits (design section "Proposed mod_api surface and
 //! trust boundary"), all checked before allocation and refusing rather
 //! than clamping:
-//! - at most [`MAX_CELLS`] non-air cells;
+//! - at most [`crate::carrier::model::MAX_CELLS`] non-air cells;
 //! - local coordinates −128..127, inherent in the `i8` axes of
-//!   [`LocalPos`] (the codec checks the range when narrowing stored `i32`
+//!   [`crate::carrier::model::LocalPos`] (the codec checks the range when narrowing stored `i32`
 //!   values);
-//! - at most [`MAX_CELL_DATA_BYTES`] decoded block-entity payload bytes
-//!   per cell and [`MAX_CARRIER_DATA_BYTES`] per carrier;
+//! - at most [`crate::carrier::model::MAX_CELL_DATA_BYTES`] decoded block-entity payload bytes
+//!   per cell and [`crate::carrier::model::MAX_CARRIER_DATA_BYTES`] per carrier;
 //! - no duplicate cells, no NaN/infinity, no zero quaternion, no
 //!   arithmetic overflow, and no empty or malformed block-state names —
 //!   while property names and values carry no length limits of their
@@ -37,9 +37,9 @@ pub const MAX_CELL_DATA_BYTES: usize = 64 * 1024;
 /// payload bytes per carrier.
 pub const MAX_CARRIER_DATA_BYTES: usize = 16 * 1024 * 1024;
 /// Inclusive local coordinate bounds; equal to the `i8` range carried by
-/// [`LocalPos`].
+/// [`crate::carrier::model::LocalPos`].
 pub const MIN_LOCAL_COORD: i32 = -128;
-/// See [`MIN_LOCAL_COORD`].
+/// See [`crate::carrier::model::MIN_LOCAL_COORD`].
 pub const MAX_LOCAL_COORD: i32 = 127;
 /// The block-declaration boundary (`BlockDefinition::new`,
 /// `horizon-mod-runtime/src/block_definitions.rs`) bounds neither the
@@ -47,7 +47,7 @@ pub const MAX_LOCAL_COORD: i32 = 127;
 /// does the identifier charset — so the model sets no length of its own
 /// either. What does bound a state is its storage: each block id,
 /// property name and value is one NBT string, and an NBT string holds at
-/// most [`MAX_NBT_STRING_BYTES`] of modified UTF-8 (vanilla's chunk
+/// most [`crate::carrier::model::MAX_NBT_STRING_BYTES`] of modified UTF-8 (vanilla's chunk
 /// palette stores states the same way). Past that the disk writer would
 /// silently write an empty string, so such a state is refused here, never
 /// saved in a form that cannot load. Beyond that, a carrier whose encoded
@@ -76,7 +76,7 @@ pub enum Invalid {
     /// encoder writes: its first nonzero component is negative, or its
     /// norm sits farther from one than normalization can leave it.
     QuaternionNotCanonical,
-    /// More cells than [`MAX_CELLS`].
+    /// More cells than [`crate::carrier::model::MAX_CELLS`].
     CellCount {
         /// The offending cell count.
         count: usize,
@@ -89,13 +89,13 @@ pub enum Invalid {
     /// Two cells at the same local position.
     DuplicateCell,
     /// More block-entity payload bytes in one cell than
-    /// [`MAX_CELL_DATA_BYTES`].
+    /// [`crate::carrier::model::MAX_CELL_DATA_BYTES`].
     CellData {
         /// The offending payload length.
         len: usize,
     },
     /// More block-entity payload bytes in total than
-    /// [`MAX_CARRIER_DATA_BYTES`].
+    /// [`crate::carrier::model::MAX_CARRIER_DATA_BYTES`].
     CarrierData {
         /// The offending total.
         total: usize,
@@ -110,7 +110,7 @@ pub enum Invalid {
     /// Two properties with the same name.
     DuplicateProperty,
     /// A block id, property name or value longer than one NBT string can
-    /// hold ([`MAX_NBT_STRING_BYTES`]).
+    /// hold ([`crate::carrier::model::MAX_NBT_STRING_BYTES`]).
     StringTooLong {
         /// The string's length in bytes.
         len: usize,
@@ -200,7 +200,7 @@ impl Cell {
     /// must be nonempty and drawn from `[a-z0-9_]` — vanilla's registry
     /// tokens all match — with no additional length or count limit beyond
     /// the shared NBT string limit; names must not repeat. The payload
-    /// must fit [`MAX_CELL_DATA_BYTES`]. Every bound is checked as it is
+    /// must fit [`crate::carrier::model::MAX_CELL_DATA_BYTES`]. Every bound is checked as it is
     /// reached — properties are consumed lazily and nothing is
     /// pre-allocated from an unchecked count.
     pub fn new(
@@ -284,7 +284,7 @@ fn valid_property_token(token: &str) -> bool {
 
 /// A level-owned carrier: UUID, generation, simulation revision, rigid
 /// transform and sorted duplicate-free local cells. The transform is the
-/// contact kernel's [`RigidTransform`], stored in canonical form —
+/// contact kernel's [`crate::carrier::contact::RigidTransform`], stored in canonical form —
 /// normalized quaternion, and no negative zeros anywhere, so the exact
 /// bits survive a codec round trip.
 #[derive(Clone, Debug, PartialEq)]
@@ -297,9 +297,9 @@ pub struct Carrier {
 }
 impl Carrier {
     /// Validates and builds a carrier. The cell vector is checked against
-    /// [`MAX_CELLS`] before anything is allocated, then sorted by position
+    /// [`crate::carrier::model::MAX_CELLS`] before anything is allocated, then sorted by position
     /// (`sort_unstable` allocates nothing); duplicate positions and a
-    /// total payload past [`MAX_CARRIER_DATA_BYTES`] are refused. The
+    /// total payload past [`crate::carrier::model::MAX_CARRIER_DATA_BYTES`] are refused. The
     /// transform is rebuilt in canonical form: finite, with the
     /// quaternion's exact bits kept and negative zeros normalized to
     /// positive zero the way the NBT reader does on load.
@@ -355,7 +355,7 @@ impl Carrier {
 }
 
 /// Rebuilds a valid in-memory transform in canonical form. A
-/// [`RigidTransform`] from the contact kernel is already finite with a
+/// [`crate::carrier::contact::RigidTransform`] from the contact kernel is already finite with a
 /// normalized quaternion, but its doubles may hold negative zeros
 /// (`-0.0 + 0.0` is `0.0`; every other finite value is unchanged), which
 /// the NBT reader canonicalizes on load — normalizing them here keeps
@@ -371,7 +371,7 @@ fn canonical_transform(transform: RigidTransform) -> Result<RigidTransform, Inva
 }
 
 /// Validates ten transform doubles from an untrusted stored form and
-/// rebuilds a [`RigidTransform`] without renormalizing the rotation:
+/// rebuilds a [`crate::carrier::contact::RigidTransform`] without renormalizing the rotation:
 /// renormalizing a quaternion the encoder already normalized can move its
 /// last bit, breaking the exact round-trip contract, so instead the
 /// quaternion must already be the canonical normalized form — first

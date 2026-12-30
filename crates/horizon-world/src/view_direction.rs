@@ -1,5 +1,6 @@
 //! Native float-table view direction and horizontal blocking angle arithmetic.
 use horizon_core::geometry::{Vec3, trig};
+/// The unit view vector for a pitch and yaw in degrees.
 pub fn view_vector(pitch: f32, yaw: f32) -> Vec3 {
     let pitch = pitch * trig::DEG_TO_RAD;
     let yaw = -yaw * trig::DEG_TO_RAD;
@@ -14,6 +15,7 @@ pub fn view_vector(pitch: f32, yaw: f32) -> Vec3 {
 pub fn acos(value: f64) -> f64 {
     libm::acos(value)
 }
+/// The horizontal angle between the head's view and the direction to the source.
 pub fn blocking_angle(source: Vec3, position: Vec3, head_yaw: f32) -> f64 {
     let view = view_vector(0.0, head_yaw);
     let delta = source.subtract(position);

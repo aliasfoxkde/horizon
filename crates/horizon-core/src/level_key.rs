@@ -11,8 +11,11 @@ static INTERNED: LazyLock<Mutex<HashSet<&'static str>>> = LazyLock::new(Mutex::d
 pub struct LevelKey(&'static str);
 
 impl LevelKey {
+    /// The overworld.
     pub const OVERWORLD: Self = Self("minecraft:overworld");
+    /// The Nether.
     pub const NETHER: Self = Self("minecraft:the_nether");
+    /// The End.
     pub const END: Self = Self("minecraft:the_end");
 
     /// Validates as `Identifier.parse` does; a missing namespace is `minecraft`.
@@ -70,14 +73,17 @@ impl LevelKey {
         }
     }
 
+    /// Its full id.
     pub fn id(self) -> &'static str {
         self.0
     }
 
+    /// Its namespace.
     pub fn namespace(self) -> &'static str {
         self.0.split_once(':').map_or("minecraft", |(n, _)| n)
     }
 
+    /// Its path.
     pub fn path(self) -> &'static str {
         self.0.split_once(':').map_or(self.0, |(_, p)| p)
     }

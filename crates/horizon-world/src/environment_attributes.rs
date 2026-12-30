@@ -10,53 +10,77 @@ use serde_json::Value as Json;
 /// JSON and can only be overridden.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+    /// A boolean.
     Boolean,
+    /// A float.
     Float,
+    /// An angle in degrees.
     AngleDegrees,
+    /// An RGB colour.
     RgbColor,
+    /// An RGB colour with alpha.
     ArgbColor,
+    /// A type without a ported codec.
     Other,
 }
 
 /// An attribute's value.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Value {
+    /// A boolean.
     Bool(bool),
+    /// A float.
     Float(f32),
+    /// An RGB colour.
     Rgb([f32; 3]),
+    /// An RGB colour with alpha.
     Argb([f32; 4]),
+    /// A value of an unported type, as JSON.
     Other(Json),
 }
 
+/// The default value of an attribute, in its native type.
 enum Default {
+    /// A boolean default.
     Bool(bool),
+    /// A float default.
     Float(f32),
+    /// An RGB color default.
     Rgb(i32),
+    /// An ARGB color default.
     Argb(i32),
     /// An `Other` type's serialized default name (`MoonPhase.FULL_MOON`).
     Other(&'static str),
+    /// A type not yet ported, with no default.
     Unported,
 }
 
 /// `AttributeRange`: `ofFloat(min, max)` or `any()`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Range {
+    /// Anything.
     Any,
+    /// Between two floats.
     Float(f32, f32),
 }
 
+/// The 0..1 range.
 const UNIT: Range = Range::Float(0.0, 1.0);
+/// The non-negative range.
 const NON_NEGATIVE: Range = Range::Float(0.0, f32::INFINITY);
 
 /// One registered attribute (`EnvironmentAttribute`).
 pub struct Attribute {
     /// The id without its `minecraft:` namespace.
     pub id: &'static str,
+    /// Its type.
     pub kind: Kind,
+    /// Its allowed range.
     pub range: Range,
     default: Default,
 }
 
+/// Builds one registered attribute.
 const fn a(id: &'static str, kind: Kind, default: Default, range: Range) -> Attribute {
     Attribute {
         id,
@@ -455,21 +479,31 @@ pub enum Entry {
     Override(Value),
     /// `FloatModifier.ALPHA_BLEND`: `Mth.lerp(alpha, subject, value)`.
     AlphaBlendFloat {
+        /// The value to blend toward.
         value: f32,
+        /// The blend alpha.
         alpha: f32,
     },
+    /// `add`: adds the value.
     Add(Value),
+    /// `subtract`: subtracts the value.
     Subtract(Value),
+    /// `multiply`: multiplies by the value.
     Multiply(Value),
+    /// `min`: clamps to at most the value.
     Minimum(f32),
+    /// `max`: clamps to at least the value.
     Maximum(f32),
     /// `ColorModifier.ALPHA_BLEND_RGB` / `_ARGB`, by an ARGB color.
     AlphaBlendColor([f32; 4]),
     /// `ColorModifier.BLEND_TO_GRAY_RGB` / `_ARGB`.
     BlendToGray {
+        /// The gray brightness.
         brightness: f32,
+        /// The blend factor.
         factor: f32,
     },
+    /// `BooleanModifier`: combines the current value with the flag by the op.
     Boolean(BoolOp, bool),
     /// A modifier of a type not ported yet (`ListModifier.append`, `MobSpawnSettingsModifier`
     /// `overlay`): kept, and applying it leaves the value as it was.
@@ -498,11 +532,17 @@ impl PartialEq for Dynamic {
 /// `BooleanModifier`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BoolOp {
+    /// `and`.
     And,
+    /// `nand`.
     Nand,
+    /// `or`.
     Or,
+    /// `nor`.
     Nor,
+    /// `xor`.
     Xor,
+    /// `xnor`.
     Xnor,
 }
 
@@ -839,10 +879,12 @@ impl AttributeMap {
         self.0.retain(|(a, _)| a.id != attribute.id);
     }
 
+    /// Whether it has no entries.
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
 
+    /// The entry of an attribute.
     pub fn get(&self, attribute: &Attribute) -> Option<&Entry> {
         self.0
             .iter()

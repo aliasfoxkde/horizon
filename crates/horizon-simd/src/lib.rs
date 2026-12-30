@@ -65,12 +65,19 @@ mod private {
 /// Supported hardware SIMD instruction sets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Isa {
+    /// Portable scalar code.
     Scalar,
+    /// x86-64 SSE2.
     Sse2,
+    /// x86 SSE4.1.
     Sse41,
+    /// x86 AVX2.
     Avx2,
+    /// x86 AVX-512 Foundation.
     Avx512F,
+    /// ARM64 NEON.
     Neon,
+    /// WebAssembly SIMD128.
     Wasm128,
 }
 
@@ -202,12 +209,15 @@ impl Isa {
 /// separate multiply and add (never fused FMA) so vectorized kernels remain bit-identical to
 /// scalar Rust and vanilla Java.
 pub trait Simd: private::Sealed + Copy + Sized {
+    /// The instruction set of this token.
     const ISA: Isa;
+    /// The number of `f32` lanes.
     const F32_LANES: usize;
     /// Whether `lookup_lut16_u8` executes in hardware vector registers (`true` on AVX-512F, AVX2,
     /// and ARM64 NEON; `false` on SSE4.1, SSE2, WASM128, and Scalar).
     const HAS_FAST_LUT16: bool;
 
+    /// A vector of `f32` lanes.
     type F32: Copy;
     /// Preloaded 16-entry `f32` lookup table (kept in 1–4 SIMD registers on AVX-512F / AVX2 /
     /// NEON, mirroring Google Highway's `TwoTablesLookupLanes` / `TableLookupBytes`).
@@ -228,8 +238,11 @@ pub trait Simd: private::Sealed + Copy + Sized {
     /// Panics if `slice.len() < Self::F32_LANES`.
     fn store_f32(self, slice: &mut [f32], value: Self::F32);
 
+    /// Lane-wise `a + b`, never fused with a multiply.
     fn add_f32(self, a: Self::F32, b: Self::F32) -> Self::F32;
+    /// Lane-wise `a - b`.
     fn sub_f32(self, a: Self::F32, b: Self::F32) -> Self::F32;
+    /// Lane-wise `a * b`, never fused with an add.
     fn mul_f32(self, a: Self::F32, b: Self::F32) -> Self::F32;
 
     /// Prepares a 16-entry `f32` table for repeated vector lookups.
@@ -272,16 +285,17 @@ impl<S: Simd> Clone for F32<S> {
 }
 
 impl<S: Simd> F32<S> {
+    /// Wraps a raw vector made by `simd`.
     #[inline(always)]
     pub fn from_raw(simd: S, raw: S::F32) -> Self {
         Self { raw, simd }
     }
-
+    /// The raw vector.
     #[inline(always)]
     pub fn raw(self) -> S::F32 {
         self.raw
     }
-
+    /// Every lane set to `value`.
     #[inline(always)]
     pub fn splat(simd: S, value: f32) -> Self {
         Self {
@@ -289,7 +303,7 @@ impl<S: Simd> F32<S> {
             simd,
         }
     }
-
+    /// The first lanes of `slice`.
     #[inline(always)]
     pub fn load(simd: S, slice: &[f32]) -> Self {
         Self {
@@ -297,12 +311,12 @@ impl<S: Simd> F32<S> {
             simd,
         }
     }
-
+    /// Writes the lanes to the start of `slice`.
     #[inline(always)]
     pub fn store(self, slice: &mut [f32]) {
         self.simd.store_f32(slice, self.raw);
     }
-
+    /// Looks up `idx` in a prepared 16-entry table.
     #[inline(always)]
     pub fn lookup_lut16(simd: S, lut: &S::Lut16F32, idx: &[u8]) -> Self {
         Self {
@@ -380,8 +394,10 @@ impl<S: Simd> MulAssign for F32<S> {
 /// The trait method is monomorphized per ISA inside each backend's `#[target_feature]` thunk so
 /// all SIMD instructions inline directly into the target-specialized function body.
 pub trait WithSimd {
+    /// What [`WithSimd::with_simd`] returns.
     type Output;
 
+    /// Runs this operation specialized for `simd`.
     fn with_simd<S: Simd>(self, simd: S) -> Self::Output;
 }
 
@@ -456,23 +472,24 @@ pub struct Wisdom {
 }
 
 impl Wisdom {
+    /// A wisdom that calibrates once with `calibrate`.
     pub const fn new(calibrate: fn() -> CpuWisdom) -> Self {
         Self {
             calibrate,
             cell: OnceLock::new(),
         }
     }
-
+    /// The calibration, run once.
     #[inline]
     pub fn get(&self) -> &CpuWisdom {
         self.cell.get_or_init(self.calibrate)
     }
-
+    /// The ISA the calibration chose.
     #[inline]
     pub fn isa(&self) -> Isa {
         self.get().winner
     }
-
+    /// Runs `op` on the chosen ISA.
     #[inline]
     pub fn dispatch<Op: WithSimd>(&self, op: Op) -> Op::Output {
         dispatch_with(self.isa(), op)
@@ -600,6 +617,7 @@ pub mod testing {
 /// Measured timing for one candidate ISA during FFTW3-style CPU wisdom calibration.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct IsaTiming {
+    /// The instruction set timed.
     pub isa: Isa,
     /// Minimum observed duration across timed samples (best estimator against positive OS jitter).
     pub min_ns: u64,
@@ -610,8 +628,11 @@ pub struct IsaTiming {
 /// Result of FFTW3-style CPU wisdom calibration for a kernel family.
 #[derive(Clone, Debug)]
 pub struct CpuWisdom {
+    /// The fastest ISA.
     pub winner: Isa,
+    /// Every candidate's timing.
     pub timings: Vec<IsaTiming>,
+    /// Whether `HORIZON_SIMD` forced the ISA.
     pub forced: bool,
 }
 

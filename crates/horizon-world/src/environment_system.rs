@@ -14,6 +14,7 @@ pub struct BiomeBlend<'a> {
 }
 
 impl<'a> BiomeBlend<'a> {
+    /// Drops every accumulated biome map and weight.
     pub fn clear(&mut self) {
         self.weights.clear();
     }
@@ -84,6 +85,7 @@ pub fn gaussian_sample<V>(
 pub struct Conditions<'a, 'b> {
     /// `Level.getRainLevel(1)` and `getThunderLevel(1)`.
     pub rain: f32,
+    /// `Level.getThunderLevel(1)`.
     pub thunder: f32,
     /// The biomes around the position, for spatially interpolated attributes.
     pub blend: Option<&'b BiomeBlend<'a>>,
@@ -95,6 +97,7 @@ pub struct Conditions<'a, 'b> {
     /// A second biome group that applies after the weather (resource packs' biome
     /// `post_process` layers): its mix and the map at the position, as for the biome layer.
     pub post_blend: Option<&'b BiomeBlend<'a>>,
+    /// The biome attributes at the position for the post-weather group.
     pub post_biome: Option<&'b dyn Fn(bool) -> Option<&'a AttributeMap>>,
 }
 

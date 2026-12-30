@@ -3,15 +3,23 @@ use crate::entity_fluid::{
     CurrentTarget, EntityFluidInteraction, FluidInteractionError, FluidInteractionWorld, FluidTagId,
 };
 type WorldError<W> = <W as FluidInteractionWorld>::Error;
+/// World hooks needed for entity fluid immersion updates.
 pub trait EntityFluidTickWorld:
     FluidInteractionWorld + CurrentTarget<Error = WorldError<Self>>
 {
+    /// Whether the entity is currently pushed by a fluid.
     fn is_pushed_by_fluid(&mut self) -> Result<bool, WorldError<Self>>;
+    /// Resets the entity's fall distance.
     fn reset_fall_distance(&mut self) -> Result<(), WorldError<Self>>;
+    /// Whether the entity was touching water on the previous tick.
     fn was_touching_water(&self) -> bool;
+    /// Whether this is the entity's first tick.
     fn first_tick(&self) -> bool;
+    /// Plays the water-entry splash effect.
     fn water_splash(&mut self) -> Result<(), WorldError<Self>>;
+    /// Records whether the entity is touching water for the next tick.
     fn set_was_touching_water(&mut self, value: bool);
+    /// Whether lava is treated as fast-flowing here.
     fn fast_lava(&mut self) -> Result<bool, WorldError<Self>>;
 }
 /// The push predicate is queried twice: before resetting immersion state and

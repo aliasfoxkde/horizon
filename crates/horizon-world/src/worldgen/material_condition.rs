@@ -55,12 +55,15 @@ pub trait MaterialSurfaceQueries {
     ) -> Result<usize, DecodeError> {
         self.bind_density(sampler, eager)
     }
+    /// The density at the position for the bound root `index`.
     fn density(&mut self, _index: usize, _position: BlockPos) -> Result<f32, MaterialRuleError> {
         Err(MaterialRuleError::MissingDensityProvider)
     }
+    /// The preliminary surface height at the position.
     fn preliminary_surface(&mut self, _position: BlockPos) -> Result<f32, MaterialRuleError> {
         Err(MaterialRuleError::MissingDensityProvider)
     }
+    /// The possible biome names, if the provider knows them.
     fn possible_biomes(&self) -> Option<BTreeSet<String>> {
         None
     }
@@ -70,6 +73,7 @@ pub trait MaterialSurfaceQueries {
     fn possible_biome_ids(&self) -> Option<&[u64]> {
         None
     }
+    /// The biome name at the position, if the provider knows it.
     fn biome(&mut self, _position: BlockPos) -> Result<Option<Arc<str>>, MaterialRuleError> {
         Err(MaterialRuleError::MissingBiomeProvider)
     }
@@ -83,6 +87,7 @@ pub trait MaterialSurfaceQueries {
     fn biome_index(&self, _name: &str) -> Option<Option<u32>> {
         None
     }
+    /// Whether the biome melts frozen ocean at the position.
     fn melts_frozen_ocean(
         &mut self,
         _biome: &str,
@@ -91,6 +96,7 @@ pub trait MaterialSurfaceQueries {
     ) -> Result<bool, MaterialRuleError> {
         Err(MaterialRuleError::MissingBiomeProvider)
     }
+    /// Whether the biome is cold enough to snow at the position.
     fn cold_enough_to_snow(
         &mut self,
         _biome: &str,
@@ -99,11 +105,15 @@ pub trait MaterialSurfaceQueries {
     ) -> Result<bool, MaterialRuleError> {
         Err(MaterialRuleError::MissingBiomeProvider)
     }
+    /// Binds the noise source `name`.
     fn bind_noise(&mut self, _name: &str) -> Result<Arc<dyn Noise>, DecodeError> {
         Err(DecodeError::Field("missing material noise provider"))
     }
+    /// The surface depth at the column.
     fn surface_depth(&mut self, x: i32, z: i32) -> i32;
+    /// The secondary surface value at the column.
     fn surface_secondary(&mut self, x: i32, z: i32) -> f64;
+    /// The band block state at the position.
     fn band(&mut self, _position: BlockPos) -> Result<BlockStateId, MaterialRuleError> {
         Err(MaterialRuleError::MissingBandProvider)
     }
@@ -188,41 +198,72 @@ impl<P: PositionalRandom> MaterialSurfaceQueries for MaterialSurface<P> {
 }
 
 #[derive(Clone, Debug)]
+/// When one surface material replaces another.
 pub enum MaterialCondition {
+    /// In a cave opening.
     Hole,
+    /// On a steep slope.
     Steep,
+    /// In one of these biomes.
     Biome(Vec<String>),
+    /// In a biome of a tag.
     BiomeTag(MaterialBiomeTag),
+    /// Where the temperature is below the freeze point.
     Temperature,
+    /// Above the preliminary surface.
     AbovePreliminarySurface,
+    /// Where a noise is between two values.
     NoiseThreshold {
+        /// The noise.
         noise: String,
+        /// Its least.
         min: f64,
+        /// Its most.
         max: f64,
+        /// Whether it varies with y.
         is_3d: bool,
     },
+    /// Above a vertical anchor.
     YAbove {
+        /// The anchor.
         anchor: VerticalAnchor,
+        /// How much the surface depth counts.
         surface_depth_multiplier: i32,
+        /// Whether the stone depth counts.
         add_stone_depth: bool,
     },
+    /// Near water.
     Water {
+        /// Offset from its height.
         offset: i32,
+        /// How much the surface depth counts.
         surface_depth_multiplier: i32,
+        /// Whether the stone depth counts.
         add_stone_depth: bool,
     },
+    /// Within a depth of stone.
     StoneDepth {
+        /// Offset from the edge.
         offset: i32,
+        /// Whether the surface depth counts.
         add_surface_depth: bool,
+        /// How much the secondary depth counts.
         secondary_depth_range: i32,
+        /// Whether it measures from the ceiling.
         ceiling: bool,
     },
+    /// A random band between two heights.
     VerticalGradient {
+        /// The random's name.
         random_name: String,
+        /// Always true at or below this.
         true_at_and_below: VerticalAnchor,
+        /// Always false at or above this.
         false_at_and_above: VerticalAnchor,
     },
+    /// The opposite.
     Not(Box<MaterialCondition>),
+    /// Another, by reference.
     Reference(MaterialConditionReference),
 }
 
@@ -376,8 +417,11 @@ enum Kind<R: RandomSource> {
 /// at or above the column's preliminary surface level, when known.
 #[derive(Clone, Copy, Debug)]
 pub struct Facts {
+    /// The lowest y it may be applied at.
     pub low: i32,
+    /// The highest.
     pub high: i32,
+    /// Whether it is at or above the preliminary surface, when known.
     pub above_surface: Option<bool>,
 }
 impl<R: RandomSource> Clone for Kind<R>
@@ -800,6 +844,7 @@ pub struct MaterialConditions<R: RandomSource, S: MaterialSurfaceQueries> {
     rules: Vec<CompiledRule<R>>,
 }
 impl<R: RandomSource, S: MaterialSurfaceQueries> MaterialConditions<R, S> {
+    /// From a generation context, a positional root and the surface queries.
     pub fn new(generation: WorldGenerationContext, root: R::Positional, surface: S) -> Self {
         let has_ids = surface.possible_biome_ids().is_some();
         let possible_biomes = if has_ids {
@@ -858,6 +903,7 @@ impl<R: RandomSource, S: MaterialSurfaceQueries> MaterialConditions<R, S> {
         self.conditions.push(compiled);
         Ok(index)
     }
+    /// Moves to a column, invalidating cached answers.
     pub fn update_xz(&mut self, x: i32, z: i32, gradient_x: i32, gradient_z: i32) {
         self.context.column_revision = self.context.column_revision.wrapping_add(1);
         self.context.block_revision = self.context.block_revision.wrapping_add(1);
@@ -866,6 +912,7 @@ impl<R: RandomSource, S: MaterialSurfaceQueries> MaterialConditions<R, S> {
         self.context.gradient = [gradient_x, gradient_z];
         self.context.depth = self.context.surface.surface_depth(x, z);
     }
+    /// Moves to a y with its stone depths and water height.
     pub fn update_y(&mut self, stone_above: i32, stone_below: i32, water_height: i32, y: i32) {
         self.context.block_revision = self.context.block_revision.wrapping_add(1);
         self.context.biome = None;
@@ -875,6 +922,7 @@ impl<R: RandomSource, S: MaterialSurfaceQueries> MaterialConditions<R, S> {
         self.context.stone_below = stone_below;
         self.context.water_height = water_height;
     }
+    /// Tests a compiled condition by index.
     pub fn test(&mut self, index: usize) -> Result<bool, MaterialRuleError> {
         self.conditions
             .get_mut(index)
@@ -891,6 +939,7 @@ impl<R: RandomSource, S: MaterialSurfaceQueries> MaterialConditions<R, S> {
     pub(crate) fn biome_index(&self, name: &str) -> Option<Option<u32>> {
         self.context.surface.biome_index(name)
     }
+    /// Whether frozen ocean melts here.
     pub fn melts_frozen_ocean(
         &mut self,
         biome: &str,
@@ -901,15 +950,19 @@ impl<R: RandomSource, S: MaterialSurfaceQueries> MaterialConditions<R, S> {
             .surface
             .melts_frozen_ocean(biome, position, sea_level)
     }
+    /// The lowest surface level.
     pub fn minimum_surface_level(&mut self) -> Result<i32, MaterialRuleError> {
         self.context.minimum_surface_level()
     }
+    /// The surface queries back.
     pub fn into_surface(self) -> S {
         self.context.surface
     }
+    /// The current surface depth.
     pub fn surface_depth(&self) -> i32 {
         self.context.depth
     }
+    /// The current secondary noise.
     pub fn surface_secondary(&mut self) -> f64 {
         self.context.secondary()
     }

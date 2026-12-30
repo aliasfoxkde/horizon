@@ -6,12 +6,16 @@ use horizon_core::{
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Which way a rotated template's sides lean.
 pub enum SideBias {
+    /// The side is to the left.
     Left,
+    /// To the right.
     Right,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A structure piece's rotation, mirror and pivot.
 pub struct Orientation {
     up: Direction,
     front: Direction,
@@ -19,6 +23,7 @@ pub struct Orientation {
 }
 
 impl Orientation {
+    /// A new orientation; up and front must be on different axes.
     pub fn new(up: Direction, front: Direction, side_bias: SideBias) -> Self {
         assert_ne!(axis_of(up), axis_of(front));
         Self {
@@ -27,6 +32,7 @@ impl Orientation {
             side_bias,
         }
     }
+    /// Its index among the 48.
     pub fn index(self) -> usize {
         let front_axis = if axis_of(self.up) == Axis::Y {
             usize::from(axis_of(self.front) == Axis::X)
@@ -41,6 +47,7 @@ impl Orientation {
         ((self.up as usize * 4 + ((front_axis * 2) | negative)) * 2)
             + usize::from(self.side_bias == SideBias::Right)
     }
+    /// The orientation at an index.
     pub fn from_index(index: usize) -> Self {
         assert!(index < 48);
         let up = Direction::ALL[index / 8];
@@ -69,15 +76,19 @@ impl Orientation {
             },
         )
     }
+    /// What is up.
     pub fn up(self) -> Direction {
         self.up
     }
+    /// What is in front.
     pub fn front(self) -> Direction {
         self.front
     }
+    /// Which side it is on.
     pub fn side_bias(self) -> SideBias {
         self.side_bias
     }
+    /// The side direction.
     pub fn side(self) -> Direction {
         let [x, y, z] = self.front.normal();
         let [u, v, w] = self.up.normal();
@@ -92,6 +103,7 @@ impl Orientation {
             right.opposite()
         }
     }
+    /// With another front.
     pub fn with_front(self, front: Direction) -> Self {
         let up = if front == self.up {
             self.front.opposite()
@@ -102,6 +114,7 @@ impl Orientation {
         };
         Self::new(up, front, self.side_bias)
     }
+    /// With another up.
     pub fn with_up(self, up: Direction) -> Self {
         let front = if up == self.front {
             self.up.opposite()
@@ -112,6 +125,7 @@ impl Orientation {
         };
         Self::new(up, front, self.side_bias)
     }
+    /// With another front, keeping up.
     pub fn with_front_preserve_up(self, front: Direction) -> Self {
         if axis_of(front) == axis_of(self.up) {
             self
@@ -119,6 +133,7 @@ impl Orientation {
             self.with_front(front)
         }
     }
+    /// With another front, adjusting the side bias.
     pub fn with_front_adjust_side_bias(self, front: Direction) -> Self {
         let next = self.with_front(front);
         if self.front == next.side() {
@@ -127,9 +142,11 @@ impl Orientation {
             next
         }
     }
+    /// With another side bias.
     pub fn with_side_bias(self, side_bias: SideBias) -> Self {
         Self { side_bias, ..self }
     }
+    /// The same, mirrored.
     pub fn with_mirror(self) -> Self {
         self.with_side_bias(if self.side_bias == SideBias::Left {
             SideBias::Right
@@ -137,6 +154,7 @@ impl Orientation {
             SideBias::Left
         })
     }
+    /// Its six directions.
     pub fn directions(self) -> [Direction; 6] {
         [
             self.front.opposite(),
@@ -147,6 +165,7 @@ impl Orientation {
             self.up,
         ]
     }
+    /// Its four horizontal ones.
     pub fn horizontal_directions(self) -> [Direction; 4] {
         [
             self.front.opposite(),
@@ -155,15 +174,18 @@ impl Orientation {
             self.side().opposite(),
         ]
     }
+    /// Its two vertical ones.
     pub fn vertical_directions(self) -> [Direction; 2] {
         [self.up.opposite(), self.up]
     }
+    /// A random orientation.
     pub fn random(random: &mut impl RandomSource) -> Self {
         Self::from_index(random.next_int_bound(48).unwrap() as usize)
     }
 }
 
 impl<L: LevelAccess + ?Sized> Sim<'_, L> {
+    /// The orientation a structure starts with.
     pub fn initial_orientation(
         &mut self,
         front: Option<Direction>,

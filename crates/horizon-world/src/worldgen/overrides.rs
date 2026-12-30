@@ -62,6 +62,7 @@ use horizon_core::level_id::valid_level_id;
 /// that sit below every data pack, which can replace either.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ModDimension {
+    /// Its id.
     pub id: String,
     /// The level stem's JSON text.
     pub stem: String,
@@ -138,10 +139,15 @@ pub enum PackFile {
 /// `has_skylight` and `has_ceiling`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct LevelHeight {
+    /// The lowest block y.
     pub min_y: i32,
+    /// How tall it is.
     pub height: i32,
+    /// The logical height.
     pub logical_height: i32,
+    /// Whether it has skylight.
     pub has_skylight: bool,
+    /// Whether it has a ceiling.
     pub has_ceiling: bool,
 }
 impl LevelHeight {
@@ -214,6 +220,7 @@ impl WorldgenOverrides {
     pub fn templates(&self) -> &BTreeMap<String, horizon_assets::resource_source::Resource> {
         &self.templates
     }
+    /// Sets the template resources.
     pub fn set_template(
         &mut self,
         id: String,
@@ -222,6 +229,7 @@ impl WorldgenOverrides {
         self.templates.insert(id, resource);
     }
 
+    /// Whether no overrides are set.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty() && self.tags.is_empty() && self.templates.is_empty()
     }

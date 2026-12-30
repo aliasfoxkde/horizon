@@ -37,6 +37,7 @@ pub struct Reader<'a> {
     heap_left: usize,
 }
 impl<'a> Reader<'a> {
+    /// A new empty value.
     pub fn new(data: &'a [u8]) -> Self {
         Self {
             data,
@@ -60,9 +61,11 @@ impl<'a> Reader<'a> {
     pub(crate) fn payload_codecs(&self) -> Option<&crate::packets::custom_payload::PayloadCodecs> {
         self.payload_codecs
     }
+    /// How many bytes are left.
     pub fn remaining(&self) -> usize {
         self.data.len() - self.pos
     }
+    /// The read position.
     pub fn position(&self) -> usize {
         self.pos
     }
@@ -70,11 +73,13 @@ impl<'a> Reader<'a> {
     pub fn since(&self, start: usize) -> &'a [u8] {
         &self.data[start.min(self.pos)..self.pos]
     }
+    /// The rest, consuming it.
     pub fn rest(&mut self) -> &'a [u8] {
         let rest = &self.data[self.pos..];
         self.pos = self.data.len();
         rest
     }
+    /// Raw bytes.
     pub fn bytes(&mut self, n: usize) -> Result<&'a [u8]> {
         if self.remaining() < n {
             return Err(Error::new(format!(
@@ -106,33 +111,43 @@ impl<'a> Reader<'a> {
         self.pos += 1;
         Ok(byte)
     }
+    /// One byte.
     pub fn u8(&mut self) -> Result<u8> {
         Ok(self.array::<1>()?[0])
     }
+    /// A signed byte.
     pub fn i8(&mut self) -> Result<i8> {
         Ok(self.u8()? as i8)
     }
+    /// A boolean byte.
     pub fn bool(&mut self) -> Result<bool> {
         Ok(self.u8()? != 0)
     }
+    /// A big-endian short.
     pub fn i16(&mut self) -> Result<i16> {
         Ok(i16::from_be_bytes(self.array()?))
     }
+    /// An unsigned one.
     pub fn u16(&mut self) -> Result<u16> {
         Ok(u16::from_be_bytes(self.array()?))
     }
+    /// A big-endian int.
     pub fn i32(&mut self) -> Result<i32> {
         Ok(i32::from_be_bytes(self.array()?))
     }
+    /// An unsigned one.
     pub fn u32(&mut self) -> Result<u32> {
         Ok(u32::from_be_bytes(self.array()?))
     }
+    /// A big-endian long.
     pub fn i64(&mut self) -> Result<i64> {
         Ok(i64::from_be_bytes(self.array()?))
     }
+    /// A big-endian float.
     pub fn f32(&mut self) -> Result<f32> {
         Ok(f32::from_be_bytes(self.array()?))
     }
+    /// A big-endian double.
     pub fn f64(&mut self) -> Result<f64> {
         Ok(f64::from_be_bytes(self.array()?))
     }
@@ -284,10 +299,12 @@ impl<'a> Reader<'a> {
         self.charge(s.capacity())?;
         Ok(s)
     }
+    /// A length-prefixed byte array, bounded.
     pub fn byte_array(&mut self, max: usize) -> Result<Vec<u8>> {
         let len = self.count_of::<u8>(max)?;
         Ok(self.bytes(len)?.to_vec())
     }
+    /// A UUID as two longs.
     pub fn uuid(&mut self) -> Result<u128> {
         Ok(u128::from_be_bytes(self.array()?))
     }
@@ -313,9 +330,11 @@ impl<'a> Reader<'a> {
         self.pos += used;
         Ok(tag)
     }
+    /// A length-prefixed long array.
     pub fn long_array(&mut self) -> Result<Vec<i64>> {
         self.collect(self.remaining() / 8, Self::i64)
     }
+    /// Exactly `n` longs.
     pub fn fixed_longs(&mut self, n: usize) -> Result<Vec<i64>> {
         if self.remaining() / 8 < n {
             return Err(Error::new("fixed long array past the end"));
@@ -329,6 +348,7 @@ impl<'a> Reader<'a> {
 /// opened on a UTF-8 file (Guava's `Files.newReader`). Most malformed
 /// sequences have Rust's maximal-subpart grouping, but Java consumes an encoded
 /// surrogate (including its truncated two-byte prefix) as one replacement.
+/// Decodes Java's modified UTF-8.
 pub fn java_utf8(mut bytes: &[u8]) -> String {
     let mut output = String::with_capacity(bytes.len());
     loop {
@@ -364,45 +384,59 @@ pub fn java_utf8(mut bytes: &[u8]) -> String {
 /// An outgoing packet body.
 #[derive(Default)]
 pub struct Writer {
+    /// The bytes written.
     pub data: Vec<u8>,
 }
 impl Writer {
+    /// A new empty value.
     pub fn new() -> Self {
         Self::default()
     }
+    /// One byte.
     pub fn u8(&mut self, v: u8) {
         self.data.push(v);
     }
+    /// A signed byte.
     pub fn i8(&mut self, v: i8) {
         self.data.push(v as u8);
     }
+    /// A boolean byte.
     pub fn bool(&mut self, v: bool) {
         self.data.push(u8::from(v));
     }
+    /// A big-endian short.
     pub fn i16(&mut self, v: i16) {
         self.data.extend_from_slice(&v.to_be_bytes());
     }
+    /// An unsigned one.
     pub fn u16(&mut self, v: u16) {
         self.data.extend_from_slice(&v.to_be_bytes());
     }
+    /// A big-endian int.
     pub fn i32(&mut self, v: i32) {
         self.data.extend_from_slice(&v.to_be_bytes());
     }
+    /// An unsigned one.
     pub fn u32(&mut self, v: u32) {
         self.data.extend_from_slice(&v.to_be_bytes());
     }
+    /// A big-endian long.
     pub fn i64(&mut self, v: i64) {
         self.data.extend_from_slice(&v.to_be_bytes());
     }
+    /// A big-endian float.
     pub fn f32(&mut self, v: f32) {
         self.data.extend_from_slice(&v.to_be_bytes());
     }
+    /// A big-endian double.
     pub fn f64(&mut self, v: f64) {
         self.data.extend_from_slice(&v.to_be_bytes());
     }
+    /// A variable-length int.
     pub fn varint(&mut self, v: i32) {
         write_varint(&mut self.data, v);
     }
+    /// A variable-length long.
     pub fn varlong(&mut self, v: i64) {
         let mut v = v as u64;
         loop {
@@ -414,26 +448,32 @@ impl Writer {
             v >>= 7;
         }
     }
+    /// A UTF-8 string.
     pub fn string(&mut self, s: &str) {
         self.varint(s.len() as i32);
         self.data.extend_from_slice(s.as_bytes());
     }
+    /// A length-prefixed byte array.
     pub fn byte_array(&mut self, b: &[u8]) {
         self.varint(b.len() as i32);
         self.data.extend_from_slice(b);
     }
+    /// Raw bytes.
     pub fn bytes(&mut self, b: &[u8]) {
         self.data.extend_from_slice(b);
     }
+    /// A UUID as two longs.
     pub fn uuid(&mut self, v: u128) {
         self.data.extend_from_slice(&v.to_be_bytes());
     }
+    /// An NBT tag under the network quota.
     pub fn nbt(&mut self, tag: &Tag) {
         // An unencodable tag is rolled back and sent as "no tag".
         if nbt::write_network_into(tag, nbt::Limits::default(), &mut self.data).is_err() {
             self.data.push(0);
         }
     }
+    /// A length-prefixed long array.
     pub fn long_array(&mut self, v: &[i64]) {
         self.varint(v.len() as i32);
         for &l in v {
@@ -441,6 +481,7 @@ impl Writer {
         }
     }
 }
+/// Writes a variable-length int.
 pub fn write_varint(out: &mut Vec<u8>, v: i32) {
     let mut v = v as u32;
     loop {
@@ -452,6 +493,7 @@ pub fn write_varint(out: &mut Vec<u8>, v: i32) {
         v >>= 7;
     }
 }
+/// Its encoded size.
 pub fn varint_size(v: i32) -> usize {
     let v = v as u32;
     (1..5).find(|i| v >> (7 * i) == 0).unwrap_or(5)
@@ -459,7 +501,9 @@ pub fn varint_size(v: i32) -> usize {
 
 /// A wire encoding for values of type `T` (vanilla's StreamCodec).
 pub trait Codec<T> {
+    /// Reads one.
     fn read(r: &mut Reader) -> Result<T>;
+    /// Writes one.
     fn write(v: &T, w: &mut Writer);
     /// Validate a value before allocating its encoded body.
     fn validate(_v: &T) -> Result<()> {
@@ -475,6 +519,7 @@ pub trait Codec<T> {
 }
 macro_rules! primitive {
     ($name:ident, $ty:ty, $read:ident, $write:ident) => {
+        /// A primitive codec.
         pub struct $name;
         impl Codec<$ty> for $name {
             fn read(r: &mut Reader) -> Result<$ty> {
@@ -500,6 +545,7 @@ primitive!(VarLong, i64, varlong, varlong);
 primitive!(Uuid, u128, uuid, uuid);
 
 /// ByteBufCodecs.STRING_UTF8 (32767 chars).
+/// A string codec.
 pub struct Str;
 impl Codec<String> for Str {
     fn read(r: &mut Reader) -> Result<String> {
@@ -510,6 +556,7 @@ impl Codec<String> for Str {
     }
 }
 /// A string with a smaller vanilla limit, e.g. player names (16).
+/// One of at most N bytes.
 pub struct StrN<const N: usize>;
 impl<const N: usize> Codec<String> for StrN<N> {
     fn read(r: &mut Reader) -> Result<String> {
@@ -520,6 +567,7 @@ impl<const N: usize> Codec<String> for StrN<N> {
     }
 }
 /// Identifier.STREAM_CODEC: a validated resource location, with the default namespace.
+/// An identifier.
 pub struct Ident;
 impl Codec<String> for Ident {
     fn read(r: &mut Reader) -> Result<String> {
@@ -553,6 +601,7 @@ impl Codec<String> for Ident {
     }
 }
 /// VarInt-prefixed bytes.
+/// A byte array.
 pub struct Bytes;
 impl Codec<Vec<u8>> for Bytes {
     fn read(r: &mut Reader) -> Result<Vec<u8>> {
@@ -563,6 +612,7 @@ impl Codec<Vec<u8>> for Bytes {
     }
 }
 /// ByteBufCodecs.byteArray(N): VarInt-prefixed bytes, at most N.
+/// Exactly N bytes.
 pub struct BytesN<const N: usize>;
 impl<const N: usize> Codec<Vec<u8>> for BytesN<N> {
     fn read(r: &mut Reader) -> Result<Vec<u8>> {
@@ -573,6 +623,7 @@ impl<const N: usize> Codec<Vec<u8>> for BytesN<N> {
     }
 }
 /// Everything left in the packet (custom payloads).
+/// The remaining bytes.
 pub struct Rest;
 impl Codec<Vec<u8>> for Rest {
     fn read(r: &mut Reader) -> Result<Vec<u8>> {
@@ -584,6 +635,7 @@ impl Codec<Vec<u8>> for Rest {
 }
 /// Everything left in the packet, at most N bytes: vanilla's unknown login query payloads
 /// (`readableBytes()` outside `0..=N` throws "Payload may not be larger than N bytes").
+/// At most N remaining.
 pub struct RestN<const N: usize>;
 impl<const N: usize> Codec<Vec<u8>> for RestN<N> {
     fn read(r: &mut Reader) -> Result<Vec<u8>> {
@@ -599,6 +651,7 @@ impl<const N: usize> Codec<Vec<u8>> for RestN<N> {
     }
 }
 /// Any network NBT tag (`Tag::End` when absent).
+/// An NBT tag.
 pub struct Nbt;
 impl Codec<Tag> for Nbt {
     fn read(r: &mut Reader) -> Result<Tag> {
@@ -610,6 +663,7 @@ impl Codec<Tag> for Nbt {
 }
 /// A trusted network NBT tag (`ByteBufCodecs.TRUSTED_TAG`): read under
 /// [`nbt::Limits::network_trusted`]; written exactly like [`Nbt`].
+/// One under no quota.
 pub struct TrustedNbt;
 impl Codec<Tag> for TrustedNbt {
     fn read(r: &mut Reader) -> Result<Tag> {
@@ -620,6 +674,7 @@ impl Codec<Tag> for TrustedNbt {
     }
 }
 /// ByteBufCodecs.LONG_ARRAY.
+/// A long array.
 pub struct Longs;
 impl Codec<Vec<i64>> for Longs {
     fn read(r: &mut Reader) -> Result<Vec<i64>> {
@@ -630,6 +685,7 @@ impl Codec<Vec<i64>> for Longs {
     }
 }
 /// ByteBufCodecs.list(): VarInt count then elements.
+/// A list of a codec's values.
 pub struct List<C>(PhantomData<C>);
 impl<T, C: Codec<T>> Codec<Vec<T>> for List<C> {
     fn read(r: &mut Reader) -> Result<Vec<T>> {
@@ -649,6 +705,7 @@ impl<T, C: Codec<T>> Codec<Vec<T>> for List<C> {
     }
 }
 /// ByteBufCodecs.list(N): as [`List`], at most N elements.
+/// One of at most N.
 pub struct ListN<C, const N: usize>(PhantomData<C>);
 impl<T, C: Codec<T>, const N: usize> Codec<Vec<T>> for ListN<C, N> {
     fn read(r: &mut Reader) -> Result<Vec<T>> {
@@ -668,6 +725,7 @@ impl<T, C: Codec<T>, const N: usize> Codec<Vec<T>> for ListN<C, N> {
     }
 }
 /// ByteBufCodecs.optional(): a boolean presence flag.
+/// An optional value.
 pub struct Opt<C>(PhantomData<C>);
 impl<T, C: Codec<T>> Codec<Option<T>> for Opt<C> {
     fn read(r: &mut Reader) -> Result<Option<T>> {
@@ -691,6 +749,7 @@ impl<T, C: Codec<T>> Codec<Option<T>> for Opt<C> {
     }
 }
 /// ByteBufCodecs.OPTIONAL_VAR_INT: 0 = empty, otherwise value + 1.
+/// An optional varint.
 pub struct OptVarInt;
 impl Codec<Option<i32>> for OptVarInt {
     fn read(r: &mut Reader) -> Result<Option<i32>> {
@@ -706,6 +765,7 @@ impl Codec<Option<i32>> for OptVarInt {
     }
 }
 /// Vec3i.STREAM_CODEC: three var ints.
+/// A block position as three varints.
 pub struct VarVec3i;
 impl Codec<[i32; 3]> for VarVec3i {
     fn read(r: &mut Reader) -> Result<[i32; 3]> {
@@ -718,6 +778,7 @@ impl Codec<[i32; 3]> for VarVec3i {
     }
 }
 /// Vec3.STREAM_CODEC: three doubles.
+/// A vector of doubles.
 pub struct Vec3d;
 impl Codec<[f64; 3]> for Vec3d {
     fn read(r: &mut Reader) -> Result<[f64; 3]> {
@@ -730,6 +791,7 @@ impl Codec<[f64; 3]> for Vec3d {
     }
 }
 /// BlockPos.STREAM_CODEC: x (26 bits), z (26 bits), y (12 bits) in one long.
+/// A block position.
 pub struct Pos;
 impl Codec<[i32; 3]> for Pos {
     fn read(r: &mut Reader) -> Result<[i32; 3]> {
@@ -739,11 +801,13 @@ impl Codec<[i32; 3]> for Pos {
         w.i64(pack_block_pos(*v))
     }
 }
+/// Packs a block position.
 pub fn pack_block_pos(p: [i32; 3]) -> i64 {
     ((i64::from(p[0]) & 0x3FF_FFFF) << 38)
         | ((i64::from(p[2]) & 0x3FF_FFFF) << 12)
         | (i64::from(p[1]) & 0xFFF)
 }
+/// Unpacks one.
 pub fn unpack_block_pos(v: i64) -> [i32; 3] {
     [
         (v >> 38) as i32,
@@ -752,6 +816,7 @@ pub fn unpack_block_pos(v: i64) -> [i32; 3] {
     ]
 }
 /// ChunkPos packed as x in the low and z in the high 32 bits.
+/// The chunk position codec.
 pub struct ChunkPos;
 impl Codec<[i32; 2]> for ChunkPos {
     fn read(r: &mut Reader) -> Result<[i32; 2]> {
@@ -763,6 +828,7 @@ impl Codec<[i32; 2]> for ChunkPos {
     }
 }
 /// SectionPos: x (22 bits), z (22 bits), y (20 bits).
+/// The section position codec.
 pub struct SectionPos;
 impl Codec<[i32; 3]> for SectionPos {
     fn read(r: &mut Reader) -> Result<[i32; 3]> {
@@ -782,6 +848,7 @@ impl Codec<[i32; 3]> for SectionPos {
     }
 }
 /// ByteBufCodecs.BIT_SET: java.util.BitSet as a VarInt-prefixed byte array.
+/// A bit set codec.
 pub struct BitSet;
 impl Codec<Vec<u8>> for BitSet {
     fn read(r: &mut Reader) -> Result<Vec<u8>> {
@@ -793,9 +860,11 @@ impl Codec<Vec<u8>> for BitSet {
         w.byte_array(&v[..len])
     }
 }
+/// One bit of a bit set.
 pub fn bit(set: &[u8], i: usize) -> bool {
     set.get(i / 8).is_some_and(|b| b >> (i % 8) & 1 != 0)
 }
+/// Sets one.
 pub fn set_bit(set: &mut Vec<u8>, i: usize) {
     if set.len() <= i / 8 {
         set.resize(i / 8 + 1, 0);
@@ -803,6 +872,7 @@ pub fn set_bit(set: &mut Vec<u8>, i: usize) {
     set[i / 8] |= 1 << (i % 8);
 }
 /// LpVec3: a low-precision velocity (Vec3.LP_STREAM_CODEC).
+/// A quantized vector codec.
 pub struct LpVec3;
 impl LpVec3 {
     fn unpack(v: u64) -> f64 {
@@ -812,6 +882,7 @@ impl LpVec3 {
         ((v * 0.5 + 0.5) * 32766.0).round() as u64
     }
     /// `v` as a reader decodes it after it was written.
+    /// Quantizes a vector as the packet does.
     pub fn quantize(v: [f64; 3]) -> [f64; 3] {
         let mut w = Writer::new();
         Self::write(&v, &mut w);
@@ -867,9 +938,11 @@ impl Codec<[f64; 3]> for LpVec3 {
     }
 }
 /// A degree angle sent as a byte (Mth.packDegrees / unpackDegrees).
+/// Packs an angle.
 pub fn pack_degrees(deg: f32) -> i8 {
     (deg * 256.0 / 360.0).floor() as i32 as i8
 }
+/// Unpacks one.
 pub fn unpack_degrees(b: i8) -> f32 {
     f32::from(b) * 360.0 / 256.0
 }
@@ -881,8 +954,10 @@ macro_rules! packet {
     ($(#[$meta:meta])* $name:ident { $($field:ident : $ty:ty => $codec:ty),* $(,)? }) => {
         $(#[$meta])*
         #[derive(Clone, Debug, PartialEq)]
+        /// A packet.
         pub struct $name {
-            $(pub $field: $ty),*
+            $(/// One of its fields.
+            pub $field: $ty),*
         }
         impl $crate::retained::OwnedHeap for $name {
             fn owned_heap_bytes(&self) -> usize { 0usize $(.saturating_add($crate::retained::OwnedHeap::owned_heap_bytes(&self.$field)))* }

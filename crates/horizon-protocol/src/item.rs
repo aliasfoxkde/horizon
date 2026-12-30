@@ -9,6 +9,7 @@ use crate::{
 use horizon_core::nbt::Tag;
 use std::sync::Arc;
 
+/// Custom item components from native mods.
 #[doc(hidden)]
 pub mod custom;
 mod hash;
@@ -77,14 +78,19 @@ pub const ATTRIBUTE_OPERATIONS: [&str; 3] =
 /// component hashes as the server holds it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct WrittenBook {
+    /// Its title.
     pub title: String,
+    /// Its filtered title, if any.
     pub title_filtered: Option<String>,
+    /// Its author.
     pub author: String,
+    /// Its generation.
     pub generation: i32,
     /// Each page's text component.
     pub pages: Vec<Tag>,
     /// Each page's filtered variant: empty (none filtered) or one per page.
     pub pages_filtered: Vec<Option<Tag>>,
+    /// Whether it is resolved.
     pub resolved: bool,
 }
 
@@ -92,45 +98,71 @@ pub struct WrittenBook {
 /// Horizon does not implement make the whole stack (and packet) undecodable.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Component {
+    /// A single int.
     Int(i32),
+    /// No value.
     Unit,
+    /// A boolean.
     Bool(bool),
+    /// A text component.
     Text(Tag),
+    /// Any NBT value.
     Nbt(Tag),
+    /// An identifier.
     Ident(String),
+    /// Lore lines.
     Lore(Vec<Tag>),
+    /// Enchantment ids and levels.
     Enchantments(Vec<(i32, i32)>),
+    /// An attack range's six floats.
     AttackRange([f32; 6]),
     /// `PotionContents`: the potion's `minecraft:potion` id and the custom
     /// colour; the custom effects and name stay their encoded bytes.
     Potion {
+        /// The potion id.
         potion: Option<i32>,
+        /// The custom colour.
         color: Option<i32>,
+        /// The effects and name, still encoded.
         rest: Vec<u8>,
     },
+    /// A resolvable profile.
     Profile(Profile),
+    /// Custom model data.
     CustomModelData {
+        /// Its floats.
         floats: Vec<f32>,
+        /// Its flags.
         flags: Vec<bool>,
+        /// Its strings.
         strings: Vec<String>,
+        /// Its colours.
         colors: Vec<i32>,
     },
+    /// Tooltip display settings.
     TooltipDisplay {
+        /// Whether the tooltip is hidden.
         hide: bool,
+        /// The component ids hidden.
         hidden: Vec<i32>,
     },
     /// `WritableBookContent`: the pages (raw text) and their filtered variants
     /// (empty, or one per page).
     WritableBook {
+        /// The pages' raw text.
         pages: Vec<String>,
+        /// Their filtered variants.
         filtered: Vec<Option<String>>,
     },
+    /// A written book's content.
     WrittenBook(WrittenBook),
     /// `ChargedProjectiles`: a loaded crossbow's ammunition, as templates.
     Stacks(Vec<Stack>),
     /// `Fireworks`: flight duration and its explosions.
     Fireworks {
+        /// Its flight duration.
         flight: i32,
+        /// Its explosions.
         explosions: Vec<FireworkExplosion>,
     },
     /// `FireworkExplosion` (a firework star).
@@ -138,18 +170,24 @@ pub enum Component {
     /// `LodestoneTracker`: the target's dimension and block, and whether it
     /// follows the lodestone.
     LodestoneTracker {
+        /// The target's dimension and block.
         target: Option<(String, [i32; 3])>,
+        /// Whether it follows the lodestone.
         tracked: bool,
     },
     /// `ArmorTrim` naming its material and pattern by registry id (`trim_material`,
     /// `trim_pattern`); direct holders use [`Component::TrimDirect`].
     Trim {
+        /// The material's registry id.
         material: i32,
+        /// The pattern's.
         pattern: i32,
     },
     /// ArmorTrim with a direct holder. Named-only trims keep `Trim` unchanged.
     TrimDirect {
+        /// The material.
         material: TrimHolder<TrimMaterial>,
+        /// The pattern.
         pattern: TrimHolder<TrimPattern>,
     },
     /// `SuspiciousStewEffects`: each entry's `minecraft:mob_effect` id and
@@ -174,10 +212,15 @@ pub enum Component {
 /// and twinkle (FireworkExplosion.Shape's BY_ID order).
 #[derive(Clone, Debug, PartialEq)]
 pub struct FireworkExplosion {
+    /// Its shape id.
     pub shape: i32,
+    /// Its colours.
     pub colors: Vec<i32>,
+    /// Its fade colours.
     pub fade: Vec<i32>,
+    /// Whether it trails.
     pub trail: bool,
+    /// Whether it twinkles.
     pub twinkle: bool,
 }
 impl FireworkExplosion {
@@ -241,18 +284,26 @@ fn filtered_variants<T>(pages: &mut Vec<(T, Option<T>)>) -> (Vec<T>, Vec<Option<
 /// list, followed by `PlayerSkin.Patch`'s four optional textures.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Profile {
+    /// Its name.
     pub name: Option<String>,
+    /// Its id.
     pub id: Option<u128>,
+    /// Its properties: key, value and optional signature.
     pub properties: Vec<(String, String, Option<String>)>,
+    /// Its texture overrides.
     pub skin: SkinPatch,
 }
 /// `PlayerSkin.Patch`: the optional body, cape and elytra texture ids and the
 /// model type (`true` for slim).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SkinPatch {
+    /// The body texture.
     pub body: Option<String>,
+    /// The cape.
     pub cape: Option<String>,
+    /// The elytra.
     pub elytra: Option<String>,
+    /// The model type; true is slim.
     pub slim: Option<bool>,
 }
 impl SkinPatch {
@@ -1083,15 +1134,20 @@ impl PartialEq for WirePatch {
 /// A non-empty item stack.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Stack {
+    /// The item's registry id.
     pub item: i32,
+    /// How many.
     pub count: i32,
+    /// The components it adds.
     pub added: Vec<(i32, Component)>,
+    /// The component ids it removes.
     pub removed: Vec<i32>,
     /// The patch as it was read; [`DelimitedSlot`] writes it in place of
     /// `added` and `removed` when set. Only for a stack nobody has edited.
     pub wire: WirePatch,
 }
 impl Stack {
+    /// A stack of an item.
     pub fn new(item: i32, count: i32) -> Self {
         Self {
             item,
@@ -1101,9 +1157,11 @@ impl Stack {
             wire: WirePatch::default(),
         }
     }
+    /// One of its added components.
     pub fn component(&self, kind: i32) -> Option<&Component> {
         self.added.iter().find(|(k, _)| *k == kind).map(|(_, c)| c)
     }
+    /// How damaged it is.
     pub fn damage(&self) -> i32 {
         match self.component(component::DAMAGE) {
             Some(Component::Int(d)) => *d,
@@ -1443,9 +1501,13 @@ impl Codec<Stack> for Template {
 /// sent as hashes ([`Hashed::create`]).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Hashed {
+    /// The item's registry id.
     pub item: i32,
+    /// How many.
     pub count: i32,
+    /// The components it adds, hashed.
     pub added: Vec<(i32, i32)>,
+    /// The component ids it removes.
     pub removed: Vec<i32>,
 }
 impl Hashed {
@@ -1455,6 +1517,7 @@ impl Hashed {
         Self::create(stack, &NoNames)
     }
 }
+/// A slot hashed as the client sees it.
 pub struct HashedSlot;
 impl Codec<Option<Hashed>> for HashedSlot {
     fn read(r: &mut Reader) -> Result<Option<Hashed>> {

@@ -3,5 +3,7 @@
 //! Item and sound registry ids differ and are mapped separately in v1_21_6_ids.
 pub use super::v1_21_8::{clientbound, serverbound};
 
+/// That release's protocol number.
 pub const PROTOCOL: i32 = 771;
+/// Its name.
 pub const NAME: &str = "1.21.6";

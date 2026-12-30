@@ -111,6 +111,7 @@ struct Child {
 }
 
 #[derive(Debug)]
+/// A generated ocean monument layout.
 pub struct MonumentBuilding {
     frame: PieceFrame,
     rooms: Vec<Room>,
@@ -163,6 +164,7 @@ impl MonumentBuilding {
         let default = super::legacy::random_horizontal(&mut random);
         Self::new(&mut random, west, north, orientation.unwrap_or(default))
     }
+    /// Builds the monument around a position and orientation.
     pub fn new(
         random: &mut impl RandomSource,
         west: i32,

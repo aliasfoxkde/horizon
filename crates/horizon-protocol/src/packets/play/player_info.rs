@@ -13,23 +13,34 @@ packet!(PlayerInfoRemove { uuids: Vec<u128> => List<Uuid> });
 /// actions in the packet.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct PlayerInfo {
+    /// The player.
     pub uuid: u128,
+    /// Their name.
     pub name: Option<String>,
+    /// Their skin properties.
     pub properties: Vec<Property>,
     /// RemoteChatSession.Data: session id, key expiry, key, key signature.
     pub chat_session: Option<(u128, i64, Vec<u8>, Vec<u8>)>,
+    /// Their game mode.
     pub game_mode: Option<i32>,
+    /// Whether they are listed.
     pub listed: Option<bool>,
+    /// Their latency.
     pub latency: Option<i32>,
+    /// Their display name, if any.
     pub display_name: Option<Option<Tag>>,
+    /// Their order in the list.
     pub list_order: Option<i32>,
+    /// Whether their hat shows.
     pub show_hat: Option<bool>,
 }
 /// Actions bits: ADD_PLAYER, INITIALIZE_CHAT, UPDATE_GAME_MODE, UPDATE_LISTED,
 /// UPDATE_LATENCY, UPDATE_DISPLAY_NAME, UPDATE_LIST_ORDER, UPDATE_HAT.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlayerInfoUpdate {
+    /// The actions it performs.
     pub actions: u8,
+    /// The players it changes.
     pub entries: Vec<PlayerInfo>,
 }
 impl Codec<PlayerInfoUpdate> for PlayerInfoUpdate {

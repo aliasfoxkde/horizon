@@ -152,6 +152,7 @@ pub struct RegionBiomeSource {
     selector: RegionSelector,
 }
 impl RegionBiomeSource {
+    /// From its parameters.
     pub fn new<P>(
         vanilla: MultiNoiseBiomeSource,
         layout: &RegionLayout,
@@ -183,6 +184,7 @@ impl RegionBiomeSource {
             selector,
         })
     }
+    /// Its selector.
     pub fn selector(&self) -> &RegionSelector {
         &self.selector
     }
@@ -210,6 +212,7 @@ impl RegionBiomeSource {
     }
 }
 #[derive(Debug)]
+/// Resolves biomes from regions.
 pub struct RegionResolver<'a> {
     source: &'a RegionBiomeSource,
     searches: Vec<BiomeResolver<'a>>,
@@ -229,6 +232,7 @@ impl<'a> RegionResolver<'a> {
         });
         &mut self.searches[search]
     }
+    /// The biome at a quart position.
     pub fn sample(
         &mut self,
         context: &mut SamplerContext,
@@ -254,6 +258,7 @@ impl<'a> RegionResolver<'a> {
     ) -> Result<ClimateVolume, BiomeError> {
         self.searches[0].prepare_volume_with_buffers(context, minimum, extents, storage)
     }
+    /// The biome at a quart position.
     pub fn sample_prepared(
         &mut self,
         volume: &ClimateVolume,

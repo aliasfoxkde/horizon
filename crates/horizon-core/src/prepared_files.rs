@@ -273,7 +273,7 @@ pub fn write(root: &Path) -> io::Result<()> {
     write_with_readers(root, 1)
 }
 
-/// [`write`], reading the folders' files on `readers` threads: a virus scanner
+/// [`std::fs::write`], reading the folders' files on `readers` threads: a virus scanner
 /// delays each file's first open, and scans several at once when several are
 /// asked for. The threads run at normal priority: not for a game being played.
 pub fn write_with_readers(root: &Path, readers: usize) -> io::Result<()> {

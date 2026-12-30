@@ -14,6 +14,7 @@ const MAX_RADIUS: f32 = 2048.0;
 /// One `spawn_target` entry: climate intervals over named density functions.
 #[derive(Clone, Debug)]
 pub struct SpawnTargetPoint {
+    /// The climate parameter intervals with their density functions.
     pub parameters: Vec<(Arc<dyn DensitySampler>, Parameter)>,
 }
 impl SpawnTargetPoint {

@@ -1,25 +1,40 @@
 //! Player crouching edge backoff and its lazy collision-free probes.
 use horizon_core::geometry::{Aabb, Vec3};
 
+/// What edge backoff asks of the world.
 pub trait EdgeBackoffWorld {
+    /// Its error.
     type Error;
+    /// The largest step it climbs.
     fn max_up_step(&mut self) -> Result<f32, Self::Error>;
+    /// Whether it stays on the ground surface.
     fn staying_on_ground_surface(&mut self) -> Result<bool, Self::Error>;
+    /// Whether it is on the ground.
     fn on_ground(&mut self) -> Result<bool, Self::Error>;
+    /// Whether a box is free of collisions.
     fn no_collision(&mut self, bounds: Aabb) -> Result<bool, Self::Error>;
 }
+/// What edge backoff reads for one move.
 pub struct EdgeBackoffInput {
+    /// The intended movement.
     pub movement: Vec3,
+    /// The entity's box.
     pub bounds: Aabb,
+    /// Whether it flies.
     pub flying: bool,
     /// True only for native SELF and PLAYER mover types.
     pub self_or_player: bool,
+    /// How far it has fallen.
     pub fall_distance: f64,
+    /// How many collision queries it may make.
     pub query_budget: usize,
 }
 #[derive(Debug)]
+/// Why edge backoff failed.
 pub enum EdgeBackoffError<E> {
+    /// The world failed.
     World(E),
+    /// The query budget ran out.
     QueryBudget,
 }
 impl<E: std::fmt::Display> std::fmt::Display for EdgeBackoffError<E> {

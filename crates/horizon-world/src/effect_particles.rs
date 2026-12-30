@@ -3,11 +3,15 @@ use crate::{DATA_VERSION, compression::invalid, synced_values::SyncedValue};
 use serde_json::Value;
 use std::{collections::BTreeMap, io, sync::Arc};
 
+/// The alpha of ambient effect particles.
 pub const AMBIENT_ALPHA: u8 = 38;
 
 #[derive(Debug)]
+/// What a particle option holds.
 pub struct ParticleData {
+    /// The particle kind.
     pub kind: String,
+    /// Its color, if it has one.
     pub color: Option<u32>,
 }
 /// ColorParticleOption and SimpleParticleType use object equality. Cloning an
@@ -15,9 +19,11 @@ pub struct ParticleData {
 #[derive(Clone, Debug)]
 pub struct Particle(Arc<ParticleData>);
 impl Particle {
+    /// Its data.
     pub fn data(&self) -> &ParticleData {
         &self.0
     }
+    /// Whether both are the same option object.
     pub fn same_reference(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
     }
@@ -33,6 +39,7 @@ enum Factory {
     Color(u32),
     Constant(Particle),
 }
+/// Registered effect particle factories.
 pub struct Catalog {
     effects: BTreeMap<String, Factory>,
 }
@@ -74,6 +81,7 @@ impl Catalog {
         }
         Ok(Self { effects })
     }
+    /// Whether an effect has a factory.
     pub fn contains(&self, effect: &str) -> bool {
         self.effects.contains_key(effect)
     }
@@ -114,8 +122,11 @@ fn color(value: &Value) -> io::Result<u32> {
 /// Lists compare element object identity, including repeated fresh colors.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EffectValue {
+    /// The flags.
     Flags(u8),
+    /// Whether it is ambient.
     Ambient(bool),
+    /// The particles.
     Particles(Arc<[Particle]>),
 }
 impl SyncedValue for EffectValue {

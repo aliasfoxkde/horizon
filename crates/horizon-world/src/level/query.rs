@@ -232,6 +232,7 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
     pub fn can_support_center(&self, pos: BlockPos, direction: Direction) -> bool {
         self.signals().can_support_center(pos, direction)
     }
+    /// Whether a block is empty (air, fluid or replaceable).
     pub fn is_empty_block(&self, pos: BlockPos) -> bool {
         self.signals().is_empty_block(pos)
     }
@@ -243,9 +244,11 @@ impl<L: LevelAccess + ?Sized> Sim<'_, L> {
 
 /// `Sim` reads these through its [`Signals`], so there is one implementation of each.
 impl<L: LevelAccess + ?Sized> Sim<'_, L> {
+    /// Whether a block is sturdy in a direction.
     pub fn sturdy(&self, pos: BlockPos, direction: Direction) -> bool {
         self.signals().sturdy(pos, direction)
     }
+    /// Whether a state conducts redstone.
     pub fn is_redstone_conductor(&self, state: BlockStateId, _pos: BlockPos) -> bool {
         self.signals().is_redstone_conductor(state, _pos)
     }
@@ -393,6 +396,7 @@ impl<L: super::signal_access::SignalAccess + ?Sized> Signals<'_, L> {
             .is_face_sturdy(&mut world, [pos.x, pos.y, pos.z], direction, support)
             .ok()
     }
+    /// Whether a block is sturdy in a direction.
     pub fn sturdy(&self, pos: BlockPos, direction: Direction) -> bool {
         let state = self.state(pos);
         if let Some(sturdy) = self.moving_block_supports(pos, state, direction, SupportType::Full) {
@@ -438,6 +442,7 @@ impl<L: super::signal_access::SignalAccess + ?Sized> Signals<'_, L> {
         }
         self.b.is_face_sturdy_center(state, direction)
     }
+    /// Whether a block is empty (air, fluid or replaceable).
     pub fn is_empty_block(&self, pos: BlockPos) -> bool {
         self.b.is_air(self.state(pos))
     }
@@ -445,6 +450,7 @@ impl<L: super::signal_access::SignalAccess + ?Sized> Signals<'_, L> {
     pub fn is_water_at(&self, pos: BlockPos) -> bool {
         self.b.is_water_fluid(self.b.fluid(self.state(pos)).kind())
     }
+    /// Whether a state conducts redstone.
     pub fn is_redstone_conductor(&self, state: BlockStateId, pos: BlockPos) -> bool {
         // The opening event changes the status before the collision shape grows.
         let block = self.b.block(state);

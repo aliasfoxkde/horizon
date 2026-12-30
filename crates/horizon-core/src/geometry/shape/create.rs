@@ -68,6 +68,7 @@ impl VoxelShape {
         }
         Ok(result)
     }
+    /// The joined shape, optimized.
     pub fn join(&self, other: &Self, operation: ShapeOp) -> Result<Self, ShapeError> {
         self.join_unoptimized(other, operation)?.optimized()
     }

@@ -7,24 +7,31 @@ use horizon_core::{
 use std::sync::OnceLock;
 
 #[derive(Clone, Copy, Debug)]
+/// An entity for powder snow collision.
 pub struct PowderSnowEntity {
+    /// How far it has fallen.
     pub fall_distance: f64,
+    /// Whether it is a falling block.
     pub falling_block: bool,
 }
 
+/// What powder snow asks of the world.
 pub trait PowderSnowWorld {
+    /// Its error.
     type Error;
     /// Snapshot of the entity's fallDistance field and FallingBlockEntity type.
     fn powder_snow_entity(
         &mut self,
         entity: EntityIdentity,
     ) -> Result<PowderSnowEntity, Self::Error>;
+    /// Whether the entity has the powder snow walkable tag.
     fn powder_snow_walkable_tag(&mut self, entity: EntityIdentity) -> Result<bool, Self::Error>;
     /// Invoke only for a living entity; item identity follows ItemStack.is,
     /// including its empty-stack normalization.
     fn feet_are_leather_boots(&mut self, entity: EntityIdentity) -> Result<bool, Self::Error>;
 }
 
+/// Whether an entity can walk on powder snow.
 pub fn can_walk_on_powder_snow<W: PowderSnowWorld>(
     world: &mut W,
     entity: EntityIdentity,
@@ -39,6 +46,7 @@ pub fn can_walk_on_powder_snow<W: PowderSnowWorld>(
     Ok(false)
 }
 
+/// Its collision shape.
 pub fn powder_snow_collision_shape<W: PowderSnowWorld>(
     world: &mut W,
     position: BlockPos,

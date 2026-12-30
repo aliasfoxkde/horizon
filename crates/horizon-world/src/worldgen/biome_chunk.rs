@@ -7,6 +7,7 @@ use horizon_core::{
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug)]
+/// One chunk's biome data, a 2x2x2 grid of quart cells per section.
 pub struct BiomeChunk<T> {
     position: ChunkPos,
     min_y: i32,
@@ -14,8 +15,11 @@ pub struct BiomeChunk<T> {
     sections: Vec<[T; 64]>,
 }
 #[derive(Debug, PartialEq, Eq)]
+/// Why filling biomes failed.
 pub enum BiomeFillError<E> {
+    /// The bounds are outside the chunk.
     InvalidBounds,
+    /// Resolving a biome failed.
     Resolve(E),
 }
 impl<E: std::fmt::Display> std::fmt::Display for BiomeFillError<E> {
@@ -65,6 +69,7 @@ impl<T: Clone> BiomeChunk<T> {
     pub(crate) fn height(&self) -> i32 {
         self.height
     }
+    /// A section's quart cells. The caller must keep iteration inside the section, or the next section's cells are read.
     pub fn section(&self, index: usize) -> Option<&[T; 64]> {
         self.sections.get(index)
     }
@@ -152,8 +157,11 @@ pub struct BiomeRegion<T> {
     zoom: BiomeZoom,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a biome region failed.
 pub enum BiomeRegionError {
+    /// The chunks are empty, too many or misaligned.
     InvalidChunks,
+    /// A chunk is missing.
     MissingChunk(ChunkPos),
 }
 impl std::fmt::Display for BiomeRegionError {
@@ -163,6 +171,7 @@ impl std::fmt::Display for BiomeRegionError {
 }
 impl std::error::Error for BiomeRegionError {}
 impl<T: Clone> BiomeRegion<T> {
+    /// From chunks sharing one vertical range.
     pub fn new(chunks: Vec<BiomeChunk<T>>, obfuscated_seed: i64) -> Result<Self, BiomeRegionError> {
         if chunks.is_empty() || chunks.len() > 4096 {
             return Err(BiomeRegionError::InvalidChunks);
@@ -186,27 +195,33 @@ impl<T: Clone> BiomeRegion<T> {
             zoom: BiomeZoom::new(obfuscated_seed),
         })
     }
+    /// A chunk.
     pub fn chunk(&self, p: ChunkPos) -> Result<&BiomeChunk<T>, BiomeRegionError> {
         self.chunks
             .get(&(p.x, p.z))
             .ok_or(BiomeRegionError::MissingChunk(p))
     }
+    /// It, mutably.
     pub fn chunk_mut(&mut self, p: ChunkPos) -> Result<&mut BiomeChunk<T>, BiomeRegionError> {
         self.chunks
             .get_mut(&(p.x, p.z))
             .ok_or(BiomeRegionError::MissingChunk(p))
     }
+    /// The biome at a quart position.
     pub fn noise_biome(&self, quart: [i32; 3]) -> Result<&T, BiomeRegionError> {
         Ok(self
             .chunk(ChunkPos::new(quart[0] >> 2, quart[2] >> 2))?
             .noise_biome(quart))
     }
+    /// The biome at a block position.
     pub fn biome(&self, block: BlockPos) -> Result<&T, BiomeRegionError> {
         self.noise_biome(self.zoom.quart_at_block(block))
     }
+    /// The quart position of a block.
     pub fn quart_at_block(&self, block: BlockPos) -> [i32; 3] {
         self.zoom.quart_at_block(block)
     }
+    /// Its zoom.
     pub fn zoom(&self) -> BiomeZoom {
         self.zoom
     }

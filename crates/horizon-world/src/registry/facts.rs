@@ -12,15 +12,20 @@ use std::{cell::RefCell, collections::BTreeMap, fmt};
 
 #[derive(Deserialize)]
 pub(super) struct Facts {
+    /// Every state.
     pub states: Vec<Row>,
+    /// Default state ids by block name.
     pub defaults: BTreeMap<String, i64>,
 }
 
 /// One `states` row: `[name, air, fluid, description, state, ...]`, keeping
 /// the two flags and the state.
 pub(super) struct Row {
+    /// Whether it is air.
     pub air: bool,
+    /// Whether it is a fluid.
     pub fluid: bool,
+    /// Its state.
     pub state: BlockState,
 }
 

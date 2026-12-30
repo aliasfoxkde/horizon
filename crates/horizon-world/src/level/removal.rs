@@ -13,7 +13,12 @@ pub enum PreRemove {
     /// not, through `Containers.dropItemStack` (chests, barrels, hoppers,
     /// dispensers, droppers, brewing stands, crafters, chiseled bookshelves,
     /// shelves, decorated pots). Furnaces also award their recipes' experience.
-    Contents { slots: usize, furnace: bool },
+    Contents {
+        /// The number of slots.
+        slots: usize,
+        /// Whether it is a furnace.
+        furnace: bool,
+    },
     /// `CampfireBlockEntity`: `Containers.dropContents(level, pos, items)`.
     Campfire,
     /// `ShulkerBoxBlockEntity`: keeps its contents for the dropped box.
@@ -66,8 +71,11 @@ pub fn pre_remove(name: &str) -> PreRemove {
 /// One item entity of a spill: position, stack size and motion.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Spilled {
+    /// The entity's spawn position.
     pub pos: [f64; 3],
+    /// How many items it carries.
     pub count: u32,
+    /// Its initial motion.
     pub motion: [f64; 3],
 }
 

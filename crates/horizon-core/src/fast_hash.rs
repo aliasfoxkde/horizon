@@ -6,6 +6,7 @@ use std::hash::{BuildHasherDefault, Hasher};
 const SEED: u64 = 0xf135_7aea_2e62_a9c5;
 
 #[derive(Clone, Copy, Default)]
+/// The Fx hasher.
 pub struct FxHasher {
     hash: u64,
 }
@@ -58,8 +59,11 @@ impl Hasher for FxHasher {
         self.hash.rotate_left(26)
     }
 }
+/// A hasher builder for it.
 pub type FxBuild = BuildHasherDefault<FxHasher>;
+/// A map hashed with it.
 pub type FxHashMap<K, V> = std::collections::HashMap<K, V, FxBuild>;
+/// A set hashed with it.
 pub type FxHashSet<K> = std::collections::HashSet<K, FxBuild>;
 
 #[cfg(test)]

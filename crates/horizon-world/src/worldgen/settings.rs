@@ -2,8 +2,11 @@
 use super::{DecodeError, Object, int_range, required};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Vertical terrain bounds: lowest block y and total height.
 pub struct NoiseSettings {
+    /// Lowest block y of the dimension.
     pub min_y: i32,
+    /// Total height in blocks.
     pub height: i32,
 }
 impl NoiseSettings {
@@ -25,6 +28,7 @@ impl NoiseSettings {
         }
         Ok(Self::new(min_y, height))
     }
+    /// Decodes and validates noise settings from their JSON form.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let min_y = int_range(required(&object, "min_y")?, "noise minimum", -2032, 2031)?;

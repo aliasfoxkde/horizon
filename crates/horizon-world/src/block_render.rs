@@ -15,18 +15,29 @@ use std::{
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// When face rendering is skipped against a neighbor.
 pub enum SkipRendering {
+    /// Never.
     Never,
+    /// Against the same block.
     SameBlock,
+    /// Between bars.
     Bars,
+    /// Between leaves.
     Leaves,
+    /// Against a liquid.
     Liquid,
+    /// Between mangrove roots.
     MangroveRoots,
 }
 #[derive(Clone, Copy, Debug)]
+/// How a block renders.
 pub struct RenderDefinition {
+    /// Its skip rule.
     pub skip: SkipRendering,
+    /// Whether it can occlude neighbors.
     pub can_occlude: bool,
+    /// Whether it is in the bars tag.
     pub bars_tag: bool,
 }
 #[derive(Clone, Copy)]
@@ -62,6 +73,7 @@ impl FaceVisibility {
     pub fn is_empty(&self) -> bool {
         self.states.is_empty()
     }
+    /// From the registry and its properties.
     pub fn new(
         occlusion: &CachedCollisionRegistry<'_>,
         definitions: &BTreeMap<String, RenderDefinition>,
@@ -183,6 +195,7 @@ impl FaceVisibility {
         let id = self.states.get(state.0 as usize)?.faces[direction as usize];
         Some((id, &self.faces[id as usize]))
     }
+    /// Whether rendering is skipped between two states.
     pub fn skip_rendering(
         &self,
         state: BlockStateId,
@@ -197,6 +210,7 @@ impl FaceVisibility {
             cutout_leaves,
         ))
     }
+    /// Whether a face should render against a neighbor, recording connections.
     pub fn should_render_face(
         &mut self,
         state: BlockStateId,

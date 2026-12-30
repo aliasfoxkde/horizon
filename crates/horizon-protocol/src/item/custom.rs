@@ -10,6 +10,7 @@ struct Types {
 
 static TYPES: OnceLock<Types> = OnceLock::new();
 
+/// Error from installing native component IDs.
 #[derive(Debug, PartialEq, Eq)]
 pub enum InstallError {
     InvalidRange,
@@ -122,6 +123,7 @@ pub fn permitted(stack: &Stack, negotiated: bool) -> crate::Result<bool> {
     Ok(!contains_custom(stack)?)
 }
 
+/// The component name for an internal wire ID.
 #[doc(hidden)]
 pub fn name(id: i32) -> Option<&'static str> {
     let types = TYPES.get()?;
@@ -129,6 +131,7 @@ pub fn name(id: i32) -> Option<&'static str> {
     types.names.get(index).map(String::as_str)
 }
 
+/// The internal wire ID for a component name.
 #[doc(hidden)]
 pub fn id(name: &str) -> Option<i32> {
     let types = TYPES.get()?;
@@ -139,6 +142,7 @@ pub fn id(name: &str) -> Option<i32> {
     types.first.checked_add(i32::try_from(index).ok()?)
 }
 
+/// Iterates the installed component names and their wire IDs.
 #[doc(hidden)]
 pub fn entries() -> impl Iterator<Item = (i32, &'static str)> {
     TYPES.get().into_iter().flat_map(|types| {

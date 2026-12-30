@@ -9,8 +9,11 @@ use horizon_core::{
 use std::path::Path;
 
 #[derive(Clone, Debug, PartialEq)]
+/// A server in the list.
 pub struct ServerEntry {
+    /// Its name.
     pub name: String,
+    /// Its address.
     pub ip: String,
     /// Base64 PNG favicon from the last status ping.
     pub icon: Option<String>,
@@ -21,6 +24,7 @@ pub struct ServerEntry {
     pub accepted_code_of_conduct: i32,
 }
 impl ServerEntry {
+    /// A server with no icon or accepted packs.
     pub fn new(name: &str, ip: &str) -> Self {
         Self {
             name: name.to_owned(),

@@ -2,12 +2,17 @@
 use super::{DecodeError, Object, int_range, required};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The vertical bounds generation works in.
 pub struct WorldGenerationContext {
+    /// The lowest block y.
     pub min_y: i32,
+    /// How many blocks tall it is.
     pub height: i32,
+    /// The sea level.
     pub sea_level: i32,
 }
 impl WorldGenerationContext {
+    /// From explicit bounds.
     pub const fn new(min_y: i32, height: i32, sea_level: i32) -> Self {
         Self {
             min_y,
@@ -34,15 +39,23 @@ impl WorldGenerationContext {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A vertical position, absolute or relative.
 pub enum VerticalAnchor {
+    /// An absolute y.
     Absolute(i32),
+    /// An offset from the bottom.
     AboveBottom(i32),
+    /// An offset below the top.
     BelowTop(i32),
+    /// An offset from sea level.
     RelativeToSeaLevel(i32),
 }
 impl VerticalAnchor {
+    /// The bottom.
     pub const BOTTOM: Self = Self::AboveBottom(0);
+    /// The top.
     pub const TOP: Self = Self::BelowTop(0);
+    /// Sea level.
     pub const SEA_LEVEL: Self = Self::RelativeToSeaLevel(0);
 
     /// Runtime anchors accept every signed integer, with Java wrapping.
@@ -59,6 +72,7 @@ impl VerticalAnchor {
         }
     }
 
+    /// From its JSON form.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let field = |name| {

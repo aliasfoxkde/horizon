@@ -63,14 +63,23 @@ packet!(
 
 /// Relative flags (Relative.pack): X, Y, Z, Y_ROT, X_ROT, DELTA_X/Y/Z, ROTATE_DELTA.
 pub mod relative {
+    /// Position x is relative.
     pub const X: i32 = 1;
+    /// Position y is relative.
     pub const Y: i32 = 2;
+    /// Position z is relative.
     pub const Z: i32 = 4;
+    /// Yaw is relative.
     pub const Y_ROT: i32 = 8;
+    /// Pitch is relative.
     pub const X_ROT: i32 = 16;
+    /// Velocity x is relative.
     pub const DELTA_X: i32 = 32;
+    /// Velocity y is relative.
     pub const DELTA_Y: i32 = 64;
+    /// Velocity z is relative.
     pub const DELTA_Z: i32 = 128;
+    /// Rotation deltas are relative.
     pub const ROTATE_DELTA: i32 = 256;
 }
 
@@ -125,8 +134,11 @@ packet!(
 /// ClientboundCustomChatCompletionsPacket.Action, by id (`ByIdMap.continuous`
 /// with `OutOfBoundsStrategy.ZERO`: an unknown id is `ADD`).
 pub mod custom_chat_action {
+    /// Entries are added.
     pub const ADD: i32 = 0;
+    /// Removed.
     pub const REMOVE: i32 = 1;
+    /// Replaced.
     pub const SET: i32 = 2;
 }
 packet!(ContainerSetSlot { container: i32 => VarInt, state: i32 => VarInt, slot: i16 => Short, item: Option<Stack> => Slot });
@@ -148,7 +160,9 @@ impl Codec<i32> for HolderId {
 /// dialog itself.
 #[derive(Clone, Debug, PartialEq)]
 pub enum DialogHolder {
+    /// A registry entry.
     Registry(i32),
+    /// The dialog itself.
     Direct(Tag),
 }
 impl Codec<DialogHolder> for DialogHolder {
@@ -175,8 +189,11 @@ packet!(
 /// `ChatTypeDecoration` (`translation_key`, `parameters`, `style`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChatTypeDecoration {
+    /// Its translation key.
     pub translation_key: String,
+    /// The indexes of the message's parameters it uses.
     pub parameters: Vec<i32>,
+    /// Its style.
     pub style: Tag,
 }
 impl Codec<ChatTypeDecoration> for ChatTypeDecoration {
@@ -224,7 +241,9 @@ impl ChatTypeDecoration {
 /// Inline `ChatType` (`chat` and `narration` decorations).
 #[derive(Clone, Debug, PartialEq)]
 pub struct InlineChatType {
+    /// How chat messages are decorated.
     pub chat: ChatTypeDecoration,
+    /// How they are read aloud.
     pub narration: ChatTypeDecoration,
 }
 impl Codec<InlineChatType> for InlineChatType {
@@ -240,6 +259,7 @@ impl Codec<InlineChatType> for InlineChatType {
     }
 }
 impl InlineChatType {
+    /// Its NBT form.
     pub fn to_tag(&self) -> Tag {
         use horizon_core::nbt::JavaString;
         Tag::Compound(
@@ -257,10 +277,13 @@ impl InlineChatType {
 /// registry entry, or an inline `ChatType` (`0` followed by `chat` and `narration`).
 #[derive(Clone, Debug, PartialEq)]
 pub enum ChatTypeHolder {
+    /// A registry entry.
     Registry(i32),
+    /// The type itself.
     Direct(InlineChatType),
 }
 impl ChatTypeHolder {
+    /// Its registry id, or zero for an inline type.
     pub fn registry_id(&self) -> i32 {
         match self {
             Self::Registry(id) => *id,
@@ -295,10 +318,13 @@ packet!(EntityEvent { id: i32 => Int, event: i8 => Byte });
 /// PositionPath: Linear(end position) or Stepped(list of (position, tick offset)).
 #[derive(Clone, Debug, PartialEq)]
 pub enum PositionPath {
+    /// One end position.
     Linear([f64; 3]),
+    /// Timed steps.
     Stepped(Vec<([f64; 3], i32)>),
 }
 impl PositionPath {
+    /// Where the path ends.
     pub fn end(&self) -> [f64; 3] {
         match self {
             Self::Linear(p) => *p,
@@ -401,7 +427,9 @@ packet!(Login {
 /// VecDelta: per-axis deltas in 1/4096 blocks, linear or in timed steps.
 #[derive(Clone, Debug, PartialEq)]
 pub enum VecDelta {
+    /// One per-axis delta.
     Linear([i16; 3]),
+    /// Timed steps of them.
     Stepped(Vec<([i16; 3], i32)>),
 }
 impl VecDelta {
@@ -462,14 +490,19 @@ impl VecDelta {
 /// ClientboundMoveEntityPacket.Pos / PosRot / Rot.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MoveEntity {
+    /// The entity.
     pub id: i32,
+    /// Its movement, if any.
     pub delta: Option<VecDelta>,
+    /// Its yaw and pitch, if any.
     pub rotation: Option<(i8, i8)>,
+    /// Whether it is on the ground.
     pub on_ground: bool,
 }
 macro_rules! move_entity {
     ($name:ident, pos: $pos:expr, rot: $rot:expr) => {
         #[derive(Clone, Debug, PartialEq)]
+        /// A move packet.
         pub struct $name(pub MoveEntity);
         impl crate::retained::OwnedHeap for $name {
             fn owned_heap_bytes(&self) -> usize {
@@ -850,13 +883,21 @@ packet!(
 /// spread, the packet's max speed as velocity).
 #[derive(Clone, Debug, PartialEq)]
 pub struct LevelParticles {
+    /// The particle.
     pub particle: Particle,
+    /// Whether it ignores the particle setting.
     pub override_limiter: bool,
+    /// Whether it ignores the distance limit.
     pub always_show: bool,
+    /// Where it spawns.
     pub pos: [f64; 3],
+    /// The spread on each axis.
     pub dist: [f32; 3],
+    /// The speed on each axis.
     pub max_speed: [f32; 3],
+    /// How many.
     pub count: i32,
+    /// The randomization type.
     pub randomization: i32,
 }
 impl Codec<LevelParticles> for LevelParticles {
@@ -888,9 +929,13 @@ impl Codec<LevelParticles> for LevelParticles {
 /// scatters, its scaling and speed, then its weight.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ExplosionParticle {
+    /// The particle.
     pub particle: Particle,
+    /// Its scaling.
     pub scaling: f32,
+    /// Its speed.
     pub speed: f32,
+    /// Its weight in the list.
     pub weight: i32,
 }
 /// ClientboundExplodePacket: the centre, radius and blocks destroyed, the
@@ -898,13 +943,21 @@ pub struct ExplosionParticle {
 /// the particles the blast scatters, and whether the sound plays.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Explode {
+    /// Its centre.
     pub center: [f64; 3],
+    /// Its radius.
     pub radius: f32,
+    /// How many blocks it destroyed.
     pub block_count: i32,
+    /// The push the player takes.
     pub knockback: Option<[f64; 3]>,
+    /// The particle at the centre.
     pub particle: Particle,
+    /// The sound: its id, then an optional name and volume.
     pub sound: (i32, Option<(String, Option<f32>)>),
+    /// The particles the blast scatters.
     pub block_particles: Vec<ExplosionParticle>,
+    /// Whether the sound plays.
     pub play_sound: bool,
 }
 impl Codec<Explode> for Explode {
@@ -994,7 +1047,9 @@ packet!(SoundEntity {
 /// ClientboundStopSoundPacket: bit 0 selects a source, bit 1 an event id.
 #[derive(Clone, Debug, PartialEq)]
 pub struct StopSound {
+    /// The source to stop, if selected.
     pub source: Option<i32>,
+    /// The event id to stop, if selected.
     pub sound: Option<String>,
 }
 impl Codec<StopSound> for StopSound {
@@ -1394,20 +1449,35 @@ packet!(
 /// `StructureMode` ordinals, `mirror` and `rotation` the enums' ordinals.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SetStructureBlock {
+    /// The block's position.
     pub pos: [i32; 3],
+    /// What the edit does.
     pub update_type: i32,
+    /// The structure mode.
     pub mode: i32,
+    /// The structure's name.
     pub name: String,
+    /// Its offset.
     pub offset: [i32; 3],
+    /// Its size.
     pub size: [i32; 3],
+    /// How it is mirrored.
     pub mirror: i32,
+    /// How it is rotated.
     pub rotation: i32,
+    /// Its metadata.
     pub data: String,
+    /// Whether entities are ignored.
     pub ignore_entities: bool,
+    /// Whether it is strict.
     pub strict: bool,
+    /// Whether air is shown.
     pub show_air: bool,
+    /// Whether its box is shown.
     pub show_bounding_box: bool,
+    /// How much of it is kept.
     pub integrity: f32,
+    /// Its random seed.
     pub seed: i64,
 }
 impl SetStructureBlock {

@@ -6,25 +6,40 @@ use horizon_core::random::{InvalidBound, RandomSource};
 use serde_json::value::RawValue;
 
 #[derive(Clone, Debug)]
+/// A floating-point value drawn for placement.
 pub enum FloatProvider {
+    /// Always the same.
     Constant(f32),
+    /// Evenly between two values.
     Uniform {
+        /// Its least.
         min: f32,
+        /// Its most.
         max: f32,
     },
+    /// A trapezoid around a plateau.
     Trapezoid {
+        /// Its least.
         min: f32,
+        /// Its most.
         max: f32,
+        /// The flat middle.
         plateau: f32,
     },
+    /// A clamped normal draw.
     ClampedNormal {
+        /// Its mean.
         mean: f32,
+        /// Its deviation.
         deviation: f32,
+        /// Its least.
         min: f32,
+        /// Its most.
         max: f32,
     },
 }
 impl FloatProvider {
+    /// From its JSON.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         let raw: Box<RawValue> = serde_json::from_str(json)?;
         if let Ok(value) = float(&raw) {
@@ -66,6 +81,7 @@ impl FloatProvider {
             _ => Err(DecodeError::Field("float provider type")),
         }
     }
+    /// Its least and most.
     pub fn bounds(&self) -> [f32; 2] {
         match *self {
             Self::Constant(value) => [value; 2],
@@ -74,6 +90,7 @@ impl FloatProvider {
             | Self::ClampedNormal { min, max, .. } => [min, max],
         }
     }
+    /// Draws one.
     pub fn sample(&self, random: &mut impl RandomSource) -> f32 {
         match *self {
             Self::Constant(value) => value,
@@ -98,39 +115,65 @@ impl FloatProvider {
 }
 
 #[derive(Clone, Debug)]
+/// An integer value drawn for placement.
 pub enum IntProvider {
+    /// One of a weighted list.
     Weighted(WeightedList<Self>),
+    /// Always the same.
     Constant(i32),
+    /// Evenly between two values.
     Uniform {
+        /// Its least.
         min: i32,
+        /// Its most.
         max: i32,
     },
+    /// Biased toward the bottom.
     BiasedToBottom {
+        /// Its least.
         min: i32,
+        /// Its most.
         max: i32,
     },
+    /// Strongly biased toward it.
     VeryBiasedToBottom {
+        /// Its least.
         min: i32,
+        /// Its most.
         max: i32,
     },
+    /// A trapezoid around a plateau.
     Trapezoid {
+        /// Its least.
         min: i32,
+        /// Its most.
         max: i32,
+        /// The flat middle.
         plateau: i32,
     },
+    /// Another, clamped.
     Clamped {
+        /// What it draws from.
         source: Box<Self>,
+        /// Its least.
         min: i32,
+        /// Its most.
         max: i32,
     },
+    /// A clamped normal draw.
     ClampedNormal {
+        /// Its mean.
         mean: f32,
+        /// Its deviation.
         deviation: f32,
+        /// Its least.
         min: i32,
+        /// Its most.
         max: i32,
     },
 }
 impl IntProvider {
+    /// Decodes an integer provider from JSON.
     pub fn from_json(json: &str) -> Result<Self, DecodeError> {
         let raw: Box<RawValue> = serde_json::from_str(json)?;
         Self::decode(&raw, 0, &mut 65536)
@@ -194,6 +237,7 @@ impl IntProvider {
             _ => Err(DecodeError::Field("integer provider type")),
         }
     }
+    /// Its least and most.
     pub fn bounds(&self) -> [i32; 2] {
         match self {
             Self::Weighted(list) => {
@@ -216,6 +260,7 @@ impl IntProvider {
             }
         }
     }
+    /// Draws one.
     pub fn sample(&self, random: &mut impl RandomSource) -> Result<i32, InvalidBound> {
         match self {
             Self::Weighted(list) => list.sample(random)?.sample(random),

@@ -20,6 +20,7 @@ pub use volume::{DensityError, DensityVolume};
 use crate::random::RandomSource;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A noise range that would include NaN.
 pub struct NanRange;
 impl std::fmt::Display for NanRange {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -36,6 +37,7 @@ pub struct GradientTable {
 }
 
 impl GradientTable {
+    /// From a random source, scaling its offsets.
     pub fn new(random: &mut impl RandomSource, offset_scale: f64) -> Self {
         // Zero scale still consumes all three draws.
         let offsets = std::array::from_fn(|_| random.next_double() * offset_scale);
@@ -50,9 +52,11 @@ impl GradientTable {
         }
     }
 
+    /// Its offsets.
     pub fn offsets(&self) -> &[f64; 3] {
         &self.offsets
     }
+    /// Its permutation table.
     pub fn permutations(&self) -> &[u8; 256] {
         &self.permutations
     }

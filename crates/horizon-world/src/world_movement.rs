@@ -19,7 +19,9 @@ thread_local! {
 /// How far below the feet `Entity.getAvailableSpaceBelow` looks for ground.
 const GROUND_RANGE: f64 = 1.0;
 
+/// What world movement asks of the world for entities.
 pub trait EntityMovementWorld {
+    /// Its error.
     type Error;
     /// Return native-selected entity shapes in query order. Selection occurs
     /// once, even for zero movement, and the list is reused during stepping.
@@ -37,19 +39,27 @@ pub trait EntityMovementWorld {
     ) -> Result<Option<VoxelShape>, Self::Error>;
 }
 
+/// One entity move to resolve.
 pub struct MovementRequest<'a> {
+    /// The moving entity.
     pub entity: EntityIdentity,
     /// Captured context for this entity. Experimental minecart exclusions need
     /// their separate context layer; ordinary captured contexts are supported.
     pub context: CollisionContext<'a>,
+    /// Its box.
     pub bounds: Aabb,
+    /// The intended movement.
     pub movement: Vec3,
+    /// The largest step it climbs.
     pub max_step: f32,
+    /// Whether it is on the ground.
     pub on_ground: bool,
     /// Per block scan, including skipped cursor cells.
+    /// How many candidate cells may be scanned.
     pub candidate_budget: usize,
 }
 
+/// Resolves a move against blocks and entities, returning the allowed movement.
 pub fn resolve_world_movement<W, E>(
     world: &mut W,
     request: MovementRequest<'_>,
@@ -117,12 +127,18 @@ where
 /// Entity-bearing CollisionGetter.noCollision, with block/context selection
 /// supplied by the caller (including an always-fluid context when requested).
 /// Native short-circuits blocks, then entity selection, then border geometry.
+/// One collision-free test.
 pub struct CollisionCheckRequest<'a> {
+    /// The entity.
     pub entity: EntityIdentity,
+    /// Its collision context.
     pub context: CollisionContext<'a>,
+    /// Its box.
     pub bounds: Aabb,
+    /// How many candidate cells may be scanned.
     pub candidate_budget: usize,
 }
+/// Whether the box is free of block and entity collisions.
 pub fn no_world_collision<W, E>(
     world: &mut W,
     request: CollisionCheckRequest<'_>,

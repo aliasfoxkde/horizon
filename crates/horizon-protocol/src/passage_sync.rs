@@ -26,11 +26,17 @@ pub const MAX_COUNT: usize = 256;
 pub struct PassageForm {
     /// The server's number for it.
     pub id: u64,
+    /// Its corner.
     pub origin: [f64; 3],
+    /// Its unit axis along the width.
     pub axis_w: [f64; 3],
+    /// Along the height.
     pub axis_h: [f64; 3],
+    /// Its width.
     pub width: f64,
+    /// Its height.
     pub height: f64,
+    /// Where it leads.
     pub destination: [f64; 3],
     /// Clockwise quarter turns about the vertical axis, 0 to 3.
     pub turn: u8,
@@ -45,13 +51,20 @@ pub enum Message {
     Remove(Vec<u64>),
     /// The server refused the client's crossing of passage `id` for `reason` and put the
     /// player back; the game names the reasons.
-    Refused { id: u64, reason: u8 },
+    Refused {
+        /// The passage refused.
+        id: u64,
+        /// Why.
+        reason: u8,
+    },
 }
 
 /// A client crossed passage `id` from `from`, its feet before the crossing.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Cross {
+    /// The passage crossed.
     pub id: u64,
+    /// The player's feet before crossing.
     pub from: [f64; 3],
 }
 

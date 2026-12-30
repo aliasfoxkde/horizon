@@ -11,19 +11,33 @@ use crate::{
 use horizon_core::nbt::Tag;
 
 #[derive(Clone, Debug, PartialEq)]
+/// One entity data value.
 pub enum Value {
+    /// A byte.
     Byte(i8),
+    /// An int.
     Int(i32),
+    /// A long.
     Long(i64),
+    /// A float.
     Float(f32),
+    /// A string.
     String(String),
+    /// A text component.
     Text(Tag),
+    /// An optional one.
     OptText(Option<Tag>),
+    /// An optional item stack.
     Item(Option<Stack>),
+    /// A boolean.
     Bool(bool),
+    /// Several floats.
     Floats(Vec<f32>),
+    /// A block position.
     Pos([i32; 3]),
+    /// An optional one.
     OptPos(Option<[i32; 3]>),
+    /// An optional UUID.
     OptUuid(Option<u128>),
     /// Any VarInt-valued serializer (direction, block state, pose, variants ...).
     Id(i32),
@@ -44,13 +58,17 @@ pub enum Value {
 /// `PlayerSkin.Patch` of texture overrides.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Profile {
+    /// Its name.
     pub name: Option<String>,
+    /// Its id.
     pub uuid: Option<u128>,
     /// `PropertyMap`: its `textures` property carries the skin.
     pub properties: Vec<crate::packets::login::Property>,
     /// `PlayerSkin.Patch`: texture asset ids overriding the profile's.
     pub body: Option<String>,
+    /// Its cape texture.
     pub cape: Option<String>,
+    /// Its elytra texture.
     pub elytra: Option<String>,
     /// `PlayerModelType`: true is the slim (4px arms) model.
     pub slim: Option<bool>,
@@ -128,11 +146,15 @@ fn write_profile(p: &Profile, w: &mut Writer) {
 /// One `ParticleTypes.STREAM_CODEC` value: the `minecraft:particle_type` id,
 /// then the data its type carries (26.3 registry order).
 #[derive(Clone, Debug, PartialEq)]
+/// One particle.
 pub struct Particle {
+    /// Its type id.
     pub id: i32,
+    /// Its data.
     pub data: Option<ParticleData>,
 }
 #[derive(Clone, Debug, PartialEq)]
+/// The data a particle type carries.
 pub enum ParticleData {
     /// Block state id (block, block_marker, falling_dust, dust_pillar,
     /// block_crumble).
@@ -159,7 +181,12 @@ pub enum ParticleData {
     /// Geyser_base and geyser_poof: water blocks, then the burst impulse.
     GeyserBase(i32, f32),
     /// Vibration: where it travels to, then its arrival time in ticks.
-    Vibration { source: PositionSource, ticks: i32 },
+    Vibration {
+        /// Where it travels to.
+        source: PositionSource,
+        /// Its arrival time in ticks.
+        ticks: i32,
+    },
     /// Horizon extension: a native mod's own particle type, by its namespaced
     /// name (`mymod:spark`). Vanilla has no id for it; see `MOD_PARTICLE_ID`.
     Mod(String),
@@ -169,14 +196,23 @@ pub enum ParticleData {
 /// one cannot collide with a vanilla type.
 pub const MOD_PARTICLE_ID: i32 = -1;
 /// Adapter markers: pre-1.20.5 spell providers take their RGB from the spawn velocity.
+/// The marker for a pre-1.20.5 effect particle, colored from the spawn velocity.
 pub const LEGACY_ENTITY_EFFECT_PARTICLE_ID: i32 = -2;
+/// The same for an ambient effect.
 pub const LEGACY_AMBIENT_ENTITY_EFFECT_PARTICLE_ID: i32 = -3;
 /// `PositionSource.STREAM_CODEC`: a `minecraft:position_source_type` id
 /// (block 0, entity 1), then that type's data.
 #[derive(Clone, Debug, PartialEq)]
 pub enum PositionSource {
+    /// At a block.
     Block([i32; 3]),
-    Entity { id: i32, y_offset: f32 },
+    /// On an entity.
+    Entity {
+        /// Its id.
+        id: i32,
+        /// Its y offset.
+        y_offset: f32,
+    },
 }
 impl Particle {
     /// A native mod's particle travels as `MOD_PARTICLE_ID` (-1) plus its name.
@@ -210,6 +246,7 @@ impl Particle {
                 | particle_type::FLASH
         )
     }
+    /// Reads one.
     pub fn read(r: &mut Reader) -> Result<Particle> {
         let id = r.varint()?;
         let id = if matches!(
@@ -339,6 +376,7 @@ impl Particle {
         };
         Ok(Particle { id, data })
     }
+    /// Writes one.
     pub fn write(&self, w: &mut Writer) {
         w.varint(self.id);
         let Some(data) = &self.data else { return };
@@ -416,49 +454,93 @@ fn legacy_rgb(r: &mut Reader) -> Result<i32> {
 
 /// Serializer ids in EntityDataSerializers registration order.
 pub mod serializer {
+    /// The byte serializer.
     pub const BYTE: i32 = 0;
+    /// The int serializer.
     pub const INT: i32 = 1;
+    /// The long serializer.
     pub const LONG: i32 = 2;
+    /// The float serializer.
     pub const FLOAT: i32 = 3;
+    /// The string serializer.
     pub const STRING: i32 = 4;
+    /// The text component serializer.
     pub const COMPONENT: i32 = 5;
+    /// An optional text component.
     pub const OPTIONAL_COMPONENT: i32 = 6;
+    /// An item stack.
     pub const ITEM_STACK: i32 = 7;
+    /// A boolean.
     pub const BOOLEAN: i32 = 8;
+    /// Three rotation floats.
     pub const ROTATIONS: i32 = 9;
+    /// A block position.
     pub const BLOCK_POS: i32 = 10;
+    /// An optional block position.
     pub const OPTIONAL_BLOCK_POS: i32 = 11;
+    /// A direction.
     pub const DIRECTION: i32 = 12;
+    /// An optional entity reference.
     pub const OPTIONAL_LIVING_ENTITY_REFERENCE: i32 = 13;
+    /// A block state id.
     pub const BLOCK_STATE: i32 = 14;
+    /// An optional one.
     pub const OPTIONAL_BLOCK_STATE: i32 = 15;
+    /// A particle.
     pub const PARTICLE: i32 = 16;
+    /// A particle list.
     pub const PARTICLES: i32 = 17;
+    /// Villager data.
     pub const VILLAGER_DATA: i32 = 18;
+    /// An optional unsigned int.
     pub const OPTIONAL_UNSIGNED_INT: i32 = 19;
+    /// An entity pose.
     pub const POSE: i32 = 20;
+    /// A cat variant.
     pub const CAT_VARIANT: i32 = 21;
+    /// Its sound.
     pub const CAT_SOUND_VARIANT: i32 = 22;
+    /// A cow variant.
     pub const COW_VARIANT: i32 = 23;
+    /// Its sound.
     pub const COW_SOUND_VARIANT: i32 = 24;
+    /// A wolf variant.
     pub const WOLF_VARIANT: i32 = 25;
+    /// Its sound.
     pub const WOLF_SOUND_VARIANT: i32 = 26;
+    /// A frog variant.
     pub const FROG_VARIANT: i32 = 27;
+    /// A pig variant.
     pub const PIG_VARIANT: i32 = 28;
+    /// Its sound.
     pub const PIG_SOUND_VARIANT: i32 = 29;
+    /// A chicken variant.
     pub const CHICKEN_VARIANT: i32 = 30;
+    /// Its sound.
     pub const CHICKEN_SOUND_VARIANT: i32 = 31;
+    /// A zombie nautilus variant.
     pub const ZOMBIE_NAUTILUS_VARIANT: i32 = 32;
+    /// An optional global position.
     pub const OPTIONAL_GLOBAL_POS: i32 = 33;
+    /// A painting variant.
     pub const PAINTING_VARIANT: i32 = 34;
+    /// A sniffer state.
     pub const SNIFFER_STATE: i32 = 35;
+    /// An armadillo state.
     pub const ARMADILLO_STATE: i32 = 36;
+    /// A copper golem state.
     pub const COPPER_GOLEM_STATE: i32 = 37;
+    /// A weathering copper state.
     pub const WEATHERING_COPPER_STATE: i32 = 38;
+    /// Three floats as a vector.
     pub const VECTOR3: i32 = 39;
+    /// Four floats as a quaternion.
     pub const QUATERNION: i32 = 40;
+    /// A resolvable profile.
     pub const RESOLVABLE_PROFILE: i32 = 41;
+    /// A humanoid arm.
     pub const HUMANOID_ARM: i32 = 42;
+    /// A dye color.
     pub const DYE_COLOR: i32 = 43;
 }
 fn read_value(kind: i32, r: &mut Reader) -> Result<Option<Value>> {
@@ -654,7 +736,9 @@ pub const ITEM_ENTITY_ITEM: u8 = 8;
 /// them as compound tags (serializer 16), so step_1_21_8 moves them to these indexes, which no entity data reaches, and
 /// [`EntityData::write`] writes each one as that compound. Until then the value stays an optional variant, which is
 /// what the pinned encoder and decoder between the two steps read.
+/// The left shoulder's marked index.
 pub const SHOULDER_LEFT_MARK: u8 = 0xFE;
+/// The right shoulder's.
 pub const SHOULDER_RIGHT_MARK: u8 = 0xFD;
 /// COMPOUND_TAG's serializer id through 1.21.8: 16 in the registration orders of 1.20.2, 1.20.4, 1.21.4 and 1.21.8.
 const COMPOUND_TAG_ID: i32 = 16;

@@ -73,21 +73,27 @@ impl HashOps {
     pub fn empty() -> HashCode {
         Hasher::default().byte(1).hash()
     }
+    /// The hash of an empty map.
     pub fn empty_map() -> HashCode {
         Hasher::default().byte(2).byte(3).hash()
     }
+    /// The hash of an empty list.
     pub fn empty_list() -> HashCode {
         Hasher::default().byte(4).byte(5).hash()
     }
+    /// The hash of a byte.
     pub fn create_byte(v: i8) -> HashCode {
         Hasher::default().byte(6).byte(v as u8).hash()
     }
+    /// The hash of a short.
     pub fn create_short(v: i16) -> HashCode {
         Hasher::default().byte(7).bytes(&v.to_le_bytes()).hash()
     }
+    /// The hash of an int.
     pub fn create_int(v: i32) -> HashCode {
         Hasher::default().byte(8).bytes(&v.to_le_bytes()).hash()
     }
+    /// The hash of a long.
     pub fn create_long(v: i64) -> HashCode {
         Hasher::default().byte(9).bytes(&v.to_le_bytes()).hash()
     }
@@ -95,9 +101,11 @@ impl HashOps {
     pub fn create_float(bits: u32) -> HashCode {
         Hasher::default().byte(10).bytes(&bits.to_le_bytes()).hash()
     }
+    /// The hash of a double, from its bits.
     pub fn create_double(bits: u64) -> HashCode {
         Hasher::default().byte(11).bytes(&bits.to_le_bytes()).hash()
     }
+    /// The hash of a float.
     pub fn create_f32(v: f32) -> HashCode {
         Self::create_float(v.to_bits())
     }
@@ -111,10 +119,12 @@ impl HashOps {
         }
         h.hash()
     }
+    /// The hash of a string.
     pub fn create_string(v: &str) -> HashCode {
         let units: Vec<u16> = v.encode_utf16().collect();
         Self::create_string_units(&units)
     }
+    /// The hash of a boolean.
     pub fn create_boolean(v: bool) -> HashCode {
         Hasher::default().byte(13).byte(v as u8).hash()
     }
@@ -128,6 +138,7 @@ impl HashOps {
         }
         h.byte(3).hash()
     }
+    /// The hash of a list.
     pub fn create_list(values: impl IntoIterator<Item = HashCode>) -> HashCode {
         let mut h = Hasher::default().byte(4);
         for v in values {
@@ -135,9 +146,11 @@ impl HashOps {
         }
         h.byte(5).hash()
     }
+    /// The hash of a byte list.
     pub fn create_byte_list(values: &[u8]) -> HashCode {
         Hasher::default().byte(14).bytes(values).byte(15).hash()
     }
+    /// The hash of an int list.
     pub fn create_int_list(values: &[i32]) -> HashCode {
         let mut h = Hasher::default().byte(16);
         for v in values {
@@ -145,6 +158,7 @@ impl HashOps {
         }
         h.byte(17).hash()
     }
+    /// The hash of a long list.
     pub fn create_long_list(values: &[i64]) -> HashCode {
         let mut h = Hasher::default().byte(18);
         for v in values {
@@ -199,19 +213,23 @@ impl HashOps {
 #[derive(Default)]
 pub struct RecordHash(Vec<(HashCode, HashCode)>);
 impl RecordHash {
+    /// An empty builder.
     pub fn new() -> Self {
         Self::default()
     }
+    /// Adds a field.
     pub fn field(mut self, name: &str, value: HashCode) -> Self {
         self.0.push((HashOps::create_string(name), value));
         self
     }
+    /// Adds a field if it is present.
     pub fn optional(self, name: &str, value: Option<HashCode>) -> Self {
         match value {
             Some(v) => self.field(name, v),
             None => self,
         }
     }
+    /// Hashes the record.
     pub fn build(self) -> HashCode {
         HashOps::create_map(self.0)
     }

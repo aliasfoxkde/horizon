@@ -9,6 +9,7 @@ use super::{
 use crate::registry::BlockStateId;
 use std::{collections::BTreeSet, sync::Arc};
 #[derive(Clone, Debug)]
+/// Builds the End exit podium and replaces active portal blocks.
 pub struct EndPodiumFeature {
     active: bool,
     bedrock: BlockStateId,
@@ -19,9 +20,13 @@ pub struct EndPodiumFeature {
     same_blocks: [Arc<BTreeSet<BlockStateId>>; 3],
 }
 #[derive(Debug)]
+/// Failure while placing the End podium.
 pub enum EndPodiumError<E> {
+    /// The world returned an error.
     World(E),
+    /// A placement query failed.
     Query(PlacementQueryError),
+    /// The placement work limit was reached.
     WorkLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for EndPodiumError<E> {
@@ -35,6 +40,7 @@ impl<E: std::fmt::Display> std::fmt::Display for EndPodiumError<E> {
 }
 impl<E: std::error::Error + 'static> std::error::Error for EndPodiumError<E> {}
 impl EndPodiumFeature {
+    /// Decodes the podium feature from JSON.
     pub fn from_json(json: &str, bindings: &FeatureBlockBindings<'_>) -> Result<Self, DecodeError> {
         let object: Object = serde_json::from_str(json)?;
         let active = optional(&object, "active")
@@ -80,6 +86,7 @@ impl EndPodiumFeature {
             same_blocks: [end_stone?, air?, portal?],
         })
     }
+    /// Places the podium at `origin`, returning whether anything changed.
     pub fn place<W: FeatureWorld + PlacementContext>(
         &self,
         world: &mut W,

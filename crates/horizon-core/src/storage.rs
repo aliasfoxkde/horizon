@@ -42,10 +42,25 @@ pub(crate) fn mask(bits: u8) -> u64 {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// Why storage could not be made or read.
 pub enum StorageError {
+    /// The bit count is out of 1..=32.
     InvalidBits(u8),
-    InvalidLength { expected: usize, actual: usize },
-    OutOfBounds { index: usize, len: usize },
+    /// The words do not match the length.
+    InvalidLength {
+        /// The words needed.
+        expected: usize,
+        /// The words given.
+        actual: usize,
+    },
+    /// The index is past the length.
+    OutOfBounds {
+        /// The index.
+        index: usize,
+        /// The length.
+        len: usize,
+    },
+    /// The value does not fit.
     ValueTooLarge(u32),
 }
 
@@ -93,6 +108,7 @@ impl WordRun<'_> {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// Values packed into 64-bit words, as vanilla's `SimpleBitStorage`.
 pub struct PackedStorage {
     bits: u8,
     len: usize,
@@ -109,6 +125,7 @@ impl PackedStorage {
     pub fn heap_bytes(&self) -> usize {
         self.words.capacity() * std::mem::size_of::<u64>()
     }
+    /// Empty storage of `len` values.
     pub fn new(bits: u8, len: usize) -> Result<Self, StorageError> {
         let per_word = Self::per_word(bits)?;
         Self::from_words(bits, len, vec![0; len.div_ceil(per_word)])
@@ -141,15 +158,19 @@ impl PackedStorage {
         Ok(64 / usize::from(bits))
     }
 
+    /// Its bit count.
     pub fn bits(&self) -> u8 {
         self.bits
     }
+    /// How many values.
     pub fn len(&self) -> usize {
         self.len
     }
+    /// Whether it holds none.
     pub fn is_empty(&self) -> bool {
         self.len == 0
     }
+    /// Its packed words.
     pub fn words(&self) -> &[u64] {
         &self.words
     }
@@ -177,6 +198,7 @@ impl PackedStorage {
         Ok(self.slot(index))
     }
 
+    /// The value at an index.
     pub fn get(&self, index: usize) -> Result<u32, StorageError> {
         let (word, shift) = self.location(index)?;
         Ok(((self.words[word] >> shift) & self.mask) as u32)
@@ -341,6 +363,7 @@ impl PackedStorage {
             }
         }
     }
+    /// Every value.
     pub fn unpack(&self) -> Vec<u32> {
         let mut values = vec![0u32; self.len];
         self.unpack_into(&mut values);

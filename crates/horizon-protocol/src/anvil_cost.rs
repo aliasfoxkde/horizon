@@ -17,6 +17,7 @@ pub const CHANNEL: &str = "horizon:anvil_cost";
 pub struct Cost {
     /// The anvil window the short was sent for.
     pub window: i32,
+    /// The cost.
     pub cost: i32,
 }
 
@@ -24,6 +25,7 @@ pub struct Cost {
 /// is not `cost`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Synced {
+    /// The vanilla short.
     pub short: i16,
     /// `Some` only when `short` cannot hold the cost.
     pub wide: Option<i32>,

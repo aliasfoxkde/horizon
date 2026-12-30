@@ -5,6 +5,7 @@ use crate::noise::DensityVolume;
 use std::sync::{Arc, OnceLock};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Inclusive bounds of a structure piece.
 pub struct StructureBounds {
     minimum: [i32; 3],
     maximum: [i32; 3],
@@ -17,12 +18,15 @@ impl StructureBounds {
             .all(|axis| minimum[axis] <= maximum[axis])
             .then_some(Self { minimum, maximum })
     }
+    /// Its lowest corner.
     pub fn minimum(self) -> [i32; 3] {
         self.minimum
     }
+    /// Its highest.
     pub fn maximum(self) -> [i32; 3] {
         self.maximum
     }
+    /// Whether it holds a position.
     pub fn contains(self, position: [i32; 3]) -> bool {
         (0..3).all(|i| position[i] >= self.minimum[i] && position[i] <= self.maximum[i])
     }
@@ -32,23 +36,37 @@ impl StructureBounds {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a piece adapts the terrain.
 pub enum TerrainAdjustment {
+    /// Not at all.
     None,
+    /// Buries it.
     Bury,
+    /// A thin beard.
     BeardThin,
+    /// A boxed beard.
     BeardBox,
+    /// Encapsulates it.
     Encapsulate,
 }
 #[derive(Clone, Copy, Debug)]
+/// A piece that adapts terrain.
 pub struct RigidPiece {
+    /// Its bounds.
     pub bounds: StructureBounds,
+    /// How it adapts.
     pub adjustment: TerrainAdjustment,
+    /// How far its floor is shifted.
     pub ground_level_delta: i32,
 }
 #[derive(Clone, Copy, Debug)]
+/// Where two pieces meet.
 pub struct JigsawJunction {
+    /// The x of the ground it joins.
     pub source_x: i32,
+    /// Its height.
     pub source_ground_y: i32,
+    /// Its z.
     pub source_z: i32,
 }
 
@@ -94,6 +112,7 @@ impl TerrainKernel {
             weights,
         }
     }
+    /// The kernel's radius.
     pub fn radius(&self) -> i32 {
         self.size / 2
     }
@@ -122,18 +141,23 @@ impl TerrainKernel {
 /// to a band as the piece's adaptation says).
 #[derive(Clone, Debug)]
 pub struct KernelPiece {
+    /// Its bounds.
     pub bounds: StructureBounds,
+    /// Its kernel.
     pub kernel: Arc<TerrainKernel>,
 }
 /// A jigsaw junction under a terrain kernel; `source` holds the ground
 /// height with the adaptation's offset.
 #[derive(Clone, Debug)]
 pub struct KernelJunction {
+    /// The ground point.
     pub source: [i32; 3],
+    /// Its kernel.
     pub kernel: Arc<TerrainKernel>,
 }
 
 #[derive(Clone, Debug, Default)]
+/// Terrain adaptation from pieces and junctions.
 pub struct Beardifier {
     pieces: Vec<RigidPiece>,
     junctions: Vec<JigsawJunction>,

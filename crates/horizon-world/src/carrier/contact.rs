@@ -3,8 +3,8 @@
 //! Slice 5 of the moving structures design
 //! (`docs/design/mod-api/moving-structures.md`, section "Transform and
 //! contact contract"): a pure geometry harness with no `Host`, no `Game` and
-//! no gameplay wiring. A caller assembles a [`CarrierGeometry`] from local
-//! cells carrying their real [`VoxelShape`]s, then asks for collision-safe
+//! no gameplay wiring. A caller assembles a [`crate::carrier::contact::CarrierGeometry`] from local
+//! cells carrying their real [`horizon_core::geometry::VoxelShape`]s, then asks for collision-safe
 //! translation and rotation steps against static obstacles, or queries the
 //! sparse shape with a world-space ray.
 //!
@@ -65,9 +65,9 @@ pub enum Refused {
     ZeroQuaternion,
     /// A rotation axis too small to normalize.
     ZeroAxis,
-    /// A translation step beyond [`MAX_TRANSLATION`] on an axis.
+    /// A translation step beyond [`crate::carrier::contact::MAX_TRANSLATION`] on an axis.
     TranslationTooFar,
-    /// A rotation step beyond [`MAX_ROTATION_RADIANS`].
+    /// A rotation step beyond [`crate::carrier::contact::MAX_ROTATION_RADIANS`].
     RotationTooFar,
     /// Two cells at the same local position.
     DuplicateCells,
@@ -95,7 +95,7 @@ impl std::error::Error for Refused {}
 
 /// A unit vector along a finite nonzero `axis`. The largest component
 /// scales the vector before the norm is taken — the same guard
-/// [`Rotation::from_components`] uses — so huge axes (whose squared length
+/// [`crate::carrier::contact::Rotation::from_components`] uses — so huge axes (whose squared length
 /// overflows to infinity and whose components would divide to zero) and
 /// subnormal axes (whose squared length underflows) both normalize exactly.
 fn normalized_axis(axis: Vec3) -> Result<Vec3, Refused> {
@@ -886,7 +886,7 @@ impl CarrierGeometry {
     /// proven-safe configuration when an obstacle meets the sweep; touching
     /// pairs that are not closing — resting on a floor, sliding along a
     /// face, pulling away from a wall — do not restrict the step (see
-    /// [`rotation_pair_state`]); an interval the iteration budget cannot
+    /// `rotation_pair_state`); an interval the iteration budget cannot
     /// resolve refuses the whole step.
     pub fn rotate_step(
         &self,

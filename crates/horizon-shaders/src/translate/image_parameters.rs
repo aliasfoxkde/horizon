@@ -329,3 +329,38 @@ pub(super) fn rewrite(text: &str) -> Result<String, String> {
     out.push_str(chunks.last().unwrap());
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ambiguous_and_unbound_image_parameters_are_errors() {
+        let ambiguous = "uniform image2D img;\n\
+            vec4 f(image2D i, vec2 p) { return imageLoad(i, ivec2(p)); }\n\
+            vec4 f(image2D j, float p) { return imageLoad(j, ivec2(p)); }\n\
+            void main() { vec4 x = f(img, vec2(0.0)); }\n";
+        assert!(rewrite(ambiguous).unwrap_err().contains("ambiguous"));
+        let unbound = "vec4 f(image2D i, vec2 p) { return imageLoad(i, ivec2(p)); }\n\
+            void main() { vec4 x = f(nope, vec2(0.0)); }\n";
+        assert!(rewrite(unbound).unwrap_err().contains("bound image"));
+    }
+
+    #[test]
+    fn a_prototype_is_replaced_by_its_definition() {
+        let text = "uniform image2D img;\n\
+            vec4 f(image2D i, vec2 p);\n\
+            vec4 f(image2D i, vec2 p) { return imageLoad(i, ivec2(p)); }\n\
+            void main() { vec4 x = f(img, vec2(0.0)); }\n";
+        let out = rewrite(text).unwrap();
+        assert!(out.contains("hz_image_call_"), "{out}");
+    }
+
+    #[test]
+    fn an_unclosed_call_is_left_alone() {
+        let text = "uniform image2D img;\n\
+            vec4 f(image2D i, vec2 p) { return imageLoad(i, ivec2(p)); }\n\
+            void main() { vec4 x = f(img, vec2(0.0); }\n";
+        assert!(rewrite(text).is_ok());
+    }
+}

@@ -9,6 +9,7 @@ use std::collections::BTreeSet;
 
 /// One registry, as a reader binds it: what an id and a tag resolve to.
 pub trait HolderLookup {
+    /// The registry's entry id type.
     type Id: Ord + Clone;
     /// The registry's entry noun in errors (`biome`, `block`, `item`...).
     fn what(&self) -> &str;
@@ -97,10 +98,12 @@ fn unique<T: Ord + Clone>(ids: Vec<T>) -> Vec<T> {
 /// The ids a holder set names in a registry of string ids: the shape loot,
 /// enchantment and biome-modifier readers keep.
 pub struct StringLookup<'a> {
+    /// The registry's entry noun used in errors.
     pub what: &'a str,
     /// The registry's ids; `None` when the reader can't list them, so `any`
     /// and `not` fail with an error naming the registry.
     pub ids: Option<&'a dyn Fn() -> Vec<String>>,
+    /// A tag's members; `tag` has no `#`.
     pub tag: &'a dyn Fn(&str) -> Result<Vec<String>, String>,
     /// What one id stands for: itself, or an error for an id the reader refuses.
     pub entry: &'a dyn Fn(&str) -> Result<Vec<String>, String>,

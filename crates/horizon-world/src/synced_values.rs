@@ -3,8 +3,11 @@
 use crate::compression::invalid;
 use std::{fmt, io};
 #[derive(Clone, Copy, Debug)]
+/// One synchronized field's value.
 pub struct DataValue<T> {
+    /// Its field id.
     pub id: u8,
+    /// Its value.
     pub value: T,
 }
 #[derive(Clone, Copy, Debug)]
@@ -15,13 +18,17 @@ struct Entry<T> {
     dirty: bool,
 }
 #[derive(Clone, Debug)]
+/// A set of synchronized typed fields.
 pub struct SyncedValues<T> {
     entries: Vec<Entry<T>>,
     dirty: bool,
 }
 #[derive(Debug)]
+/// Why a synchronized update failed.
 pub enum DataError<E> {
+    /// The field id is unknown.
     UnknownId(u8),
+    /// The observer failed.
     Observer(E),
 }
 impl<E: fmt::Display> fmt::Display for DataError<E> {
@@ -33,9 +40,13 @@ impl<E: fmt::Display> fmt::Display for DataError<E> {
     }
 }
 impl<E: std::error::Error + 'static> std::error::Error for DataError<E> {}
+/// Told when synchronized fields change.
 pub trait Observer<T: SyncedValue = f32> {
+    /// Its error.
     type Error;
+    /// After one field changed, before it is marked dirty.
     fn updated(&mut self, data: &mut SyncedValues<T>, id: u8) -> Result<(), Self::Error>;
+    /// After a batch was assigned.
     fn assigned(
         &mut self,
         _data: &mut SyncedValues<T>,
@@ -45,7 +56,9 @@ pub trait Observer<T: SyncedValue = f32> {
     }
 }
 /// Equality used by the corresponding boxed native serializer value.
+/// Equality matching vanilla's boxed serializer values.
 pub trait SyncedValue: Clone {
+    /// Whether two values are equal as vanilla compares them.
     fn native_equal(&self, other: &Self) -> bool;
 }
 impl SyncedValue for f32 {
@@ -64,6 +77,7 @@ impl SyncedValue for bool {
     }
 }
 impl<T: SyncedValue> SyncedValues<T> {
+    /// From field values; ids must be unique and below 255.
     pub fn new(values: &[DataValue<T>]) -> io::Result<Self> {
         let mut entries = values
             .iter()
@@ -88,19 +102,24 @@ impl<T: SyncedValue> SyncedValues<T> {
             .binary_search_by_key(&id, |e| e.id)
             .map_err(|_| id)
     }
+    /// A field's value, or its id when unknown.
     pub fn get(&self, id: u8) -> Result<T, u8> {
         Ok(self.entries[self.index(id)?].value.clone())
     }
+    /// Whether anything changed since it was taken.
     pub fn is_dirty(&self) -> bool {
         self.dirty
     }
+    /// Whether one field changed.
     pub fn item_dirty(&self, id: u8) -> Result<bool, u8> {
         Ok(self.entries[self.index(id)?].dirty)
     }
+    /// Whether a field still has its initial value.
     pub fn is_default(&self, id: u8) -> Result<bool, u8> {
         let e = &self.entries[self.index(id)?];
         Ok(e.initial.native_equal(&e.value))
     }
+    /// Sets one field, telling the observer before marking it dirty.
     pub fn set<O: Observer<T>>(
         &mut self,
         id: u8,
@@ -119,6 +138,7 @@ impl<T: SyncedValue> SyncedValues<T> {
     }
     /// Received values always notify, even when equal, and do not set/clear dirty
     /// flags. A failure preserves earlier entries and skips later/batch callbacks.
+    /// Assigns received values, always notifying.
     pub fn assign<O: Observer<T>>(
         &mut self,
         values: &[DataValue<T>],
@@ -131,6 +151,7 @@ impl<T: SyncedValue> SyncedValues<T> {
         }
         observer.assigned(self, values).map_err(DataError::Observer)
     }
+    /// Takes the changed fields, clearing both dirty levels.
     pub fn take_dirty(&mut self) -> Option<Vec<DataValue<T>>> {
         if !self.dirty {
             return None;
@@ -148,6 +169,7 @@ impl<T: SyncedValue> SyncedValues<T> {
         }
         Some(values)
     }
+    /// The fields that differ from their initials, if any.
     pub fn non_default(&self) -> Option<Vec<DataValue<T>>> {
         let values: Vec<_> = self
             .entries

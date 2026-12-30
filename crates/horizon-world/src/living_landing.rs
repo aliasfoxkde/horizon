@@ -2,13 +2,19 @@
 use crate::fall_damage::{FallDamageWorld, check_fall_damage};
 use horizon_core::{geometry::Vec3, position::BlockPos};
 
+/// World access needed for fluid refresh and landing effects.
 pub trait LivingLandingWorld: FallDamageWorld {
+    /// Refreshes the entity's fluid interaction and reports whether it landed in fluid.
     fn update_fluid_interaction(&mut self) -> Result<bool, Self::Error>;
     /// Native level type identity, independent of its client-side flag.
     fn is_server_level(&self) -> bool;
+    /// Runs the block-changed callback at a position.
     fn on_changed_block(&mut self, position: BlockPos) -> Result<(), Self::Error>;
+    /// The entity's safe fall distance.
     fn safe_fall_distance(&mut self) -> Result<f64, Self::Error>;
+    /// Whether a block state is air.
     fn state_is_air(&mut self, state: Self::State) -> Result<bool, Self::Error>;
+    /// The entity's block position.
     fn block_position(&mut self) -> Result<BlockPos, Self::Error>;
     /// Dispatch BLOCK particles with zero axis spread and the supplied speed.
     fn landing_particles(
@@ -18,6 +24,7 @@ pub trait LivingLandingWorld: FallDamageWorld {
         count: i32,
         speed: f64,
     ) -> Result<(), Self::Error>;
+    /// Forgets the last climbable position.
     fn clear_last_climbable_position(&mut self);
 }
 

@@ -19,11 +19,17 @@ fn query<E>(error: PlacementQueryError) -> FeatureExecutionError<E> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// An obsidian spike of the End.
 pub struct EndSpike {
+    /// Its center x.
     pub center_x: i32,
+    /// Its center z.
     pub center_z: i32,
+    /// Its radius.
     pub radius: i32,
+    /// Its height.
     pub height: i32,
+    /// Whether a crystal sits on it.
     pub guarded: bool,
 }
 /// EndSpikeFeature.getSpikesForLevel (SpikeCacheLoader), from the world seed.
@@ -49,6 +55,7 @@ pub fn spikes_for_seed(seed: i64) -> Vec<EndSpike> {
 }
 
 #[derive(Clone, Debug)]
+/// Places the End spikes.
 pub struct EndSpikeFeature {
     spikes: Vec<EndSpike>,
     crystal_invulnerable: bool,

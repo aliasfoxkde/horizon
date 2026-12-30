@@ -534,4 +534,15 @@ mod tests {
             Ok(1)
         );
     }
+
+    #[test]
+    fn unary_and_bitwise_operators() {
+        assert_eq!(eval("+5"), Ok(5));
+        assert_eq!(eval("1 << 3"), Ok(8));
+        assert_eq!(eval("16 >> 2"), Ok(4));
+        assert_eq!(eval("6 & 3"), Ok(2));
+        assert_eq!(eval("6 | 1"), Ok(7));
+        assert_eq!(eval("6 ^ 3"), Ok(5));
+        assert!(eval("5 * * 2").unwrap_err().contains("unexpected"));
+    }
 }

@@ -13,19 +13,28 @@ pub use index::{ClimateIndex, ClimateSearch, IndexError, Parameter, ParameterPoi
 pub fn quantize(value: f32) -> i64 {
     (value * 10_000.0) as i64
 }
+/// Back to the climate value.
 pub fn unquantize(value: i64) -> f32 {
     value as f32 / 10_000.0
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A quantified climate point.
 pub struct TargetPoint {
+    /// Temperature.
     pub temperature: i64,
+    /// Humidity.
     pub humidity: i64,
+    /// Continentalness.
     pub continentalness: i64,
+    /// Erosion.
     pub erosion: i64,
+    /// Depth.
     pub depth: i64,
+    /// Weirdness.
     pub weirdness: i64,
 }
 impl TargetPoint {
+    /// Quantizing six climate values.
     pub fn from_values(values: [f32; 6]) -> Self {
         let [
             temperature,
@@ -58,6 +67,7 @@ impl TargetPoint {
     }
 }
 #[derive(Clone, Debug)]
+/// One sampler per climate field.
 pub struct ClimateSampler {
     samplers: [Arc<dyn DensitySampler>; 6],
 }
@@ -118,6 +128,7 @@ impl ClimateSampler {
     }
 }
 #[derive(Debug)]
+/// The six climate fields over a quart volume.
 pub struct ClimateVolume {
     quart_minimum: [i32; 3],
     volume: DensityVolume,

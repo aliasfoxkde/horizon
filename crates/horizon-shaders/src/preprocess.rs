@@ -29,20 +29,27 @@ const MAX_TOKENS: usize = 1 << 24;
 /// Where a line came from: an index into [`Preprocessed::files`] and a line number from 1.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Origin {
+    /// The index into `Preprocessed::files`.
     pub file: u16,
+    /// The line number, from 1.
     pub line: u32,
 }
 
+/// Something wrong on a line.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Diagnostic {
+    /// Where it was.
     pub origin: Origin,
+    /// What is wrong.
     pub message: String,
 }
 
+/// A preprocessed stage: code, origins, files and what was found.
 #[derive(Clone, Debug, Default)]
 pub struct Preprocessed {
     /// The code, one line per entry of `lines`.
     pub code: String,
+    /// Where each code line came from.
     pub lines: Vec<Origin>,
     /// The pack paths of the files read, the stage file first.
     pub files: Vec<String>,
@@ -53,6 +60,7 @@ pub struct Preprocessed {
     pub extensions: Vec<String>,
     /// The text of every block comment in live code (`DRAWBUFFERS:`, buffer formats).
     pub comments: Vec<(Origin, String)>,
+    /// Errors: the stage will not translate.
     pub diagnostics: Vec<Diagnostic>,
     /// Conditions that could not be evaluated and read as false: noted, the program still runs.
     pub warnings: Vec<Diagnostic>,
@@ -722,5 +730,38 @@ mod tests {
         let p = run(&[("program/final.fsh", &src)]);
         assert_eq!(p.diagnostics.len(), 1, "{:?}", p.diagnostics.first());
         assert!(p.diagnostics[0].message.contains("macro expansion"));
+    }
+
+    #[test]
+    fn directives_are_handled_or_noted() {
+        let p = run(&[(
+            "program/final.fsh",
+            "#version 330\n#extension GL_ARB_foo : enable\n#pragma optimize(on)\n\
+             #undef NOPE\n#define 1bad\n#bogus\n#if(1)\n#endif\n#define\n#if 1 +\n#endif\nx=1\n",
+        )]);
+        assert_eq!(p.version, Some((330, None)));
+        assert_eq!(p.extensions, ["GL_ARB_foo : enable"]);
+        assert!(p.diagnostics.len() >= 3, "{:?}", p.diagnostics);
+        assert!(p.diagnostics.iter().any(|d| d.message.contains("#bogus")));
+        assert!(p.diagnostics.iter().any(|d| d.message.contains("#if(1)")));
+        assert!(
+            p.diagnostics
+                .iter()
+                .any(|d| d.message.contains("without a name"))
+        );
+        assert!(p.warnings.len() >= 1, "{:?}", p.warnings);
+        assert!(p.warnings.iter().any(|d| d.message.contains("ignored")));
+    }
+
+    #[test]
+    fn too_many_output_lines_stop_the_file() {
+        let src = "\n".repeat(MAX_LINES + 2);
+        let p = run(&[("program/final.fsh", &src)]);
+        assert!((MAX_LINES - 1..=MAX_LINES).contains(&p.code.len()), "{}", p.code.len());
+        assert!(
+            p.diagnostics
+                .iter()
+                .any(|d| d.message.contains("passes"))
+        );
     }
 }

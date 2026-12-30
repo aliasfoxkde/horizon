@@ -6,16 +6,27 @@ use std::sync::Arc;
 const MAX_BUILDER_OCTAVES: i32 = 4096;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why noise could not be built.
 pub enum NoiseBuildError {
+    /// The octave count is negative.
     NegativeOctaveCount,
+    /// It is past the allocation bound.
     TooManyOctaves,
+    /// The count was set after modifiers.
     CountAfterModifiers,
+    /// A modifier index is out of range.
     ModifierIndex,
+    /// No amplitudes were given.
     EmptyAmplitudes,
+    /// A range bound is NaN.
     NanRange,
+    /// A range is inverted.
     InvertedRange,
+    /// The legacy initializer missed octaves.
     MissingNoiseLevels,
+    /// Positive legacy octaves are disabled.
     PositiveLegacyOctaves,
+    /// The legacy initializer is too big.
     LegacyWorkLimit,
 }
 impl std::fmt::Display for NoiseBuildError {
@@ -44,25 +55,35 @@ impl From<NanRange> for NoiseBuildError {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a noise is normalized.
 pub enum Normalization {
+    /// Normalized.
     Enabled,
+    /// Not.
     Disabled,
+    /// Normalized legacy's way.
     Legacy,
 }
 
 #[derive(Clone, Copy, Debug)]
+/// One octave's frequency and amplitude.
 pub struct OctaveInfo {
+    /// Its index.
     pub octave_index: i32,
+    /// Its frequency.
     pub frequency: f64,
+    /// Its amplitude.
     pub amplitude: f64,
 }
 impl OctaveInfo {
+    /// The name its random forks are taken from.
     pub fn seed(&self) -> String {
         format!("octave_{}", self.octave_index)
     }
 }
 
 #[derive(Clone, Debug)]
+/// Normalized multi-octave noise.
 pub struct NormalNoise {
     parameters: NormalNoiseBuilder,
     octaves: Vec<OctaveInfo>,
@@ -70,19 +91,24 @@ pub struct NormalNoise {
     range: [f32; 2],
 }
 impl NormalNoise {
+    /// Starts building one.
     pub fn builder() -> NormalNoiseBuilder {
         NormalNoiseBuilder::default()
     }
+    /// Its octaves.
     pub fn octaves(&self) -> &[OctaveInfo] {
         &self.octaves
     }
+    /// Its normalization factor.
     pub fn normalization_factor(&self) -> f64 {
         self.normalization_factor
     }
+    /// Its value range.
     pub fn range(&self) -> [f32; 2] {
         self.range
     }
 
+    /// Creates the noise stack from a random source.
     pub fn create(&self, random: &mut impl RandomSource) -> Result<NoiseStack, NoiseBuildError> {
         // Even an empty stack consumes both positional forks.
         let first = random.fork_positional();
@@ -103,6 +129,7 @@ impl NormalNoise {
         Ok(builder.build()?)
     }
 
+    /// The same for the legacy Nether biome noise.
     pub fn create_for_legacy_nether_biome(
         &self,
         random: &mut impl RandomSource,
@@ -123,6 +150,7 @@ impl NormalNoise {
             .build()?)
     }
 
+    /// A noise built for a parity probe.
     pub fn create_parity(base_octave: i32, amplitudes: &[f64]) -> Result<Self, NoiseBuildError> {
         if amplitudes.is_empty() {
             return Err(NoiseBuildError::EmptyAmplitudes);
@@ -150,6 +178,7 @@ impl NormalNoise {
 }
 
 #[derive(Clone, Debug)]
+/// Builds normal noise.
 pub struct NormalNoiseBuilder {
     base_amplitude: f64,
     base_octave: i32,
@@ -169,18 +198,22 @@ impl Default for NormalNoiseBuilder {
     }
 }
 impl NormalNoiseBuilder {
+    /// Sets the first octave's amplitude.
     pub fn set_base_amplitude(&mut self, amplitude: f64) -> &mut Self {
         self.base_amplitude = amplitude;
         self
     }
+    /// Sets the first octave's index.
     pub fn set_base_octave(&mut self, octave: i32) -> &mut Self {
         self.base_octave = octave;
         self
     }
+    /// Sets how it is normalized.
     pub fn set_normalization(&mut self, normalization: Normalization) -> &mut Self {
         self.normalization = normalization;
         self
     }
+    /// Sets how many octaves.
     pub fn set_octave_count(&mut self, count: i32) -> Result<&mut Self, NoiseBuildError> {
         if !self.modifiers.is_empty() {
             return Err(NoiseBuildError::CountAfterModifiers);
@@ -188,6 +221,7 @@ impl NormalNoiseBuilder {
         self.octave_count = count;
         Ok(self)
     }
+    /// Sets one octave's amplitude modifier.
     pub fn set_amplitude_modifier(
         &mut self,
         index: i32,
@@ -205,6 +239,7 @@ impl NormalNoiseBuilder {
         self.modifiers[index as usize] = value;
         Ok(self)
     }
+    /// Builds it.
     pub fn build(&self) -> Result<NormalNoise, NoiseBuildError> {
         if self.octave_count < 0 {
             return Err(NoiseBuildError::NegativeOctaveCount);

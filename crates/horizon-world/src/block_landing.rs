@@ -8,19 +8,39 @@ use crate::{
 use horizon_core::position::BlockPos;
 use std::{collections::BTreeMap, fmt, io};
 #[derive(Clone, Debug)]
+/// How a block changes a fall.
 pub enum FallDefinition {
+    /// As usual.
     Default,
+    /// Hay, which softens it.
     Hay,
-    Honey { volume: f32, pitch: f32 },
+    /// Honey, which slides.
+    Honey {
+        /// The sound's volume.
+        volume: f32,
+        /// Its pitch.
+        pitch: f32,
+    },
+    /// Slime, which bounces.
     Slime,
+    /// Powder snow, which cushions.
     PowderSnow,
+    /// Pointed dripstone, which hurts.
     PointedDripstone,
-    Farmland { base_block: String },
+    /// Farmland, which tramples.
+    Farmland {
+        /// The block it becomes.
+        base_block: String,
+    },
+    /// A turtle egg, which cracks.
     TurtleEgg,
 }
 #[derive(Clone, Debug)]
+/// What landing on a block does.
 pub struct LandingDefinition {
+    /// How it changes the fall.
     pub fall: FallDefinition,
+    /// Whether a shelf mushroom bounces.
     pub shelf_mushroom_bounce: bool,
 }
 #[derive(Clone, Copy, Debug)]
@@ -41,14 +61,23 @@ struct State {
     shelf_mushroom_bounce: bool,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What kind of entity landed.
 pub enum LandingEntityKind {
+    /// Anything else.
     Other,
+    /// A living entity.
     Living,
+    /// A player.
     Player,
+    /// A zombie.
     Zombie,
+    /// A turtle.
     Turtle,
+    /// A bat.
     Bat,
+    /// An item.
     Item,
+    /// Primed TNT.
     PrimedTnt,
 }
 impl LandingEntityKind {
@@ -60,38 +89,63 @@ impl LandingEntityKind {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The sounds landing makes.
 pub enum LandingSound {
+    /// Sliding on honey.
     HoneySlide,
+    /// Falling onto honey.
     HoneyFall,
+    /// A turtle egg breaking.
     TurtleEggBreak,
+    /// A shelf mushroom bounce.
     ShelfMushroomBounce,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What landing damages as.
 pub enum LandingDamage {
+    /// The fall.
     Fall,
+    /// A stalagmite.
     Stalagmite,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Who owns a damage source.
 pub enum DamageSourceOwner {
+    /// An entity.
     Entity,
+    /// The level.
     Level,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What landing reports to the caller.
 pub enum LandingEvent {
+    /// A block changed.
     BlockChange,
+    /// A block was destroyed.
     BlockDestroy,
 }
 
+/// World hooks needed to resolve an entity landing on a block.
 pub trait BlockLandingWorld: BlockPushWorld {
+    /// The damage source type.
     type DamageSource: Copy;
+    /// A sound id.
     type Sound: Copy;
+    /// Whether this is the server level.
     fn is_server_level(&self) -> bool;
+    /// Whether this side is the client.
     fn is_client_side(&mut self) -> Result<bool, Self::Error>;
+    /// A random float.
     fn random_float(&mut self) -> Result<f32, Self::Error>;
+    /// A random int below a bound.
     fn random_int(&mut self, bound: i32) -> Result<i32, Self::Error>;
+    /// Whether a position is spawn-protected.
     fn under_spawn_protection(&mut self, position: BlockPos) -> Result<bool, Self::Error>;
+    /// Whether mobs may change blocks.
     fn mob_griefing(&mut self) -> Result<bool, Self::Error>;
+    /// The falling entity's width and height.
     fn entity_dimensions(&self) -> (f32, f32);
+    /// Whether farmland trampling is cancelled.
     fn cancel_farmland_trample(
         &mut self,
         _position: BlockPos,
@@ -105,20 +159,26 @@ pub trait BlockLandingWorld: BlockPushWorld {
     fn template_suppressed(&self, _state: BlockStateId) -> bool {
         false
     }
+    /// Whether bouncing is suppressed.
     fn suppressing_bounce(&mut self) -> Result<bool, Self::Error>;
+    /// The source for a landing damage.
     fn damage_source(
         &mut self,
         owner: DamageSourceOwner,
         kind: LandingDamage,
     ) -> Result<Self::DamageSource, Self::Error>;
+    /// Applies fall damage, returning whether it was dealt.
     fn cause_fall_damage(
         &mut self,
         distance: f64,
         multiplier: f32,
         source: Self::DamageSource,
     ) -> Result<bool, Self::Error>;
+    /// Resolves a known landing sound to a sound id.
     fn known_sound(&self, sound: LandingSound) -> Self::Sound;
+    /// The fall sound for a living entity, large or small.
     fn living_fall_sound(&mut self, big: bool) -> Result<Self::Sound, Self::Error>;
+    /// Plays a sound at the entity's position.
     fn entity_sound(
         &mut self,
         sound: Self::Sound,
@@ -133,14 +193,18 @@ pub trait BlockLandingWorld: BlockPushWorld {
         volume: f32,
         pitch: f32,
     ) -> Result<(), Self::Error>;
+    /// Broadcasts an entity event to nearby clients.
     fn broadcast_entity_event(&mut self, event: u8) -> Result<(), Self::Error>;
+    /// Destroys a block, optionally dropping its items.
     fn destroy_block(&mut self, position: BlockPos, drops: bool) -> Result<bool, Self::Error>;
+    /// Sets a block state with the given update flags.
     fn set_block(
         &mut self,
         position: BlockPos,
         state: BlockStateId,
         flags: u32,
     ) -> Result<bool, Self::Error>;
+    /// Fires a block event at a position.
     fn block_event(
         &mut self,
         event: LandingEvent,
@@ -148,13 +212,18 @@ pub trait BlockLandingWorld: BlockPushWorld {
         state: BlockStateId,
         with_entity: bool,
     ) -> Result<(), Self::Error>;
+    /// Fires a level event at a position.
     fn level_event(&mut self, event: i32, position: BlockPos, data: i32)
     -> Result<(), Self::Error>;
 }
 #[derive(Debug)]
+/// Why a landing failed.
 pub enum LandingError<E> {
+    /// The registry data failed.
     Data(io::Error),
+    /// The world failed.
     World(E),
+    /// Pushing the entity failed.
     Push(BlockPushError<E>),
 }
 impl<E: fmt::Display> fmt::Display for LandingError<E> {
@@ -167,10 +236,12 @@ impl<E: fmt::Display> fmt::Display for LandingError<E> {
     }
 }
 impl<E: std::error::Error + 'static> std::error::Error for LandingError<E> {}
+/// Landing behavior for every block state.
 pub struct BlockLandingRegistry {
     states: Vec<State>,
 }
 impl BlockLandingRegistry {
+    /// From movement properties and the loaded definitions.
     pub fn new(
         properties: &MovementProperties<'_>,
         definitions: &BTreeMap<String, LandingDefinition>,
@@ -259,6 +330,7 @@ impl BlockLandingRegistry {
             .copied()
             .ok_or_else(|| LandingError::Data(invalid("landing state outside registry")))
     }
+    /// The bounce of landing on a block.
     pub fn bounce_on<W: BlockLandingWorld>(
         &self,
         world: &mut W,
@@ -340,6 +412,7 @@ impl BlockLandingRegistry {
         }
         Ok(())
     }
+    /// The fall damage and destruction of landing on one.
     pub fn fall_on<W: BlockLandingWorld>(
         &self,
         world: &mut W,

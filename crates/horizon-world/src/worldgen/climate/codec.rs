@@ -37,7 +37,7 @@ pub fn decode_parameter(json: &str) -> Result<Parameter, DecodeError> {
     let raw: Box<RawValue> = serde_json::from_str(json)?;
     parameter(&raw)
 }
-/// Six required climate intervals and a required offset in [0,1].
+/// Six required climate intervals and a required offset in \[0,1\].
 pub fn decode_parameter_point(json: &str) -> Result<ParameterPoint, DecodeError> {
     let object: Object = serde_json::from_str(json)?;
     let mut coordinates = [Parameter::new(0, 0); 6];

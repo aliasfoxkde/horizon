@@ -11,31 +11,51 @@ use std::sync::Arc;
 /// Reads and writes retain provider order. The chunk adapter supplies vanilla
 /// out-of-height reads and generation-height write clipping.
 pub trait MaterialColumn {
+    /// The column's error type.
     type Error;
+    /// The block state at height `y`.
     fn block(&mut self, y: i32) -> Result<BlockStateId, Self::Error>;
+    /// Sets the block state at height `y`.
     fn set_block(&mut self, y: i32, state: BlockStateId) -> Result<(), Self::Error>;
+    /// Whether a block state is air.
     fn is_air(&self, state: BlockStateId) -> bool;
+    /// Whether two block states are the same block.
     fn same_block(&self, left: BlockStateId, right: BlockStateId) -> bool;
 }
 #[derive(Clone, Copy, Debug)]
+/// The blocks these extensions place.
 pub struct ExtensionBlocks {
+    /// The default surface block.
     pub default: BlockStateId,
+    /// Water.
     pub water: BlockStateId,
+    /// Packed ice.
     pub packed_ice: BlockStateId,
+    /// Snow.
     pub snow: BlockStateId,
 }
 #[derive(Clone, Debug)]
+/// The noises they shape with.
 pub struct ExtensionNoises {
+    /// The badlands surface noise.
     pub badlands_surface: Arc<dyn Noise>,
+    /// Its pillars.
     pub badlands_pillar: Arc<dyn Noise>,
+    /// Its roof.
     pub badlands_roof: Arc<dyn Noise>,
+    /// The iceberg surface noise.
     pub iceberg_surface: Arc<dyn Noise>,
+    /// Its pillars.
     pub iceberg_pillar: Arc<dyn Noise>,
+    /// Its roof.
     pub iceberg_roof: Arc<dyn Noise>,
 }
 #[derive(Debug)]
+/// Why an extension failed.
 pub enum ExtensionError<E> {
+    /// The column failed.
     Column(E),
+    /// It ran past its iteration bound.
     IterationLimit,
 }
 impl<E: std::fmt::Display> std::fmt::Display for ExtensionError<E> {
@@ -62,6 +82,7 @@ pub struct MaterialExtensions<P> {
     sea_level: i32,
 }
 impl<P: PositionalRandom> MaterialExtensions<P> {
+    /// Creates the extensions over a positional random source and world settings.
     pub fn new(
         random: P,
         blocks: ExtensionBlocks,
@@ -75,6 +96,7 @@ impl<P: PositionalRandom> MaterialExtensions<P> {
             sea_level,
         }
     }
+    /// Fills eroded badlands surface material down a column.
     pub fn eroded_badlands<C: MaterialColumn>(
         &self,
         column: &mut C,
@@ -123,6 +145,7 @@ impl<P: PositionalRandom> MaterialExtensions<P> {
         }
         Ok(())
     }
+    /// Fills frozen ocean surface material down a column.
     pub fn frozen_ocean<C: MaterialColumn>(
         &self,
         column: &mut C,
