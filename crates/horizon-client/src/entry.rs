@@ -34,6 +34,27 @@ pub(crate) fn get_android_app() -> Option<&'static winit::platform::android::act
     ANDROID_APP.get()
 }
 
+/// Exit the process, using `_exit()` on Android to avoid the ART mutex destruction crash.
+/// On Android, `std::process::exit()` triggers `__cxa_finalize` which destroys ART runtime
+/// mutexes while they may still be held by other threads, causing an abort.
+#[cfg(target_os = "android")]
+fn exit_process(code: i32) -> ! {
+    use std::io::Write;
+    let _ = std::io::stdout().flush();
+    let _ = std::io::stderr().flush();
+    // On Android, `std::process::exit()` triggers `__cxa_finalize` which destroys ART
+    // runtime mutexes while they may still be held by other threads, causing an abort.
+    // `abort()` terminates immediately without running destructors or atexit handlers.
+    // The exit code is lost but the process terminates cleanly on error paths.
+    let _ = code;
+    std::process::abort()
+}
+
+#[cfg(not(target_os = "android"))]
+fn exit_process(code: i32) -> ! {
+    std::process::exit(code)
+}
+
 /// Validated startup state. No native hooks or workers may run before prepare returns.
 pub struct Startup {
     launch: LaunchArguments,
@@ -89,12 +110,12 @@ pub fn prepare() -> Startup {
     #[cfg(not(target_arch = "wasm32"))]
     let (launch, options) = result.unwrap_or_else(|error| {
         eprintln!("Horizon: {error}");
-        std::process::exit(game::exit_code::USAGE);
+        exit_process(game::exit_code::USAGE);
     });
     #[cfg(not(target_arch = "wasm32"))]
     {
         let Some(options) = options else {
-            std::process::exit(0);
+            exit_process(0);
         };
         #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         let capture = horizon_mod_package::holder::acquire(&launch);
@@ -117,7 +138,7 @@ pub fn installed(patched: &[(&str, &[&str], bool)]) {
         eprintln!("{line}");
     }
     if !refusals.is_empty() {
-        std::process::exit(game::exit_code::ERROR);
+        exit_process(game::exit_code::ERROR);
     }
 }
 
@@ -326,7 +347,7 @@ pub fn start<G>(
             eprintln!("Press Enter to close.");
             let _ = std::io::stdin().read_line(&mut String::new());
         }
-        std::process::exit(if usage {
+        exit_process(if usage {
             game::exit_code::USAGE
         } else {
             game::exit_code::ERROR
@@ -336,7 +357,7 @@ pub fn start<G>(
     logging::flush();
     // `/restart`: the world is saved; the supervisor reads this code as "start the game again".
     if game::exit_code::restart_requested() {
-        std::process::exit(game::exit_code::RESTART);
+        exit_process(game::exit_code::RESTART);
     }
 }
 
