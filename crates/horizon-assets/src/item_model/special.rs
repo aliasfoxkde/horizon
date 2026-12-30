@@ -8,6 +8,7 @@ use serde_json::{Map, Value, json};
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
 /// A special item model kind.
+/// A special item model kind.
 pub enum SpecialKind {
     /// A bell.
     Bell,
@@ -32,12 +33,14 @@ pub enum SpecialKind {
     /// A chest.
     Chest {
         /// The texture identifier.
+        /// The texture identifier.
         texture: String,
         /// The openness.
         openness: f32,
         /// The chest type.
         chest_type: String,
     },
+    /// A copper golem statue.
     /// A copper golem statue.
     CopperGolemStatue {
         texture: String,
@@ -172,6 +175,7 @@ impl SpecialModel {
         BuiltinSpecialType::from_id(id).is_some()
     }
 
+    /// Decode a special model from JSON.
     pub fn decode(v: &Value) -> Result<Self> {
         let m = object(v)?;
         let float_or = |key: &str, default: f32| get(m, key).map_or(Ok(default), float);
