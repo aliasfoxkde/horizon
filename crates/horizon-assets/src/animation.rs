@@ -4,17 +4,25 @@ use serde_json::value::RawValue;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// One frame of an animation clip.
+/// One frame of an animation clip.
 pub struct AnimationFrame {
+    /// The frame index.
     pub index: i32,
+    /// The frame time.
     pub time: Option<i32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// Decoded animation metadata from a texture's `.mcmeta` file.
+/// Decoded animation metadata from a texture's `.mcmeta` file.
 pub struct AnimationMetadata {
+    /// The animation frames.
     pub frames: Option<Vec<AnimationFrame>>,
+    /// The frame width.
     pub width: Option<i32>,
+    /// The frame height.
     pub height: Option<i32>,
+    /// The frame time in ticks.
     pub frame_time: i32,
     /// Whether to interpolate between frames.
     pub interpolate: bool,
