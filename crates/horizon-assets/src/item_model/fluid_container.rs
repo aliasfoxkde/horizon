@@ -9,8 +9,11 @@ use serde_json::{Map, Value};
 /// the fluid's state model uses (the block atlas's `block/water_still`) and the
 /// colour `FluidContentsTint` gives it.
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A fluid appearance.
 pub struct FluidAppearance {
+    /// The still sprite.
     pub still: String,
+    /// The tint color.
     pub tint: i32,
 }
 
@@ -45,7 +48,9 @@ impl FluidContainerTextures {
 
 /// `DynamicFluidContainerModel.Unbaked`.
 #[derive(Clone, Debug, PartialEq)]
+/// A fluid container model.
 pub struct FluidContainer {
+    /// The textures.
     pub textures: FluidContainerTextures,
     /// The fluid an empty container draws; `minecraft:empty` draws no fluid layer.
     pub fluid: String,
