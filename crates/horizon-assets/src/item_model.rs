@@ -879,8 +879,10 @@ impl TintSource {
 /// A condition property for an item model.
 pub enum ConditionProperty {
     /// A custom condition.
+    /// A custom select property.
     Custom(String),
     /// Custom model data condition.
+    /// Custom model data select property.
     CustomModelData(i32),
     /// Using item condition.
     UsingItem,
@@ -941,23 +943,36 @@ impl ConditionProperty {
 
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
+/// A select property for an item model.
 pub enum SelectProperty {
     /// A property a native mod registered (`register_select_properties`), read through
     /// [`ItemEnv::item_model_select_property`]; its `when` values are strings.
     Custom(String),
     CustomModelData(i32),
+    /// Main hand select property.
     MainHand,
+    /// Charge type select property.
     ChargeType,
+    /// Trim material select property.
     TrimMaterial,
+    /// Block state select property.
     BlockState(String),
+    /// Display context select property.
     DisplayContext,
+    /// Local time select property.
     LocalTime {
+        /// The time pattern.
         pattern: String,
+        /// The locale.
         locale: String,
+        /// The time zone.
         time_zone: Option<String>,
     },
+    /// Context entity type select property.
     ContextEntityType,
+    /// Context dimension select property.
     ContextDimension,
+    /// Component select property.
     Component(String),
 }
 impl SelectProperty {
