@@ -2,6 +2,7 @@ use serde_json::value::RawValue;
 use std::{collections::BTreeMap, fmt};
 
 #[derive(Debug)]
+/// A JSON decode error.
 pub struct DecodeError(pub(crate) String);
 
 impl fmt::Display for DecodeError {
