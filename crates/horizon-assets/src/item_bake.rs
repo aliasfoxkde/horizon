@@ -67,6 +67,7 @@ pub struct BakedItemModel {
     pub quads: Vec<ModelQuad>,
     /// `gui_light: side`.
     pub uses_block_light: bool,
+    /// The particle material.
     pub particle: Material,
     /// By [`crate::model::DISPLAY_CONTEXTS`]; `None` is `NO_TRANSFORM`.
     pub transforms: [Option<ItemTransform>; 9],
