@@ -373,6 +373,7 @@ impl ResourceSource {
         Self(Arc::new(Storage::Directory(root, Some(Arc::from(guard)))))
     }
     #[cfg(not(target_arch = "wasm32"))]
+    /// Open an archive resource source.
     pub fn archive(path: &Path) -> io::Result<Self> {
         Ok(Self::opened_archive(Zip::open(path)?))
     }
@@ -436,6 +437,7 @@ impl ResourceSource {
             prefix: format!("{directory}/"),
         })))
     }
+    /// Read a resource.
     pub fn read(&self, name: &str) -> io::Result<Vec<u8>> {
         if !stays_inside(name) {
             return Err(io::Error::new(
@@ -514,6 +516,7 @@ impl ResourceSource {
             ),
         }
     }
+    /// Read a resource as a string.
     pub fn read_to_string(&self, name: &str) -> io::Result<String> {
         String::from_utf8(self.read(name)?)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
