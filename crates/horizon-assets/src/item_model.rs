@@ -514,6 +514,7 @@ pub enum ItemModelNode {
         /// The `model` object's `type`, resolved to its renderer's slot.
         slot: SpecialModelSlot,
         /// The `model` object, converted once at load.
+        /// The tint source configuration.
         config: Arc<horizon_core::nbt::Tag>,
     },
     /// A fluid container model.
@@ -789,23 +790,37 @@ impl SwitchCase {
 
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
+/// A tint source for an item model.
 pub enum TintSource {
+    /// A constant color.
     Constant(i32),
+    /// Custom model data tint.
     CustomModelData {
+        /// The index.
         index: i32,
+        /// The default value.
         default: i32,
     },
+    /// A dye color.
     Dye(i32),
+    /// A grass color based on temperature and downfall.
     Grass {
+        /// The temperature.
         temperature: f32,
+        /// The downfall.
         downfall: f32,
     },
+    /// A firework color.
     Firework(i32),
+    /// A potion color.
     Potion(i32),
+    /// A team color.
     Team(i32),
     /// A source a native mod registered (`register_tint_sources`), read through
     /// [`ItemEnv::item_tint_source`] with its entry in the model's `tints`.
+    /// A mod-registered tint source.
     Mod {
+        /// The tint source identifier.
         id: String,
         config: Arc<horizon_core::nbt::Tag>,
     },
