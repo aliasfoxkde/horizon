@@ -245,34 +245,48 @@ pub struct Face {
     pub rotation: u8,
     /// A face-level `light_emission`, which wins over its element's.
     pub light_emission: Option<u8>,
+    /// The NeoForge data.
     pub neoforge_data: Option<NeoforgeData>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-/// A public enumeration.
+/// A coordinate axis.
 pub enum Axis {
+    /// X axis.
     X,
+    /// Y axis.
     Y,
+    /// Z axis.
     Z,
 }
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
+/// A rotation value.
 pub enum RotationValue {
+    /// A single-axis rotation.
     SingleAxis { axis: Axis, angle: f32 },
+    /// An Euler XYZ rotation.
     EulerXyz([f32; 3]),
 }
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
+/// An element rotation.
 pub struct ElementRotation {
     /// Block units, converted from model coordinates during decoding.
     pub origin: [f32; 3],
+    /// The rotation value.
     pub value: RotationValue,
+    /// Whether to rescale.
     pub rescale: bool,
 }
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
+/// An item transform.
 pub struct ItemTransform {
+    /// The rotation.
     pub rotation: [f32; 3],
+    /// The translation.
     pub translation: [f32; 3],
+    /// The scale.
     pub scale: [f32; 3],
 }
 /// Missing transforms inherit later. Explicit identity and null values do not.
