@@ -21,13 +21,16 @@ mod fluid_container;
 mod foreign;
 mod mod_properties;
 mod special;
+/// A public re-export.
 pub use fluid_container::{FluidAppearance, FluidContainer, FluidContainerTextures};
+/// A public re-export.
 pub use mod_properties::{
     SpecialModelSlot, is_item_model_type, is_mod_id, is_range_property, is_select_property,
     is_skull_kind, is_tint_source, keep_mod_ids, register_item_models, register_range_properties,
     register_select_properties, register_skull_kinds, register_special_model_types,
     register_tint_sources, special_model_slot,
 };
+/// A public re-export.
 pub use special::{SpecialKind, SpecialModel};
 
 type Result<T> = std::result::Result<T, DecodeError>;
@@ -165,6 +168,7 @@ pub const DATA_COMPONENT_TYPES: [&str; 122] = [
 
 /// `ItemDisplayContext`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// A public enumeration.
 pub enum DisplayContext {
     None,
     ThirdPersonLeftHand,
@@ -382,6 +386,7 @@ fn channel(v: f32) -> i32 {
 
 /// One `items/<name>.json` file: a model tree plus the client properties.
 #[derive(Clone, Debug)]
+/// A public structure.
 pub struct ClientItem {
     pub model: ItemModelNode,
     pub hand_animation_on_swap: bool,
@@ -406,12 +411,14 @@ impl ClientItem {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct ModelLeaf {
     pub model: String,
     pub transformation: Option<Mat4>,
     pub tints: Vec<TintSource>,
 }
 #[derive(Clone, Debug)]
+/// A public enumeration.
 pub enum ItemModelNode {
     Empty,
     Model(ModelLeaf),
@@ -469,6 +476,7 @@ pub enum ItemModelNode {
     },
 }
 #[derive(Clone, Debug)]
+/// A public structure.
 pub struct SwitchCase {
     /// Property values, in their canonical JSON form.
     pub values: Vec<Value>,
@@ -722,6 +730,7 @@ impl SwitchCase {
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Debug, PartialEq)]
+/// A public enumeration.
 pub enum TintSource {
     Constant(i32),
     CustomModelData {
@@ -793,6 +802,7 @@ impl TintSource {
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Debug, PartialEq)]
+/// A public enumeration.
 pub enum ConditionProperty {
     Custom(String),
     CustomModelData(i32),
@@ -840,6 +850,7 @@ impl ConditionProperty {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+/// A public enumeration.
 pub enum SelectProperty {
     /// A property a native mod registered (`register_select_properties`), read through
     /// [`ItemEnv::item_model_select_property`]; its `when` values are strings.
@@ -918,6 +929,7 @@ impl SelectProperty {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A public enumeration.
 pub enum CompassTarget {
     None,
     Lodestone,
@@ -925,6 +937,7 @@ pub enum CompassTarget {
     Recovery,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A public enumeration.
 pub enum TimeSource {
     Random,
     Daytime,
@@ -932,6 +945,7 @@ pub enum TimeSource {
 }
 /// A `NeedleDirectionHelper.Wobbler`.
 #[derive(Clone, Copy, Debug, Default)]
+/// A public structure.
 pub struct Wobbler {
     pub rotation: f32,
     pub delta_rotation: f32,
@@ -964,6 +978,7 @@ pub fn positive_modulo(input: f32, modulus: f32) -> f32 {
 }
 /// The mutable state a baked `compass` or `time` property keeps.
 #[derive(Debug, Default)]
+/// A public structure.
 pub struct NeedleState(Mutex<[Wobbler; 2]>);
 impl Clone for NeedleState {
     fn clone(&self) -> Self {
@@ -977,6 +992,7 @@ impl PartialEq for NeedleState {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+/// A public enumeration.
 pub enum NumericProperty {
     /// A property a native mod registered (`register_range_properties`), read through
     /// [`ItemEnv::item_model_range_property`].
@@ -1074,6 +1090,7 @@ pub type Components = serde_json::Map<String, Value>;
 /// nothing, where [`ItemModels::components`] clones the defaults for a stack with a patch (an enchanted
 /// sword's are a few dozen JSON values, on every draw of it).
 #[derive(Clone, Copy)]
+/// A public structure.
 pub struct ComponentsView<'a> {
     prototype: &'a Components,
     patch: &'a BTreeMap<String, Option<Value>>,
@@ -1112,6 +1129,7 @@ impl<'a> ComponentsView<'a> {
 
 /// An item stack as the resolver reads it.
 #[derive(Clone, Debug, Default, PartialEq)]
+/// A public structure.
 pub struct StackView {
     pub item: String,
     pub count: i32,
@@ -1132,12 +1150,14 @@ impl StackView {
 
 /// `ArmorTrim`/`LodestoneTracker`-style positions are plain data.
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct GlobalPos {
     pub dimension: String,
     pub pos: [i32; 3],
 }
 /// The living entity holding the item (`ItemOwner`).
 #[derive(Clone, Debug, Default)]
+/// A public structure.
 pub struct OwnerState {
     pub position: [f64; 3],
     pub visual_rotation_y_degrees: f32,
@@ -1162,6 +1182,7 @@ pub struct OwnerState {
 }
 /// The `ClientLevel` an item is drawn in.
 #[derive(Clone, Debug, Default)]
+/// A public structure.
 pub struct LevelState {
     pub dimension: String,
     pub game_time: i64,
@@ -1175,6 +1196,7 @@ pub struct LevelState {
 }
 /// Everything about the surroundings that is not in the stack.
 #[derive(Clone, Debug)]
+/// A public structure.
 pub struct Context<'a> {
     pub display: DisplayContext,
     pub owner: Option<&'a OwnerState>,
@@ -1291,12 +1313,14 @@ impl ItemEnv for NoEnv {}
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A public enumeration.
 pub enum FoilType {
     None,
     Standard,
     Special,
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A public enumeration.
 pub enum LayerContent {
     /// A cuboid model resource, baked by [`crate::item_bake`].
     Model { model: String },
@@ -1324,6 +1348,7 @@ pub enum LayerContent {
 /// once (`item_render::PreparedSpecial` in the client), so a draw looks nothing up by name. Kept
 /// as long as the answer is; equal only to itself.
 #[derive(Clone)]
+/// A public structure.
 pub struct PreparedParts(pub Arc<dyn std::any::Any + Send + Sync>);
 impl std::fmt::Debug for PreparedParts {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -1337,6 +1362,7 @@ impl PartialEq for PreparedParts {
 }
 /// One resource model a mod's special model renderer draws.
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct SpecialPart {
     /// The model's id (`mymod:item/skillet_pan`), drawn as the model resource itself.
     pub model: String,
@@ -1351,6 +1377,7 @@ pub struct SpecialPart {
     pub item_transform: Option<crate::model::ItemTransform>,
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct Layer {
     pub content: LayerContent,
     pub tints: Vec<i32>,
@@ -1358,6 +1385,7 @@ pub struct Layer {
     pub transform: Mat4,
 }
 #[derive(Clone, Debug, Default, PartialEq)]
+/// A public structure.
 pub struct ResolvedItem {
     pub layers: Vec<Layer>,
     pub oversized_in_gui: bool,
@@ -1365,6 +1393,7 @@ pub struct ResolvedItem {
 
 /// All item definitions and the default components of every item.
 #[derive(Default)]
+/// A public structure.
 pub struct ItemModels {
     pub definitions: BTreeMap<String, ClientItem>,
     pub prototypes: Arc<BTreeMap<String, Value>>,

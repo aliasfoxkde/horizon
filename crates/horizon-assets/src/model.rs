@@ -8,6 +8,7 @@ use serde_json::value::RawValue;
 use std::{collections::BTreeMap, sync::Arc};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+/// A public enumeration.
 pub enum Direction {
     Down,
     Up,
@@ -42,21 +43,25 @@ impl Direction {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A public enumeration.
 pub enum GuiLight {
     Front,
     Side,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A public structure.
 pub struct Material {
     pub sprite: String,
     pub force_translucent: bool,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A public enumeration.
 pub enum TextureSlot {
     Reference(String),
     Material(Material),
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct CuboidModel {
     pub parent: Option<String>,
     pub loader: Option<Loader>,
@@ -75,6 +80,7 @@ pub struct CuboidModel {
 }
 /// A custom model loader's payload; a model inherits its parent's loader unless it names its own.
 #[derive(Clone, Debug, PartialEq)]
+/// A public enumeration.
 pub enum Loader {
     /// `neoforge:composite`: children in document order.
     Composite {
@@ -103,6 +109,7 @@ pub enum Loader {
 }
 /// NeoForge's `neoforge_data` of an element or a face; a face's keys win.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// A public structure.
 pub struct NeoforgeData {
     pub block_light: Option<u8>,
     pub sky_light: Option<u8>,
@@ -159,6 +166,7 @@ impl NeoforgeData {
     }
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct Element {
     pub from: [f32; 3],
     pub to: [f32; 3],
@@ -169,6 +177,7 @@ pub struct Element {
     pub neoforge_data: Option<NeoforgeData>,
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct Face {
     pub cull: Option<Direction>,
     pub tint_index: i32,
@@ -181,17 +190,20 @@ pub struct Face {
     pub neoforge_data: Option<NeoforgeData>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A public enumeration.
 pub enum Axis {
     X,
     Y,
     Z,
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A public enumeration.
 pub enum RotationValue {
     SingleAxis { axis: Axis, angle: f32 },
     EulerXyz([f32; 3]),
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct ElementRotation {
     /// Block units, converted from model coordinates during decoding.
     pub origin: [f32; 3],
@@ -199,6 +211,7 @@ pub struct ElementRotation {
     pub rescale: bool,
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct ItemTransform {
     pub rotation: [f32; 3],
     pub translation: [f32; 3],
@@ -206,10 +219,12 @@ pub struct ItemTransform {
 }
 /// Missing transforms inherit later. Explicit identity and null values do not.
 #[derive(Clone, Debug, PartialEq)]
+/// A public enumeration.
 pub enum DisplayTransform {
     Inherit,
     Explicit(Option<ItemTransform>),
 }
+/// A public constant.
 pub const DISPLAY_CONTEXTS: [&str; 9] = [
     "thirdperson_lefthand",
     "thirdperson_righthand",
@@ -222,6 +237,7 @@ pub const DISPLAY_CONTEXTS: [&str; 9] = [
     "on_shelf",
 ];
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct ItemTransforms {
     pub contexts: [DisplayTransform; 9],
 }
@@ -231,6 +247,7 @@ pub struct ItemTransforms {
 /// The object form's `origin` is the pivot the rotation and scale act about,
 /// so its translation already folds that pivot in by decode time.
 #[derive(Clone, Copy, Debug, PartialEq)]
+/// A public structure.
 pub struct ModelTransform {
     /// `[linear 3x3 | translation]` rows.
     pub rows: [[f32; 4]; 3],

@@ -6,6 +6,7 @@ use crate::json::error as err;
 use serde_json::{Map, Value, json};
 
 #[derive(Clone, Debug, PartialEq)]
+/// A public enumeration.
 pub enum SpecialKind {
     Bell,
     Banner {
@@ -45,6 +46,7 @@ pub enum SpecialKind {
     Trident,
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct SpecialModel {
     pub kind: SpecialKind,
 }
