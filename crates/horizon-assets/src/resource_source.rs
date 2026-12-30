@@ -90,12 +90,15 @@ enum ResourceStorage {
     Bytes(Arc<[u8]>),
 }
 impl Resource {
+    /// Create a file resource.
     pub fn file(source: ResourceSource, name: String) -> Self {
         Self(ResourceStorage::File { source, name })
     }
+    /// Create a bytes resource.
     pub fn bytes(bytes: Vec<u8>) -> Self {
         Self(ResourceStorage::Bytes(bytes.into()))
     }
+    /// Read the resource bytes.
     pub fn read(&self) -> io::Result<Vec<u8>> {
         match &self.0 {
             ResourceStorage::File { source, name } => source.read(name),
