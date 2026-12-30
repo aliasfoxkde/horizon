@@ -35,6 +35,7 @@ pub struct AnimationMetadata {
 /// one cycle of the time of day, the weather, or an expression's value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// The mode that drives a Polytone animation.
+/// The mode that drives a Polytone animation.
 pub enum ClipMode {
     /// `day_time`: frame 0 at time 0, the last at the cycle's end, then again.
     DayTime { cycle: i64 },
@@ -47,10 +48,12 @@ pub enum ClipMode {
     /// A Polytone expression: its value's fraction is how far through the animation it is.
     Expression(String),
     /// `game_time`, `season`: not driven; the animation runs on ticks.
+    /// An unsupported mode.
     Unsupported(String),
 }
 
 /// The values [`ClipMode`]s read this frame.
+/// Input values for animation mode evaluation.
 /// Input values for animation mode evaluation.
 /// Input values for animation mode evaluation.
 pub struct ModeInputs<'a> {
@@ -60,6 +63,7 @@ pub struct ModeInputs<'a> {
     pub screen_time: i64,
     /// The rain level plus the thunder level, 0 to 2.
     pub weather: f32,
+    /// An expression's value this frame, by its source.
     /// An expression's value this frame, by its source.
     pub expression: &'a dyn Fn(&str) -> Option<f64>,
 }
@@ -144,6 +148,7 @@ impl AnimationMetadata {
         })
     }
 
+    /// Get the frame size.
     pub fn frame_size(&self, image_width: i32, image_height: i32) -> [i32; 2] {
         match (self.width, self.height) {
             (Some(w), Some(h)) => [w, h],
