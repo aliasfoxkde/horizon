@@ -172,6 +172,7 @@ pub const DATA_COMPONENT_TYPES: [&str; 122] = [
 /// The display context for an item model.
 pub enum DisplayContext {
     /// Not displayed.
+    /// No target.
     None,
     /// Third person, left hand.
     ThirdPersonLeftHand,
@@ -1035,25 +1036,37 @@ impl SelectProperty {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 /// A public enumeration.
+/// A compass target.
 pub enum CompassTarget {
     None,
+    /// Lodestone target.
     Lodestone,
+    /// Spawn target.
     Spawn,
+    /// Recovery target.
     Recovery,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 /// A public enumeration.
+/// A time source for item models.
 pub enum TimeSource {
+    /// Random time.
     Random,
+    /// Daytime.
     Daytime,
+    /// Moon phase.
     MoonPhase,
 }
 /// A `NeedleDirectionHelper.Wobbler`.
 #[derive(Clone, Copy, Debug, Default)]
 /// A public structure.
+/// A wobbler for compass needle animation.
 pub struct Wobbler {
+    /// The current rotation.
     pub rotation: f32,
+    /// The delta rotation.
     pub delta_rotation: f32,
+    /// The last update tick.
     pub last_update_tick: i64,
     /// Without wobble the needle jumps straight to its target.
     pub target: f32,
