@@ -145,6 +145,7 @@ struct Orientation {
     inverse_uv: [Affine; 6],
 }
 impl BlockModelTransform {
+    /// Create a new block model transform.
     pub fn new(quarter_turns: [u8; 3], uv_lock: bool) -> Self {
         static ORIENTATIONS: OnceLock<[Orientation; 64]> = OnceLock::new();
         let orientations = ORIENTATIONS.get_or_init(|| {
@@ -185,9 +186,11 @@ impl BlockModelTransform {
             uv_lock,
         }
     }
+    /// Get the matrix rows.
     pub fn matrix_rows(self) -> [[f32; 4]; 3] {
         self.orientation.matrix.rows
     }
+    /// Get the inverse UV rows for a direction.
     pub fn inverse_uv_rows(self, direction: Direction) -> [[f32; 4]; 3] {
         self.uv_matrix(direction).rows
     }
@@ -218,6 +221,7 @@ impl BlockModelTransform {
         let result = matrix.position([uv[0] - 0.5, uv[1] - 0.5, 0.0]);
         [result[0] + 0.5, result[1] + 0.5]
     }
+    /// Transform a direction.
     pub fn direction(self, direction: Direction) -> Direction {
         let v = match direction {
             Direction::Down => [0.0, -1.0, 0.0],
