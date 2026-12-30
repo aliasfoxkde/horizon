@@ -9,12 +9,19 @@ use std::{collections::BTreeMap, sync::Arc};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 /// A public enumeration.
+/// A block direction.
 pub enum Direction {
+    /// Down direction.
     Down,
+    /// Up direction.
     Up,
+    /// North direction.
     North,
+    /// South direction.
     South,
+    /// West direction.
     West,
+    /// East direction.
     East,
 }
 impl Direction {
