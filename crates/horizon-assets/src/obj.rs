@@ -13,6 +13,7 @@ pub(crate) const MAX_OBJ_NAME_BYTES: usize = 4 << 20;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 /// A public structure.
+/// An OBJ vertex.
 pub struct ObjVertex {
     /// Block units.
     pub position: [f32; 3],
@@ -22,30 +23,41 @@ pub struct ObjVertex {
 /// One quad; a triangle repeats its last vertex.
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
+/// An OBJ face.
 pub struct ObjFace {
     /// Empty before any `usemtl`.
     pub material: String,
     /// The `o` (else `g`) it belongs to, which a model's `visibility` names.
+    /// The object name.
     pub object: String,
+    /// The vertices.
     pub vertices: [ObjVertex; 4],
 }
 #[derive(Clone, Debug, Default, PartialEq)]
 /// A public structure.
+/// A parsed OBJ file.
 pub struct ParsedObj {
+    /// The material library.
     pub mtllib: Option<String>,
+    /// The faces.
+    /// The faces.
     pub faces: Vec<ObjFace>,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// A public enumeration.
+/// An MTL texture reference.
 pub enum MtlTexture {
     /// `map_Kd #name`: a texture slot of the model.
+    /// A texture slot.
     Slot(String),
     /// `map_Kd namespace:path`: a sprite.
+    /// A sprite.
     Sprite(String),
 }
 /// A parsed OBJ with its materials.
 #[derive(Clone, Debug, Default, PartialEq)]
 /// A public structure.
+/// A parsed OBJ with its materials.
 pub struct ObjModel {
     pub faces: Vec<ObjFace>,
     pub materials: BTreeMap<String, MtlTexture>,
