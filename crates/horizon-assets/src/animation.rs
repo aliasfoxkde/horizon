@@ -3,17 +3,20 @@ use crate::json::*;
 use serde_json::value::RawValue;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// One frame of an animation clip.
 pub struct AnimationFrame {
     pub index: i32,
     pub time: Option<i32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// Decoded animation metadata from a texture's `.mcmeta` file.
 pub struct AnimationMetadata {
     pub frames: Option<Vec<AnimationFrame>>,
     pub width: Option<i32>,
     pub height: Option<i32>,
     pub frame_time: i32,
+    /// Whether to interpolate between frames.
     pub interpolate: bool,
     /// Polytone's `mode` (wiki "Variant Textures"): what drives the animation instead of the
     /// game's ticks.
@@ -23,6 +26,7 @@ pub struct AnimationMetadata {
 /// What drives a Polytone animation (its `.png.mcmeta` `mode`): the whole animation stretched over
 /// one cycle of the time of day, the weather, or an expression's value.
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// The mode that drives a Polytone animation.
 pub enum ClipMode {
     /// `day_time`: frame 0 at time 0, the last at the cycle's end, then again.
     DayTime { cycle: i64 },
@@ -39,7 +43,9 @@ pub enum ClipMode {
 }
 
 /// The values [`ClipMode`]s read this frame.
+/// Input values for animation mode evaluation.
 pub struct ModeInputs<'a> {
+    /// Current day time in ticks.
     pub day_time: i64,
     /// The ticks the open screen has been open (0 without one).
     pub screen_time: i64,
@@ -182,6 +188,7 @@ impl AnimationMetadata {
 }
 
 #[derive(Clone, Debug)]
+/// A compiled animation clip that samples frames per tick.
 pub struct AnimationClip {
     sequence: Vec<(u32, u32)>,
     ends: Vec<u64>,
@@ -190,6 +197,7 @@ pub struct AnimationClip {
     mode: Option<ClipMode>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// One tick's state of an animation clip.
 pub struct AnimationSample {
     pub sequence_index: usize,
     pub sub_frame: u32,
