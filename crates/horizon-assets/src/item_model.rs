@@ -876,24 +876,41 @@ impl TintSource {
 
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
+/// A condition property for an item model.
 pub enum ConditionProperty {
+    /// A custom condition.
     Custom(String),
+    /// Custom model data condition.
     CustomModelData(i32),
+    /// Using item condition.
     UsingItem,
+    /// Broken condition.
     Broken,
+    /// Damaged condition.
     Damaged,
+    /// Fishing rod cast condition.
     FishingRodCast,
+    /// Has component condition.
     HasComponent {
+        /// The component identifier.
         component: String,
+        /// Whether to ignore the default value.
         ignore_default: bool,
     },
+    /// Bundle has selected item condition.
     BundleHasSelectedItem,
+    /// Selected condition.
     Selected,
+    /// Carried condition.
     Carried,
+    /// Extended view condition.
     ExtendedView,
+    /// Keybind down condition.
     KeybindDown(String),
+    /// View entity condition.
     ViewEntity,
     /// A single `component` predicate; external predicate types use the host.
+    /// A component predicate.
     Component(Value),
 }
 impl ConditionProperty {
