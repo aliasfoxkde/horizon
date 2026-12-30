@@ -26,6 +26,7 @@ pub fn is_registered(id: &str) -> bool {
 
 /// One quad a registered loader adds, checked by the client before it gets here.
 #[derive(Clone, Debug, PartialEq)]
+/// A quad a registered loader adds.
 pub struct LoaderQuad {
     /// Corners in block units, as an obj model's are.
     pub positions: [[f32; 3]; 4],
@@ -35,12 +36,15 @@ pub struct LoaderQuad {
     pub texture: String,
     /// The face whose solid neighbour hides it; `None` never culls.
     pub cull: Option<Direction>,
+    /// The tint index.
     pub tint_index: i32,
+    /// Whether to shade.
     pub shade: bool,
 }
 
 /// The quads a registered loader answers for a model, asked once per model each time a library
 /// resolves it. `model` names the model for the log.
 pub trait LoaderGeometry: Send + Sync {
+    /// Get the quads for a model.
     fn quads(&self, loader: &str, model: &str, config: &Value) -> Vec<LoaderQuad>;
 }
