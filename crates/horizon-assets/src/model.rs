@@ -292,11 +292,15 @@ pub struct ItemTransform {
 /// Missing transforms inherit later. Explicit identity and null values do not.
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
+/// A display transform.
 pub enum DisplayTransform {
+    /// Inherit from parent.
     Inherit,
+    /// An explicit transform.
     Explicit(Option<ItemTransform>),
 }
 /// A public constant.
+/// The display context identifiers.
 pub const DISPLAY_CONTEXTS: [&str; 9] = [
     "thirdperson_lefthand",
     "thirdperson_righthand",
