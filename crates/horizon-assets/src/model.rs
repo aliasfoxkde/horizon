@@ -25,6 +25,7 @@ pub enum Direction {
     East,
 }
 impl Direction {
+    /// All directions.
     pub const ALL: [Self; 6] = [
         Self::Down,
         Self::Up,
@@ -33,6 +34,7 @@ impl Direction {
         Self::West,
         Self::East,
     ];
+    /// The direction name.
     pub fn name(self) -> &'static str {
         match self {
             Self::Down => "down",
@@ -43,6 +45,7 @@ impl Direction {
             Self::East => "east",
         }
     }
+    /// Find a direction by name.
     pub fn by_name(name: &str) -> Option<Self> {
         Self::ALL
             .into_iter()
@@ -51,27 +54,40 @@ impl Direction {
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 /// A public enumeration.
+/// GUI lighting mode.
 pub enum GuiLight {
+    /// Front lighting.
     Front,
+    /// Side lighting.
     Side,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// A public structure.
+/// A material definition.
 pub struct Material {
+    /// The sprite identifier.
     pub sprite: String,
+    /// Whether to force translucency.
     pub force_translucent: bool,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// A public enumeration.
+/// A texture slot reference.
 pub enum TextureSlot {
+    /// A texture reference.
     Reference(String),
+    /// A material.
     Material(Material),
 }
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
+/// A cuboid model definition.
 pub struct CuboidModel {
+    /// The parent model identifier.
     pub parent: Option<String>,
+    /// The model loader.
     pub loader: Option<Loader>,
+    /// Whether to use ambient occlusion.
     pub ambient_occlusion: Option<bool>,
     pub gui_light: Option<GuiLight>,
     pub textures: BTreeMap<String, TextureSlot>,
