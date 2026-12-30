@@ -153,9 +153,11 @@ struct Root {
     runtime_block_sprites: Vec<String>,
 }
 impl ResourceRoot {
+    /// Create a resource root from a directory.
     pub fn directory(path: PathBuf) -> Self {
         Self::new(path.clone(), path.clone(), ResourceSource::directory(path))
     }
+    /// Create a new resource root.
     pub fn new(prepared: PathBuf, cache: PathBuf, source: ResourceSource) -> Self {
         let data = ResourceSource::directory(prepared.clone());
         Self(Arc::new(Root {
