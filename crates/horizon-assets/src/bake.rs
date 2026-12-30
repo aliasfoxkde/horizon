@@ -9,6 +9,7 @@ mod transform;
 pub use transform::BlockModelTransform;
 
 #[derive(Clone, Debug, PartialEq)]
+/// A baked model structure.
 pub struct ModelQuad {
     pub positions: [[f32; 3]; 4],
     /// Normalized unit-atlas coordinates, before placement in a larger atlas.
@@ -33,6 +34,7 @@ pub struct ModelQuad {
 
 /// NeoForge's `render_type` names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A baked model enumeration.
 pub enum RenderType {
     /// A declared render type unknown to this baker; distinct from an absent default.
     Unsupported,
@@ -44,7 +46,8 @@ pub enum RenderType {
 }
 impl RenderType {
     /// Accepts a bare or `minecraft:` name; others (mods' own types) are `None`.
-    pub fn by_name(name: &str) -> Option<Self> {
+    /// A baking function.
+pub fn by_name(name: &str) -> Option<Self> {
         match name.strip_prefix("minecraft:").unwrap_or(name) {
             "solid" => Some(Self::Solid),
             "cutout" => Some(Self::Cutout),
