@@ -278,6 +278,7 @@ impl Mat4 {
         }
         out
     }
+    /// Check if all matrix values are finite.
     pub fn is_finite(&self) -> bool {
         self.0.iter().flatten().all(|v| v.is_finite())
     }
