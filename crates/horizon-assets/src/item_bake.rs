@@ -17,13 +17,17 @@ pub const MISSING_SPRITE: &str = "minecraft:missingno";
 /// The alpha of every unique animation frame of a sprite.
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
+/// The alpha of every unique animation frame of a sprite.
 pub struct SpriteMask {
+    /// The sprite width.
     pub width: usize,
+    /// The sprite height.
     pub height: usize,
     /// `frames[f][y * width + x]` is true for alpha 0.
     pub frames: Vec<Vec<bool>>,
 }
 impl SpriteMask {
+    /// Create an opaque sprite mask.
     pub fn opaque(width: usize, height: usize) -> Self {
         Self {
             width,
