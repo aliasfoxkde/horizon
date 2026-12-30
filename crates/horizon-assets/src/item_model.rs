@@ -1266,9 +1266,13 @@ impl<'a> ComponentsView<'a> {
 /// An item stack as the resolver reads it.
 #[derive(Clone, Debug, Default, PartialEq)]
 /// A public structure.
+/// An item stack as the resolver reads it.
 pub struct StackView {
+    /// The item identifier.
     pub item: String,
+    /// The stack count.
     pub count: i32,
+    /// The component patch.
     pub patch: BTreeMap<String, Option<Value>>,
     /// `BundleContents.selectedItem`, a runtime-only index (-1: none).
     pub bundle_selected: i32,
