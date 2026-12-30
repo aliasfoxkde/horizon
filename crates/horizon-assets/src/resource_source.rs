@@ -209,18 +209,23 @@ impl ResourceRoot {
     pub fn runtime_block_sprites(&self) -> &[String] {
         &self.0.runtime_block_sprites
     }
+    /// Get the data changes source.
     pub fn data_changes(&self) -> &ResourceSource {
         &self.0.data_changes
     }
+    /// Get the data source.
     pub fn data(&self) -> &ResourceSource {
         &self.0.data
     }
+    /// Get the prepared path.
     pub fn prepared(&self) -> &Path {
         &self.0.prepared
     }
+    /// Get the cache path.
     pub fn cache(&self) -> &Path {
         &self.0.cache
     }
+    /// Get the source.
     pub fn source(&self) -> &ResourceSource {
         &self.0.source
     }
