@@ -11,14 +11,21 @@ pub use transform::BlockModelTransform;
 
 #[derive(Clone, Debug, PartialEq)]
 /// A baked model structure.
+/// A baked model quad.
 pub struct ModelQuad {
+    /// The quad positions.
     pub positions: [[f32; 3]; 4],
     /// Normalized unit-atlas coordinates, before placement in a larger atlas.
     pub uv: [[f32; 2]; 4],
+    /// The facing direction.
     pub facing: Direction,
+    /// The cull direction.
     pub cull: Option<Direction>,
+    /// The material.
     pub material: Material,
+    /// The tint index.
     pub tint_index: i32,
+    /// The shade direction override.
     pub shade_direction_override: Option<Direction>,
     /// The face's or element's `light_emission`.
     pub light_emission: u8,
@@ -28,6 +35,7 @@ pub struct ModelQuad {
     pub color: Option<i32>,
     /// `neoforge_data` override of the model's ambient occlusion for this quad.
     pub ambient_occlusion: Option<bool>,
+    /// The render type.
     pub render_type: Option<RenderType>,
     /// False for a loader quad that takes no directional shading.
     pub shade: bool,
@@ -36,13 +44,19 @@ pub struct ModelQuad {
 /// NeoForge's `render_type` names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 /// A baked model enumeration.
+/// A render type.
 pub enum RenderType {
     /// A declared render type unknown to this baker; distinct from an absent default.
     Unsupported,
+    /// Solid render type.
     Solid,
+    /// Cutout render type.
     Cutout,
+    /// Cutout mipped render type.
     CutoutMipped,
+    /// Translucent render type.
     Translucent,
+    /// Tripwire render type.
     Tripwire,
 }
 impl RenderType {
