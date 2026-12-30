@@ -345,6 +345,7 @@ impl ResourceSource {
             ),
         }
     }
+    /// Create an indexed resource source.
     pub fn indexed(files: BTreeMap<String, Resource>) -> Self {
         Self(Arc::new(Storage::Index(files, None)))
     }
@@ -362,10 +363,12 @@ impl ResourceSource {
             _ => None,
         }
     }
+    /// Create a directory resource source.
     pub fn directory(root: PathBuf) -> Self {
         Self(Arc::new(Storage::Directory(root, None)))
     }
     /// A folder that keeps `guard` until its last reader is dropped.
+    /// Create a directory resource source that holds a guard.
     pub fn directory_holding(root: PathBuf, guard: Box<dyn std::any::Any + Send + Sync>) -> Self {
         Self(Arc::new(Storage::Directory(root, Some(Arc::from(guard)))))
     }
