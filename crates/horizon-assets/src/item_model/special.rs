@@ -64,7 +64,9 @@ pub enum SpecialKind {
     PlayerHead,
     /// A shulker box.
     ShulkerBox {
+        /// The texture identifier.
         texture: String,
+        /// The openness.
         openness: f32,
     },
     /// A shield.
@@ -74,7 +76,9 @@ pub enum SpecialKind {
 }
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
+/// A special item model.
 pub struct SpecialModel {
+    /// The special kind.
     pub kind: SpecialKind,
 }
 
