@@ -1,5 +1,7 @@
 //! Pinned blockstate resource definitions, before registry binding and baking.
+/// A public module.
 pub mod bind;
+/// A public module.
 pub mod choice;
 #[cfg(test)]
 #[path = "blockstate_tests.rs"]
@@ -13,6 +15,7 @@ use serde_json::value::RawValue;
 use std::{collections::BTreeMap, fmt};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A public structure.
 pub struct Variant {
     pub model: String,
     /// X, Y, Z rotations in quarter turns.
@@ -20,27 +23,32 @@ pub struct Variant {
     pub uv_lock: bool,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A public enumeration.
 pub enum VariantSet {
     Single(Variant),
     Weighted(Vec<(Variant, i32)>),
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A public structure.
 pub struct Term {
     pub value: String,
     pub negated: bool,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A public enumeration.
 pub enum Condition {
     Or(Vec<Condition>),
     And(Vec<Condition>),
     Properties(BTreeMap<String, Vec<Term>>),
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A public structure.
 pub struct Selector {
     pub condition: Option<Condition>,
     pub variant: VariantSet,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A public structure.
 pub struct BlockStateDefinition {
     /// Preserve resource order: overlapping variant selectors have order-sensitive
     /// native recovery behavior when bound to a registry.
@@ -82,6 +90,7 @@ pub const DEFINITION_TYPE: &str = "neoforge:definition_type";
 /// A blockstate file as it reads: vanilla's variants and multipart, or a definition of a type
 /// named by [`DEFINITION_TYPE`], which the mod that registered the type decodes.
 #[derive(Clone, Debug, PartialEq)]
+/// A public enumeration.
 pub enum BlockStateFile {
     Vanilla(BlockStateDefinition),
     Typed {

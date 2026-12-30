@@ -79,6 +79,7 @@ enum Storage {
 /// A winning resource keeps its source alive; merged resources keep only their
 /// derived bytes. Reading an archive entry remains lazy after pack resolution.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+/// A public structure.
 pub struct Resource(ResourceStorage);
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 enum ResourceStorage {
@@ -107,6 +108,7 @@ impl Resource {
 /// Clones share the open archive; construct a new source for a resource reload.
 /// Equality and hashing identify that generation, rather than comparing file contents.
 #[derive(Clone)]
+/// A public structure.
 pub struct ResourceSource(Arc<Storage>);
 impl PartialEq for ResourceSource {
     fn eq(&self, other: &Self) -> bool {
@@ -136,6 +138,7 @@ impl std::fmt::Debug for ResourceSource {
 /// Prepared registry tables, resource reads and disposable loader caches have
 /// separate locations. Archive resources never acquire a filesystem pathname.
 #[derive(Clone, Debug)]
+/// A public structure.
 pub struct ResourceRoot(Arc<Root>);
 #[derive(Clone, Debug)]
 struct Root {

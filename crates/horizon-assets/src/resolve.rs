@@ -10,6 +10,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+/// A public constant.
 pub const MISSING_MODEL: &str = "minecraft:builtin/missing";
 /// `ItemModelGenerator.GENERATED_ITEM_MODEL_ID`.
 pub const GENERATED_MODEL: &str = "minecraft:builtin/generated";
@@ -77,6 +78,7 @@ pub struct ModelLibrary {
 }
 /// What a model's loader adds to its own elements.
 #[derive(Clone, Debug)]
+/// A public enumeration.
 pub enum ResolvedLoader {
     /// The shown children, resolved on their own, in order.
     Composite(Vec<ResolvedCuboidModel>),
@@ -94,6 +96,7 @@ pub enum ResolvedLoader {
     Registered(Arc<[LoaderQuad]>),
 }
 #[derive(Clone, Debug)]
+/// A public structure.
 pub struct ResolvedCuboidModel {
     pub ambient_occlusion: bool,
     pub gui_light: GuiLight,

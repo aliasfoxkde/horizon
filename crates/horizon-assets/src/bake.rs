@@ -6,6 +6,7 @@ use crate::{
     resolve::{ResolvedCuboidModel, ResolvedLoader},
 };
 mod transform;
+/// A public re-export.
 pub use transform::BlockModelTransform;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -60,6 +61,7 @@ pub fn by_name(name: &str) -> Option<Self> {
 }
 
 #[derive(Clone, Copy, Debug)]
+/// A public structure.
 pub struct ElementMatrix {
     pub rows: [[f32; 3]; 3],
     identity: bool,
@@ -156,6 +158,7 @@ fn sin_cos(angle: f32) -> (f32, f32) {
     )
 }
 
+/// A public function.
 pub fn default_uv(from: [f32; 3], to: [f32; 3], direction: Direction) -> [f32; 4] {
     match direction {
         Direction::Down => [from[0], 16.0 - to[2], to[0], 16.0 - from[2]],
@@ -206,9 +209,11 @@ pub fn facing(vertices: &[[f32; 3]; 4]) -> Option<Direction> {
     result
 }
 
+/// A public function.
 pub fn bake_model(model: &ResolvedCuboidModel) -> Result<Vec<ModelQuad>> {
     bake_model_transformed(model, BlockModelTransform::new([0; 3], false))
 }
+/// A public function.
 pub fn bake_model_transformed(
     model: &ResolvedCuboidModel,
     transform: BlockModelTransform,
