@@ -52,6 +52,7 @@ pub enum ClipMode {
 
 /// The values [`ClipMode`]s read this frame.
 /// Input values for animation mode evaluation.
+/// Input values for animation mode evaluation.
 pub struct ModeInputs<'a> {
     /// Current day time in ticks.
     pub day_time: i64,
