@@ -169,19 +169,31 @@ pub const DATA_COMPONENT_TYPES: [&str; 122] = [
 /// `ItemDisplayContext`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 /// A public enumeration.
+/// The display context for an item model.
 pub enum DisplayContext {
+    /// Not displayed.
     None,
+    /// Third person, left hand.
     ThirdPersonLeftHand,
+    /// Third person, right hand.
     ThirdPersonRightHand,
+    /// First person, left hand.
     FirstPersonLeftHand,
+    /// First person, right hand.
     FirstPersonRightHand,
+    /// On head.
     Head,
+    /// In GUI.
     Gui,
+    /// On ground.
     Ground,
+    /// Fixed.
     Fixed,
+    /// On shelf.
     OnShelf,
 }
 impl DisplayContext {
+    /// All display contexts.
     pub const ALL: [Self; 10] = [
         Self::None,
         Self::ThirdPersonLeftHand,
@@ -194,10 +206,13 @@ impl DisplayContext {
         Self::Fixed,
         Self::OnShelf,
     ];
+    /// The number of display contexts.
     pub const COUNT: usize = Self::ALL.len();
+    /// The index of this display context.
     pub const fn index(self) -> usize {
         self as usize
     }
+    /// The name of this display context.
     pub fn name(self) -> &'static str {
         match self {
             Self::None => "none",
@@ -387,10 +402,15 @@ fn channel(v: f32) -> i32 {
 /// One `items/<name>.json` file: a model tree plus the client properties.
 #[derive(Clone, Debug)]
 /// A public structure.
+/// A client item definition.
 pub struct ClientItem {
+    /// The item model.
     pub model: ItemModelNode,
+    /// Whether to play hand animation on swap.
     pub hand_animation_on_swap: bool,
+    /// Whether the item is oversized in GUI.
     pub oversized_in_gui: bool,
+    /// The swap animation scale.
     pub swap_animation_scale: f32,
 }
 impl ClientItem {
