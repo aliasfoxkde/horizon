@@ -16,35 +16,51 @@ use std::{collections::BTreeMap, fmt};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// A public structure.
+/// A blockstate variant.
 pub struct Variant {
+    /// The model identifier.
     pub model: String,
     /// X, Y, Z rotations in quarter turns.
     pub rotations: [u8; 3],
+    /// Whether to lock UV coordinates.
     pub uv_lock: bool,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// A public enumeration.
+/// A variant set.
 pub enum VariantSet {
+    /// A single variant.
     Single(Variant),
+    /// A weighted variant set.
     Weighted(Vec<(Variant, i32)>),
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// A public structure.
+/// A term in a condition.
 pub struct Term {
+    /// The term value.
     pub value: String,
+    /// Whether the term is negated.
     pub negated: bool,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// A public enumeration.
+/// A condition.
 pub enum Condition {
+    /// An OR condition.
     Or(Vec<Condition>),
+    /// An AND condition.
     And(Vec<Condition>),
+    /// A properties condition.
     Properties(BTreeMap<String, Vec<Term>>),
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// A public structure.
+/// A blockstate selector.
 pub struct Selector {
+    /// The condition.
     pub condition: Option<Condition>,
+    /// The variant set.
     pub variant: VariantSet,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
