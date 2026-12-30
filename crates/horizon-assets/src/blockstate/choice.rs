@@ -78,11 +78,13 @@ impl<T> Choice<T> {
 /// sums avoid rebuilding weight totals or scanning all entries during selection.
 /// `map` swaps each variant for what it stands for (its baked model).
 #[derive(Clone, Debug)]
+/// Compiled model choices.
 pub struct CompiledChoices<T = Variant> {
     variants: Vec<Choice<T>>,
     multipart: Vec<Choice<T>>,
 }
 impl CompiledChoices {
+    /// Create compiled choices from a blockstate definition.
     pub fn new(definition: &BlockStateDefinition) -> Result<Self> {
         Ok(Self {
             variants: definition
