@@ -188,6 +188,7 @@ impl Zip {
         }
         Ok(zip)
     }
+    /// Create a ZIP archive from bytes.
     pub fn from_bytes(mut data: Vec<u8>) -> io::Result<Self> {
         normalize_end(&mut data);
         Self::new(Reader {
@@ -247,9 +248,11 @@ impl Zip {
             .or_else(|| self.folders.get(name))
             .copied()
     }
+    /// Check if the archive contains a file.
     pub fn contains(&self, name: &str) -> bool {
         self.index(name).is_some()
     }
+    /// Read a file from the archive.
     pub fn read(&self, name: &str) -> io::Result<Vec<u8>> {
         self.read_within(name, &self.budget)
     }
