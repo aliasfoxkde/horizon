@@ -207,27 +207,38 @@ pub struct AnimationClip {
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 /// One tick's state of an animation clip.
+/// One tick's state of an animation clip.
 pub struct AnimationSample {
+    /// The sequence index.
     pub sequence_index: usize,
+    /// The sub-frame.
     pub sub_frame: u32,
+    /// The current frame.
     pub frame: u32,
+    /// The next frame.
     pub next_frame: u32,
+    /// Whether the animation is dirty.
     pub dirty: bool,
+    /// Whether a draw is needed.
     pub needs_draw: bool,
     /// Native drawToAtlas encodes floor((subFrame / time) * 1000) in its
     /// first-vertex argument. This is not a claim about GPU interpolation pixels.
     pub interpolation_millis: u32,
 }
 impl AnimationClip {
+    /// The animation sequence.
     pub fn sequence(&self) -> &[(u32, u32)] {
         &self.sequence
     }
+    /// The animation duration.
     pub fn duration(&self) -> u64 {
         self.duration
     }
+    /// Whether the animation interpolates.
     pub fn interpolates(&self) -> bool {
         self.interpolate
     }
+    /// The animation mode.
     pub fn mode(&self) -> Option<&ClipMode> {
         self.mode.as_ref()
     }
