@@ -11,10 +11,12 @@ use crate::{
 };
 use std::{collections::BTreeMap, collections::BTreeSet, f32::consts::PI};
 
+/// A public constant.
 pub const MISSING_SPRITE: &str = "minecraft:missingno";
 
 /// The alpha of every unique animation frame of a sprite.
 #[derive(Clone, Debug, PartialEq)]
+/// A public structure.
 pub struct SpriteMask {
     pub width: usize,
     pub height: usize,
@@ -54,6 +56,7 @@ pub trait SpriteLookup {
 }
 
 #[derive(Clone, Debug)]
+/// A public structure.
 pub struct BakedItemModel {
     /// `QuadCollection.getAll`: unculled quads, then north, south, east,
     /// west, up and down.
