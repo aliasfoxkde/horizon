@@ -212,21 +212,34 @@ impl NeoforgeData {
 }
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
+/// A model element (cuboid).
 pub struct Element {
+    /// The minimum corner.
     pub from: [f32; 3],
+    /// The maximum corner.
     pub to: [f32; 3],
+    /// The faces.
     pub faces: BTreeMap<Direction, Option<Face>>,
+    /// The element rotation.
     pub rotation: Option<ElementRotation>,
+    /// The shade direction override.
     pub shade_direction_override: Option<Direction>,
+    /// The light emission level.
     pub light_emission: u8,
+    /// The NeoForge data.
     pub neoforge_data: Option<NeoforgeData>,
 }
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
+/// A model face.
 pub struct Face {
+    /// The cull direction.
     pub cull: Option<Direction>,
+    /// The tint index.
     pub tint_index: i32,
+    /// The texture identifier.
     pub texture: String,
+    /// The UV coordinates.
     pub uv: Option<[f32; 4]>,
     /// Normalized counterclockwise quadrants, in the range 0..4.
     pub rotation: u8,
