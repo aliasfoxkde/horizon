@@ -65,10 +65,12 @@ pub struct Selector {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// A public structure.
+/// A blockstate definition.
 pub struct BlockStateDefinition {
     /// Preserve resource order: overlapping variant selectors have order-sensitive
     /// native recovery behavior when bound to a registry.
     pub variants: Option<Vec<(String, VariantSet)>>,
+    /// The multipart selectors.
     pub multipart: Option<Vec<Selector>>,
 }
 fn optional<'a>(fields: &Object<'a>, name: &str) -> Option<&'a RawValue> {
@@ -107,8 +109,10 @@ pub const DEFINITION_TYPE: &str = "neoforge:definition_type";
 /// named by [`DEFINITION_TYPE`], which the mod that registered the type decodes.
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
+/// A blockstate file.
 pub enum BlockStateFile {
     Vanilla(BlockStateDefinition),
+    /// A typed definition.
     Typed {
         /// The definition type, `<namespace>:<path>`.
         kind: String,
@@ -119,6 +123,7 @@ pub enum BlockStateFile {
 impl BlockStateFile {
     /// Reads a blockstate file. A file without [`DEFINITION_TYPE`] costs one key lookup more
     /// than [`BlockStateDefinition::from_json`]; one with it is kept whole for its type.
+    /// Parse a blockstate definition from JSON.
     pub fn from_json(text: &str) -> Result<Self> {
         let raw = root(text)?;
         let fields = object(raw)?;
