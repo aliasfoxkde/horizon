@@ -414,11 +414,14 @@ pub struct ClientItem {
     pub swap_animation_scale: f32,
 }
 impl ClientItem {
+    /// Default properties for a client item.
     pub const DEFAULT_PROPERTIES: (bool, bool, f32) = (true, false, 1.0);
+    /// Decode a client item from JSON text.
     pub fn from_json(text: &str) -> Result<Self> {
         let value: Value = serde_json::from_str(text.strip_prefix('\u{feff}').unwrap_or(text))?;
         Self::decode(&value)
     }
+    /// Decode a client item from a JSON value.
     pub fn decode(value: &Value) -> Result<Self> {
         let m = object(value)?;
         Ok(Self {
@@ -432,43 +435,68 @@ impl ClientItem {
 
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
+/// A model leaf in an item model tree.
 pub struct ModelLeaf {
+    /// The model identifier.
     pub model: String,
+    /// Optional transformation matrix.
     pub transformation: Option<Mat4>,
+    /// The tint sources.
     pub tints: Vec<TintSource>,
 }
 #[derive(Clone, Debug)]
 /// A public enumeration.
+/// A node in an item model tree.
 pub enum ItemModelNode {
+    /// An empty model.
     Empty,
+    /// A model leaf.
     Model(ModelLeaf),
+    /// A composite model.
     Composite {
+        /// The child models.
         models: Vec<ItemModelNode>,
+        /// Optional transformation matrix.
         transformation: Option<Mat4>,
     },
+    /// A conditional model.
     Condition {
         transformation: Option<Mat4>,
+        /// The condition property.
         property: ConditionProperty,
+        /// The model when the condition is true.
         on_true: Box<ItemModelNode>,
+        /// The model when the condition is false.
         on_false: Box<ItemModelNode>,
     },
+    /// A select model.
     Select {
         transformation: Option<Mat4>,
+        /// The select property.
         property: SelectProperty,
+        /// The switch cases.
         cases: Vec<SwitchCase>,
+        /// The fallback model.
         fallback: Option<Box<ItemModelNode>>,
     },
+    /// A range dispatch model.
     RangeDispatch {
         transformation: Option<Mat4>,
+        /// The numeric property.
         property: NumericProperty,
+        /// The scale.
         scale: f32,
         /// Sorted by threshold (a stable sort, as `bake` does).
+        /// The range entries.
         entries: Vec<(f32, ItemModelNode)>,
         fallback: Option<Box<ItemModelNode>>,
     },
+    /// A special model.
     Special {
+        /// The base model identifier.
         base: String,
         transformation: Option<Mat4>,
+        /// The special model.
         model: SpecialModel,
     },
     /// A `minecraft:special` model of a type a native mod registered
