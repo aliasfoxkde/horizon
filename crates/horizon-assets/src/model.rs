@@ -89,9 +89,13 @@ pub struct CuboidModel {
     pub loader: Option<Loader>,
     /// Whether to use ambient occlusion.
     pub ambient_occlusion: Option<bool>,
+    /// The GUI lighting mode.
     pub gui_light: Option<GuiLight>,
+    /// The texture slots.
     pub textures: BTreeMap<String, TextureSlot>,
+    /// The model elements.
     pub elements: Option<Vec<Option<Element>>>,
+    /// The item transforms.
     pub display: Option<ItemTransforms>,
     /// NeoForge's `render_type`, without a `minecraft:` prefix.
     pub render_type: Option<String>,
@@ -104,19 +108,27 @@ pub struct CuboidModel {
 /// A custom model loader's payload; a model inherits its parent's loader unless it names its own.
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
+/// A custom model loader.
 pub enum Loader {
     /// `neoforge:composite`: children in document order.
+    /// A composite loader.
     Composite {
+        /// The child models.
         children: Vec<(String, Arc<CuboidModel>)>,
         /// Child name to shown; a child absent from the map is shown.
+        /// The child visibility.
         visibility: BTreeMap<String, bool>,
     },
     /// `neoforge:empty` (also spelled `forge:empty`): builds no geometry at all.
     /// The model's texture slots still resolve, so a `particle` slot is kept.
+    /// An empty loader.
     Empty,
     /// `neoforge:obj`: `model` and `mtl_override` are asset locations.
+    /// An OBJ loader.
     Obj {
+        /// The model file path.
         model: String,
+        /// Whether to flip the V coordinate.
         flip_v: bool,
         shade_quads: Option<bool>,
         mtl_override: Option<String>,
