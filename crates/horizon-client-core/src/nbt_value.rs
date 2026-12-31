@@ -1,9 +1,11 @@
 //! Reading and writing single NBT values the way vanilla's codecs accept them.
 use horizon_core::nbt::Tag;
 
+/// Creates a string tag.
 pub fn string(s: &str) -> Tag {
     Tag::String(s.into())
 }
+/// Reads a string tag as text.
 pub fn text(tag: Option<&Tag>) -> Option<String> {
     match tag {
         Some(Tag::String(s)) => Some(s.to_string_lossy()),
