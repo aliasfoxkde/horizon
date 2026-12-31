@@ -34,7 +34,9 @@ const ON: bool = cfg!(target_os = "linux");
 /// What an id names; 0 is always "none".
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Space {
+    /// A span.
     Span = 0,
+    /// An entity.
     Entity = 1,
 }
 
@@ -124,6 +126,7 @@ pub fn enter_span(name: &'static str) -> u16 {
 }
 
 #[inline]
+/// Leaves a span.
 pub fn leave_span(previous: u16) {
     cx::set_span(previous);
 }
@@ -141,21 +144,25 @@ pub fn entity_id(name: &str) -> u16 {
 }
 
 #[inline]
+/// Sets the entity type.
 pub fn set_entity(id: u16) {
     cx::set_entity_type(id);
 }
 
 #[inline]
+/// Sets the chunk.
 pub fn set_chunk(x: i32, z: i32) {
     cx::set_chunk(x, z);
 }
 
 #[inline]
+/// Sets the block.
 pub fn set_block(id: u16) {
     cx::set_block(id);
 }
 
 #[inline]
+/// Sets the dimension.
 pub fn set_dim(id: u8) {
     cx::set_dim(id);
 }
