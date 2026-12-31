@@ -99,6 +99,7 @@ fn canonicalize_component(key: &str, value: &mut Tag, custom_data: fn(&mut Tag))
     }
 }
 
+/// Encodes an item stack to NBT entries.
 pub fn encode_item(stack: &crate::items::ItemStack) -> Vec<(&'static str, Tag)> {
     let disk = in_disk_codec();
     encode_item_fields(
@@ -190,6 +191,7 @@ pub(crate) fn decode_item<'a>(
         stack_id: decode_stack_id(tag, disk),
     })
 }
+/// Encodes a list of item stacks to NBT.
 pub fn encode_items(slots: &[Option<crate::items::ItemStack>]) -> Tag {
     Tag::List(
         slots
@@ -203,6 +205,7 @@ pub fn encode_items(slots: &[Option<crate::items::ItemStack>]) -> Tag {
             .collect(),
     )
 }
+/// Decodes a list of item stacks from NBT.
 pub fn decode_items(tag: Option<&Tag>, size: usize) -> Vec<Option<crate::items::ItemStack>> {
     let mut slots = vec![None; size];
     if let Some(Tag::List(items)) = tag {
