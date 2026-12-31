@@ -129,6 +129,7 @@ fn resolve_damage_effects(
 /// Levels as numbers in enchantment names ("Sharpness 5"): Horizon's PvP & HUD option, off by
 /// default (vanilla's numerals).
 static NUMERIC_LEVELS: AtomicBool = AtomicBool::new(false);
+/// Sets whether enchantment names use numeric levels ("Sharpness 5") instead of Roman numerals.
 pub fn set_numeric_levels(on: bool) {
     NUMERIC_LEVELS.store(on, Ordering::Relaxed);
 }
@@ -136,7 +137,9 @@ pub fn set_numeric_levels(on: bool) {
 /// `Enchantment.Cost`: base + per_level_above_first * (level - 1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cost {
+    /// The base cost.
     pub base: i32,
+    /// The cost per level above the first.
     pub per_level: i32,
 }
 impl Cost {
@@ -151,25 +154,36 @@ impl Cost {
     }
 }
 #[derive(Clone, Debug)]
+/// A single enchantment definition.
 pub struct Enchantment {
+    /// The enchantment id.
     pub id: Arc<str>,
     /// The name the pinned English map gave at load: the fallback for a
     /// language that has no entry for the key below.
     pub description: String,
     /// `description`'s translation key (`enchantment.minecraft.<name>`).
     pub description_key: String,
+    /// The maximum level.
     pub max_level: u32,
     /// `EnchantmentDefinition.min_level` (1 when the file leaves it out).
     pub min_level: u32,
+    /// The weight for random selection.
     pub weight: u32,
+    /// The anvil cost.
     pub anvil_cost: u32,
+    /// The minimum enchantment cost.
     pub min_cost: Cost,
+    /// The maximum enchantment cost.
     pub max_cost: Cost,
     /// `supported_items` / `primary_items`: item ids or `#tags`.
     pub supported: Vec<String>,
+    /// The primary items, if any.
     pub primary: Option<Vec<String>>,
+    /// The exclusive enchantment group.
     pub exclusive: HashSet<Arc<str>>,
+    /// The equipment slots this enchantment applies to.
     pub slots: Vec<String>,
+    /// The effect components.
     pub effects: Value,
     /// Mod-owned post-attack payloads, converted once when the definition loads.
     pub native_post_attack: HashMap<usize, Arc<horizon_core::nbt::Tag>>,
@@ -194,21 +208,29 @@ pub struct ItemProps {
 /// enchantment ids in HolderSet order at load.
 #[derive(Clone, Debug)]
 pub enum EnchantmentProvider {
+    /// A single enchantment at a sampled level.
     /// `minecraft:single`: one enchantment at a sampled level.
     Single {
+        /// The enchantment id.
         enchantment: Arc<str>,
+        /// The level provider.
         level: horizon_world::worldgen::value_provider::IntProvider,
     },
     /// `minecraft:by_cost`: `selectEnchantment` at a sampled cost.
     ByCost {
+        /// The enchantment pool.
         pool: Vec<Arc<str>>,
+        /// The cost provider.
         cost: horizon_world::worldgen::value_provider::IntProvider,
     },
     /// `minecraft:by_cost_with_difficulty`: `selectEnchantment` at a cost
     /// from `min_cost` spanning `max_cost_span` by the difficulty multiplier.
     ByCostWithDifficulty {
+        /// The enchantment pool.
         pool: Vec<Arc<str>>,
+        /// The minimum cost.
         min_cost: i32,
+        /// The maximum cost span.
         max_cost_span: i32,
     },
 }
@@ -252,14 +274,19 @@ fn vanilla_providers() -> HashMap<String, EnchantmentProvider> {
     ])
 }
 #[derive(Clone)]
+/// The enchantments engine: definitions, tags, and providers.
 pub struct Enchantments {
+    /// The enchantment definitions.
     pub list: Vec<Enchantment>,
     index: HashMap<Arc<str>, usize>,
     custom_damage: HashMap<Arc<str>, Vec<DamageValueEffect>>,
     /// Enchantment tags in vanilla `HolderSet` order (nested tags expanded in place).
     pub tags: HashMap<String, Vec<Arc<str>>>,
+    /// Entity type tags.
     pub entity_tags: HashMap<String, HashSet<String>>,
+    /// Damage type tags.
     pub damage_tags: HashMap<String, HashSet<String>>,
+    /// Item properties by item id.
     pub props: HashMap<Arc<str>, ItemProps>,
     lang: HashMap<String, String>,
     /// The mods' `isPrimaryItemFor` answers resolved for this snapshot
@@ -661,6 +688,7 @@ impl Enchantments {
     pub fn primary_answers(&self) -> &crate::primary_items::PrimaryAnswerTable {
         &self.primary_answers
     }
+    /// The enchantment definition for `id`, if present.
     pub fn get(&self, id: &str) -> Option<&Enchantment> {
         self.index.get(id).map(|&i| &self.list[i])
     }
@@ -732,23 +760,29 @@ impl Enchantments {
         }
         seconds
     }
+    /// The enchantment ids in the tag `name`.
     pub fn tag(&self, name: &str) -> &[Arc<str>] {
         self.tags
             .get(name.trim_start_matches('#'))
             .map_or(&[], Vec::as_slice)
     }
+    /// Whether the enchantment `id` is in the tag `name`.
     pub fn in_tag(&self, name: &str, id: &str) -> bool {
         self.tag(name).iter().any(|e| &**e == id)
     }
+    /// Whether the enchantment `id` is a curse.
     pub fn is_curse(&self, id: &str) -> bool {
         self.in_tag("minecraft:curse", id)
     }
+    /// The translation for `key`, if present.
     pub fn translate(&self, key: &str) -> Option<&str> {
         self.lang.get(key).map(String::as_str)
     }
+    /// The item properties for `item`, if present.
     pub fn props(&self, item: &str) -> Option<&ItemProps> {
         self.props.get(item)
     }
+    /// The enchantability level of `item`.
     pub fn enchantable(&self, item: &str) -> u32 {
         self.props(item).map_or(0, |p| p.enchantable)
     }
@@ -1143,6 +1177,7 @@ impl Enchantments {
         }
         value
     }
+    /// Modifies a value by applying the enchantment effect.
     pub fn modify_value_with(
         &self,
         id: &str,
@@ -1513,15 +1548,19 @@ fn location_holder_set(items: Option<&Items>, registry: &str, value: &Value) -> 
 /// What enchantment requirement predicates can see.
 #[derive(Clone, Copy, Default)]
 pub struct EffectContext<'a> {
+    /// The item tables, if available.
     pub items: Option<&'a Items>,
     /// The tool for `match_tool` (the enchanted item, or the ammo for ammo_use).
     pub tool: Option<&'a str>,
     /// Damage type id (e.g. `minecraft:fall`).
     pub damage_type: Option<&'a str>,
+    /// Whether the damage is direct.
     pub is_direct: bool,
     /// Entity type ids: the victim/user ("this"), attacker and direct attacker.
     pub this: Option<&'a str>,
+    /// The attacker entity type, if any.
     pub attacker: Option<&'a str>,
+    /// The direct attacker entity type, if any.
     pub direct_attacker: Option<&'a str>,
     /// The direct attacker's fall distance and whether it flies (elytra or
     /// abilities), for `movement` and `flags` predicates.
