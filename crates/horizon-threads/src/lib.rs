@@ -471,6 +471,7 @@ pub fn thread_cpu() -> Option<std::time::Duration> {
 }
 
 #[cfg(not(all(windows, target_arch = "x86_64")))]
+/// Returns the thread CPU time.
 pub fn thread_cpu() -> Option<std::time::Duration> {
     None
 }
@@ -660,6 +661,7 @@ pub fn physical_ram_bytes() -> Option<u64> {
 }
 
 #[cfg(not(windows))]
+/// Returns the physical RAM bytes.
 pub fn physical_ram_bytes() -> Option<u64> {
     None
 }
@@ -711,6 +713,7 @@ pub fn physical_core_count() -> Option<u16> {
 }
 
 #[cfg(not(windows))]
+/// Returns the physical core count.
 pub fn physical_core_count() -> Option<u16> {
     None
 }
@@ -764,6 +767,7 @@ pub fn far_terrain_behind(behind: bool) -> bool {
 }
 
 #[cfg(not(target_vendor = "apple"))]
+/// Returns whether far terrain is behind.
 pub fn far_terrain_behind(_behind: bool) -> bool {
     false
 }
@@ -794,6 +798,7 @@ pub fn unfavour_current() -> bool {
 }
 
 #[cfg(not(any(target_vendor = "apple", windows)))]
+/// Unfavours the current thread.
 pub fn unfavour_current() -> bool {
     false
 }
@@ -882,6 +887,7 @@ pub type Allocator = std::alloc::System;
     not(target_arch = "wasm32"),
     not(feature = "test-allocation-count")
 ))]
+/// The allocator.
 pub type Allocator = heap_sample::SamplingAllocator;
 #[cfg(all(
     not(target_os = "linux"),
@@ -895,6 +901,7 @@ pub const ALLOCATOR: Allocator = Allocator {};
 
 /// The game's global allocator: the census, else counting mimalloc, else [`Allocator`].
 #[cfg(feature = "alloc-census")]
+/// The game allocator.
 pub type GameAllocator = heap_census::CensusAllocator;
 #[cfg(all(feature = "alloc-count", not(feature = "alloc-census")))]
 pub type GameAllocator = alloc_count::CountingAllocator;
@@ -978,6 +985,7 @@ pub fn allocator_commit() -> (usize, usize) {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+/// Returns the allocator commit.
 pub fn allocator_commit() -> (usize, usize) {
     let mut info = [0usize; 8];
     let [
