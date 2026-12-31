@@ -11,68 +11,108 @@ use serde_json::Value;
 use std::{collections::HashMap, path::Path, sync::Arc};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a block's shape is rendered.
 pub enum RenderShape {
+    /// A standard block model.
     Model,
+    /// Invisible (no model drawn).
     Invisible,
+    /// An animated block.
     Animated,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The fluid a block contains.
 pub enum Fluid {
+    /// No fluid.
     None,
+    /// Water.
     Water,
+    /// Lava.
     Lava,
     /// A mod's world fluid: a fluid to a bucket's ray, neither water nor lava to anything else.
     Modded,
 }
 #[derive(Clone, Debug)]
+/// A block's sound events.
 pub struct Sounds {
+    /// The volume multiplier.
     pub volume: f32,
+    /// The pitch multiplier.
     pub pitch: f32,
+    /// The break sound event.
     pub break_sound: Arc<str>,
+    /// The step sound event.
     pub step: Arc<str>,
+    /// The place sound event.
     pub place: Arc<str>,
+    /// The hit sound event.
     pub hit: Arc<str>,
+    /// The fall sound event.
     pub fall: Arc<str>,
 }
 /// `SignBlockEntity.createDefaultSignText` of a content sign: the `DyeColor` id and glow.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SignTextDefaults {
+    /// The dye color id.
     pub color: u8,
+    /// Whether the text glows.
     pub glowing: bool,
 }
 #[derive(Clone, Debug)]
+/// Per-state gameplay facts for a block.
 pub struct StateFacts {
+    /// The block state name.
     pub name: Arc<str>,
+    /// The light emission level.
     pub emission: u8,
     /// The block declares `dynamic_light`: its parts' `light_emission` answers what a cell emits
     /// (`IBlockExtension.hasDynamicLightEmission`); `emission` is the light of a cell without one.
     pub dynamic_light: bool,
+    /// The sound dampening level.
     pub dampening: u8,
+    /// Whether skylight passes down through this block.
     pub skylight_down: bool,
+    /// Whether the shape occludes light.
     pub shape_occlusion: bool,
+    /// Whether the block can occlude.
     pub can_occlude: bool,
+    /// Whether the block renders as solid.
     pub solid_render: bool,
+    /// The hardness (mining time factor).
     pub hardness: f32,
+    /// Whether a tool is required for drops.
     pub requires_tool: bool,
+    /// Whether the block is replaceable.
     pub replaceable: bool,
+    /// Whether the block receives random ticks.
     pub random_ticks: bool,
+    /// Whether the block has a block entity.
     pub block_entity: bool,
+    /// How the block's shape is rendered.
     pub render_shape: RenderShape,
     /// Whether the breaking crack is drawn on the block (`false`: a content
     /// block declared `destroy_overlay: false`).
     pub destroy_overlay: bool,
+    /// Whether the block has full collision.
     pub full_collision: bool,
+    /// The friction coefficient.
     pub friction: f32,
+    /// The explosion resistance.
     pub explosion_resistance: f32,
+    /// The item this block drops.
     pub item: Arc<str>,
     /// The item pick-block takes (`BlockState.getCloneItemStack`): `item` unless the block
     /// declares its own, as a crop picks its seed.
     pub pick_item: Arc<str>,
+    /// The block's sound events.
     pub sounds: Sounds,
+    /// The fluid this block contains.
     pub fluid: Fluid,
     /// Fluid amount 1..=8 (8 = source/falling surface), 0 when there is no fluid.
     pub fluid_level: u8,
+    /// Whether the fluid is falling.
     pub fluid_falling: bool,
+    /// Whether the block is waterlogged.
     pub waterlogged: bool,
     /// `hasOffsetFunction`: the model is jittered per column.
     pub random_offset: bool,
@@ -87,6 +127,7 @@ pub struct StateFacts {
     /// `getShape` (the outline used for picking) as boxes in block space,
     /// without the random offset; and its edges as LevelRenderer draws them.
     pub outline: Arc<[[f64; 6]]>,
+    /// The outline edges as LevelRenderer draws them.
     pub outline_edges: Arc<[[f64; 6]]>,
     /// `getMapColor(..).id` (0 = NONE).
     pub map_color: u8,
@@ -136,6 +177,7 @@ impl SignForm {
     }
 }
 impl StateFacts {
+    /// Whether the block's class chain includes `name`.
     pub fn has_class(&self, name: &str) -> bool {
         self.classes.iter().any(|c| &**c == name)
     }
@@ -296,8 +338,11 @@ impl GameplayStateSource for GameplayProjection {
     }
 }
 
+/// The block facts engine: per-state facts and sign defaults.
 pub struct BlockFacts {
+    /// The per-state facts, indexed by registry state ID.
     pub states: Vec<StateFacts>,
+    /// The air block state ID.
     pub air: BlockStateId,
     /// Each sign block's `SignBlock.getWoodType` name.
     pub woods: HashMap<Arc<str>, Arc<str>>,
@@ -305,6 +350,7 @@ pub struct BlockFacts {
     pub sign_texts: HashMap<Arc<str>, SignTextDefaults>,
 }
 impl BlockFacts {
+    /// Loads block facts from the game folder's sources.
     pub fn load(root: &Path, registry: &BlockRegistry) -> Result<Self> {
         let behaviours: Value =
             horizon_world::json_file::read(&root.join("block-behaviours.json"))?;
@@ -376,6 +422,7 @@ impl BlockFacts {
         })
     }
 
+    /// Loads block facts from a behaviour JSON document.
     pub fn load_with_behaviour_json(
         root: &Path,
         registry: &BlockRegistry,
@@ -621,6 +668,7 @@ impl BlockFacts {
     pub fn sign_text(&self, block: &str) -> Option<SignTextDefaults> {
         self.sign_texts.get(block).copied()
     }
+    /// Whether the state at `id` is any kind of air.
     pub fn is_air(&self, id: BlockStateId) -> bool {
         matches!(
             &*self.get(id).name,
