@@ -96,7 +96,9 @@ pub fn identifier_units(value: &[u16]) -> Option<Identifier<'_>> {
 /// `ResolvableInt`: an integer constant or an unresolved context-provider key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Int<'a> {
+    /// A constant integer value.
     Constant(i32),
+    /// A reference to a context-provider key.
     Reference(Identifier<'a>),
 }
 impl Int<'_> {
@@ -121,7 +123,9 @@ pub fn int(value: &Tag) -> Option<Int<'_>> {
 /// `ResolvableFloat`: boxed-float equality canonicalizes NaNs but preserves signed zero.
 #[derive(Clone, Copy, Debug)]
 pub enum Float<'a> {
+    /// A constant float value.
     Constant(f32),
+    /// A reference to a context-provider key.
     Reference(Identifier<'a>),
 }
 impl PartialEq for Float<'_> {
