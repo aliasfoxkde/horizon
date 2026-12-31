@@ -23,6 +23,7 @@ pub struct ModifierRow {
     pub attribute: String,
     /// The modifier's id.
     pub id: String,
+    /// The modifier amount.
     pub amount: f64,
     /// `add_value`, `add_multiplied_base` or `add_multiplied_total`.
     pub operation: String,
@@ -30,6 +31,7 @@ pub struct ModifierRow {
     pub slot: String,
 }
 impl ModifierRow {
+    /// Creates a new modifier row.
     pub fn new(attribute: &str, id: &str, amount: f64, operation: &str, slot: &str) -> Self {
         Self {
             attribute: attribute.to_owned(),
@@ -398,6 +400,7 @@ impl ConsumableComponent {
 #[derive(Clone, Debug, Default)]
 pub struct Wire(Option<Arc<(ItemStack, Arc<[u8]>)>>);
 impl Wire {
+    /// Creates a new wire from a decoded stack and its patch.
     pub fn new(decoded: ItemStack, patch: Arc<[u8]>) -> Self {
         Self(Some(Arc::new((decoded, patch))))
     }
@@ -453,6 +456,7 @@ const MODELLED: &[&str] = &[
     "minecraft:written_book_content",
 ];
 impl StackData {
+    /// The custom name as plain text, if present.
     pub fn custom_name_plain(&self) -> Option<String> {
         self.custom_name.as_ref().and_then(read_text)
     }
@@ -678,9 +682,13 @@ fn ominous_tooltip_display() -> Tag {
 /// `WrittenBookContent` with the pages as plain text.
 #[derive(Clone, Debug, Default, PartialEq, Hash)]
 pub struct WrittenBook {
+    /// The book title.
     pub title: String,
+    /// The book author.
     pub author: String,
+    /// The generation (0 = original, 1 = copy, etc.).
     pub generation: u8,
+    /// The book pages as plain text.
     pub pages: Vec<String>,
     /// Each page's component when it is not a plain string, so that its
     /// click events survive; empty or one per page.
@@ -690,6 +698,7 @@ pub struct WrittenBook {
     pub resolved: bool,
 }
 impl StackData {
+    /// Whether this stack data is empty (no wire and default).
     pub fn is_empty(&self) -> bool {
         self.wire.0.is_none() && *self == Self::default()
     }
@@ -757,6 +766,7 @@ pub fn food_properties(
 }
 
 impl ItemStack {
+    /// Creates a new stack of `item` with `count`.
     pub fn new(item: &str, count: u32) -> Self {
         Self {
             item: Arc::from(item),
@@ -777,6 +787,7 @@ impl ItemStack {
     pub fn from_nbt(tag: &horizon_core::nbt::Compound) -> Option<Self> {
         crate::item_nbt::item_from_nbt(&Tag::Compound(tag.clone()))
     }
+    /// The stack's component data, if any.
     pub fn data(&self) -> Option<&StackData> {
         self.extra.as_deref()
     }
@@ -898,6 +909,7 @@ impl ItemStack {
             && decoded.data().unwrap_or(&none) == self.data().unwrap_or(&none))
         .then(|| patch.clone())
     }
+    /// The stack's component data, creating it if needed.
     pub fn data_mut(&mut self) -> &mut StackData {
         Arc::make_mut(self.extra.get_or_insert_with(Arc::default))
     }
@@ -907,9 +919,11 @@ impl ItemStack {
             self.extra = None;
         }
     }
+    /// The stack's enchantments.
     pub fn enchantments(&self) -> &[(Arc<str>, u32)] {
         self.data().map_or(&[], |d| &d.enchantments)
     }
+    /// The stack's stored (book) enchantments.
     pub fn stored_enchantments(&self) -> &[(Arc<str>, u32)] {
         self.data().map_or(&[], |d| &d.stored_enchantments)
     }
@@ -948,6 +962,7 @@ impl ItemStack {
             self.enchantments()
         }
     }
+    /// Sets the crafting enchantments (stored for enchanted books, regular otherwise).
     pub fn set_crafting_enchantments(&mut self, levels: Levels) {
         if &*self.item == "minecraft:enchanted_book" {
             self.data_mut().stored_enchantments = levels;
@@ -980,6 +995,7 @@ impl ItemStack {
         };
         upgrade(list, id, level);
     }
+    /// Whether the stack has any enchantments (regular or stored).
     pub fn has_any_enchantments(&self) -> bool {
         !self.enchantments().is_empty() || !self.stored_enchantments().is_empty()
     }
@@ -1005,9 +1021,11 @@ impl ItemStack {
         );
         crate::properties::foil(override_glint, item_foil)
     }
+    /// The stack's repair cost.
     pub fn repair_cost(&self) -> u32 {
         self.data().map_or(0, |d| d.repair_cost)
     }
+    /// The stack's custom name, if any.
     pub fn custom_name(&self) -> Option<String> {
         self.data()?.custom_name_plain()
     }
@@ -1090,6 +1108,7 @@ impl ItemStack {
             None => default_names::of(&self.item),
         }
     }
+    /// The stack's potion id, if any.
     pub fn potion(&self) -> Option<&str> {
         self.data().and_then(|d| d.potion.as_deref())
     }
@@ -1140,6 +1159,7 @@ impl ItemStack {
             },
         }
     }
+    /// Sets the potion id on this stack.
     pub fn with_potion(mut self, potion: &str) -> Self {
         self.data_mut().potion = Some(Arc::from(potion));
         self
