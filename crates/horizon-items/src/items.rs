@@ -91,11 +91,14 @@ pub enum ConsumeEffect {
     RemoveEffects(Vec<String>),
     /// `TeleportRandomlyConsumeEffect`.
     TeleportRandomly(horizon_world::teleport_consume::TeleportConsume),
+    /// Play a sound.
     PlaySound(String),
     /// A mod's own kind, kept as the file wrote it (the loader used to drop
     /// it silently): the game hands it to `native_consume_effect`.
     Native {
+        /// The mod's kind name.
         kind: String,
+        /// The mod's data payload.
         data: Arc<horizon_core::nbt::Tag>,
     },
 }
@@ -295,6 +298,7 @@ pub struct ItemInfo {
     pub equip_damage_on_hurt: bool,
     /// `equippable.allowed_entities` resolved to entity type ids; None allows all.
     pub equip_allowed: Option<HashSet<String>>,
+    /// The equip sound, if any.
     pub equip_sound: Option<String>,
     /// `jukebox_playable`: the jukebox song it plays.
     pub jukebox_song: Option<String>,
