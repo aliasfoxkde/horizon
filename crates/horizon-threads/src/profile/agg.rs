@@ -18,6 +18,7 @@ pub const MAX_TIME_BLOCKS: usize = 1800;
 /// What a sample measures.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum State {
+    /// A CPU sample.
     Cpu,
     /// A wall sample of a thread that was running.
     Running,
@@ -32,22 +33,34 @@ pub enum State {
 /// One counter's identity: the stack and the context fields the report groups by.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Key {
+    /// The node.
     pub node: u32,
+    /// The state.
     pub state: State,
+    /// Whether it is slow.
     pub slow: bool,
+    /// The time block.
     pub time_block: u16,
+    /// The span.
     pub span: u16,
+    /// The entity.
     pub entity: u16,
+    /// The block.
     pub block: u16,
+    /// The dimension.
     pub dim: u8,
+    /// The chunk.
     pub chunk: (i32, i32),
 }
 
 /// A trie node's frame: a lookup address, or a thread / wall-state marker (high bit set).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Frame {
+    /// An address.
     Addr(u64),
+    /// A thread.
     Thread(u16),
+    /// A wall state.
     Wall(State),
 }
 
@@ -64,10 +77,15 @@ impl Frame {
 /// Tick or frame durations of one thread, in log-spaced buckets (a quarter octave from 10 us).
 #[derive(Clone, Debug)]
 pub struct TickStats {
+    /// The count.
     pub count: u64,
+    /// The sum in nanoseconds.
     pub sum_ns: u64,
+    /// The max in nanoseconds.
     pub max_ns: u64,
+    /// The buckets.
     pub buckets: [u32; BUCKETS],
+    /// The number of slow ticks.
     pub slow: u64,
     /// The longest ticks, longest first: (tick number, nanoseconds).
     pub worst: Vec<(u64, u64)>,
@@ -132,8 +150,11 @@ pub struct Aggregate {
     parents: Vec<u32>,
     frames: Vec<Frame>,
     children: HashMap<(u32, u64), u32>,
+    /// The counts.
     pub counts: HashMap<Key, u64>,
+    /// The threads.
     pub threads: Vec<String>,
+    /// The ticks.
     pub ticks: HashMap<u16, TickStats>,
     /// Ticks or frames that ended in each time block, per thread.
     pub block_ticks: HashMap<u16, Vec<u32>>,
