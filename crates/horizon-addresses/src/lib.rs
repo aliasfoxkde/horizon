@@ -32,14 +32,18 @@ pub const WEBSITE: &str = "https://playhorizon.dev";
 pub const LAUNCHER_DOWNLOAD: &str = "https://playhorizon.dev/download";
 
 /// Minecraft's product links, offered by the official build's Mods screen.
+/// Minecraft's website.
 pub const MINECRAFT_WEBSITE: &str = "https://minecraft.net";
+/// Minecraft's issue tracker.
 pub const MINECRAFT_ISSUES: &str = "https://bugs.mojang.com";
 
 /// The GitHub repository whose main branch is trusted for prebuilt native-mod base commits.
 pub const HORIZON_GITHUB_REPO: &str = "horizon-rust/horizon";
 
 /// Horizon's license and issue tracker, offered by the official build's Mods screen.
+/// Horizon's license.
 pub const LICENSE: &str = "https://github.com/horizon-rust/horizon/blob/main/LICENSE";
+/// Horizon's issue tracker.
 pub const ISSUES: &str = "https://github.com/horizon-rust/horizon/issues";
 /// The launcher's README, linked from its settings.
 pub const LAUNCHER_README: &str =
