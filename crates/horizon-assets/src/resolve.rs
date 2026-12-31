@@ -140,6 +140,7 @@ impl ResolvedCuboidModel {
     pub fn uses_item_generator(&self) -> bool {
         self.generated
     }
+    /// The resolved elements of the top geometry, if any.
     pub fn elements(&self) -> &[Option<Element>] {
         self.geometry
             .as_ref()
@@ -189,6 +190,7 @@ impl ModelLibrary {
             transform: None,
         }
     }
+    /// Builds a resolver from owned models.
     pub fn new(models: BTreeMap<String, CuboidModel>) -> Result<Self> {
         Self::from_models(
             models

@@ -35,13 +35,18 @@ pub struct AnimationMetadata {
 /// one cycle of the time of day, the weather, or an expression's value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 /// The mode that drives a Polytone animation.
-/// The mode that drives a Polytone animation.
 pub enum ClipMode {
     /// `day_time`: frame 0 at time 0, the last at the cycle's end, then again.
-    DayTime { cycle: i64 },
+    DayTime {
+        /// The length of one cycle, in ticks.
+        cycle: i64,
+    },
     /// `screen_time`: the ticks the open screen has been open, over the cycle, held on the last
     /// frame once it has run (it doesn't loop, measured on the real mod).
-    ScreenTime { cycle: i64 },
+    ScreenTime {
+        /// The length of one cycle, in ticks.
+        cycle: i64,
+    },
     /// `weather`: frame 0 in clear weather, 1 in rain, 2 in a storm (the rain and thunder levels
     /// added up), at most the last.
     Weather,

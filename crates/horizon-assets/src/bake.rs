@@ -77,10 +77,12 @@ pub fn by_name(name: &str) -> Option<Self> {
 #[derive(Clone, Copy, Debug)]
 /// A public structure.
 pub struct ElementMatrix {
+    /// The matrix rows.
     pub rows: [[f32; 3]; 3],
     identity: bool,
 }
 impl ElementMatrix {
+    /// Builds the matrix for an element rotation.
     pub fn from_rotation(rotation: &ElementRotation) -> Self {
         const DEG: f32 = std::f32::consts::PI / 180.0;
         let mut matrix = match rotation.value {

@@ -59,7 +59,9 @@ pub enum MtlTexture {
 /// A public structure.
 /// A parsed OBJ with its materials.
 pub struct ObjModel {
+    /// The parsed faces.
     pub faces: Vec<ObjFace>,
+    /// The materials by name.
     pub materials: BTreeMap<String, MtlTexture>,
 }
 

@@ -15,7 +15,12 @@ pub enum PropertyValues {
     /// Named values.
     Named(BTreeSet<String>),
     /// Integer values.
-    Integer { minimum: i32, maximum: i32 },
+    Integer {
+        /// The inclusive minimum.
+        minimum: i32,
+        /// The inclusive maximum.
+        maximum: i32,
+    },
 }
 impl PropertyValues {
     fn parse(&self, text: &str) -> Option<String> {

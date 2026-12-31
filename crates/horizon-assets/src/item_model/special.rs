@@ -41,8 +41,8 @@ pub enum SpecialKind {
         chest_type: String,
     },
     /// A copper golem statue.
-    /// A copper golem statue.
     CopperGolemStatue {
+        /// The texture identifier.
         texture: String,
         /// The pose.
         pose: String,
@@ -312,6 +312,7 @@ impl SpecialModel {
         m.insert("type".to_owned(), json!(format!("minecraft:{ty}")));
         Value::Object(m)
     }
+    /// The special model's type name, e.g. `trident`.
     pub fn type_name(&self) -> String {
         self.to_json()["type"]
             .as_str()

@@ -111,6 +111,7 @@ pub const DEFINITION_TYPE: &str = "neoforge:definition_type";
 /// A public enumeration.
 /// A blockstate file.
 pub enum BlockStateFile {
+    /// A vanilla blockstate definition.
     Vanilla(BlockStateDefinition),
     /// A typed definition.
     Typed {
@@ -146,6 +147,7 @@ fn root(text: &str) -> Result<&RawValue> {
     Ok(raw)
 }
 impl BlockStateDefinition {
+    /// Parses a vanilla blockstate definition from JSON.
     pub fn from_json(text: &str) -> Result<Self> {
         Self::from_fields(&object(root(text)?)?)
     }
