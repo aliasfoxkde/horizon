@@ -25,7 +25,9 @@ pub const MIN_SMT_CORES: usize = 6;
 /// frequency on Linux, the efficiency class on Windows; equal where the system doesn't say).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Core {
+    /// The logical CPUs.
     pub cpus: Vec<usize>,
+    /// The rank (higher is faster).
     pub rank: u64,
 }
 
@@ -33,7 +35,9 @@ pub struct Core {
 /// either sibling so another program on one doesn't stall it), cooperating workers on `others`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Plan {
+    /// The reserved CPUs for the server thread.
     pub reserved: Vec<usize>,
+    /// The other CPUs for cooperating workers.
     pub others: Vec<usize>,
 }
 
