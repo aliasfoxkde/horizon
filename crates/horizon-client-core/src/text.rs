@@ -25,18 +25,30 @@ pub const COLORS: [(char, &str, u32); 16] = [
     ('e', "yellow", 0xFFFF55),
     ('f', "white", 0xFFFFFF),
 ];
+/// Black color.
 pub const BLACK: u32 = 0x000000;
+/// Gray color.
 pub const GRAY: u32 = 0xAAAAAA;
+/// Dark gray color.
 pub const DARK_GRAY: u32 = 0x555555;
+/// Green color.
 pub const GREEN: u32 = 0x55FF55;
+/// Aqua color.
 pub const AQUA: u32 = 0x55FFFF;
+/// Red color.
 pub const RED: u32 = 0xFF5555;
+/// Yellow color.
 pub const YELLOW: u32 = 0xFFFF55;
+/// Gold color.
 pub const GOLD: u32 = 0xFFAA00;
+/// White color.
 pub const WHITE: u32 = 0xFFFFFF;
+/// Light purple color.
 pub const LIGHT_PURPLE: u32 = 0xFF55FF;
+/// Dark purple color.
 pub const DARK_PURPLE: u32 = 0xAA00AA;
 
+/// Looks up a color by name.
 pub fn named_color(name: &str) -> Option<u32> {
     COLORS.iter().find(|c| c.1 == name).map(|c| c.2)
 }
@@ -48,16 +60,20 @@ pub enum ClickEvent {
     OpenUrl(String),
     /// `ClickEvent.ChangePage`: a book's page, counted from 1.
     ChangePage(i32),
+    /// `ClickEvent.SuggestCommand`: a command to suggest in chat.
     SuggestCommand(String),
     /// `ClickEvent.RunCommand`: the command, with or without its `/`.
     RunCommand(String),
+    /// `ClickEvent.CopyToClipboard`: text to copy to the clipboard.
     CopyToClipboard(String),
     /// `ClickEvent.ShowDialog`: a `minecraft:dialog` registry id, or the
     /// dialog itself as the component carried it.
     ShowDialog(std::sync::Arc<horizon_core::nbt::Tag>),
     /// `ClickEvent.Custom`: a server-defined action with an optional NBT payload.
     Custom {
+        /// The custom action id.
         id: String,
+        /// The optional NBT payload.
         payload: Option<std::sync::Arc<horizon_core::nbt::Tag>>,
     },
     /// A local file to open with the system handler.
@@ -70,18 +86,27 @@ pub enum ClickEvent {
 /// A non-character `minecraft:object` embedded in a text component.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum InlineObject {
+    /// A player object.
     Player {
+        /// The player profile.
         profile: std::sync::Arc<Value>,
+        /// Whether to show the hat.
         hat: bool,
+        /// The fallback text.
         fallback: String,
     },
+    /// An atlas object.
     Atlas {
+        /// The atlas name.
         atlas: String,
+        /// The sprite name.
         sprite: String,
+        /// The fallback text.
         fallback: String,
     },
 }
 impl InlineObject {
+    /// The fallback text.
     pub fn fallback(&self) -> &str {
         match self {
             Self::Player { fallback, .. } | Self::Atlas { fallback, .. } => fallback,
@@ -92,14 +117,21 @@ impl InlineObject {
 /// Text style; `None` fields inherit from the enclosing style.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Style {
+    /// The text color.
     pub color: Option<u32>,
     /// Text component `shadow_color` as packed ARGB. Zero suppresses shadows.
     pub shadow_color: Option<u32>,
+    /// Whether the text is bold.
     pub bold: Option<bool>,
+    /// Whether the text is italic.
     pub italic: Option<bool>,
+    /// Whether the text is underlined.
     pub underlined: Option<bool>,
+    /// Whether the text has strikethrough.
     pub strikethrough: Option<bool>,
+    /// Whether the text is obfuscated.
     pub obfuscated: Option<bool>,
+    /// The click event.
     pub click: Option<ClickEvent>,
     /// Hover text.
     pub hover: Option<std::sync::Arc<Text>>,
@@ -120,6 +152,7 @@ pub fn font_id(v: &Value) -> Option<String> {
     crate::identifier::parse_identifier(v.as_str()?)
 }
 impl Style {
+    /// Creates a style with the given color.
     pub fn color(c: u32) -> Self {
         Self {
             color: Some(c),
@@ -152,9 +185,11 @@ impl Style {
             self.font.clone_from(&base.font);
         }
     }
+    /// Whether the text is bold.
     pub fn is_bold(&self) -> bool {
         self.bold == Some(true)
     }
+    /// Whether the text is italic.
     pub fn is_italic(&self) -> bool {
         self.italic == Some(true)
     }
@@ -225,15 +260,19 @@ fn discard(root: Discard) {
 /// Provenance is independent of visual style and is never serialized.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Origin {
+    /// Text from a remote source (server, chat).
     #[default]
     Remote,
+    /// Text from a local source (client, UI).
     Local,
 }
 
 #[derive(Clone, Debug)]
 pub struct Span {
     pub(crate) origin: Origin,
+    /// The text content.
     pub text: String,
+    /// The text style.
     pub style: Style,
 }
 impl PartialEq for Span {
@@ -251,9 +290,11 @@ impl Span {
             origin: Origin::Remote,
         }
     }
+    /// The origin of this span.
     pub fn origin(&self) -> Origin {
         self.origin
     }
+    /// Creates a copy with different text.
     pub fn with_text(&self, text: impl Into<String>) -> Self {
         Self {
             text: text.into(),
@@ -281,6 +322,7 @@ impl Span {
 /// Read-only rendered cache. Text deliberately has no DerefMut.
 #[derive(Clone, Debug, Default)]
 pub struct RenderedText {
+    /// The rendered spans.
     pub spans: Vec<Span>,
 }
 
