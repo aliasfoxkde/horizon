@@ -303,6 +303,7 @@ fn complete_hook_constants(
 /// A catalog hook point, as a raw injection's `target` can name it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HookPoint {
+    /// The name.
     pub name: String,
     /// The contract version an injection's `hook_version` names.
     pub version: u64,

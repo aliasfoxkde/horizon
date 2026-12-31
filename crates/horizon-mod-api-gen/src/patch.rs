@@ -33,6 +33,7 @@ pub struct PatchCrate {
     /// One library per game crate with copies, `(crate name, source)`: a copy's `crate::` paths
     /// resolve against the mirror of its own crate.
     pub libs: Vec<(String, String)>,
+    /// The patched items.
     pub patched: Vec<Patched>,
 }
 
@@ -40,12 +41,15 @@ pub struct PatchCrate {
 /// holds, where the copies reach them by the paths they would have had in the game.
 #[derive(Debug, Clone)]
 pub struct SupportModule {
+    /// The module's id.
     pub id: String,
     /// The game source file, relative to the source root, as the row names it.
     pub file: String,
+    /// The module's name.
     pub name: String,
     /// The payload's text.
     pub text: String,
+    /// Whether the module is public.
     pub public: bool,
 }
 
@@ -53,18 +57,22 @@ pub struct SupportModule {
 /// mirror modules import, so the helpers' method calls resolve as they did on the game's type.
 #[derive(Debug, Clone)]
 pub struct Bridge {
+    /// The bridge's id.
     pub id: String,
     /// The generated method's name, `__horizon_mixins_<mod>_<id>`.
     pub method: String,
     /// `GET`, `GET_MUT`, `SET` or `INVOKE`.
     pub kind: String,
+    /// The target.
     pub target: String,
+    /// The member.
     pub member: Option<String>,
 }
 
 /// A published loop with mods' slots (`[[native.loop]]`): its entry's copy runs the loop with them.
 #[derive(Debug, Clone)]
 pub struct LoopSlots {
+    /// The published loop.
     pub published: crate::loops::PublishedLoop,
     /// The slots, in the order they are asked: `(priority, mod id)`.
     pub slots: Vec<LoopSlot>,
@@ -87,7 +95,9 @@ pub struct LoopSlot {
 /// What a mod set adds to the patch crate beside its copies.
 #[derive(Debug, Clone, Default)]
 pub struct Extras {
+    /// The modules.
     pub modules: Vec<SupportModule>,
+    /// The bridges.
     pub bridges: Vec<Bridge>,
     /// The loops whose entries are among the targets, with their slots.
     pub loops: Vec<LoopSlots>,
@@ -99,8 +109,11 @@ pub struct Extras {
 /// Why a target can't be copied out: a named refusal, never a game rebuild.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Refusal {
+    /// The target.
     pub target: String,
+    /// The code.
     pub code: &'static str,
+    /// The reason.
     pub why: String,
 }
 

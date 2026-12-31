@@ -12,13 +12,17 @@ use syn::{Fields, ImplItem, Item, Visibility, spanned::Spanned, visit::Visit};
 /// One exposed signature or a reachable lower-crate type shape.
 #[derive(Debug, serde::Serialize, PartialEq, Eq)]
 pub struct Internal {
+    /// The path.
     pub path: String,
+    /// The kind.
     pub kind: &'static str,
     /// The `cfg` it exists under (`all(...)` of several), empty where every build has it: a
     /// guarded alternative is listed under its own condition, not in place of the other.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub cfg: String,
+    /// The signature.
     pub signature: String,
+    /// The hash.
     pub hash: String,
     /// A reachable lower-crate type's layout, without exposing it to native mods.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -34,11 +38,13 @@ pub struct Internal {
 /// The result of widening a source copy, including the deterministic manifest.
 #[derive(Debug, Default)]
 pub struct Widened {
+    /// The entries.
     pub entries: Vec<Internal>,
     /// Named lower-crate exports a marked trait method uses from outside its own module.
     pub(crate) staged_exports: BTreeSet<String>,
     /// Items whose visibility actually changed, grouped by kind.
     pub changed: BTreeMap<&'static str, usize>,
+    /// The number of files.
     pub files: usize,
 }
 

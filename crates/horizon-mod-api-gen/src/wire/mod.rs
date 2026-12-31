@@ -680,6 +680,7 @@ pub struct Generated {
     pub sources: Vec<std::path::PathBuf>,
 }
 
+/// Generate the wire format.
 pub fn generate(root: &Path, included: &[(&str, &str)]) -> Result<Generated, String> {
     generate_with_records(root, included, None)
 }

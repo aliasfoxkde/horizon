@@ -14,31 +14,76 @@ use mod_surface::{Behaviour, BehaviourContract};
 use std::path::Path;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A behaviour error.
 pub enum BehaviourError {
     /// The folder or a file could not be read.
-    Read { file: String, error: String },
+    Read {
+        /// The file name.
+        file: String,
+        /// The error.
+        error: String,
+    },
     /// A test's file is not Rust.
-    Unparsable { file: String, error: String },
+    Unparsable {
+        /// The file name.
+        file: String,
+        /// The error.
+        error: String,
+    },
     /// Not TOML.
-    Toml { file: String, error: String },
+    Toml {
+        /// The file name.
+        file: String,
+        /// The error.
+        error: String,
+    },
     /// A key a behaviour does not have.
-    UnknownKey { file: String, key: String },
+    UnknownKey {
+        /// The file name.
+        file: String,
+        /// The key.
+        key: String,
+    },
     /// A key it must have.
-    Missing { file: String, key: &'static str },
+    Missing {
+        /// The file name.
+        file: String,
+        /// The key.
+        key: &'static str,
+    },
     /// A key whose value is not what it must be.
     WrongType {
+        /// The file name.
         file: String,
+        /// The key.
         key: &'static str,
+        /// The expected type.
         expected: &'static str,
     },
     /// The file name is not a lowercase id (`a-z`, `0-9`, `_`, starting with a letter).
-    NotAnId { file: String },
+    NotAnId {
+        /// The file name.
+        file: String,
+    },
     /// `tests` lists nothing.
-    NoTests { file: String },
+    NoTests {
+        /// The file name.
+        file: String,
+    },
     /// A test that is not `<file path>::<fn name>`.
-    BadTest { file: String, test: String },
+    BadTest {
+        /// The file name.
+        file: String,
+        /// The test.
+        test: String,
+    },
     /// A test whose file has no `fn` of that name.
-    NoSuchTest { file: String, test: String },
+    NoSuchTest {
+        /// The file name.
+        file: String,
+        /// The test.
+        test: String,
+    },
 }
 
 impl std::fmt::Display for BehaviourError {

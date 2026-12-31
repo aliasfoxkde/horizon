@@ -156,6 +156,7 @@ impl Roles {
 
 /// The export, with what it could not classify.
 pub struct Export {
+    /// The surface.
     pub surface: Surface,
     /// One line per public item or declaration the export has no record kind for, and the
     /// counts of what it skips by rule.

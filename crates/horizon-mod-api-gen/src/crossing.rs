@@ -32,16 +32,21 @@ pub enum Crossing {
 /// A scalar's kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scalar {
+    /// A boolean.
     Bool,
+    /// A character.
     Char,
     /// A signed integer, by its Rust name.
     Signed(&'static str),
+    /// An unsigned integer.
     Unsigned(&'static str),
+    /// A float.
     Float(&'static str),
     /// A 128-bit integer, carried as high and low unsigned 64-bit leaves.
     Wide(&'static str),
     /// `str`: read only.
     Str,
+    /// A string.
     String,
 }
 
@@ -49,35 +54,54 @@ pub enum Scalar {
 /// only through them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Wrapper {
+    /// A boxed value.
     Box,
+    /// An atomically reference-counted value.
     Arc,
+    /// A reference-counted value.
     Rc,
+    /// A clone-on-write value.
     Cow,
 }
 
 /// A std collection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Collection {
+    /// A vector.
     Vec,
+    /// A deque.
     VecDeque,
+    /// A hash set.
     HashSet,
+    /// A B-tree set.
     BTreeSet,
+    /// A hash map.
     HashMap,
+    /// A B-tree map.
     BTreeMap,
 }
 
 /// What a written type is, resolved.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Shape {
+    /// A scalar.
     Scalar(Scalar),
+    /// Unit.
     Unit,
+    /// A reference.
     Ref {
+        /// Whether the reference is mutable.
         mutable: bool,
+        /// The referenced shape.
         to: Box<Shape>,
     },
+    /// A tuple.
     Tuple(Vec<Shape>),
+    /// An array.
     Array(Box<Shape>, usize),
+    /// A slice.
     Slice(Box<Shape>),
+    /// An option.
     Option(Box<Shape>),
     /// `Result<T, E>` (and the game's `Result<T>` alias, whose error is `Box<dyn Error>`): a
     /// two-case tagged enum, Ok = 0 and Err = 1, each with one payload field.
@@ -85,6 +109,7 @@ pub enum Shape {
     /// `dyn Error`: crosses as its `Display` text, so a `Box<dyn Error>` is read as a string and
     /// replaced by building a boxed error from one.
     DynError,
+    /// A wrapped value.
     Wrapped(Wrapper, Box<Shape>),
     /// A collection, with its written arguments (a map's key and value, and any hasher, as types
     /// from the crate's root).
@@ -399,9 +424,11 @@ const GAME: &str = "horizon_client";
 
 /// A listed struct or enum.
 pub struct Named {
+    /// The item.
     pub item: syn::Item,
     /// The module it is declared in, where its fields' types are written.
     pub module: String,
+    /// The number of lifetimes.
     pub lifetimes: usize,
     /// Generic over a type or a const: no one layout, so opaque.
     pub generic: bool,
@@ -425,12 +452,15 @@ pub struct Field<'r> {
     pub case: Option<(u32, &'r syn::Ident)>,
     /// Its name, or its index in a tuple struct or case.
     pub member: syn::Member,
+    /// The type.
     pub ty: &'r Type,
 }
 
 /// A listed trait's declaration, and the module its signatures are written in.
 pub struct TraitDecl {
+    /// The module.
     pub module: String,
+    /// The item.
     pub item: syn::ItemTrait,
 }
 

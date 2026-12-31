@@ -17,28 +17,57 @@ use std::path::Path;
 /// A note as read: its text and the ids it names.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NoteFile {
+    /// The note.
     pub note: Note,
+    /// The ids.
     pub ids: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A note error.
 pub enum NoteError {
     /// The folder or a file could not be read.
-    Read { file: String, error: String },
+    Read {
+        /// The file name.
+        file: String,
+        /// The error.
+        error: String,
+    },
     /// Not TOML.
-    Toml { file: String, error: String },
+    Toml {
+        /// The file name.
+        file: String,
+        /// The error.
+        error: String,
+    },
     /// A key a note does not have.
-    UnknownKey { file: String, key: String },
+    UnknownKey {
+        /// The file name.
+        file: String,
+        /// The key.
+        key: String,
+    },
     /// A key it must have.
-    Missing { file: String, key: &'static str },
+    Missing {
+        /// The file name.
+        file: String,
+        /// The key.
+        key: &'static str,
+    },
     /// A key whose value is not what it must be.
     WrongType {
+        /// The file name.
         file: String,
+        /// The key.
         key: &'static str,
+        /// The expected type.
         expected: &'static str,
     },
     /// `ids` lists nothing.
-    NoIds { file: String },
+    NoIds {
+        /// The file name.
+        file: String,
+    },
 }
 
 impl std::fmt::Display for NoteError {

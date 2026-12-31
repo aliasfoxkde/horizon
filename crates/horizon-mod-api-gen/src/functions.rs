@@ -70,7 +70,9 @@ pub struct Function {
 /// Why a function can't take a replacement.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Refused {
+    /// The code.
     pub code: Code,
+    /// The reason.
     pub why: String,
 }
 
@@ -78,12 +80,15 @@ pub struct Refused {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Code {
     #[serde(rename = "E_MIXIN_NOT_REPLACEABLE")]
+    /// Not replaceable.
     NotReplaceable,
     #[serde(rename = "E_MIXIN_TARGET_AMBIGUOUS")]
+    /// Ambiguous target.
     Ambiguous,
 }
 
 impl Code {
+    /// The code's name.
     pub fn name(self) -> &'static str {
         match self {
             Code::NotReplaceable => "E_MIXIN_NOT_REPLACEABLE",
