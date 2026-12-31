@@ -18,14 +18,18 @@ pub mod lang;
 pub mod nbt_path;
 pub mod nbt_value;
 pub mod particle_type;
+/// The pack.mcmeta filter regex.
 pub use horizon_world::pattern;
 pub mod potions;
 pub mod registries;
 pub mod scoreboard;
 pub mod snbt;
+/// The sound source table.
 pub mod sound_source;
+/// The suggestion module.
 pub mod suggestion;
 pub mod text;
 pub mod uuid;
 pub mod who;
+/// A result type with a boxed error.
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
