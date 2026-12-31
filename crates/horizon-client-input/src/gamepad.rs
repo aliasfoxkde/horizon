@@ -14,6 +14,7 @@ use std::{
 
 use crate::mouse::SmoothDouble;
 
+/// The controller settings file, next to `options.txt`.
 pub const FILE: &str = "horizon-controller.txt";
 /// The widest dead zone a stick takes, from the file and from its slider alike.
 pub const DEADZONE_MAX: f32 = 0.9;
@@ -22,24 +23,41 @@ pub const DEADZONE_MAX: f32 = 0.9;
 /// is Xbox A, PlayStation ✕, Nintendo B.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Button {
+    /// Xbox A, PlayStation ✕, Nintendo B.
     South,
+    /// Xbox B, PlayStation ○, Nintendo A.
     East,
+    /// Xbox X, PlayStation □, Nintendo X.
     West,
+    /// Xbox Y, PlayStation △, Nintendo Y.
     North,
+    /// The left shoulder button.
     LeftBumper,
+    /// The right shoulder button.
     RightBumper,
+    /// The left trigger.
     LeftTrigger,
+    /// The right trigger.
     RightTrigger,
+    /// The select/back button.
     Select,
+    /// The start/options button.
     Start,
+    /// The left stick click.
     LeftStick,
+    /// The right stick click.
     RightStick,
+    /// The D-pad up.
     DPadUp,
+    /// The D-pad down.
     DPadDown,
+    /// The D-pad left.
     DPadLeft,
+    /// The D-pad right.
     DPadRight,
 }
 impl Button {
+    /// Every button, in bit order.
     pub const ALL: [Button; 16] = [
         Button::South,
         Button::East,
@@ -79,6 +97,7 @@ impl Button {
             Button::DPadRight => "right",
         }
     }
+    /// Parses a button from its file name.
     pub fn parse(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|b| b.name() == name)
     }
@@ -106,11 +125,15 @@ impl Button {
 pub struct PadState {
     /// Digital buttons as a bit set (triggers are in `triggers`).
     pub buttons: u32,
+    /// The left stick, `[x, y]`.
     pub left: [f32; 2],
+    /// The right stick, `[x, y]`.
     pub right: [f32; 2],
+    /// The two triggers, 0..1.
     pub triggers: [f32; 2],
 }
 impl PadState {
+    /// Sets a button held or released.
     pub fn set(&mut self, button: Button, down: bool) {
         if down {
             self.buttons |= button.bit();
@@ -118,6 +141,7 @@ impl PadState {
             self.buttons &= !button.bit();
         }
     }
+    /// Whether a button is held.
     pub fn held(&self, button: Button) -> bool {
         self.buttons & button.bit() != 0
     }
@@ -169,6 +193,7 @@ pub struct Edges {
     suppressed: u32,
 }
 impl Edges {
+    /// Updates the edges from a new state, returning the presses and releases.
     pub fn update(&mut self, state: &PadState, threshold: f32) -> Vec<(Button, bool)> {
         let mut now = state.buttons;
         for (trigger, button) in [(0, Button::LeftTrigger), (1, Button::RightTrigger)] {
@@ -204,6 +229,7 @@ impl Edges {
             .map(|b| (b, false))
             .collect()
     }
+    /// Whether a button is held.
     pub fn is_held(&self, button: Button) -> bool {
         self.held & button.bit() != 0
     }
@@ -221,6 +247,7 @@ pub struct Activity {
     sticks: [[f32; 2]; 2],
 }
 impl Activity {
+    /// Observes a new state, returning whether there was intentional activity.
     pub fn observe(&mut self, state: &PadState, settings: &PadSettings) -> bool {
         let mut buttons = state.buttons;
         for (i, button) in [(0, Button::LeftTrigger), (1, Button::RightTrigger)] {
@@ -255,6 +282,7 @@ impl Activity {
 
 /// Horizon's pad-only actions (no vanilla key mapping).
 pub const HOTBAR_PREVIOUS: &str = "pad.hotbarPrevious";
+/// The pad-only action to move to the next hotbar slot.
 pub const HOTBAR_NEXT: &str = "pad.hotbarNext";
 /// Held, opens the radial menu (`radial.rs`).
 pub const RADIAL: &str = "pad.radial";
@@ -316,21 +344,29 @@ pub const ACTIONS: &[(&str, Option<Button>)] = &[
 /// key or button of its mapping, as a rebound keyboard key would.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Route {
+    /// A hotbar step: `next` picks the slot after the current one.
     HotbarStep {
+        /// Which direction to step.
         next: bool,
     },
+    /// Opens the radial menu.
     Radial,
     /// Held, or flipped when the pad's toggle sneak is on.
     Sneak,
+    /// Takes a screenshot.
     Screenshot,
+    /// Toggles smooth camera.
     SmoothCamera,
+    /// Toggles fullscreen.
     Fullscreen,
     /// F3's debug screen, shown or hidden as F3 alone does.
     DebugOverlay,
     /// Does nothing by itself: what reads it asks whether the button is held
     /// (`Minecraft.handleKeybinds`' toolbar keys, held with a hotbar key).
     Held,
+    /// A keyboard key, as a rebound key would.
     Key(winit::keyboard::KeyCode),
+    /// A mouse button, as a rebound mouse button would.
     Mouse(winit::event::MouseButton),
 }
 
@@ -389,6 +425,7 @@ pub struct HeldDrop {
     next: Instant,
 }
 impl HeldDrop {
+    /// A held drop starting at `now`, repeating after `delay`.
     pub fn new(now: Instant, delay: Duration) -> Self {
         Self {
             since: now,
@@ -437,6 +474,7 @@ pub enum MenuJob {
     LeftStick,
 }
 impl MenuJob {
+    /// Every job, in button order.
     pub const ALL: [MenuJob; 11] = [
         MenuJob::Confirm,
         MenuJob::Back,
@@ -510,11 +548,15 @@ pub enum GlyphStyle {
     /// From the pad's maker.
     #[default]
     Auto,
+    /// Xbox button pictures.
     Xbox,
+    /// PlayStation button pictures.
     PlayStation,
+    /// Nintendo button pictures.
     Nintendo,
 }
 impl GlyphStyle {
+    /// The name in `horizon-controller.txt`.
     pub fn name(self) -> &'static str {
         match self {
             GlyphStyle::Auto => "auto",
@@ -523,6 +565,7 @@ impl GlyphStyle {
             GlyphStyle::Nintendo => "nintendo",
         }
     }
+    /// Reads a name; anything else is `Auto`.
     pub fn parse(name: &str) -> Self {
         match name {
             "xbox" => GlyphStyle::Xbox,
@@ -541,6 +584,7 @@ impl GlyphStyle {
             chosen => chosen,
         }
     }
+    /// Every style, in settings order.
     pub const ALL: [GlyphStyle; 4] = [
         GlyphStyle::Auto,
         GlyphStyle::Xbox,
@@ -570,13 +614,16 @@ impl GlyphStyle {
 /// How much the gameplay guide says.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum GuideDetail {
+    /// Everything the pad can do.
     #[default]
     Full,
     /// Only what can be done to what's in front of the player or under the crosshair.
     Basic,
+    /// No guide.
     Off,
 }
 impl GuideDetail {
+    /// Every level, in settings order.
     pub const ALL: [GuideDetail; 3] = [GuideDetail::Full, GuideDetail::Basic, GuideDetail::Off];
 
     /// The name in `horizon-controller.txt`.
@@ -604,15 +651,19 @@ pub enum TextKeyboard {
     /// Steam's on a Steam Deck under Steam, else Horizon's.
     #[default]
     Auto,
+    /// Horizon's own on-screen keyboard.
     Horizon,
+    /// Steam's (`steam://open/keyboard`).
     Steam,
 }
 impl TextKeyboard {
+    /// Every keyboard, in settings order.
     pub const ALL: [TextKeyboard; 3] = [
         TextKeyboard::Auto,
         TextKeyboard::Horizon,
         TextKeyboard::Steam,
     ];
+    /// The name in `horizon-controller.txt`.
     pub fn name(self) -> &'static str {
         match self {
             TextKeyboard::Auto => "auto",
@@ -620,6 +671,7 @@ impl TextKeyboard {
             TextKeyboard::Steam => "steam",
         }
     }
+    /// Reads a name; anything else is `Auto`.
     pub fn parse(name: &str) -> Self {
         match name {
             "horizon" => TextKeyboard::Horizon,
@@ -657,7 +709,9 @@ fn steam_keyboard_in(choice: TextKeyboard, var: impl Fn(&str) -> Option<String>)
 /// The controller settings (`horizon-controller.txt`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct PadSettings {
+    /// Whether the pad drives the game at all.
     pub enabled: bool,
+    /// Whether the pad vibrates at all.
     pub vibration: bool,
     /// The pad keeps driving the game while its window has no focus.
     pub play_in_background: bool,
@@ -673,13 +727,19 @@ pub struct PadSettings {
     pub vibration_strength: f32,
     /// How hard an Xbox One pad's impulse triggers buzz, 0..1.
     pub impulse_strength: f32,
+    /// What a DualSense's lightbar shows.
     pub lightbar: Lightbar,
     /// 0..1; 0.5 is the default speed, 1 twice that.
     pub look_sensitivity: f32,
+    /// Whether the left stick's horizontal axis is inverted.
     pub invert_x: bool,
+    /// Whether the right stick's vertical axis is inverted.
     pub invert_y: bool,
+    /// The radius the move stick must pass before it moves the player.
     pub move_deadzone: f32,
+    /// The radius the look stick must pass before it turns the view.
     pub look_deadzone: f32,
+    /// How far a trigger must pull before its action fires.
     pub trigger_threshold: f32,
     /// The sneak button flips sneaking (Bedrock's default) instead of
     /// holding it, unless vanilla's toggle crouch is on already.
@@ -688,18 +748,23 @@ pub struct PadSettings {
     /// found in the server list. Off by default: a server's rules may count a repeated craft as a
     /// macro.
     pub craft_on_servers: bool,
+    /// Which button pictures prompts use.
     pub glyphs: GlyphStyle,
     /// A Nintendo pad's face buttons go by their letters (A confirms and jumps, as on the
     /// Switch's own menus and keyboard) instead of their places (B, at the bottom, does): on
     /// by default on the Switch only.
     pub nintendo_letters: bool,
+    /// Which on-screen keyboard A opens on a text field.
     pub keyboard: TextKeyboard,
     /// The gameplay guide: what the buttons do now, in the HUD's corners while the pad plays.
     pub guide_detail: GuideDetail,
     /// Menu pointer multiplier, scroll lines/second, and repeat times in seconds.
     pub pointer_speed: f32,
+    /// Menu scroll lines per second.
     pub scroll_speed: f32,
+    /// How long a held button waits before it repeats.
     pub repeat_delay: f32,
+    /// How often a held button repeats.
     pub repeat_interval: f32,
     /// Action name -> button, `None` for unbound; missing means the default.
     bindings: BTreeMap<&'static str, Option<Button>>,
@@ -767,6 +832,7 @@ impl PadSettings {
         self.nintendo_letters
             && (family == GlyphStyle::Nintendo || self.glyphs == GlyphStyle::Nintendo)
     }
+    /// Reads a `horizon-controller.txt` file.
     pub fn parse(text: &str) -> Self {
         let mut s = Self::default();
         let mut saved_opener = None;
@@ -921,6 +987,7 @@ impl PadSettings {
         }
         s
     }
+    /// Writes the settings file.
     pub fn serialize(&self) -> String {
         let mut text = format!(
             "enabled:{}\nvibration:{}\nadaptiveTriggers:{}\nimpulseTriggers:{}\nblockVibration:{}\nvibrationStrength:{}\nimpulseStrength:{}\nlightbar:{}\nlookSensitivity:{}\ninvertX:{}\ninvertY:{}\nmoveDeadzone:{}\nlookDeadzone:{}\ntriggerThreshold:{}\ntoggleSneak:{}\nglyphs:{}\nnintendoLetters:{}\nkeyboard:{}\n",
@@ -980,6 +1047,7 @@ impl PadSettings {
         }
         text
     }
+    /// The default button an action starts on, if it has one.
     pub fn default_of(action: &str) -> Option<Button> {
         ACTIONS.iter().find(|a| a.0 == action).and_then(|a| a.1)
     }
@@ -1013,6 +1081,7 @@ impl PadSettings {
             self.openers = Default::default();
         }
     }
+    /// Restores every action's default.
     pub fn reset_bindings(&mut self) {
         self.bindings.clear();
         self.reset_binding(RADIAL);
@@ -1022,6 +1091,7 @@ impl PadSettings {
         self.binding(action)
             .is_some_and(|b| self.actions_of(b).iter().any(|a| *a != action))
     }
+    /// Whether an action is on its default button.
     pub fn is_default(&self, action: &str) -> bool {
         self.binding(action) == Self::default_of(action).filter(|b| self.can_bind(action, *b))
     }
@@ -1157,6 +1227,7 @@ pub fn move_vector(stick: [f32; 2], deadzone: f32) -> Option<[f32; 2]> {
 
 /// Degrees per second at full tilt and the default sensitivity.
 pub const YAW_SPEED: f32 = 200.0;
+/// Degrees per second at full tilt, looking up or down.
 pub const PITCH_SPEED: f32 = 140.0;
 
 /// The view turn from the right stick over `seconds`: `(yaw, pitch)` in
@@ -1311,9 +1382,13 @@ pub fn stick_direction_held(
 /// the ways it can still scroll.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ScrollArea {
+    /// The list's rectangle on screen.
     pub rect: Rect,
+    /// How far it is scrolled, in rows.
     pub amount: f32,
+    /// Whether it can still scroll up.
     pub up: bool,
+    /// Whether it can still scroll down.
     pub down: bool,
 }
 
@@ -1666,6 +1741,7 @@ impl HealthWatch {
             _ => None,
         }
     }
+    /// Forget the last state.
     pub fn forget(&mut self) {
         self.last = None;
     }
@@ -1676,12 +1752,16 @@ impl HealthWatch {
 pub enum Rumble {
     /// The player lost this much health.
     Hurt(f32),
+    /// A block broke.
     BlockBroken,
     /// An explosion this far away (blocks) with this power.
     Explosion {
+        /// How far away the explosion was, in blocks.
         distance: f64,
+        /// The explosion's power.
         radius: f32,
     },
+    /// A totem was used.
     Totem,
     /// The player split a stack into the carried one: a short confirmation tick.
     ItemStackSplit,
@@ -1709,11 +1789,14 @@ impl From<crate::input_source::Feedback> for Rumble {
 /// long it lasts.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pulse {
+    /// The heavy (low-frequency) motor, 0..1.
     pub strong: f32,
+    /// The light (high-frequency) motor, 0..1.
     pub weak: f32,
     /// The impulse-trigger motors (left, right), 0..1: an Xbox One pad's, which a DualSense
     /// leaves alone.
     pub triggers: [f32; 2],
+    /// How long the pulse lasts, in milliseconds.
     pub millis: u32,
 }
 impl Pulse {
@@ -1740,6 +1823,7 @@ impl Pulse {
 }
 use crate::radial::{RADIAL_NOTHING, RADIAL_PAGE_TICK, RADIAL_TICK};
 impl Rumble {
+    /// The rumble's name in the settings file.
     pub fn name(self) -> &'static str {
         match self {
             Rumble::Hurt(_) => "hurt",
@@ -1853,6 +1937,7 @@ impl Rumble {
 /// triggers"); the controller code turns it into a DualSense trigger effect.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum TriggerFeel {
+    /// Nothing to feel: the trigger is free.
     Free,
     /// Drawing a bow, charging a trident, loading a crossbow: resistance that grows with the
     /// charge, 0..1.
@@ -1880,7 +1965,9 @@ pub enum Lightbar {
     Off,
 }
 impl Lightbar {
+    /// Every mode, in settings order.
     pub const ALL: [Lightbar; 3] = [Lightbar::Health, Lightbar::Dimension, Lightbar::Off];
+    /// The name in `horizon-controller.txt`.
     pub fn name(self) -> &'static str {
         match self {
             Lightbar::Health => "health",
@@ -1888,6 +1975,7 @@ impl Lightbar {
             Lightbar::Off => "off",
         }
     }
+    /// Reads a name; anything else is `Health`.
     pub fn parse(name: &str) -> Self {
         match name.trim() {
             "dimension" => Lightbar::Dimension,

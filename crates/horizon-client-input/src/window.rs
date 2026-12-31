@@ -32,11 +32,14 @@ pub fn gui_scaled_size(framebuffer: [i32; 2], gui_scale: i32) -> [i32; 2] {
 /// The GUI dimensions shared by screen layout and resize notifications.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GuiSize {
+    /// The GUI scale.
     pub scale: u32,
+    /// The GUI-scaled size.
     pub size: [u32; 2],
 }
 
 impl GuiSize {
+    /// The GUI size for a framebuffer.
     pub fn new(framebuffer: [u32; 2], max_scale: u32, enforce_unicode: bool) -> Self {
         let framebuffer = framebuffer.map(|v| v as i32);
         let scale = calculate_scale(framebuffer, max_scale as i32, enforce_unicode);
@@ -55,31 +58,47 @@ pub fn scaled_pos(pos: f64, gui_scaled: i32, screen: i32) -> f64 {
 /// `InactivityFpsLimit`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InactivityFpsLimit {
+    /// Throttle when the window is minimized.
     Minimized,
+    /// Throttle when the player is away from keyboard.
     Afk,
 }
 
 /// `FramerateLimitTracker.FramerateThrottleReason`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ThrottleReason {
+    /// No throttle.
     None,
+    /// The window is iconified.
     WindowIconified,
+    /// The player has been away for over 10 minutes.
     LongAfk,
+    /// The player has been away for over 1 minute.
     ShortAfk,
+    /// A menu is showing with no level loaded.
     OutOfLevelMenu,
 }
 
 /// What `FramerateLimitTracker` looks at.
 #[derive(Clone, Copy, Debug)]
 pub struct FrameContext {
+    /// The inactivity FPS limit option.
     pub inactivity: InactivityFpsLimit,
+    /// Whether the window is iconified.
     pub iconified: bool,
+    /// Whether the window is focused.
     pub focused: bool,
+    /// Whether the window is in exclusive fullscreen.
     pub exclusive_fullscreen: bool,
+    /// The current time in milliseconds.
     pub now_ms: i64,
+    /// The time of the latest input in milliseconds.
     pub latest_input_ms: i64,
+    /// Whether a level is loaded.
     pub has_level: bool,
+    /// Whether a screen is showing.
     pub has_screen: bool,
+    /// Whether an overlay is showing.
     pub has_overlay: bool,
 }
 
@@ -126,8 +145,11 @@ pub fn heavily_throttled(reason: ThrottleReason) -> bool {
 /// Present modes the renderer can choose between.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PresentMode {
+    /// Wait for the next vertical blank.
     Fifo,
+    /// Present the latest frame, dropping older ones.
     Mailbox,
+    /// Present immediately, tearing if needed.
     Immediate,
 }
 
@@ -176,6 +198,7 @@ pub struct FramerateLimiter {
 
 /// Time source of the limiter.
 pub trait LimiterClock {
+    /// The current time in nanoseconds.
     fn nanos(&mut self) -> i64;
     /// `LockSupport.parkNanos`.
     fn park(&mut self, nanos: i64);
@@ -279,6 +302,7 @@ pub fn end_frame_on_grid(
 }
 
 impl FramerateLimiter {
+    /// A limiter starting at `now_ns`.
     pub fn new(now_ns: i64) -> Self {
         Self::with_state(now_ns, 0, 0)
     }
@@ -295,12 +319,15 @@ impl FramerateLimiter {
             last_framerate_limit,
         }
     }
+    /// The average overshoot in nanoseconds.
     pub fn average_overshoot_ns(&self) -> i64 {
         self.average_overshoot_ns
     }
+    /// The last framerate limit.
     pub fn last_framerate_limit(&self) -> i32 {
         self.last_framerate_limit
     }
+    /// Limit the display to `framerate_limit` FPS.
     pub fn limit_display_fps(&mut self, framerate_limit: i32, clock: &mut impl LimiterClock) {
         let target_time_per_frame = 1_000_000_000 / i64::from(framerate_limit);
         let target_time_ns = self.last_frame_time + target_time_per_frame;
@@ -363,6 +390,7 @@ impl FramerateLimiter {
             }
         }
     }
+    /// The time of the last frame in nanoseconds.
     pub fn last_frame_time(&self) -> i64 {
         self.last_frame_time
     }
@@ -479,11 +507,17 @@ impl FullscreenState {
 /// `VideoMode`: one display mode of a monitor, as `fullscreenResolution` in options.txt keeps it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct VideoMode {
+    /// The width in pixels.
     pub width: i32,
+    /// The height in pixels.
     pub height: i32,
+    /// The number of red bits.
     pub red_bits: i32,
+    /// The number of green bits.
     pub green_bits: i32,
+    /// The number of blue bits.
     pub blue_bits: i32,
+    /// The refresh rate in Hz.
     pub refresh_rate: f32,
 }
 
@@ -722,9 +756,13 @@ pub fn with_icon(attributes: winit::window::WindowAttributes) -> winit::window::
 /// it, and its scale. For `horizon-ctl status` and the performance statistics' `system.display`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Display {
+    /// The width in physical pixels.
     pub width: u32,
+    /// The height in physical pixels.
     pub height: u32,
+    /// The refresh rate in Hz, where the OS gives it.
     pub refresh_hz: Option<u32>,
+    /// The scale factor.
     pub scale: f64,
 }
 

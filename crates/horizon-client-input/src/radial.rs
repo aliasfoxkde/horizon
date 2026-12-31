@@ -69,11 +69,15 @@ pub const LEAN_BEFORE_OPEN: Duration = Duration::from_millis(90);
 /// keeps a drifting selection nor puts the slots out of reach.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tilt {
+    /// How far the stick must lean to select a slot.
     pub select: f32,
+    /// How far the stick must lean to keep a selection.
     pub keep: f32,
+    /// How far the stick must lean to be at rest.
     pub rest: f32,
 }
 impl Tilt {
+    /// The tilts for a look deadzone.
     pub fn for_deadzone(deadzone: f32) -> Self {
         let deadzone = if deadzone.is_finite() {
             deadzone.clamp(0.0, 1.0)
@@ -108,22 +112,37 @@ pub const DRAW_DELAY: Duration = Duration::from_millis(120);
 /// command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum RadialAction {
+    /// Open the inventory.
     Inventory,
+    /// Open chat.
     Chat,
+    /// Open the command prompt.
     Command,
+    /// Open the advancements screen.
     Advancements,
+    /// Toggle the camera perspective.
     TogglePerspective,
+    /// Swap the main and off hand items.
     SwapOffhand,
+    /// Drop the held item.
     Drop,
+    /// Pick the block under the crosshair.
     PickItem,
+    /// Take a screenshot.
     Screenshot,
+    /// Toggle the GUI.
     ToggleGui,
+    /// Toggle smooth camera.
     SmoothCamera,
+    /// Open the social interactions screen.
     SocialInteractions,
     /// Horizon's emote wheel; it opens only with cosmetics on.
     Emote,
+    /// Move to the previous hotbar slot.
     HotbarPrevious,
+    /// Move to the next hotbar slot.
     HotbarNext,
+    /// Toggle fullscreen.
     Fullscreen,
     /// The server's Quick Actions dialog; it opens only when the server gave one.
     QuickActions,
@@ -242,8 +261,10 @@ impl RadialAction {
 /// What a slot holds.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Slot {
+    /// An empty slot.
     #[default]
     Empty,
+    /// An action.
     Action(RadialAction),
     /// An id this game doesn't know (a newer Horizon's action, a mod's, a typo): kept as it was
     /// saved, shown as missing, and never run.
@@ -274,6 +295,7 @@ impl Slot {
             _ => None,
         }
     }
+    /// Whether the slot is empty.
     pub fn is_empty(&self) -> bool {
         *self == Self::Empty
     }
@@ -304,10 +326,13 @@ pub enum PageKind {
 /// improve (docs/controllers.md).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Preset {
+    /// The general preset.
     General,
+    /// The camera preset.
     Camera,
 }
 impl Preset {
+    /// Every preset.
     pub const ALL: [Self; 2] = [Self::General, Self::Camera];
     fn id(self) -> &'static str {
         match self {
@@ -363,7 +388,9 @@ impl Preset {
 /// A named page of slots. Removing an action empties its slot and moves nothing else.
 #[derive(Clone, Debug)]
 pub struct Page {
+    /// The page's name.
     pub name: PageName,
+    /// The page's kind.
     pub kind: PageKind,
     /// The preset it is, as it is now: saved as that, not as its slots.
     preset: Option<Preset>,
@@ -419,6 +446,7 @@ pub const PARSE_MAX: usize = 16;
 /// and Camera presets. A change to what a preset holds, or to the default page list, raises it.
 /// A file without the line is read as layout 1, the first.
 pub const RADIAL_LAYOUT: u32 = 1;
+/// The key the layout version is saved under.
 pub const LAYOUT_KEY: &str = "radialLayout";
 
 /// A player's pages: at least one. The menu and the editor see the first `MAX_PAGES`; the rest
@@ -455,6 +483,7 @@ impl Pages {
     pub fn clamp(&self, page: usize) -> usize {
         page.min(self.len() - 1)
     }
+    /// The page at `page`, clamped to the range.
     pub fn page(&self, page: usize) -> &Page {
         &self.pages[self.clamp(page)]
     }
@@ -569,9 +598,11 @@ pub struct RadialMenu {
     history: [StickHistory; 2],
 }
 impl RadialMenu {
+    /// Whether the menu is open.
     pub fn is_open(&self) -> bool {
         self.held.is_some()
     }
+    /// The current page.
     pub fn page(&self) -> usize {
         self.page
     }
@@ -772,6 +803,7 @@ pub const DPAD_SETTLE: Duration = Duration::from_millis(100);
 #[derive(Clone, Copy, Debug, Default)]
 pub struct DpadSettle(Option<Instant>);
 impl DpadSettle {
+    /// The menu closed at `now`.
     pub fn closed(&mut self, now: Instant) {
         self.0 = Some(now);
     }
@@ -856,7 +888,9 @@ const BUILTIN_NAMES: [&str; 3] = [GENERAL_PAGE_NAME, CAMERA_PAGE_NAME, NEW_PAGE_
 /// text, shown as typed even when it looks like a key.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PageName {
+    /// A built-in page.
     Builtin(&'static str),
+    /// A custom page.
     Custom(String),
 }
 impl PageName {

@@ -291,12 +291,15 @@ const KEYS: &[(&str, KeyCode)] = &[
     ("key.keyboard.right.alt", KeyCode::AltRight),
     ("key.keyboard.right.win", KeyCode::SuperRight),
 ];
+/// The `KeyCode` for a key name.
 pub fn key_code(name: &str) -> Option<KeyCode> {
     KEYS.iter().find(|(n, _)| *n == name).map(|(_, k)| *k)
 }
+/// The key name for a `KeyCode`.
 pub fn key_name(code: KeyCode) -> Option<&'static str> {
     KEYS.iter().find(|(_, k)| *k == code).map(|(n, _)| *n)
 }
+/// The key name for a mouse button.
 pub fn mouse_name(button: MouseButton) -> String {
     match button {
         MouseButton::Left => "key.mouse.left".into(),
@@ -307,6 +310,7 @@ pub fn mouse_name(button: MouseButton) -> String {
         MouseButton::Other(n) => format!("key.mouse.{}", n + 1),
     }
 }
+/// The mouse button for a key name.
 pub fn mouse_button(name: &str) -> Option<MouseButton> {
     Some(match name {
         "key.mouse.left" => MouseButton::Left,
@@ -441,16 +445,19 @@ fn distinct<T: PartialEq>(keys: Vec<T>) -> Vec<T> {
 }
 
 impl KeyBinds {
+    /// The key bound to `name`.
     pub fn get(&self, name: &str) -> &str {
         self.keys
             .get(name)
             .map_or("key.keyboard.unknown", String::as_str)
     }
+    /// The default key for `name`.
     pub fn default_of(name: &str) -> &'static str {
         all_mappings()
             .find(|m| m.0 == name)
             .map_or("key.keyboard.unknown", |m| m.1)
     }
+    /// Whether `name` is on its default key.
     pub fn is_default(&self, name: &str) -> bool {
         self.get(name) == Self::default_of(name)
     }
@@ -460,6 +467,7 @@ impl KeyBinds {
     pub fn changed_from_defaults(&self) -> bool {
         self.keys.keys().any(|name| !self.is_default(name))
     }
+    /// Bind `name` to `key`.
     pub fn set(&mut self, name: &str, key: &str) {
         if let Some((n, _, _)) = all_mappings().find(|m| m.0 == name) {
             self.keys.insert(n, key.to_owned());
@@ -484,6 +492,7 @@ impl KeyBinds {
             .map(|(n, _, _)| (*n, self.get(n).to_owned()))
             .collect()
     }
+    /// Reset all bindings to their defaults.
     pub fn reset_all(&mut self) {
         *self = Self::default();
     }

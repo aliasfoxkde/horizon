@@ -14,6 +14,7 @@ const MAPPING_CLICKS: crate::input_queue::QueueLimits = crate::input_queue::Queu
 /// `ToggleKeyMapping` (with its `shouldRestore` flag), `None` for a plain one.
 #[derive(Clone, Debug)]
 pub struct KeyState {
+    /// Whether the mapping is down.
     pub is_down: bool,
     click_count: i32,
     /// A click was refused at the largest count, and the log said so.
@@ -28,6 +29,7 @@ pub struct KeyState {
 }
 
 impl KeyState {
+    /// A plain `KeyMapping`.
     pub fn plain() -> Self {
         Self {
             is_down: false,
@@ -155,8 +157,11 @@ impl KeyState {
 /// as their own action.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KeyAction {
+    /// The key was released.
     Release,
+    /// The key was pressed.
     Press,
+    /// The key was repeated.
     Repeat,
 }
 
@@ -184,6 +189,7 @@ impl Default for ToggleKeys {
     }
 }
 impl ToggleKeys {
+    /// Whether the mapping at `slot` is down.
     pub fn is_down(&self, slot: usize) -> bool {
         self.0[slot].is_down
     }
@@ -236,19 +242,25 @@ impl ToggleKeys {
 /// The screens a mod's mapping acts in (`KeyConflictContext`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MappingContext {
+    /// Works everywhere.
     Universal,
+    /// Works only in game.
     InGame,
+    /// Works only in a GUI.
     Gui,
 }
 
 /// A mod's mapping as the player bound it, for [`ModKeys::bind`].
 pub struct ModBinding<'a> {
+    /// The mod that owns the mapping.
     pub owner: &'a str,
+    /// The mapping's id.
     pub id: &'a str,
     /// The key's or mouse button's name (`key.keyboard.z`, `key.mouse.left`).
     pub input: String,
     /// The modifiers it holds, in GLFW's encoding (shift 1, control 2, alt 4).
     pub modifiers: u32,
+    /// The context the mapping works in.
     pub context: MappingContext,
 }
 

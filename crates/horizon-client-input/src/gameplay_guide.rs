@@ -7,21 +7,37 @@ use crate::gamepad::{Button, GlyphOf, GuideDetail, MenuJob, PadSettings, Rect};
 /// What a use does, by what takes it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Verb {
+    /// Use on the target (a button, a lever).
     Use,
+    /// Open the target (a chest, a door).
     Open,
+    /// Ride the target (a horse, a boat).
     Ride,
+    /// Trade with the target (a villager).
     Trade,
+    /// Feed the target (taming an animal).
     Feed,
+    /// Place a block.
     Place,
+    /// Eat the held item.
     Eat,
+    /// Drink the held item.
     Drink,
+    /// Shoot (a bow, a crossbow).
     Shoot,
+    /// Load (a crossbow).
     Load,
+    /// Throw (a snowball, an egg, a potion).
     Throw,
+    /// Raise (an Ender Pearl, a shulker).
     Raise,
+    /// Equip (armor, a sheath).
     Equip,
+    /// Fish (a fishing rod).
     Fish,
+    /// Zoom (a spyglass).
     Zoom,
+    /// Boost (a firework rocket).
     Boost,
 }
 impl Verb {
@@ -50,15 +66,21 @@ impl Verb {
 /// `Minecraft.hitResult`, with what each button would do to it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Target {
+    /// Nothing under the crosshair.
     #[default]
     None,
+    /// A block.
     Block {
+        /// Whether the block can be broken.
         breakable: bool,
         /// The block takes the use before the held item gets its turn.
         takes: Option<Verb>,
     },
+    /// An entity.
     Entity {
+        /// Whether the entity can be attacked.
         attackable: bool,
+        /// The entity takes the use before the held item gets its turn.
         takes: Option<Verb>,
     },
 }
@@ -66,37 +88,52 @@ pub enum Target {
 /// An item in use, by what letting go of it does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Active {
+    /// Drawing a bow or charging a crossbow.
     Shoot,
+    /// Throwing an item.
     Throw,
+    /// Stopping an action.
     Stop,
 }
 
 /// What the guide knows of the player this moment.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Facts {
+    /// Whether the player is in spectator mode.
     pub spectator: bool,
+    /// What is under the crosshair.
     pub target: Target,
     /// What `Item.use` does on the target or in the air: the main hand's, else the off hand's.
     pub item_use: Option<Verb>,
     /// Pick Block finds something it can select or, in creative, add.
     pub can_pick: bool,
+    /// What the player is using right now.
     pub using: Option<Active>,
     /// `LocalPlayer.isHandsBusy`: paddling a boat.
     pub hands_busy: bool,
+    /// Whether the player is riding a vehicle.
     pub riding: bool,
     /// The vehicle jumps when told (a saddled horse).
     pub vehicle_jumps: bool,
+    /// Whether the player is on the ground.
     pub on_ground: bool,
+    /// Whether the player is in water.
     pub in_water: bool,
+    /// Whether the player is flying.
     pub flying: bool,
+    /// Whether the player may fly (creative).
     pub may_fly: bool,
+    /// Whether the player is gliding with an elytra.
     pub gliding: bool,
     /// In the air with a glider on: a jump would start gliding.
     pub can_glide: bool,
     /// Sneaking that the button latched, so the next press stands up.
     pub sneak_latched: bool,
+    /// Whether the player can sprint.
     pub can_sprint: bool,
+    /// Whether the main hand holds an item.
     pub main_hand_item: bool,
+    /// Whether the off hand holds an item.
     pub off_hand_item: bool,
 }
 
@@ -106,7 +143,9 @@ pub struct Facts {
 pub struct Row {
     /// Shown before `of`: held with it, or its other half (LB and RB for pages).
     pub with: Option<GlyphOf>,
+    /// The button that does it.
     pub of: GlyphOf,
+    /// The translation key of the caption.
     pub caption: &'static str,
 }
 impl Row {
@@ -283,19 +322,26 @@ fn pick_caption(f: &Facts) -> Option<&'static str> {
 /// What the crosshair is on in an inventory.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Under {
+    /// Nothing.
     #[default]
     Nothing,
     /// A slot. `same` is the carried stack being its kind; `result` a crafting result, which is
     /// only ever taken whole.
     Slot {
+        /// The slot holds an item.
         item: bool,
+        /// The carried stack is the same kind.
         same: bool,
+        /// A crafting result, which is only ever taken whole.
         result: bool,
         /// The carried stack can go here.
         accepts: bool,
     },
+    /// A recipe in the recipe book.
     Recipe {
+        /// The recipe can be crafted directly.
         direct_craft: bool,
+        /// The recipe has alternatives.
         alternatives: bool,
     },
     /// One of the recipe book's other controls.
@@ -305,7 +351,9 @@ pub enum Under {
 /// What an inventory's rows are resolved from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct MenuFacts {
+    /// What the crosshair is on.
     pub under: Under,
+    /// Whether the player is carrying an item.
     pub carrying: bool,
     /// The recipe book is showing: the bumpers turn its pages, the triggers its categories.
     pub book: bool,

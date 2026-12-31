@@ -12,9 +12,13 @@ use winit::keyboard::{Key, KeyCode, PhysicalKey};
 /// `isPaste`, `isCut`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EditShortcut {
+    /// Select all (Ctrl/Cmd+A).
     SelectAll,
+    /// Copy (Ctrl/Cmd+C).
     Copy,
+    /// Paste (Ctrl/Cmd+V).
     Paste,
+    /// Cut (Ctrl/Cmd+X).
     Cut,
 }
 

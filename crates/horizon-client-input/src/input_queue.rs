@@ -36,6 +36,7 @@ pub struct InputQueue<T> {
 }
 
 impl<T> InputQueue<T> {
+    /// A new empty queue with `limits`.
     pub const fn new(limits: QueueLimits) -> Self {
         Self {
             entries: Vec::new(),
@@ -81,6 +82,7 @@ pub struct ClickQueue {
 }
 
 impl ClickQueue {
+    /// A new empty click queue with `limits`.
     pub const fn new(limits: QueueLimits) -> Self {
         Self {
             count: 0,

@@ -12,6 +12,7 @@ use winit::keyboard::KeyCode;
 pub enum Source {
     /// The keyboard and mouse.
     Keyboard,
+    /// A controller.
     Pad,
     /// `horizon-ctl`'s `key` and `mouse` and the agent commands that walk and click.
     Agent,
@@ -30,6 +31,7 @@ impl Source {
     }
 }
 
+/// The keys held by any device, as a set of key codes.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct HeldKeys {
     held: HashMap<KeyCode, u8>,
@@ -65,6 +67,7 @@ impl HeldKeys {
             false
         }
     }
+    /// Whether `source` holds `key`.
     pub fn held_by(&self, key: &KeyCode, source: Source) -> bool {
         self.held
             .get(key)
@@ -94,15 +97,19 @@ impl HeldKeys {
     pub fn remove(&mut self, key: &KeyCode) -> bool {
         self.held.remove(key).is_some()
     }
+    /// Let go of everything.
     pub fn clear(&mut self) {
         self.held.clear();
     }
+    /// Whether nothing is held.
     pub fn is_empty(&self) -> bool {
         self.held.is_empty()
     }
+    /// How many keys are held.
     pub fn len(&self) -> usize {
         self.held.len()
     }
+    /// The held keys.
     pub fn iter(&self) -> impl Iterator<Item = &KeyCode> {
         self.held.keys()
     }

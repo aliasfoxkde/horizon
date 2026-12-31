@@ -9,7 +9,12 @@ pub enum Feedback {
     /// The player broke a block.
     BlockBroken,
     /// An explosion this far away (blocks) with this power.
-    Explosion { distance: f64, radius: f32 },
+    Explosion {
+        /// How far the player is from the explosion, in blocks.
+        distance: f64,
+        /// The explosion's power (its radius in blocks).
+        radius: f32,
+    },
     /// A totem of undying saved the player.
     Totem,
     /// The player split a stack into the carried one, as in Bedrock.
@@ -76,6 +81,7 @@ pub trait InputSource {
 /// Builds a game's [`InputSource`]: once per player's `Game`, so once per splitscreen player, and
 /// never for the integrated server's thread or a dedicated server, which have no device.
 pub trait Factory: Sync {
+    /// Build the game's input source.
     fn build(&self) -> Box<dyn InputSource>;
 }
 

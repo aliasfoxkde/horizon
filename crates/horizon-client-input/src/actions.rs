@@ -8,7 +8,10 @@ macro_rules! actions {
         /// A key mapping, or a pad-only action.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum Action {
-            $($variant,)*
+            $(
+                /// The action named `$name`.
+                $variant,
+            )*
         }
         impl Action {
             /// In `Options.keyMappings` order, then Horizon's own mappings, the pad-only actions last.
@@ -103,6 +106,7 @@ actions! {
 }
 
 impl Action {
+    /// The action named `name`.
     pub fn parse(name: &str) -> Option<Self> {
         Self::ALL.iter().copied().find(|a| a.name() == name)
     }

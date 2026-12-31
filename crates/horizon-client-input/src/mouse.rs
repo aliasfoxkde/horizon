@@ -11,6 +11,7 @@ pub struct SmoothDouble {
 }
 
 impl SmoothDouble {
+    /// The smoothed delta for this frame.
     pub fn get_new_delta_value(&mut self, target_delta: f64, time: f64) -> f64 {
         self.target_value += target_delta;
         let mut delta = self.target_value - self.remaining_value;
@@ -23,6 +24,7 @@ impl SmoothDouble {
         self.remaining_value += delta * time;
         delta * time
     }
+    /// Reset to the default state.
     pub fn reset(&mut self) {
         *self = Self::default();
     }
@@ -89,9 +91,13 @@ pub fn spectator_flying_speed(speed: f32, vertical_steps: i32) -> f32 {
 /// Entity rotation as `Entity.turn` keeps it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Rotation {
+    /// The pitch (x rotation) in degrees.
     pub x_rot: f32,
+    /// The yaw (y rotation) in degrees.
     pub y_rot: f32,
+    /// The previous frame's pitch.
     pub x_rot_o: f32,
+    /// The previous frame's yaw.
     pub y_rot_o: f32,
 }
 
@@ -133,11 +139,15 @@ pub fn mth_clamp(value: f32, min: f32, max: f32) -> f32 {
 /// The options `turnPlayer` reads.
 #[derive(Clone, Copy, Debug)]
 pub struct LookOptions {
+    /// The mouse sensitivity.
     pub sensitivity: f64,
+    /// Whether cinematic smoothing is on.
     pub smooth_camera: bool,
     /// First-person camera and the player is scoping (spyglass).
     pub scoping: bool,
+    /// Whether the horizontal axis is inverted.
     pub invert_x: bool,
+    /// Whether the vertical axis is inverted.
     pub invert_y: bool,
     /// How much faster than vanilla's a scoped yaw turn is: 1.0 is vanilla's rate. The engine
     /// multiplies the yaw by it and divides the yaw it is asked to turn by it, so a turn
@@ -155,6 +165,7 @@ pub struct MouseLook {
     smooth_turn_y: SmoothDouble,
     accumulated_dx: f64,
     accumulated_dy: f64,
+    /// The scroll wheel handler.
     pub scroll: ScrollWheelHandler,
     last_handle_movement_time: f64,
 }

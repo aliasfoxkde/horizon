@@ -22,6 +22,7 @@ pub struct Tuning {
     pub over_target_speed: f32,
 }
 
+/// The default tuning.
 pub const TUNING: Tuning = Tuning {
     radius: 16.0,
     glide_seconds: 0.025,

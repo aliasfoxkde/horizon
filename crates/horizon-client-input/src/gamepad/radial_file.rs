@@ -41,13 +41,16 @@ pub enum RadialMode {
     Toggle,
 }
 impl RadialMode {
+    /// Every mode.
     pub const ALL: [Self; 2] = [Self::Hold, Self::Toggle];
+    /// The mode's file name.
     pub fn name(self) -> &'static str {
         match self {
             Self::Hold => "hold",
             Self::Toggle => "toggle",
         }
     }
+    /// Parse a mode from its file name.
     pub fn parse(value: &str) -> Self {
         Self::ALL
             .into_iter()
@@ -59,14 +62,18 @@ impl RadialMode {
 /// The stick that selects in the radial menu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum RadialStick {
+    /// The right stick.
     #[default]
     Right,
+    /// The left stick.
     Left,
     /// The last stick to lean past the select tilt.
     Either,
 }
 impl RadialStick {
+    /// Every stick.
     pub const ALL: [Self; 3] = [Self::Right, Self::Left, Self::Either];
+    /// The stick's file name.
     pub fn name(self) -> &'static str {
         match self {
             Self::Right => "right",
@@ -74,6 +81,7 @@ impl RadialStick {
             Self::Either => "either",
         }
     }
+    /// Parse a stick from its file name.
     pub fn parse(value: &str) -> Self {
         Self::ALL
             .into_iter()

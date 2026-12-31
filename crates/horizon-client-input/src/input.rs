@@ -11,6 +11,7 @@ fn length(v: [f32; 2]) -> f32 {
 fn scale(v: [f32; 2], factor: f32) -> [f32; 2] {
     [v[0] * factor, v[1] * factor]
 }
+/// The normalized direction from held movement keys.
 pub fn keyboard_direction(forward: bool, backward: bool, left: bool, right: bool) -> [f32; 2] {
     let impulse = |positive: bool, negative: bool| {
         if positive == negative {

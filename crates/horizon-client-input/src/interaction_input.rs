@@ -27,6 +27,7 @@ pub const fn click_queue(button: Button) -> ClickQueue {
     ClickQueue::new(CLICK_QUEUES[button as usize])
 }
 
+/// The mouse-key portion of `Minecraft.handleKeybinds`: queued clicks for attack, use and pick.
 pub struct InteractionInput {
     clicks: [ClickQueue; 3],
 }
@@ -38,13 +39,18 @@ impl Default for InteractionInput {
     }
 }
 
+/// A mouse button that queues clicks.
 #[derive(Clone, Copy)]
 pub enum Button {
+    /// The attack button (left mouse).
     Attack,
+    /// The use button (right mouse).
     Use,
+    /// The pick button (middle mouse).
     Pick,
 }
 
+/// The world side of `InteractionInput::tick`.
 pub trait InteractionWorld {
     /// Minecraft.pick before handleKeybinds: the tick's `hitResult`, which
     /// every click of the tick reads, even after one of them changed the
@@ -56,28 +62,40 @@ pub trait InteractionWorld {
     fn queued_keys(&mut self) {}
     /// The tick's clicks are done: later picks follow the crosshair again.
     fn release_hit_result(&mut self);
+    /// Whether the player is using an item.
     fn using_item(&self) -> bool;
+    /// Release the item being used.
     fn release_using(&mut self);
+    /// Start an attack; returns whether it was consumed.
     fn start_attack(&mut self) -> bool;
+    /// Start using an item; `held` is whether the button is held.
     fn start_use(&mut self, held: bool);
+    /// Pick the block under the crosshair.
     fn pick(&mut self);
+    /// The delay between uses, in ticks.
     fn use_delay(&self) -> u32;
     /// Inspect or replace the held-button state and use delay after queued clicks
     /// have run and before the held-repeat phase.
     fn held_repeat_input(&mut self, attack_down: bool, use_down: bool) -> (bool, bool) {
         (attack_down, use_down)
     }
+    /// Continue an attack; `down` is whether the button is held.
     fn continue_attack(&mut self, down: bool);
 }
 
 /// Minecraft.startUseItem dispatches one hit result per hand. A passing
 /// entity interaction falls back to the item, without trying a block behind it.
 pub trait TargetUseWorld {
+    /// Use on the entity under the crosshair; returns whether it was consumed.
     fn use_entity(&mut self) -> bool;
+    /// Use on the block under the crosshair; returns whether it was consumed.
     fn use_block(&mut self) -> bool;
+    /// Use the held item.
     fn use_item(&mut self);
 }
 
+/// `Minecraft.startUseItem` dispatches one hit result per hand. A passing
+/// entity interaction falls back to the item, without trying a block behind it.
 pub fn use_on_target(world: &mut impl TargetUseWorld, entity: bool) {
     let consumed = if entity {
         world.use_entity()
@@ -90,6 +108,7 @@ pub fn use_on_target(world: &mut impl TargetUseWorld, entity: bool) {
 }
 
 impl InteractionInput {
+    /// Queue a click of `button`.
     pub fn press(&mut self, button: Button) {
         self.clicks[button as usize].press();
     }
@@ -120,6 +139,7 @@ impl InteractionInput {
     pub fn set_queued(&mut self, button: Button, count: u32) {
         self.clicks[button as usize].set_count(count);
     }
+    /// Run one tick of queued clicks and held repeats.
     pub fn tick(&mut self, world: &mut impl InteractionWorld, attack_down: bool, use_down: bool) {
         world.pick_hit_result();
         world.queued_keys();
