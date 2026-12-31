@@ -11,13 +11,21 @@ pub const SLOT_NAMES: [&str; 8] = [
     "mainhand", "offhand", "feet", "legs", "chest", "head", "body", "saddle",
 ];
 /// The ordinals of `EquipmentSlot`.
+/// The main hand slot.
 pub const MAINHAND: usize = 0;
+/// The off hand slot.
 pub const OFFHAND: usize = 1;
+/// The feet armor slot.
 pub const FEET: usize = 2;
+/// The legs armor slot.
 pub const LEGS: usize = 3;
+/// The chest armor slot.
 pub const CHEST: usize = 4;
+/// The head armor slot.
 pub const HEAD: usize = 5;
+/// The body slot.
 pub const BODY: usize = 6;
+/// The saddle slot.
 pub const SADDLE: usize = 7;
 /// The armour slots, head to feet.
 pub const ARMOR: [usize; 4] = [HEAD, CHEST, LEGS, FEET];
@@ -29,6 +37,7 @@ pub const ARMOR: [usize; 4] = [HEAD, CHEST, LEGS, FEET];
 pub struct Equipment([Option<ItemStack>; 8]);
 
 impl Equipment {
+    /// The stack in `slot`, if any.
     pub fn get(&self, slot: usize) -> Option<&ItemStack> {
         self.0.get(slot)?.as_ref()
     }
@@ -43,6 +52,7 @@ impl Equipment {
             None => false,
         }
     }
+    /// Whether every slot is empty.
     pub fn is_empty(&self) -> bool {
         self.0.iter().all(Option::is_none)
     }
@@ -50,9 +60,11 @@ impl Equipment {
     pub fn take_all(&mut self) -> impl Iterator<Item = ItemStack> + '_ {
         self.0.iter_mut().filter_map(Option::take)
     }
+    /// Iterates over the slots.
     pub fn iter(&self) -> std::slice::Iter<'_, Option<ItemStack>> {
         self.0.iter()
     }
+    /// Iterates mutably over the slots.
     pub fn iter_mut(&mut self) -> std::slice::IterMut<'_, Option<ItemStack>> {
         self.0.iter_mut()
     }
