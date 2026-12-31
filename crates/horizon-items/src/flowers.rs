@@ -7,6 +7,7 @@
 //! In `Blocks`'s constructor order. `wither_rose` is a `WitherRoseBlock` and
 //! the eyeblossoms take their values from `EyeblossomBlock.Type`; all three
 //! reach `FlowerBlock`'s constructor, so all are suspicious effect holders.
+/// The suspicious stew effect of each flower block, in `Blocks`'s constructor order.
 pub const FLOWER_STEW_EFFECTS: [(&str, &str, i32); 17] = [
     ("minecraft:dandelion", "minecraft:saturation", 7),
     ("minecraft:golden_dandelion", "minecraft:saturation", 7),
