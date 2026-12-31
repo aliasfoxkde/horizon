@@ -6,7 +6,9 @@ use crate::{
 };
 use horizon_core::nbt::{Compound, Tag};
 
+/// The 7 boss bar colors.
 pub const COLORS: [&str; 7] = ["pink", "blue", "red", "green", "yellow", "purple", "white"];
+/// The 5 boss bar styles.
 pub const STYLES: [&str; 5] = [
     "progress",
     "notched_6",
@@ -38,26 +40,37 @@ pub fn stable_uuid(id: &str) -> u128 {
     ((most as u64 as u128) << 64) | (least as u64 as u128)
 }
 
+/// A custom boss bar (`CustomBossEvent`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct BossBar {
+    /// The boss bar id.
     pub id: String,
     /// The `ServerBossEvent` UUID. Not saved.
     pub uuid: u128,
+    /// The display name component.
     pub name: Comp,
+    /// The bar color.
     pub color: String,
+    /// The bar style.
     pub style: String,
+    /// The current value.
     pub value: i32,
+    /// The maximum value.
     pub max: i32,
     /// `ServerBossEvent.visible`. A new bar is visible; nobody sees it until
     /// a player is added.
     pub visible: bool,
+    /// Whether the screen darkens.
     pub darken: bool,
+    /// Whether music plays.
     pub music: bool,
+    /// Whether fog appears.
     pub fog: bool,
     /// `CustomBossEvent.players`, the UUIDs told about the bar.
     pub players: Vec<[i32; 4]>,
 }
 impl BossBar {
+    /// Creates a new boss bar.
     pub fn new(id: &str, name: Comp) -> Self {
         Self {
             id: id.to_owned(),
@@ -93,17 +106,22 @@ impl BossBar {
     }
 }
 
+/// The collection of boss bars.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct BossBars {
+    /// The boss bars.
     pub bars: Vec<BossBar>,
 }
 impl BossBars {
+    /// Gets a boss bar by id.
     pub fn get(&self, id: &str) -> Option<&BossBar> {
         self.bars.iter().find(|b| b.id == id)
     }
+    /// Gets a mutable reference to a boss bar by id.
     pub fn get_mut(&mut self, id: &str) -> Option<&mut BossBar> {
         self.bars.iter_mut().find(|b| b.id == id)
     }
+    /// Adds a boss bar. Returns false if the id already exists.
     pub fn add(&mut self, id: &str, name: Comp) -> bool {
         if self.get(id).is_some() {
             return false;
@@ -111,9 +129,11 @@ impl BossBars {
         self.bars.push(BossBar::new(id, name));
         true
     }
+    /// Removes a boss bar by id.
     pub fn remove(&mut self, id: &str) {
         self.bars.retain(|b| b.id != id);
     }
+    /// Returns all boss bar ids.
     pub fn ids(&self) -> Vec<String> {
         self.bars.iter().map(|b| b.id.clone()).collect()
     }
