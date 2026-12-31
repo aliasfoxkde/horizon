@@ -52,9 +52,13 @@ impl Weight {
 /// and remove one at volume 0.8 and pitch `0.8 + random * 0.4`, a failed
 /// insert at 1, 1; the drop of its contents is played at the player's block
 /// like remove one.
+/// The insert sound.
 pub const INSERT: &str = "minecraft:item.bundle.insert";
+/// The insert fail sound.
 pub const INSERT_FAIL: &str = "minecraft:item.bundle.insert_fail";
+/// The remove one sound.
 pub const REMOVE_ONE: &str = "minecraft:item.bundle.remove_one";
+/// The drop contents sound.
 pub const DROP_CONTENTS: &str = "minecraft:item.bundle.drop_contents";
 
 pub(crate) fn max_stack(items: &Items, stack: &ItemStack) -> u32 {
@@ -386,6 +390,7 @@ mod tests {
 pub struct TooltipLayout {
     /// The component's own width (96) and height, the text's excluded.
     pub width: f32,
+    /// The component's height.
     pub height: f32,
     /// Each slot's top-left and the stack in it, in drawing order.
     pub slots: Vec<([f32; 2], ItemStack)>,
@@ -396,7 +401,9 @@ pub struct TooltipLayout {
     /// The progress bar's top-left, its fill's width out of 94, and whether
     /// the weight fills it (the full sprite).
     pub bar: [f32; 2],
+    /// The fill width out of 94.
     pub fill: f32,
+    /// Whether the weight fills the bar completely.
     pub full: bool,
     /// `item.minecraft.bundle.empty` / `.full`, centred over the bar.
     pub label: Option<&'static str>,
