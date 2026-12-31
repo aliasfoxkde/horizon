@@ -6,14 +6,20 @@ use {horizon_core::nbt::Tag, horizon_world::datafix::dynamic::as_number};
 /// The fields read by `SpearAnimations.UseParams`, not combat or sound data.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct UseTiming {
+    /// The delay in ticks before the use starts.
     pub delay_ticks: i32,
+    /// The dismount conditions, if any.
     pub dismount_conditions: Option<UseDuration>,
+    /// The knockback conditions, if any.
     pub knockback_conditions: Option<UseDuration>,
+    /// The damage conditions, if any.
     pub damage_conditions: Option<UseDuration>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+/// A use duration condition.
 pub struct UseDuration {
+    /// The maximum duration in ticks.
     pub max_duration_ticks: i32,
 }
 
