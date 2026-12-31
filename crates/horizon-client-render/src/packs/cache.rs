@@ -1,6 +1,5 @@
 //! Overlay reuse validated by source topology and filesystem stamps.
 //! Published output is an owned cache artifact; hits do not traverse its tree.
-use crate::Instant;
 use super::{Pack, Source, build_overlay_uncached};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::zip::Zip;
@@ -483,6 +482,7 @@ pub(super) fn build(vanilla: &Path, packs: &[Pack], out: &Path) -> io::Result<()
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Instant;
     use crate::{packs, text::Text};
     use std::sync::atomic::{AtomicUsize, Ordering};
 

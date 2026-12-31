@@ -18,16 +18,20 @@ impl std::error::Error for Malformed {}
 /// The key/value pairs, last occurrence winning (Hashtable.put).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Properties {
+    /// The key/value pairs.
     pub map: HashMap<String, String>,
 }
 
 impl Properties {
+    /// The value for `key`, if present.
     pub fn get(&self, key: &str) -> Option<&str> {
         self.map.get(key).map(String::as_str)
     }
+    /// Inserts `key`/`value`, replacing any existing value.
     pub fn put(&mut self, key: &str, value: String) {
         self.map.insert(key.to_owned(), value);
     }
+    /// Removes `key`, returning its value if it was present.
     pub fn remove(&mut self, key: &str) -> Option<String> {
         self.map.remove(key)
     }

@@ -3,7 +3,6 @@
 //! `SkinManager` lookup (which texture a player shows, and when the default
 //! one) and `SkinTextureDownloader.processLegacySkin`.
 
-use crate::Instant;
 use horizon_protocol::rsa::{RsaPublicKey, SignatureHash};
 use std::sync::{
     Arc,
@@ -2579,6 +2578,7 @@ mod tests {
     }
 
     use super::*;
+    use crate::Instant;
 
     #[test]
     fn skull_block_entity_profiles_supply_head_skins() {

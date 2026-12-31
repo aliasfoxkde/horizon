@@ -35,6 +35,7 @@ pub struct ChunkCodec<'a> {
 }
 
 impl<'a> ChunkCodec<'a> {
+    /// Builds a chunk codec over `context` with `codec`.
     pub fn new(context: BackendContext<'a>, codec: Codec) -> io::Result<Self> {
         let blocks = tables::blocks(context.registry);
         let biomes = tables::biomes(context.biomes)?;

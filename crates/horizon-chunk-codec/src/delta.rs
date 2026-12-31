@@ -14,6 +14,7 @@ const MAX_DELTA_SECTIONS: u32 = 8;
 const MAX_DELTA_PERCENT: u64 = 60;
 pub(crate) const MAX_TRACKED_POSITIONS: usize = 16_384;
 
+/// A prepared chunk save record.
 pub enum SaveRecord {
     /// Replace the base. Delete the old delta atomically with this write, or only after it is durable.
     Full(Vec<u8>),
@@ -22,7 +23,9 @@ pub enum SaveRecord {
 }
 
 #[must_use]
+/// A prepared chunk save, holding the record and its write ticket.
 pub struct PreparedSave {
+    /// The record to write.
     pub record: SaveRecord,
     position: (i32, i32),
     ticket: u64,
@@ -176,6 +179,7 @@ pub struct DeltaCodec<'a> {
 }
 
 impl<'a> DeltaCodec<'a> {
+    /// Builds a delta codec over `context` with `codec`.
     pub fn new(context: BackendContext<'a>, codec: Codec) -> io::Result<Self> {
         Ok(Self {
             codec: Arc::new(ChunkCodec::new(context, codec)?),

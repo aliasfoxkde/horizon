@@ -29,10 +29,17 @@ thread_local! {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The compression codec for a chunk record.
 pub enum Codec {
+    /// No compression.
     None,
+    /// LZ4 compression.
     Lz4,
-    Zstd { level: i32 },
+    /// Zstd compression.
+    Zstd {
+        /// The compression level.
+        level: i32,
+    },
 }
 
 impl Default for Codec {

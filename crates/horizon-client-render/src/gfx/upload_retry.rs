@@ -100,6 +100,7 @@ mod tests {
     use super::{FIRST, MAX, UploadRetries, delay};
     use crate::world::DirtySections;
     use std::time::Duration;
+    use crate::Instant;
 
     const KEY: SectionKey = (3, 5, -2);
 

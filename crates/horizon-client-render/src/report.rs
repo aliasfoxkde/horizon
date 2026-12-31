@@ -9,7 +9,6 @@
 //! `ByteBuffer`s base64 (`ByteBufferTypeAdapter`). The screens that collect
 //! the evidence and call `send_report` are a later part, as in vanilla where
 //! they live outside authlib.
-use crate::Instant;
 use crate::auth;
 use serde::Serialize;
 use std::time::Duration;
@@ -271,6 +270,7 @@ fn submit_report(url: &str, bearer: &str, body: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Instant;
 
     fn entity() -> ReportedEntity {
         ReportedEntity {

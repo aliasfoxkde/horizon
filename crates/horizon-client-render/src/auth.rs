@@ -3,7 +3,6 @@
 //! online-mode servers need: authlib's MinecraftServicesSessionService.joinServer
 //! through the services discovery document. The access token stays in this
 //! process's memory: it is never logged, printed or written anywhere.
-use crate::Instant;
 use std::{
     path::Path,
     sync::{Arc, Mutex, OnceLock},

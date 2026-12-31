@@ -2,7 +2,6 @@
 //! around the player, closest first. The game thread owns the world and only
 //! hands immutable `Arc` snapshots to workers; results carry a sequence number
 //! so stale work is dropped.
-use crate::Instant;
 use crate::fast_hash::{FxHashMap, FxHashSet};
 use crate::mod_chunk_tickets::{ModTicket, ModTickets};
 use crate::section_mask::SectionMask;
@@ -4574,6 +4573,7 @@ fn checkout_protos(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Instant;
 
     /// The queue hands out the wanted chunks in the order the full sort did
     /// (every chunk measured, sorted by distance, the new ones ranked in that

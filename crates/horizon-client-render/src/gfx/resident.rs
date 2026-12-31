@@ -2,7 +2,6 @@
 //! per-frame culling walk: a column whose box misses the frustum or lies past
 //! the render distance rejects all of its sections with one test, and the
 //! sections that remain are reached by index rather than by hashing keys.
-use crate::Instant;
 #[cfg(test)]
 use super::Frustum;
 use super::{Cull, SectionKey};
@@ -860,6 +859,7 @@ impl<T> Resident<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Instant;
     use std::collections::{HashMap, HashSet};
 
     #[test]

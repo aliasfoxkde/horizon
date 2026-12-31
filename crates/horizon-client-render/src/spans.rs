@@ -724,6 +724,7 @@ pub mod startup {
 mod tests {
     use super::Span;
     use std::sync::{Mutex, MutexGuard};
+    use crate::Instant;
 
     /// Spans on for every thread ([`super::enable`]) is process-wide: a test that turns them on
     /// would make another, run beside it, record what it expects left out. Those tests take

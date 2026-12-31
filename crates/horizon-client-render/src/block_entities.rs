@@ -23,7 +23,6 @@
 //! Which states tick is a table by state id, built by the game from the block
 //! registry; whether a slot is made is decided when the slot is promoted at
 //! the start of the next tick, from the block state then.
-use crate::Instant;
 use crate::chunk::block_entity::{BlockEntity, ModContainer, ModEnergyBuffer, ModFluidTanks};
 use crate::fast_hash::{FxHashMap, FxHashSet};
 use horizon_mod_runtime::attachments::{Attachments, observer::AttachmentObserver};
@@ -1535,6 +1534,7 @@ mod revision_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Instant;
 
     fn hopper() -> BlockEntity {
         BlockEntity::Chest(vec![None; 5])

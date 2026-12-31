@@ -14,7 +14,6 @@
 //! most 15 blocks, so the 48-wide region determines the centre exactly.
 //! `relight_block` applies vanilla's incremental decrease/increase passes
 //! directly to resident chunks after a block change.
-use crate::Instant;
 use crate::fast_hash::{FxHashMap, FxHashSet};
 use crate::{
     blocks::BlockFacts,
@@ -1990,6 +1989,7 @@ fn relight_layer(
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    use crate::Instant;
     use crate::chunk::{HEIGHT, MIN_Y, SECTIONS};
 
     #[test]
