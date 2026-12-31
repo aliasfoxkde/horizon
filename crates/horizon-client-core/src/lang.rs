@@ -11,11 +11,16 @@ use std::{
     },
 };
 
+/// Language information from `pack.mcmeta`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LanguageInfo {
+    /// The language code.
     pub code: String,
+    /// The language name.
     pub name: String,
+    /// The language region.
     pub region: String,
+    /// Whether the language is bidirectional.
     pub bidirectional: bool,
 }
 impl LanguageInfo {
@@ -24,14 +29,17 @@ impl LanguageInfo {
         format!("{} ({})", self.name, self.region)
     }
 }
+/// A loaded language.
 #[derive(Default)]
 pub struct Language {
+    /// The language code.
     pub code: String,
     /// `LanguageInfo.bidirectional`: text without a strong character reads
     /// right to left (`ClientLanguage.defaultRightToLeft`).
     bidirectional: bool,
     map: HashMap<String, String>,
 }
+/// The default language code.
 pub const DEFAULT: &str = "en_us";
 
 static CURRENT: RwLock<Option<Arc<Language>>> = RwLock::new(None);
@@ -64,6 +72,7 @@ fn scope_changed() {
 
 /// A source of resource files: the prepared root plus packs, highest priority last.
 pub trait ResourceSource {
+    /// Reads a resource file.
     fn read(&self, path: &str) -> Option<Vec<u8>>;
     /// Whether `path` is there, without reading it where the source can tell.
     fn exists(&self, path: &str) -> bool {
