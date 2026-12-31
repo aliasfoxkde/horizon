@@ -4,11 +4,16 @@
 
 /// What replaces each kind of match.
 pub const USER: &str = "<user>";
+/// The replacement for an e-mail address.
 pub const EMAIL: &str = "<email>";
+/// The replacement for an IP address.
 pub const IP: &str = "<ip>";
+/// The replacement for a UUID.
 pub const UUID: &str = "<uuid>";
+/// The replacement for a private term.
 pub const PRIVATE: &str = "<private>";
 
+/// Removes private information from text before it is sent.
 #[derive(Clone, Debug, Default)]
 pub struct Scrubber {
     /// Exact terms to hide, longest first.
@@ -33,6 +38,7 @@ impl Scrubber {
         Self::default()
     }
 
+    /// Sets the user name to hide.
     pub fn with_user(mut self, user: impl Into<String>) -> Self {
         self.user = Some(user.into()).filter(|u| u.trim().len() >= 3);
         self
@@ -50,6 +56,7 @@ impl Scrubber {
         self
     }
 
+    /// Scrubs the text, hiding all known private information.
     pub fn scrub(&self, text: &str) -> String {
         let mut out = text.to_owned();
         for term in &self.terms {

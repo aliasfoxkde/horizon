@@ -81,10 +81,12 @@ impl Thermal {
 /// One reading of the channel, as [`sample`] gives it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sample {
+    /// Where the reading came from.
     pub source: Source,
     /// The OS's energy saver is on (Windows' `SystemStatusFlag`). Always `false` where the OS has
     /// no such switch a game can read, as on Linux.
     pub saver: bool,
+    /// The thermal state.
     pub thermal: Thermal,
     /// How often the machine slept since [`start`], as the sampler's clocks saw it.
     pub resumes: u32,

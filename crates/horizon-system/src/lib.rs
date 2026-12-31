@@ -692,13 +692,17 @@ pub struct Machine {
     pub os: String,
     /// The distribution or system version (`macOS 26.0`, `Fedora Linux 43`).
     pub os_version: String,
+    /// The CPU architecture (`x86_64`, `aarch64`).
     pub arch: String,
+    /// The CPU model name.
     pub cpu: String,
+    /// The number of logical threads.
     pub threads: u16,
     /// Physical cores.
     pub cores: u16,
     /// The CPU's base and top boost clock, where the OS says.
     pub cpu_base_mhz: u32,
+    /// The CPU's top boost clock, where the OS says.
     pub cpu_boost_mhz: u32,
     /// Installed memory, rounded to the GiB.
     pub ram_gb: u16,
