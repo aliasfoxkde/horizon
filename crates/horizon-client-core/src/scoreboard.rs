@@ -923,6 +923,7 @@ pub struct Scoreboard {
     /// tracked when its last objective is removed.
     pub scores: BTreeMap<String, BTreeMap<String, Score>>,
     holder_order: OpenOrder,
+    /// Display objectives by slot.
     pub display: BTreeMap<String, String>,
     /// `teamsByName` in its iterator order (`getPlayerTeams()`).
     pub teams: Vec<Team>,
@@ -978,9 +979,11 @@ impl Scoreboard {
                     }),
             )
     }
+    /// Gets an objective by name.
     pub fn objective(&self, name: &str) -> Option<&Objective> {
         self.objectives.iter().find(|o| o.name == name)
     }
+    /// Gets a mutable reference to an objective by name.
     pub fn objective_mut(&mut self, name: &str) -> Option<&mut Objective> {
         self.objectives.iter_mut().find(|o| o.name == name)
     }
@@ -1075,9 +1078,11 @@ impl Scoreboard {
             s.remove(name);
         }
     }
+    /// Gets the display objective for a slot.
     pub fn display_objective(&self, slot: &str) -> Option<&Objective> {
         self.objective(self.display.get(slot)?)
     }
+    /// Sets the display objective for a slot.
     pub fn set_display_objective(&mut self, slot: &str, objective: Option<&str>) {
         match objective {
             Some(o) => {
@@ -1088,6 +1093,7 @@ impl Scoreboard {
             }
         }
     }
+    /// Gets a score by holder and objective.
     pub fn score(&self, holder: &str, objective: &str) -> Option<&Score> {
         self.scores.get(holder)?.get(objective)
     }
@@ -1100,6 +1106,7 @@ impl Scoreboard {
             .entry(objective.to_owned())
             .or_default()
     }
+    /// Gets a score value, creating it if needed.
     pub fn get(&mut self, holder: &str, objective: &str) -> i32 {
         self.score_mut(holder, objective).value
     }
@@ -1118,9 +1125,11 @@ impl Scoreboard {
         }
         s.value = value;
     }
+    /// Sets a score value.
     pub fn set(&mut self, holder: &str, objective: &str, value: i32) {
         self.set_with(holder, objective, value, None);
     }
+    /// Adds to a score value.
     pub fn add(&mut self, holder: &str, objective: &str, amount: i32) -> i32 {
         let v = self.get(holder, objective).wrapping_add(amount);
         self.set(holder, objective, v);
@@ -1145,6 +1154,7 @@ impl Scoreboard {
             self.set_with(holder, &n, v, display);
         }
     }
+    /// Whether any objectives use the given criteria.
     pub fn has_objectives_for(&self, criteria: &str) -> bool {
         self.by_criteria
             .get(criteria)
@@ -1200,12 +1210,15 @@ impl Scoreboard {
     }
 
     // teams
+    /// Gets a team by name.
     pub fn team(&self, name: &str) -> Option<&Team> {
         self.teams.iter().find(|t| t.name == name)
     }
+    /// Gets a mutable reference to a team by name.
     pub fn team_mut(&mut self, name: &str) -> Option<&mut Team> {
         self.teams.iter_mut().find(|t| t.name == name)
     }
+    /// Adds a team, or returns the existing one.
     pub fn add_team(&mut self, name: &str) -> &mut Team {
         if self.team(name).is_none() {
             self.teams.push(Team::new(name));
@@ -1255,6 +1268,7 @@ impl Scoreboard {
         self.team_order.remove(name);
         self.reorder();
     }
+    /// Gets the team a player is on.
     pub fn players_team(&self, player: &str) -> Option<&Team> {
         self.team(self.team_of.get(player)?)
     }
@@ -1274,6 +1288,7 @@ impl Scoreboard {
             None => false,
         }
     }
+    /// Removes a player from their team.
     pub fn remove_from_team(&mut self, player: &str) -> bool {
         let Some(team) = self.team_of.remove(player) else {
             return false;
