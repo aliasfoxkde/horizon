@@ -3,8 +3,11 @@ use horizon_core::nbt::Tag;
 use std::sync::Arc;
 
 #[derive(Clone, Debug, PartialEq, Hash)]
+/// A registry holder: either a name or an inline definition.
 pub enum Holder<T> {
+    /// A registry name.
     Named(Arc<str>),
+    /// An inline definition.
     Direct(T),
 }
 impl<T> From<Arc<str>> for Holder<T> {
@@ -18,16 +21,24 @@ impl<T> From<&str> for Holder<T> {
     }
 }
 #[derive(Clone, Debug, PartialEq, Hash)]
+/// An armor trim material.
 pub struct Material {
+    /// The palette id.
     pub palette_id: Arc<str>,
+    /// The description component.
     pub description: Tag,
 }
 #[derive(Clone, Debug, PartialEq, Hash)]
+/// An armor trim pattern.
 pub struct Pattern {
+    /// The asset id.
     pub asset_id: Arc<str>,
+    /// The description component.
     pub description: Tag,
+    /// Whether the pattern is a decal.
     pub decal: bool,
 }
+/// An armor trim: material and pattern.
 pub type Trim = (Holder<Material>, Holder<Pattern>);
 
 /// Existing named-only consumers keep their old behavior without inventing
@@ -56,6 +67,7 @@ fn holder<T>(tag: &Tag, direct: impl FnOnce(&Tag) -> Option<T>) -> Option<Holder
         direct(tag).map(Holder::Direct)
     }
 }
+/// Decodes a material holder from NBT.
 pub fn material_from_nbt(tag: &Tag) -> Option<Holder<Material>> {
     holder(tag, |tag| {
         Some(Material {
@@ -64,6 +76,7 @@ pub fn material_from_nbt(tag: &Tag) -> Option<Holder<Material>> {
         })
     })
 }
+/// Decodes a pattern holder from NBT.
 pub fn pattern_from_nbt(tag: &Tag) -> Option<Holder<Pattern>> {
     holder(tag, |tag| {
         let decal = match tag.get("decal") {
@@ -77,12 +90,14 @@ pub fn pattern_from_nbt(tag: &Tag) -> Option<Holder<Pattern>> {
         })
     })
 }
+/// Decodes a trim from NBT.
 pub fn from_nbt(tag: &Tag) -> Option<Trim> {
     Some((
         material_from_nbt(tag.get("material")?)?,
         pattern_from_nbt(tag.get("pattern")?)?,
     ))
 }
+/// Encodes a trim to NBT.
 pub fn to_nbt(trim: &Trim) -> Tag {
     let material = match &trim.0 {
         Holder::Named(name) => Tag::String((&**name).into()),
