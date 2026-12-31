@@ -31,6 +31,7 @@ pub struct DestroySpeedModifiers {
     /// `Attributes.SUBMERGED_MINING_SPEED` while the eyes are in water
     /// (`isEyeInFluid(FluidTags.WATER)`), `None` otherwise.
     pub submerged_mining_speed: Option<f32>,
+    /// Whether the player is on the ground.
     pub on_ground: bool,
 }
 
