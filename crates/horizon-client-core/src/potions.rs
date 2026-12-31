@@ -6,23 +6,31 @@ use std::{
     sync::{OnceLock, RwLock},
 };
 
+/// An effect category.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Category {
+    /// A beneficial effect.
     Beneficial,
+    /// A harmful effect.
     Harmful,
+    /// A neutral effect.
     Neutral,
 }
 /// A `MobEffect`: id (vanilla's without namespace, a mod's `<ns>:<path>`),
 /// colour, category, instantaneous.
 #[derive(Clone, Copy, Debug)]
 pub struct EffectDef {
+    /// The effect id.
     pub id: &'static str,
     /// The declaring mod's `[mod] id` for content-mod effects, `None` for vanilla effects.
     pub owner: Option<&'static str>,
     /// Position in the process-owned effect registry, resolved when an instance is created.
     pub index: usize,
+    /// The effect color.
     pub color: u32,
+    /// The effect category.
     pub category: Category,
+    /// Whether the effect is instantaneous.
     pub instant: bool,
     /// `IMobEffectExtension.getSortOrder`: where the effect sits in the HUD and inventory
     /// lists. The colour, unless a content mod declared an order.
@@ -166,6 +174,7 @@ pub fn mod_effects() -> &'static [EffectDef] {
 pub fn all_effects() -> impl Iterator<Item = &'static EffectDef> {
     EFFECTS.iter().chain(mod_effects())
 }
+/// Looks up an effect by id.
 pub fn effect(id: &str) -> Option<&'static EffectDef> {
     let short = id.trim_start_matches("minecraft:");
     match EFFECTS.iter().find(|e| e.id == short) {
@@ -236,8 +245,11 @@ pub fn namespaced(id: &'static str) -> &'static str {
 /// effects as (effect, duration ticks, amplifier).
 #[derive(Clone, Copy, Debug)]
 pub struct PotionDef {
+    /// The potion id.
     pub id: &'static str,
+    /// The potion name suffix.
     pub name: &'static str,
+    /// The potion effects.
     pub effects: &'static [(&'static str, i32, i32)],
 }
 const fn p(
@@ -344,6 +356,7 @@ pub const POTIONS: &[PotionDef] = &[
     p("oozing", "oozing", &[("oozing", 3600, 0)]),
     p("infested", "infested", &[("infested", 3600, 0)]),
 ];
+/// Looks up a potion by id.
 pub fn potion(id: &str) -> Option<&'static PotionDef> {
     let id = id.trim_start_matches("minecraft:");
     POTIONS.iter().find(|p| p.id == id)
