@@ -98,6 +98,7 @@ pub struct Arenas {
     pub committed: usize,
     /// Bytes given back to the OS since the start.
     pub purged: usize,
+    /// The number of arenas.
     pub count: usize,
 }
 
