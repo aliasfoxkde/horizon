@@ -21,8 +21,11 @@ const DRAIN_EVERY: Duration = Duration::from_millis(100);
 /// Display names for the ids the context stores hold (0 is "none"); an id without a name shows as its number.
 #[derive(Clone, Copy)]
 pub struct Names {
+    /// The span name function.
     pub span: fn(u16) -> Option<String>,
+    /// The entity name function.
     pub entity: fn(u16) -> Option<String>,
+    /// The block name function.
     pub block: fn(u16) -> Option<String>,
 }
 
@@ -40,8 +43,10 @@ impl Default for Names {
 #[cfg(test)]
 pub type TestClock = dyn Fn(Instant, &Aggregate) -> Duration + Send + Sync;
 
+/// The configuration.
 #[derive(Clone)]
 pub struct Config {
+    /// The sampler configuration.
     pub sampler: sampler::Config,
     /// Sampled threads to profile by name; empty means every thread that opted in.
     pub threads: Vec<String>,
@@ -49,6 +54,7 @@ pub struct Config {
     pub ticks_over_ms: f64,
     /// Seconds per time block; a session longer than `MAX_TIME_BLOCKS` of them keeps the rest in the last block.
     pub block_s: f32,
+    /// The names.
     pub names: Names,
     #[cfg(test)]
     pub test_clock: Option<Arc<TestClock>>,
@@ -71,11 +77,17 @@ impl Default for Config {
 /// A snapshot of a running session, for a `status` command.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Status {
+    /// The elapsed time.
     pub elapsed: Duration,
+    /// The number of CPU samples.
     pub cpu_samples: u64,
+    /// The number of wall samples.
     pub wall_samples: u64,
+    /// The number of ticks.
     pub ticks: u64,
+    /// The number of dropped samples.
     pub dropped: u64,
+    /// The number of nodes.
     pub nodes: usize,
 }
 
@@ -90,10 +102,15 @@ struct Shared {
 
 /// What a stopped session recorded.
 pub struct Profile {
+    /// The aggregate.
     pub agg: Aggregate,
+    /// The configuration.
     pub config: Config,
+    /// The stats.
     pub stats: sampler::Stats,
+    /// The elapsed time.
     pub elapsed: Duration,
+    /// The start time.
     pub started: SystemTime,
     /// CPU time the writer thread used (unwinding and aggregating), whole session.
     pub writer_cpu_ns: u64,
@@ -171,6 +188,7 @@ pub fn start(config: Config) -> io::Result<Session> {
 }
 
 impl Session {
+    /// Returns the status.
     pub fn status(&self) -> Status {
         let s = &self.shared;
         Status {
