@@ -11,8 +11,11 @@ pub use horizon_world::snbt_text::{quote_and_escape, to_snbt};
 /// Writer provenance for a live moving-piston command read, or its selected subtree.
 #[derive(Clone, Copy)]
 pub enum PistonPart {
+    /// The entity compound.
     Entity,
+    /// The state compound.
     State,
+    /// The properties compound.
     Properties,
     /// Any other block entity's whole compound (`BlockEntity.saveWithFullMetadata`).
     BlockEntity,
@@ -439,6 +442,7 @@ fn text_component_rank(
 pub fn pretty(tag: &Tag) -> Text {
     pretty_indented(tag, "")
 }
+/// Pretty-prints a tag with indentation.
 pub fn pretty_indented(tag: &Tag, indentation: &str) -> Text {
     let mut p = Pretty {
         indentation: indentation.to_owned(),
