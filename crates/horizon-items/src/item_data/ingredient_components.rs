@@ -811,8 +811,11 @@ fn tooltip_display_equal(a: &ItemStack, b: &ItemStack) -> bool {
     }
 }
 
+/// A lodestone tracker component.
 pub struct LodestoneTracker<'a> {
+    /// The target dimension and position, if any.
     pub target: Option<(&'a Tag, [i32; 3])>,
+    /// Whether the tracker is active.
     pub tracked: bool,
 }
 
