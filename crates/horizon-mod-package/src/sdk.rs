@@ -51,13 +51,19 @@ pub const BESIDE_ASSETS: [&str; 3] = [INDEX, "SHA256SUMS", "SHA256SUMS.sig"];
 /// `sdk.json`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Index {
+    /// The schema version.
     pub schema: u32,
+    /// The build.
     pub build: Build,
+    /// The package format version.
     pub package_format: u32,
+    /// The toolchain.
     pub toolchain: Toolchain,
     /// The content manifest's version ([`crate::manifest::API`]).
     pub content_api: String,
+    /// The surface.
     pub surface: Surface,
+    /// The mixins.
     pub mixins: Mixins,
     /// Every asset of the release but the index itself, by file name.
     pub assets: BTreeMap<String, Asset>,
@@ -82,6 +88,7 @@ pub struct Build {
 /// The Rust release everything in the SDK was compiled with.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Toolchain {
+    /// The Rust version.
     pub rust: String,
 }
 
@@ -112,8 +119,10 @@ pub struct Surface {
 pub struct ChangeNote {
     /// The changed records it names (those of them this comparison found changed).
     pub ids: Vec<String>,
+    /// The reason.
     pub why: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// The migration note.
     pub migrate: Option<String>,
 }
 
@@ -121,9 +130,13 @@ pub struct ChangeNote {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Verdict {
+    /// Identical.
     Identical,
+    /// Additive.
     Additive,
+    /// Conditional.
     Conditional,
+    /// Breaking.
     Breaking,
 }
 
@@ -138,13 +151,19 @@ pub struct Mixins {
 /// One release asset.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Asset {
+    /// The SHA-256 hash.
     pub sha256: String,
+    /// The size in bytes.
     pub size: u64,
+    /// The kind.
     pub kind: Kind,
+    /// The codec.
     pub codec: Codec,
     #[serde(skip_serializing_if = "Option::is_none")]
+    /// The target.
     pub target: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    /// The side.
     pub side: Option<Side>,
 }
 
@@ -215,7 +234,9 @@ pub enum Codec {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Side {
+    /// Client side.
     Client,
+    /// Server side.
     Server,
 }
 
@@ -263,6 +284,7 @@ impl Asset {
 /// the mod tool read (`sdk/inputs.json`).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Inputs {
+    /// The routes.
     pub routes: BTreeMap<String, Route>,
     /// How to make each listed file, by its name.
     pub how: BTreeMap<String, String>,
@@ -388,12 +410,15 @@ pub enum Refusal {
     /// The index's schema is one this reader does not know.
     Schema(u64),
     /// The index describes another build than the one asked for.
+    /// The expected build.
     Build { expected: String, found: String },
     /// The package layout is one this reader does not know.
     PackageFormat(u64),
     /// An asset names a kind this reader does not know.
+    /// The asset name.
     Kind { asset: String, kind: String },
     /// An asset names a codec this reader does not know.
+    /// The asset name.
     Codec { asset: String, codec: String },
     /// An asset's name is not a plain file name, or does not say what the entry claims.
     AssetName(String),
@@ -403,15 +428,21 @@ pub enum Refusal {
     Unlisted(String),
     /// An asset's size differs from the index's.
     Size {
+        /// The asset name.
         asset: String,
+        /// The expected size.
         expected: u64,
+        /// The found size.
         found: u64,
     },
     /// An asset's SHA-256 differs from the index's.
+    /// The asset name.
     Checksum { asset: String },
     /// An asset unpacks to more than its limit.
+    /// The asset name.
     TooLarge { asset: String, limit: u64 },
     /// An asset's archive is damaged or holds something other than files and folders.
+    /// The asset name.
     Archive { asset: String, why: String },
     /// Reading or writing failed.
     Io(String),
@@ -424,10 +455,13 @@ pub enum Refusal {
     /// The folder an asset would unpack into already exists.
     Exists(String),
     /// The unpacked folder could not be moved into place.
+    /// The target path.
     Rename { to: String, why: String },
     /// Files a route needs are not there; how to make each.
     MissingInputs {
+        /// The missing files.
         missing: Vec<String>,
+        /// How to make each.
         how: Vec<String>,
     },
 }

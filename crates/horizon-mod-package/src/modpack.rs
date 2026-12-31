@@ -23,27 +23,38 @@ const SETTINGS: [&str; 3] = ["options.txt", "horizon-graphics.txt", "horizon-ext
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
+/// A modpack manifest.
 pub struct Manifest {
+    /// The format version.
     pub format: u32,
     /// `[a-z0-9_]{1,64}`: its profile's folder.
     pub id: String,
+    /// The modpack's name.
     pub name: String,
+    /// The modpack's version.
     pub version: String,
     #[serde(default)]
+    /// The modpack's description.
     pub description: String,
     #[serde(default)]
+    /// The modpack's authors.
     pub authors: Vec<String>,
     /// The Minecraft version it is for.
     pub game: String,
     #[serde(default)]
+    /// The mods in the pack.
     pub mods: Vec<PackMod>,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
+    /// A mod in the pack.
 pub struct PackMod {
+    /// The mod's id.
     pub id: String,
+    /// The mod's version.
     pub version: String,
+    /// The mod's SHA-256 hash.
     pub sha256: String,
     /// Turned on in the profile (`horizon-mods.txt`).
     #[serde(default = "on")]
@@ -66,6 +77,7 @@ impl PackMod {
 }
 
 impl Manifest {
+    /// Parse a manifest.
     pub fn parse(text: &str) -> Result<Manifest, String> {
         let m: Manifest = toml::from_str(text).map_err(|e| format!("{MANIFEST}: {e}"))?;
         if m.format != FORMAT {
@@ -110,11 +122,14 @@ impl Manifest {
 /// path under `overrides/`.
 #[derive(Debug)]
 pub struct Modpack {
+    /// The manifest.
     pub manifest: Manifest,
+    /// The override paths.
     pub overrides: Vec<String>,
 }
 
 impl Modpack {
+    /// Read a modpack.
     pub fn read(path: &Path) -> Result<Modpack, String> {
         let file = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let mut zip = zip::ZipArchive::new(file).map_err(|e| e.to_string())?;

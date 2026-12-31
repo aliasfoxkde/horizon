@@ -26,27 +26,38 @@ pub fn data_dir_with(env: impl Fn(&str) -> Option<std::ffi::OsString>) -> PathBu
 }
 
 #[derive(Clone, Debug)]
+/// The mod selection context.
 pub struct ModSelectionContext {
+    /// The game directory.
     pub game_dir: PathBuf,
+    /// The home directory.
     pub home: PathBuf,
+    /// The dev mods.
     pub dev_mods: Vec<PathBuf>,
 }
 
 /// Arguments the game owns after the selection options have been consumed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Argument {
+    /// A switch.
     Switch(String),
+    /// A value.
     Value(String, String),
+    /// Dedicated server arguments.
     Dedicated(Vec<String>),
 }
 
 #[derive(Clone, Debug)]
+/// The launch arguments.
 pub struct LaunchArguments {
+    /// The context.
     pub context: ModSelectionContext,
+    /// The rest.
     pub rest: Vec<Argument>,
 }
 
 #[derive(Debug)]
+/// A missing value error.
 pub struct MissingValue(String);
 
 impl fmt::Display for MissingValue {

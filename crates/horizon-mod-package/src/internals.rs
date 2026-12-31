@@ -5,35 +5,55 @@ use std::{fs, path::Path};
 /// One signature in `internals.json`, including guarded alternatives and lower-crate shapes.
 #[derive(Clone, Debug, serde::Deserialize, serde::Serialize)]
 pub struct ListedInternal {
+    /// The path.
     pub path: String,
+    /// The kind.
     pub kind: String,
     #[serde(default)]
+    /// The cfg gate.
     pub cfg: String,
+    /// The signature.
     pub signature: String,
+    /// The hash.
     pub hash: String,
     #[serde(default)]
+    /// Whether this is shape-only.
     pub shape_only: bool,
 }
 
 /// Why a declared internal cannot be used with this game.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Error {
+    /// A missing internal.
     Missing {
+        /// The mod's id.
         mod_id: String,
+        /// The path.
         path: String,
     },
+    /// A changed internal.
     Changed {
+        /// The mod's id.
         mod_id: String,
+        /// The path.
         path: String,
+        /// The signature.
         signature: String,
     },
+    /// A gated internal.
     Gated {
+        /// The mod's id.
         mod_id: String,
+        /// The path.
         path: String,
     },
+    /// An ambiguous internal.
     Ambiguous {
+        /// The mod's id.
         mod_id: String,
+        /// The path.
         path: String,
+        /// The kinds.
         kinds: Vec<String>,
     },
 }

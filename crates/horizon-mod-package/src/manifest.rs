@@ -49,14 +49,19 @@ pub const MAX_SOURCE_BYTES: u64 = 64 << 20;
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
+/// A mod manifest.
 pub struct Manifest {
     /// `[a-z0-9_]`, 1 to 64 characters: the mod's folder, log and settings key.
     pub id: String,
+    /// The mod's name.
     pub name: String,
+    /// The mod's version.
     pub version: String,
     #[serde(default)]
+    /// The mod's description.
     pub description: String,
     #[serde(default)]
+    /// The mod's authors.
     pub authors: Vec<String>,
     /// The Mods screen's `License:` line (a name such as `MIT`); empty shows it as not given.
     #[serde(default)]
@@ -76,7 +81,9 @@ pub struct Manifest {
     /// The content API line: `0.2`.
     pub api: String,
     #[serde(default)]
+    /// The side.
     pub side: Side,
+    /// The capabilities.
     pub capabilities: Vec<Capability>,
     /// Namespaces besides `id` that the mod's `assets/` and `data/` use, for
     /// a content mod whose files sit under other names than its id (Towns
@@ -129,6 +136,7 @@ pub struct Manifest {
 pub struct PortedFrom {
     /// The original's mod id (`fabric.mod.json` `id`, `mods.toml` `modId`).
     pub id: String,
+    /// The original's version.
     pub version: String,
     /// An SPDX id or the original's own licence string.
     pub license: String,
@@ -149,24 +157,33 @@ pub const MAX_PROPERTY_BYTES: usize = 8 << 10;
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(untagged)]
 pub enum Property {
+    /// A boolean.
     Boolean(bool),
+    /// An integer.
     Integer(i64),
+    /// A float.
     Float(f64),
+    /// A string.
     String(String),
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(untagged)]
+    /// A version requirement.
 pub enum Dependency {
+    /// Detailed dependency information.
     Version(semver::VersionReq),
     Detailed(DependencyDetails),
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
+    /// The version requirement.
 pub struct DependencyDetails {
+    /// Whether the dependency is optional.
     pub version: semver::VersionReq,
     #[serde(default)]
+    /// The side.
     pub optional: bool,
     /// The installation on which this dependency declaration applies.
     #[serde(default = "both_sides")]
@@ -204,12 +221,15 @@ impl Dependency {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(untagged)]
 pub enum Rule {
+    /// A version requirement.
     Version(semver::VersionReq),
+    /// Detailed rule information.
     Detailed(RuleDetails),
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
+    /// The version requirement.
 pub struct RuleDetails {
     /// Every version when left out.
     #[serde(default = "any_version")]
@@ -250,14 +270,18 @@ impl Rule {
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
+    /// The game version.
 pub struct Native {
+    /// The Horizon version.
     pub game: String,
+    /// The mixins version.
     pub horizon: String,
     pub mixins: String,
     /// Source-level edits of game functions, native only: the one form that compiles game code.
     #[serde(default)]
     pub mixin: Vec<mixin::Mixin>,
     #[serde(default)]
+    /// The modules.
     pub module: Vec<Module>,
     /// Accessor and invoker bridges, forwarded as horizon-mixins' `[[bridge]]`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -286,6 +310,7 @@ pub struct Native {
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Internal {
+    /// The path.
     pub path: String,
     /// The catalog's member kind, required when several kinds share the path.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -302,6 +327,7 @@ pub struct Internal {
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Module {
+    /// The module's id.
     pub id: String,
     /// The game source file that receives the module, as the pin indexes it.
     pub file: String,
@@ -310,6 +336,7 @@ pub struct Module {
     /// The payload's file in this package, under `src/`.
     pub source: String,
     #[serde(skip_serializing_if = "Option::is_none")]
+    /// The visibility.
     pub visibility: Option<String>,
 }
 
@@ -388,6 +415,7 @@ impl Internal {
 }
 
 impl Manifest {
+    /// Parse a manifest.
     pub fn parse(text: &str) -> Result<Self, String> {
         Self::parse_with(text, Rules::Current)
     }
@@ -827,8 +855,11 @@ pub enum Rules {
 
 /// A mod as found on disk.
 pub struct Package {
+    /// The manifest.
     pub manifest: Manifest,
+    /// The icon.
     pub icon: Option<crate::icon::Icon>,
+    /// The layouts.
     pub layouts: crate::layouts::Layouts,
 }
 impl Package {
@@ -1372,10 +1403,15 @@ impl Package {
 /// A content entry that cannot be safely loaded as data.
 #[derive(Debug)]
 pub enum ContentFileError {
+    /// An unsupported type.
     UnsupportedType(String),
+    /// An executable.
     Executable(String),
+    /// A read error.
     Read {
+        /// The file name.
         name: String,
+        /// The IO error.
         source: std::io::Error,
     },
 }

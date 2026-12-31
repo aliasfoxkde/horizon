@@ -22,40 +22,69 @@ pub fn parse_version(version: &str) -> Result<Version, semver::Error> {
 }
 
 #[derive(Debug)]
+/// A dependency resolution error.
 pub enum Error {
+    /// A manifest error.
     Manifest {
+        /// The mod that owns the manifest.
         owner: String,
+        /// The target mod.
         target: String,
+        /// The reason.
         reason: String,
     },
+    /// A duplicate mod.
     Duplicate(String),
+    /// A missing mod.
     Missing {
+        /// The mod that owns the dependency.
         owner: String,
+        /// The target mod.
         target: String,
+        /// The note.
         note: String,
     },
+    /// A mod with no API.
     NoApi {
+        /// The mod that owns the dependency.
         owner: String,
+        /// The target mod.
         target: String,
+        /// The note.
         note: String,
     },
+    /// A Cargo conflict.
     CargoConflict {
+        /// The mod that owns the dependency.
         owner: String,
+        /// The target mod.
         target: String,
     },
+    /// A version mismatch.
     Version {
+        /// The mod that owns the dependency.
         owner: String,
+        /// The target mod.
         target: String,
+        /// The version.
         version: String,
+        /// The requirement.
         requirement: String,
+        /// The note.
         note: String,
     },
+    /// A dependency cycle.
     Cycle {
+        /// The mods in the cycle.
         mods: Vec<String>,
     },
+    /// An incompatible mod.
     Incompatible {
+        /// The mod that owns the dependency.
         owner: String,
+        /// The target mod.
         target: String,
+        /// The version.
         version: String,
         /// The owner's reason and link on one logical line, or empty.
         note: String,
@@ -114,16 +143,25 @@ impl fmt::Display for Error {
 }
 
 #[derive(Clone, Debug)]
+/// A dependency.
 pub struct Dependency {
+    /// The mod's id.
     pub id: String,
+    /// The version requirement.
     pub requirement: VersionReq,
+    /// Whether the dependency is optional.
     pub optional: bool,
+    /// The side.
     pub side: Side,
+    /// The reason.
     pub reason: Option<String>,
+    /// The URL.
     pub url: Option<String>,
+    /// The order.
     pub order: mod_vocab::DependencyOrder,
 }
 
+/// Build dependencies from a manifest.
 pub fn from_manifest(
     values: &BTreeMap<String, crate::manifest::Dependency>,
     running: Side,
@@ -176,16 +214,22 @@ fn parse(owner: &str, value: Option<&toml::Value>) -> Result<Vec<Dependency>, Er
 }
 
 #[derive(Clone)]
+/// A mod.
 pub struct Mod<'a> {
+    /// The mod's id.
     pub id: &'a str,
+    /// The mod's version.
     pub version: &'a str,
+    /// Whether the mod has an API.
     pub has_api: bool,
     /// Code declarations also participate in physical library linking.
     pub code: bool,
+    /// The mod's dependencies.
     pub dependencies: &'a [Dependency],
 }
 
 #[derive(Debug)]
+/// A resolution.
 pub struct Resolution {
     /// Original bundle indices, in dispatch order.
     pub order: Vec<usize>,
@@ -274,12 +318,15 @@ pub enum RuleKind {
 /// One of a mod's load rules about another mod, on the running side.
 #[derive(Clone, Debug)]
 pub struct Rule {
+    /// The rule kind.
     pub kind: RuleKind,
+    /// The mod's id.
     pub id: String,
     /// The other mod's versions the rule matches.
     pub requirement: VersionReq,
     /// Author-supplied text and link, retained separately from diagnostic layout.
     pub reason: Option<String>,
+    /// The URL.
     pub url: Option<String>,
 }
 
@@ -548,7 +595,9 @@ fn resolve_all(
 
 /// A target's staged Cargo package, or none for an absent optional mod.
 pub struct Package<'a> {
+    /// The dependency.
     pub dependency: &'a Dependency,
+    /// The package.
     pub package: Option<&'a str>,
 }
 

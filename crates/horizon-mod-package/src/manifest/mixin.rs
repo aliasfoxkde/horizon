@@ -9,9 +9,11 @@ use std::fmt;
 /// the tool validates when the game is built.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct Mixin {
+    /// The mixin's id.
     pub id: String,
     /// The game function's path, as the pinned source spells it.
     pub target: String,
+    /// The injection kind.
     pub kind: Kind,
     /// The helper's source file in this package, compiled inside the target function.
     pub helper: String,
@@ -21,6 +23,7 @@ pub struct Mixin {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fingerprint: Option<String>,
     #[serde(flatten)]
+    /// The options.
     pub options: toml::Table,
 }
 
@@ -28,29 +31,44 @@ pub struct Mixin {
 /// id is the package's to check.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct Forwarded {
+    /// The forwarded table's id.
     pub id: String,
     #[serde(flatten)]
+    /// The forwarded table's fields.
     pub fields: toml::Table,
 }
 
 /// horizon-mixins' injection kinds, spelled in upper case in the manifest.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+    /// Inject at the head.
     Head,
+    /// Inject at the return.
     Return,
+    /// Inject before a call.
     BeforeCall,
+    /// Inject after a call.
     AfterCall,
+    /// Inject after an assignment.
     AfterAssign,
+    /// Modify an argument.
     ModifyArg,
+    /// Modify arguments.
     ModifyArgs,
+    /// Modify a constant.
     ModifyConstant,
+    /// Modify a variable.
     ModifyVariable,
+    /// Modify an expression value.
     ModifyExpressionValue,
+    /// Wrap an operation.
     WrapOperation,
+    /// Overwrite the function.
     Overwrite,
 }
 
 impl Kind {
+    /// All kinds.
     pub const ALL: [Self; 12] = [
         Self::Head,
         Self::Return,
@@ -109,9 +127,13 @@ impl<'de> Deserialize<'de> for Kind {
 /// Why a package's mixins are refused before any tool runs; `id` is `package:mixin`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MixinError {
+    /// An invalid mixin.
     Invalid {
+        /// The mixin's id.
         id: String,
+        /// The field name.
         field: &'static str,
+        /// The fix.
         fix: &'static str,
     },
 }

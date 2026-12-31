@@ -9,6 +9,7 @@ use std::{
     path::Path,
 };
 
+/// The mod list file name.
 pub const FILE: &str = "horizon-mods.txt";
 /// The `horizon-mods.txt` key of [`ModList::wasm_memory_cap_mib`].
 const WASM_MEMORY_CAP: &str = "wasm.memory_cap_mib";
@@ -21,6 +22,7 @@ pub const NATIVE_DIR: &str = "horizon-native-mods";
 pub const NOT_BUILT: &str = "Installed, not built into this game: build the game with it in the launcher (Settings > Native mods), then play the instance that build is in.";
 
 #[derive(Clone, Debug, Default, PartialEq)]
+/// The mod list.
 pub struct ModList {
     /// Ids of the mods the player turned on.
     pub enabled: BTreeSet<String>,
@@ -44,13 +46,21 @@ pub struct ModList {
 /// its `icon.png`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ModInfo {
+    /// The mod's name.
     pub name: String,
+    /// The mod's version.
     pub version: String,
+    /// The mod's authors.
     pub authors: Vec<String>,
+    /// The mod's credits.
     pub credits: String,
+    /// The mod's license.
     pub license: String,
+    /// The mod's license URL.
     pub license_url: Option<String>,
+    /// The mod's homepage.
     pub homepage: Option<String>,
+    /// The mod's issues URL.
     pub issues: Option<String>,
     /// The PNG bytes of `icon.png`.
     pub icon: Option<std::sync::Arc<[u8]>>,
@@ -58,6 +68,7 @@ pub struct ModInfo {
     pub warnings: Vec<(String, Vec<String>)>,
 }
 impl ModInfo {
+    /// Build from a manifest.
     pub fn of(manifest: &crate::Manifest, icon: Option<&crate::icon::Icon>) -> Self {
         Self {
             name: manifest.name.clone(),
@@ -77,9 +88,11 @@ impl ModInfo {
 /// One installed mod as the Mods page shows it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Installed {
+    /// The mod's id.
     pub id: String,
     /// `Name 1.0` (the file name when the manifest is unreadable).
     pub title: String,
+    /// The mod's description.
     pub description: String,
     /// Why it is not running, when it failed.
     pub problem: Option<String>,
@@ -105,9 +118,13 @@ pub struct NativePage {
 /// and tooltip, the translation key of its section, if any, and its value.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NativeSetting {
+    /// The setting's key.
     pub key: String,
+    /// The setting's label.
     pub label: String,
+    /// The setting's tooltip.
     pub tooltip: Option<String>,
+    /// The setting's value.
     pub value: NativeSettingValue,
     /// The translation key of the section its row belongs to, if any: settings
     /// sharing one are drawn under one heading on the mod's page.
@@ -120,12 +137,17 @@ pub enum NativeSettingValue {
     /// On or off: a click flips it.
     Toggle(bool),
     /// Option `index` of `options` (translation keys): a click moves to the next.
+    /// The options.
     Choice { options: Vec<String>, index: usize },
     /// A number from `min` to `max` in steps of `step`, on a slider.
     Range {
+        /// The minimum value.
         min: f64,
+        /// The maximum value.
         max: f64,
+        /// The step size.
         step: f64,
+        /// The current value.
         value: f64,
     },
     /// A colour, `0xRRGGBB`: a click moves to the next of the sixteen dye colours.
@@ -192,6 +214,7 @@ pub struct KeyMapping {
     pub key: String,
     /// The default modifiers: [`SHIFT`], [`CONTROL`] and [`ALT`] bits.
     pub modifiers: u32,
+    /// The conflict context.
     pub context: KeyConflictContext,
     /// The category's translation key; empty for none.
     pub category: String,
@@ -202,11 +225,15 @@ pub struct KeyMapping {
 // exhaustive: the built-in conflict contexts
 pub enum KeyConflictContext {
     #[default]
+    /// Universal context.
     Universal,
+    /// In-game context.
     InGame,
+    /// GUI context.
     Gui,
 }
 impl KeyConflictContext {
+    /// Whether the contexts conflict.
     pub fn conflicts(self, other: Self) -> bool {
         self == Self::Universal || other == Self::Universal || self == other
     }
@@ -260,7 +287,9 @@ mod conflict_tests {
 
 /// The modifier bits of a key binding, in GLFW's input-event encoding.
 pub const SHIFT: u32 = 1;
+/// The control modifier bit.
 pub const CONTROL: u32 = 2;
+/// The alt modifier bit.
 pub const ALT: u32 = 4;
 static MODIFIER_NAMES: [(u32, &str); 3] = [(SHIFT, "shift"), (CONTROL, "ctrl"), (ALT, "alt")];
 
@@ -339,11 +368,13 @@ impl ModList {
         }
     }
 
+    /// Load from a directory.
     pub fn load(dir: &Path) -> Self {
         fs::read_to_string(dir.join(FILE))
             .map(|t| Self::parse(&t))
             .unwrap_or_default()
     }
+    /// Parse from text.
     pub fn parse(text: &str) -> Self {
         let ids = |value: &str| -> BTreeSet<String> {
             text.lines()
@@ -381,6 +412,7 @@ impl ModList {
             info: BTreeMap::new(),
         }
     }
+    /// Serialize to text.
     pub fn serialize(&self) -> String {
         let on = self.enabled.iter().map(|id| format!("mod.{id}:true\n"));
         let off = self.disabled.iter().map(|id| format!("mod.{id}:false\n"));
@@ -425,6 +457,7 @@ impl ModList {
             keys.remove(name);
         }
     }
+    /// Save to a directory.
     pub fn save(&self, dir: &Path) {
         let path = dir.join(FILE);
         if self.enabled.is_empty()
@@ -437,6 +470,7 @@ impl ModList {
         }
         let _ = fs::write(path, self.serialize());
     }
+    /// Whether the mod at index `i` is on.
     pub fn is_on(&self, i: usize) -> bool {
         self.installed.get(i).is_some_and(|m| {
             m.dev

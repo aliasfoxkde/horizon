@@ -21,7 +21,9 @@ use std::{
 
 /// Content files per mod, bytes per file and bytes per mod.
 pub const MAX_FILES: usize = 65_536;
+/// The maximum size of a single content file in bytes.
 pub const MAX_FILE: u64 = 16 << 20;
+/// The maximum total size of all content files in bytes.
 pub const MAX_TOTAL: u64 = 512 << 20;
 
 /// Why the game would refuse a content file for what it is, not where it lies
@@ -131,13 +133,16 @@ fn vanilla_id(id: &str) -> bool {
 pub struct BlockProperties {
     /// Destroy time in seconds of hand mining (-1: unbreakable).
     pub hardness: Option<f32>,
+    /// Explosion resistance.
     pub explosion_resistance: Option<f32>,
     /// Light emitted, 0 to 15.
     pub light: Option<u8>,
     /// `true`: the block's parts answer `light_emission`, the light a cell emits by where it is
     /// (`IBlockExtension.hasDynamicLightEmission`); `light` is a cell's without an answer.
     pub dynamic_light: Option<bool>,
+    /// Whether a tool is required.
     pub requires_tool: Option<bool>,
+    /// Friction.
     pub friction: Option<f32>,
     /// A `MapColor` id, 0 to 61.
     pub map_color: Option<u8>,
@@ -163,10 +168,15 @@ pub struct BlockProperties {
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum PushReaction {
+    /// Push and pull.
     PushPull,
+    /// Push only.
     Push,
+    /// Pop off.
     Popped,
+    /// Immoveable.
     Immoveable,
+    /// Ignore entities.
     IgnoreEntity,
 }
 
@@ -196,8 +206,11 @@ fn deserialize_push_reaction<'de, D: serde::Deserializer<'de>>(
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum RenderShape {
+    /// Model shape.
     Model,
+    /// Entity block animated shape.
     EntityblockAnimated,
+    /// Invisible shape.
     Invisible,
 }
 
@@ -222,7 +235,9 @@ pub enum RandomTicks {
     All(bool),
     /// The states whose own state property `property` is one of `values`.
     States {
+        /// The state property name.
         property: String,
+        /// The values that select this state.
         values: Vec<String>,
     },
 }
@@ -244,11 +259,15 @@ impl RandomTicks {
 #[serde(deny_unknown_fields)]
 pub struct StateValues<T> {
     #[serde(default)]
+    /// The single state property name.
     pub property: String,
     #[serde(default)]
+    /// The ordered tuple of state property names.
     pub properties: Vec<String>,
     #[serde(default)]
+    /// The values by state combination.
     pub values: BTreeMap<String, T>,
+    /// The default value when no state matches.
     pub default: Option<T>,
 }
 
@@ -272,6 +291,7 @@ impl std::ops::DerefMut for BlockShapes {
 pub type StateLight = StateValues<u8>;
 
 impl<T> StateValues<T> {
+    /// The property names, in order.
     pub fn property_names(&self) -> Vec<&str> {
         if self.property.is_empty() {
             self.properties.iter().map(String::as_str).collect()
@@ -341,12 +361,17 @@ impl StateLight {
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "lowercase")]
 pub enum ShapeEntityKind {
+    /// Item entity.
     Item,
+    /// Player entity.
     Player,
+    /// Living entity.
     Living,
+    /// Other entity.
     Other,
 }
 impl ShapeEntityKind {
+    /// The kind's name.
     pub fn name(self) -> &'static str {
         match self {
             Self::Item => "item",
@@ -396,8 +421,10 @@ pub struct VanillaBlockShapes {
     /// `minecraft:<path>` block ids.
     pub blocks: Vec<String>,
     #[serde(default)]
+    /// Outline context shapes by entity kind.
     pub outline_context_shapes: BTreeMap<ShapeEntityKind, VanillaShape>,
     #[serde(default)]
+    /// Collision context shapes by entity kind.
     pub collision_context_shapes: BTreeMap<ShapeEntityKind, VanillaShape>,
 }
 
@@ -449,6 +476,7 @@ pub enum StateProperty {
     /// `false` and `true`, in vanilla's spelling.
     Boolean,
     /// A list of values, in the order the state space is built in.
+    /// An enum with these values.
     Enum { values: Vec<String> },
 }
 
@@ -540,11 +568,15 @@ pub struct Block {
     /// A custom growing-plant family, declared on its head block. The same
     /// pair is used for survival checks of both the head and body blocks.
     pub growing_plant: Option<GrowingPlant>,
+    /// The block's properties.
     pub properties: BlockProperties,
+    /// The block's shapes.
     pub shapes: Option<BlockShapes>,
+    /// The block's collision shapes.
     pub collision_shapes: Option<BlockShapes>,
     /// Independent overrides for actual entity queries; omitted kinds use the defaults.
     pub outline_context_shapes: BTreeMap<ShapeEntityKind, BlockShapes>,
+    /// Collision context shapes by entity kind.
     pub collision_context_shapes: BTreeMap<ShapeEntityKind, BlockShapes>,
     /// Ray-face override; does not replace the outline hit point or create a hit.
     pub interaction_shapes: Option<BlockShapes>,
@@ -619,6 +651,7 @@ pub struct GrowingPlant {
 }
 
 impl GrowingPlant {
+    /// The direction's name.
     pub fn direction_name(&self) -> &'static str {
         match self.direction {
             GrowingPlantDirection::Up => "up",
@@ -631,7 +664,9 @@ impl GrowingPlant {
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum GrowingPlantDirection {
+    /// Up.
     Up,
+    /// Down.
     Down,
 }
 
@@ -767,17 +802,25 @@ pub struct FluidModel {
 pub struct CreativeTab {
     /// `<mod id>:<path>`.
     pub id: String,
+    /// The tab's title.
     pub title: String,
+    /// The tab's icon.
     pub icon: String,
+    /// The items in the tab.
     pub items: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
+    /// Common rarity.
 pub enum Rarity {
+    /// Uncommon rarity.
     Common,
+    /// Rare rarity.
     Uncommon,
+    /// Epic rarity.
     Rare,
+    /// The rarity's name.
     Epic,
 }
 
@@ -799,10 +842,13 @@ struct ItemFile {
 /// (`native_items`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Item {
+    /// The item's id.
     pub id: String,
     /// The vanilla item it copies, `minecraft:<path>`.
     pub template: String,
+    /// The maximum stack size.
     pub max_stack_size: Option<u8>,
+    /// The item's rarity.
     pub rarity: Option<Rarity>,
     /// A 26.3 data component patch over the template's: `!minecraft:<type>` removes one.
     pub components: BTreeMap<String, serde_json::Value>,
@@ -819,8 +865,11 @@ pub struct Item {
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum EffectCategory {
+    /// Beneficial effect.
     Beneficial,
+    /// Harmful effect.
     Harmful,
+    /// Neutral effect.
     Neutral,
 }
 
@@ -831,6 +880,7 @@ pub struct MobEffect {
     /// `<mod id>:<path>`.
     #[serde(skip)]
     pub id: String,
+    /// The effect's category.
     pub category: EffectCategory,
     /// RGB, `0x000000` to `0xFFFFFF`.
     pub color: u32,
@@ -897,7 +947,9 @@ pub use entity_type::EntityType;
 /// A block entity type declared in code, with the blocks it supports.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BlockEntityType {
+    /// The block entity type's id.
     pub id: String,
+    /// The blocks it supports.
     pub blocks: Vec<String>,
 }
 
@@ -992,16 +1044,21 @@ pub struct Content {
     source: Source,
     /// Every content file (`assets/...`, `data/...`), sorted.
     pub files: Vec<String>,
+    /// The mod's blocks.
     pub blocks: Vec<Block>,
+    /// The mod's items.
     pub items: Vec<Item>,
+    /// The mod's mob effects.
     pub effects: Vec<MobEffect>,
     /// Its creative inventory tabs, by id.
     pub creative_tabs: Vec<CreativeTab>,
     /// How its fluids look, by id.
     pub fluids: Vec<FluidLook>,
+    /// The mod's entity types.
     pub entity_types: Vec<EntityType>,
     /// Block entity types declared by native code, not content files.
     pub block_entity_types: Vec<BlockEntityType>,
+    /// The mod's menu types.
     pub menu_types: Vec<MenuType>,
     /// Entity-context shapes it gives vanilla blocks, from its files and its code.
     pub vanilla_shapes: Vec<VanillaBlockShapes>,
@@ -1011,8 +1068,10 @@ pub struct Content {
 
 /// Reads a mod's content files ([`Content::reader`]).
 pub enum FileReader<'a> {
+    /// A directory.
     Dir(&'a Path),
     #[cfg(not(target_arch = "wasm32"))]
+    /// A zip archive.
     Zip(Box<zip::ZipArchive<std::fs::File>>),
 }
 impl FileReader<'_> {

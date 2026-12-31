@@ -16,14 +16,17 @@ pub struct Runtime {
 }
 
 impl Runtime {
+    /// The built mods.
     pub fn built(&self) -> &'static [BuiltMod] {
         self.built
     }
 
+    /// The packages.
     pub fn packages(&self) -> &[AdjacentManifest] {
         &self.packages
     }
 
+    /// Load the runtime.
     pub fn load(executable: &Path, built: &'static [BuiltMod]) -> Result<Self, RuntimeError> {
         let root = executable.with_file_name(NATIVE_DIR);
         let mut packages = Vec::with_capacity(built.len());
@@ -63,19 +66,28 @@ impl Runtime {
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum PackageError {
+    /// A read error.
     Read {
+        /// The expected mod.
         expected: BuiltMod,
+        /// The read error.
         source: ReadError,
     },
+    /// An identity mismatch.
     Identity {
+        /// The expected mod.
         expected: BuiltMod,
+        /// The path.
         path: PathBuf,
+        /// The found manifest.
         found: Box<Manifest>,
     },
 }
 
 #[derive(Debug)]
+/// A runtime error.
 pub struct RuntimeError {
+    /// The refused packages.
     pub refused: Vec<PackageError>,
 }
 
