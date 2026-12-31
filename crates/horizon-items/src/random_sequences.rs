@@ -6,10 +6,15 @@ const GOLDEN_RATIO: u64 = 0x9e37_79b9_7f4a_7c15;
 const SILVER_RATIO: u64 = 0x6a09_e667_f3bc_c909;
 
 #[derive(Clone, Debug)]
+/// The named random streams `/random` draws from.
 pub struct RandomSequences {
+    /// The salt for seed generation.
     salt: i32,
+    /// Whether to include the world seed.
     include_world_seed: bool,
+    /// Whether to include the sequence id.
     include_sequence_id: bool,
+    /// The sequences by id.
     sequences: BTreeMap<String, XoroshiroRandom>,
     /// `SavedData.dirty`: a draw marks it (`DirtyMarkingRandomSource`), the save clears
     /// it (`SavedDataStorage.collectDirtyTagsToSave`); `clear`, `setSeedDefaults` and
@@ -97,6 +102,7 @@ impl RandomSequences {
         self.lent.insert(id.to_owned(), random.clone());
         random
     }
+    /// Returns a lent sequence to the pool.
     pub fn give_back(&mut self, id: String, random: XoroshiroRandom) {
         self.settle();
         if self.lent.remove(&id).is_none_or(|then| then != random) {
@@ -133,6 +139,7 @@ impl RandomSequences {
             ("sequences", Tag::compound(sequences)),
         ])
     }
+    /// Decodes from NBT.
     pub fn from_nbt(tag: &horizon_core::nbt::Tag) -> Self {
         use horizon_core::nbt::Tag;
         let int = |k: &str| match tag.get(k) {
@@ -167,26 +174,31 @@ impl RandomSequences {
         }
         out
     }
+    /// The sequence ids.
     pub fn ids(&self) -> Vec<String> {
         self.sequences.keys().cloned().collect()
     }
+    /// Clears all sequences, returning the count.
     pub fn clear(&mut self) -> usize {
         self.settle();
         let n = self.sequences.len();
         self.sequences.clear();
         n
     }
+    /// Sets the default seed parameters.
     pub fn set_defaults(&mut self, salt: i32, include_world_seed: bool, include_sequence_id: bool) {
         self.salt = salt;
         self.include_world_seed = include_world_seed;
         self.include_sequence_id = include_sequence_id;
     }
+    /// Resets a sequence to its initial state.
     pub fn reset(&mut self, id: &str, world_seed: i64) {
         self.settle();
         let (salt, w, i) = (self.salt, self.include_world_seed, self.include_sequence_id);
         self.sequences
             .insert(id.to_owned(), create(id, world_seed, salt, w, i));
     }
+    /// Resets a sequence with custom parameters.
     pub fn reset_with(&mut self, id: &str, world_seed: i64, salt: i32, w: bool, i: bool) {
         self.settle();
         self.sequences
