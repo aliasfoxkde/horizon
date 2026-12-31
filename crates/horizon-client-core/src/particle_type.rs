@@ -5,7 +5,12 @@ macro_rules! particle_types {
     ($($variant:ident = $name:literal),* $(,)?) => {
         /// Vanilla particle types with a client implementation here.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-        pub enum ParticleType { $($variant),* }
+        pub enum ParticleType {
+            $(
+                #[doc = concat!("The `", $name, "` particle type.")]
+                $variant,
+            )*
+        }
         impl ParticleType {
             /// All particle types.
             pub const ALL: &'static [ParticleType] = &[$(ParticleType::$variant),*];

@@ -164,6 +164,7 @@ impl BossBars {
         }
         Tag::Compound(c)
     }
+    /// Unpacks boss bars from a tag.
     pub fn unpack(data: &Tag) -> Self {
         let mut bars = Vec::new();
         if let Tag::Compound(c) = data {
