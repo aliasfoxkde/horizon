@@ -5,16 +5,20 @@ use std::collections::HashMap;
 use super::agg::{Aggregate, Frame, Key, State};
 use super::symbols::Symbols;
 
+/// An interner for names.
 #[derive(Default)]
 pub struct Interner {
+    /// The names.
     pub names: Vec<String>,
     /// File and line where the name was first seen, or empty.
     pub locs: Vec<String>,
+    /// Whether the name is pseudo.
     pub pseudo: Vec<bool>,
     ix: HashMap<String, u32>,
 }
 
 impl Interner {
+    /// Returns the id for a name.
     pub fn id(&mut self, name: &str, loc: String, pseudo: bool) -> u32 {
         if let Some(&id) = self.ix.get(name) {
             return id;
@@ -30,9 +34,13 @@ impl Interner {
 
 /// A function in the merged tree: frames of one function under the same caller are one node, whatever their call sites.
 pub struct FNode {
+    /// The name id.
     pub name: u32,
+    /// The own samples.
     pub own: u64,
+    /// The total samples.
     pub total: u64,
+    /// The children.
     pub kids: Vec<FNode>,
 }
 
@@ -52,11 +60,14 @@ impl FNode {
     }
 }
 
+/// The root node.
 pub const ROOT: u32 = u32::MAX;
 
 /// The trie with every node's frames named (outermost first, inlined callees expanded).
 pub struct Resolved<'a> {
+    /// The aggregate.
     pub agg: &'a Aggregate,
+    /// The interner.
     pub interner: Interner,
     per_node: Vec<Vec<u32>>,
     kids: Vec<Vec<u32>>,
@@ -72,6 +83,7 @@ pub fn weights(agg: &Aggregate, keep: impl Fn(&Key) -> bool) -> HashMap<u32, u64
 }
 
 impl<'a> Resolved<'a> {
+    /// Creates a new resolved tree.
     pub fn new(agg: &'a Aggregate, symbols: &Symbols) -> Self {
         let mut interner = Interner::default();
         let mut per_node = Vec::with_capacity(agg.nodes());
@@ -161,6 +173,7 @@ impl<'a> Resolved<'a> {
             .collect()
     }
 
+    /// Returns the name for an id.
     pub fn name(&self, id: u32) -> &str {
         if id == ROOT {
             "all"
@@ -172,8 +185,11 @@ impl<'a> Resolved<'a> {
 
 /// One function's samples: where it was the innermost frame, and where it was anywhere in the stack.
 pub struct Row {
+    /// The name id.
     pub name: u32,
+    /// The own samples.
     pub own: u64,
+    /// The total samples.
     pub total: u64,
 }
 
