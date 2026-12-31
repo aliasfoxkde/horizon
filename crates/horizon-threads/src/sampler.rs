@@ -42,6 +42,7 @@ pub struct Context {
     pub dim: u8,
 }
 
+/// The kind of sample.
 #[repr(u8)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -53,6 +54,7 @@ pub enum Kind {
     Wall = 2,
 }
 
+/// A sample record.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Record {
@@ -105,6 +107,7 @@ setter!(set_entity_type, entity, u16);
 setter!(set_block, block, u16);
 setter!(set_dim, dim, u8);
 
+/// Sets the chunk.
 pub fn set_chunk(x: i32, z: i32) {
     CTX.with(|c| (c.chunk.0.store(x, Relaxed), c.chunk.1.store(z, Relaxed)));
 }
@@ -115,10 +118,12 @@ pub(crate) fn sampled_name() -> Option<&'static str> {
     unsafe { LOCAL.with(Cell::get).as_ref() }.map(|s| s.name)
 }
 
+/// Returns the span.
 pub fn span() -> u16 {
     CTX.with(|c| c.span.load(Relaxed))
 }
 
+/// Returns the context.
 pub fn context() -> Context {
     CTX.with(|c| Context {
         tick: c.tick.load(Relaxed),
@@ -489,11 +494,14 @@ pub enum Unwind {
     StackCopy,
 }
 
+/// The configuration.
 #[derive(Clone, Copy, Debug)]
 pub struct Config {
+    /// The sampling rate.
     pub hz: u32,
     /// Samples a thread's ring holds; 0 is two seconds' worth. A session that needs more than the thread's ring holds gets a larger one.
     pub ring_samples: usize,
+    /// The unwind mode.
     pub unwind: Unwind,
     /// Stack bytes copied per sample in stack-copy mode, in KiB (clamped to the thread's stack).
     pub stack_copy_kib: usize,
@@ -513,9 +521,12 @@ impl Default for Config {
     }
 }
 
+/// The stats.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Stats {
+    /// The number of samples.
     pub samples: u64,
+    /// The number of dropped samples.
     pub dropped: u64,
     /// Achieved CPU signals per CPU second, pooled over each thread's first-to-last signal interval.
     /// Includes signals whose records were dropped; excludes wall signals. None without a full interval.

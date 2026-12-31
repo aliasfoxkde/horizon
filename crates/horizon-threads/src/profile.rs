@@ -122,6 +122,7 @@ struct Finished {
     writer_cpu_ns: u64,
 }
 
+/// A profiling session.
 pub struct Session {
     config: Config,
     shared: Arc<Shared>,

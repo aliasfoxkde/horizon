@@ -165,8 +165,11 @@ pub struct Aggregate {
     pub truncated: u64,
     /// Samples dropped at `MAX_KEYS`.
     pub lost: u64,
+    /// The number of CPU samples.
     pub cpu_samples: u64,
+    /// The number of wall samples.
     pub wall_samples: u64,
+    /// The number of tick markers.
     pub tick_markers: u64,
 }
 
@@ -204,14 +207,17 @@ impl Aggregate {
         counted.chain(ticked).max().unwrap_or(0)
     }
 
+    /// Returns the number of nodes.
     pub fn nodes(&self) -> usize {
         self.parents.len()
     }
 
+    /// Returns the frame for a node.
     pub fn frame(&self, node: u32) -> Frame {
         self.frames[node as usize]
     }
 
+    /// Returns the parent for a node.
     pub fn parent(&self, node: u32) -> u32 {
         self.parents[node as usize]
     }
@@ -228,6 +234,7 @@ impl Aggregate {
         path
     }
 
+    /// Returns the thread index for a name.
     pub fn thread_index(&mut self, name: &str) -> u16 {
         let found = self.threads.iter().position(|t| t == name);
         found.unwrap_or_else(|| {

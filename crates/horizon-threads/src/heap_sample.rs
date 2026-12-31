@@ -419,6 +419,7 @@ impl HeapProfile {
     }
 }
 
+/// The configuration.
 #[derive(Clone, Copy, Debug)]
 pub struct Config {
     /// Mean bytes between samples; 0 turns sampling off.
