@@ -41,12 +41,17 @@ pub fn hand_drawn_hooked() -> bool {
 /// drawn into), `depth` the world's depth, reversed (0 is the sky).
 #[non_exhaustive]
 pub struct WorldDrawn<'a> {
+    /// The GPU device.
     pub device: &'a wgpu::Device,
+    /// The GPU queue.
     pub queue: &'a wgpu::Queue,
+    /// The command encoder.
     pub encoder: &'a mut wgpu::CommandEncoder,
     /// The frame's target and a view of it in `color_format`.
     pub color: &'a wgpu::Texture,
+    /// A view of the color target.
     pub color_view: &'a wgpu::TextureView,
+    /// The color target's format.
     pub color_format: wgpu::TextureFormat,
     /// The size of `color`.
     pub size: [u32; 2],
@@ -54,10 +59,12 @@ pub struct WorldDrawn<'a> {
     /// world draws at a lower resolution. It holds the frame's depth only when a mod asked for
     /// it ([`RenderNeeds::world_depth`]) or something else kept it.
     pub depth: &'a wgpu::TextureView,
+    /// The size of `depth`.
     pub depth_size: [u32; 2],
     /// Camera-relative world to clip space, without TAA's jitter, and with it (what the world
     /// was drawn with).
     pub view_proj: Mat4,
+    /// The jittered view-projection (what the world was drawn with).
     pub jittered: Mat4,
     /// The camera's position in the world.
     pub camera: DVec3,
@@ -65,6 +72,7 @@ pub struct WorldDrawn<'a> {
     /// vertices, and its runs by entity when a mod asked for them
     /// ([`RenderNeeds::entity_spans`]) or a shader pack draws them.
     pub entities: &'a [Vertex],
+    /// The entity spans.
     pub spans: &'a [EntitySpan],
     /// Which entity each run of `entities` is, recorded every frame (`Frame::entity_motion`):
     /// the run's first vertex and the entity, `(1 << 32) | id` for a mob or a player and
@@ -109,12 +117,17 @@ pub struct BlockSpriteArrays<'a> {
 /// `color` holds the frame's picture with the hand in it (copy it out before reading it).
 #[non_exhaustive]
 pub struct HandDrawn<'a> {
+    /// The GPU device.
     pub device: &'a wgpu::Device,
+    /// The GPU queue.
     pub queue: &'a wgpu::Queue,
+    /// The command encoder.
     pub encoder: &'a mut wgpu::CommandEncoder,
     /// The frame's target and a view of it in `color_format`.
     pub color: &'a wgpu::Texture,
+    /// A view of the color target.
     pub color_view: &'a wgpu::TextureView,
+    /// The color target's format.
     pub color_format: wgpu::TextureFormat,
     /// The size of `color`.
     pub size: [u32; 2],
@@ -194,7 +207,9 @@ pub struct WorldView {
     /// Degrees, as the player's camera turns: yaw, pitch, and a roll about the view direction
     /// (positive turns the picture counterclockwise).
     pub yaw: f32,
+    /// The pitch in degrees.
     pub pitch: f32,
+    /// The roll in degrees.
     pub roll: f32,
     /// The vertical field of view, in degrees (1 to 170).
     pub fov_degrees: f32,
@@ -211,6 +226,7 @@ pub struct WorldView {
 }
 
 impl WorldView {
+    /// A new world view.
     pub fn new(
         id: u64,
         camera: DVec3,
@@ -234,6 +250,7 @@ impl WorldView {
         }
     }
 
+    /// Set the roll.
     pub fn with_roll(self, roll: f32) -> Self {
         Self { roll, ..self }
     }
@@ -318,6 +335,7 @@ impl WorldViews<'_> {
         self.views.views().len()
     }
 
+    /// Whether the views are empty.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
@@ -335,16 +353,22 @@ pub struct WorldViewDrawn<'a> {
     /// How deep it is seen in views: 1 for a view with no parent, its parent's and 1 for one
     /// with ([`MAX_WORLD_VIEW_DEPTH`]). (`depth` is its depth texture.)
     pub nesting_depth: u32,
+    /// The GPU device.
     pub device: &'a wgpu::Device,
+    /// The GPU queue.
     pub queue: &'a wgpu::Queue,
+    /// The command encoder.
     pub encoder: &'a mut wgpu::CommandEncoder,
     /// The view's picture (the world's light in `color_format`, as [`WorldDrawn::color`] holds
     /// it, before the tone curve and without the hand or the HUD), and a view of it. The target
     /// is the view's while it is asked for each frame and is drawn over the next frame: copy it
     /// (it can be copied and sampled) to keep a still.
     pub color: &'a wgpu::Texture,
+    /// A view of the color target.
     pub color_view: &'a wgpu::TextureView,
+    /// The color target's format.
     pub color_format: wgpu::TextureFormat,
+    /// The size of the view.
     pub size: [u32; 2],
     /// Its depth (Depth32Float, reversed: 0 is the sky), sampleable.
     pub depth: &'a wgpu::TextureView,
