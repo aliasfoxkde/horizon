@@ -6,8 +6,11 @@ use horizon_core::nbt::Tag;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum SwingAnimationType {
+    /// No swing animation.
     None,
+    /// A whack swing animation.
     Whack,
+    /// A stab swing animation.
     Stab,
 }
 
@@ -44,7 +47,9 @@ impl SwingAnimationType {
 /// `SwingAnimation` record equality compares the enum and converted integer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SwingAnimation {
+    /// The animation type.
     pub kind: SwingAnimationType,
+    /// The duration in ticks.
     pub duration: i32,
 }
 
