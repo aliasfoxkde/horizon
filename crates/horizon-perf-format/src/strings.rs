@@ -10,6 +10,7 @@ pub struct Interner {
 }
 
 impl Interner {
+    /// Intern a string.
     pub fn intern(&mut self, text: &str) -> u32 {
         if let Some(&id) = self.ids.get(text) {
             return id;

@@ -43,26 +43,42 @@ const EMPTY: Slot = Slot([f32::NAN; FIELDS]);
 /// What the producer measures once a second besides tick or frame times; the latest value holds until replaced.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Gauges {
+    /// Frame CPU time p50.
     pub frame_cpu_ms_p50: Option<f32>,
+    /// Frame GPU time p50.
     pub frame_gpu_ms_p50: Option<f32>,
+    /// CPU process cores.
     pub cpu_process_cores: f32,
+    /// CPU system cores.
     pub cpu_system_cores: f32,
+    /// RSS MB.
     pub rss_mb: f32,
+    /// Physical used MB.
     pub physical_used_mb: f32,
+    /// Swap used MB.
     pub swap_used_mb: f32,
+    /// Allocator commit MB.
     pub allocator_commit_mb: Option<f32>,
+    /// Allocations per second.
     pub allocs_per_s: Option<f32>,
+    /// Allocation MiB per second.
     pub alloc_mib_per_s: Option<f32>,
+    /// Players.
     pub players: u32,
+    /// Chunks.
     pub chunks: u32,
+    /// Entities.
     pub entities: u32,
 }
 
 /// TPS over the last 1, 5 and 15 minutes; None until a sample exists.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tps {
+    /// 1 minute.
     pub one: Option<f32>,
+    /// 5 minutes.
     pub five: Option<f32>,
+    /// 15 minutes.
     pub fifteen: Option<f32>,
 }
 
@@ -214,6 +230,7 @@ impl HealthRecorder {
         }
     }
 
+    /// The side.
     pub fn side(&self) -> Side {
         self.side
     }

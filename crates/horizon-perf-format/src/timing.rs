@@ -3,12 +3,14 @@ use crate::v1::TimingSummary;
 const MAX_TIMINGS: usize = 1_000_000;
 
 #[derive(Default)]
+/// Records timings.
 pub struct TimingRecorder {
     times: Vec<f32>,
     incomplete: bool,
 }
 
 impl TimingRecorder {
+    /// Record a timing.
     pub fn record(&mut self, ms: f32) {
         if self.incomplete {
             return;
@@ -21,6 +23,7 @@ impl TimingRecorder {
         self.times.push(ms);
     }
 
+    /// Finish and get the summary.
     pub fn finish(mut self) -> Option<TimingSummary> {
         if self.incomplete || self.times.is_empty() {
             return None;

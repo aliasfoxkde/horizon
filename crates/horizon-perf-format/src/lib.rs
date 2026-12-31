@@ -8,6 +8,7 @@ pub mod v1 {
 
 mod brief;
 mod counters;
+/// File management.
 pub mod files;
 mod health;
 mod merge;

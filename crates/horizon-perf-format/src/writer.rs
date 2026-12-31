@@ -14,36 +14,60 @@ use crate::v1::{self, Capture, Side};
 pub const FORMAT: u32 = 1;
 /// Messages the writer thread's channel holds before producers start dropping.
 pub const CHANNEL_CAPACITY: usize = 4096;
+/// The writer thread's name.
 pub const WRITER_THREAD_NAME: &str = "horizon-perf-writer";
 
 /// One element of one repeated top-level field of `Capture`: the unit a writer appends.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Field {
+    /// Start.
     Start(v1::Start),
+    /// String.
     String(v1::StringEntry),
+    /// History.
     History(v1::HealthWindow),
+    /// Slow history.
     SlowHistory(v1::SlowEvent),
+    /// World.
     World(v1::WorldSnapshot),
+    /// Mark.
     Mark(v1::Mark),
+    /// Warning.
     Warning(v1::Warning),
+    /// Health.
     Health(v1::HealthSample),
+    /// Counter definition.
     CounterDef(v1::CounterDef),
+    /// Counters.
     Counters(v1::CounterSample),
+    /// Slow.
     Slow(v1::SlowEvent),
+    /// Span block.
     SpanBlock(v1::SpanBlock),
+    /// Memory.
     Memory(v1::MemorySnapshot),
+    /// Timeline.
     Timeline(v1::TimelineChunk),
+    /// Spans.
     Spans(v1::SpanSummary),
+    /// Workers.
     Workers(v1::Workers),
+    /// Samples.
     Samples(v1::SampleProfile),
+    /// Net.
     Net(v1::NetTraffic),
+    /// GPU.
     Gpu(v1::GpuPasses),
+    /// GPU frames.
     GpuFrames(v1::GpuFrames),
+    /// Bench.
     Bench(v1::BenchResult),
+    /// Stop.
     Stop(v1::Stop),
 }
 
 impl Field {
+    /// The side.
     pub fn side(&self) -> Side {
         match self {
             Field::Start(m) => m.side(),
@@ -138,6 +162,7 @@ impl<W: Write> CaptureWriter<W> {
         self.gz.flush()
     }
 
+    /// Get a reference to the writer.
     pub fn get_ref(&self) -> &W {
         self.gz.get_ref()
     }
@@ -165,6 +190,7 @@ enum Item {
 /// What became of bytes offered to [`FieldSender::try_send_raw`].
 #[derive(Debug, PartialEq, Eq)]
 pub enum RawSend {
+    /// Sent.
     Sent,
     /// The channel had no room; the bytes come back to try again.
     Full(Vec<u8>),
@@ -219,6 +245,7 @@ pub struct WriterThread<W> {
 }
 
 impl<W: Write + Send + 'static> WriterThread<W> {
+    /// Spawn the writer thread.
     pub fn spawn(out: W) -> io::Result<Self> {
         Self::spawn_with(out, || {})
     }
@@ -240,6 +267,7 @@ impl<W: Write + Send + 'static> WriterThread<W> {
         })
     }
 
+    /// Get the sender.
     pub fn sender(&self) -> FieldSender {
         self.sender.clone()
     }

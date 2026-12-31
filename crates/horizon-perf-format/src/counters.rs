@@ -10,10 +10,12 @@ use crate::v1::{CounterDef, CounterKind, CounterSample, Label, Side};
 pub struct Counter(Arc<AtomicU64>);
 
 impl Counter {
+    /// Add to the counter.
     pub fn add(&self, n: u64) {
         self.0.fetch_add(n, Ordering::Relaxed);
     }
 
+    /// Get the counter's value.
     pub fn get(&self) -> u64 {
         self.0.load(Ordering::Relaxed)
     }
@@ -24,10 +26,12 @@ impl Counter {
 pub struct Gauge(Arc<AtomicU64>);
 
 impl Gauge {
+    /// Set the gauge.
     pub fn set(&self, value: f64) {
         self.0.store(value.to_bits(), Ordering::Relaxed);
     }
 
+    /// Get the gauge's value.
     pub fn get(&self) -> f64 {
         f64::from_bits(self.0.load(Ordering::Relaxed))
     }
@@ -56,10 +60,12 @@ pub struct Registry {
 }
 
 impl Registry {
+    /// Create a new registry.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Get or create a counter.
     pub fn counter(&self, name: &str, labels: &[(&str, &str)]) -> Counter {
         self.counter_with_unit(name, labels, "")
     }
@@ -69,18 +75,22 @@ impl Registry {
         Counter(self.register(name, labels, unit, CounterKind::Sum))
     }
 
+    /// Get or create a gauge.
     pub fn gauge(&self, name: &str, labels: &[(&str, &str)]) -> Gauge {
         self.gauge_with_unit(name, labels, "")
     }
 
+    /// Get or create a gauge with a unit.
     pub fn gauge_with_unit(&self, name: &str, labels: &[(&str, &str)], unit: &str) -> Gauge {
         Gauge(self.register(name, labels, unit, CounterKind::Gauge))
     }
 
+    /// The number of counters.
     pub fn len(&self) -> usize {
         self.lock().entries.len()
     }
 
+    /// Whether the registry is empty.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
@@ -130,7 +140,9 @@ fn read(entry: &Entry) -> f64 {
 
 /// What one report adds to a capture: definitions of counters not yet reported, and every counter's value.
 pub struct CounterReport {
+    /// The definitions.
     pub defs: Vec<CounterDef>,
+    /// The sample.
     pub sample: CounterSample,
 }
 
@@ -141,6 +153,7 @@ pub struct CounterReporter {
 }
 
 impl CounterReporter {
+    /// Create a new reporter.
     pub fn new(side: Side) -> Self {
         Self { side, reported: 0 }
     }
@@ -194,6 +207,7 @@ pub fn counter(name: &str, labels: &[(&str, &str)]) -> Counter {
     global().counter(name, labels)
 }
 
+/// Get or create a gauge.
 pub fn gauge(name: &str, labels: &[(&str, &str)]) -> Gauge {
     global().gauge(name, labels)
 }

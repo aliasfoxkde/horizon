@@ -6,6 +6,7 @@ use flate2::read::GzDecoder;
 
 /// Captures a `reports/` folder keeps.
 pub const KEEP_FILES: usize = 30;
+/// The maximum number of bytes to keep.
 pub const KEEP_BYTES: u64 = 1 << 30;
 
 const PREFIX: &str = "profile-";

@@ -56,40 +56,61 @@ message Capture {
   repeated GpuFrames gpu_frames = 24;
 }
 
+// The Side.
 enum Side {
+  // Side Unspecified.
   SIDE_UNSPECIFIED = 0;
+  // Side Client.
   SIDE_CLIENT = 1;
+  // Side Server.
   SIDE_SERVER = 2;
 }
 
+// The Unit.
 enum Unit {
+  // Unit Unspecified.
   UNIT_UNSPECIFIED = 0;
+  // Unit Tick.
   UNIT_TICK = 1;
+  // Unit Frame.
   UNIT_FRAME = 2;
 }
 
 // A string that other messages of the same side refer to by id.
 message StringEntry {
+  // The Side.
   Side side = 1;
+  // The Id.
   uint32 id = 2;
+  // The Text.
   string text = 3;
 }
 
+// The Kind.
 enum Kind {
+  // Kind Unspecified.
   KIND_UNSPECIFIED = 0;
+  // Kind Dedicated.
   KIND_DEDICATED = 1;
   // The single-player server thread.
   KIND_INTEGRATED = 2;
+  // Kind Client.
   KIND_CLIENT = 3;
 }
 
+// The Trigger.
 enum Trigger {
+  // Trigger Unspecified.
   TRIGGER_UNSPECIFIED = 0;
+  // Trigger Console.
   TRIGGER_CONSOLE = 1;
+  // Trigger Ctl.
   TRIGGER_CTL = 2;
   // F3+O, in captures from before /profiler.
   TRIGGER_KEY = 3;
+  // Trigger Env.
   TRIGGER_ENV = 4;
+  // Trigger Benchmark.
   TRIGGER_BENCHMARK = 5;
   // Requested by a client over horizon:perf.
   TRIGGER_REMOTE = 6;
@@ -97,73 +118,113 @@ enum Trigger {
   TRIGGER_COMMAND = 7;
 }
 
+// The Start.
 message Start {
+  // The Side.
   Side side = 1;
+  // The Kind.
   Kind kind = 2;
+  // The Trigger.
   Trigger trigger = 3;
+  // The Started unix ms.
   int64 started_unix_ms = 4;
   // Process uptime when the capture started.
   double uptime_s = 5;
+  // The Build.
   Build build = 6;
+  // The Machine.
   Machine machine = 7;
+  // The Options.
   Options options = 8;
+  // The Settings.
   Settings settings = 9;
+  // The Game rules.
   GameRules game_rules = 10;
+  // The Horizon options.
   HorizonOptions horizon_options = 11;
+  // The Mods.
   repeated Mod mods = 12;
   // The integrated server shares the client's OS process.
   bool same_process = 13;
+  // The Players.
   uint32 players = 14;
+  // The World fs used mb.
   uint64 world_fs_used_mb = 15;
+  // The World fs total mb.
   uint64 world_fs_total_mb = 16;
 }
 
+// The Symbols.
 enum Symbols {
+  // Symbols Unspecified.
   SYMBOLS_UNSPECIFIED = 0;
+  // Symbols Dwarf.
   SYMBOLS_DWARF = 1;
+  // Symbols Symtab.
   SYMBOLS_SYMTAB = 2;
   // Names are crate+0xOFF.
   SYMBOLS_NONE = 3;
 }
 
+// The Build.
 message Build {
   // Horizon's release version.
   string version = 1;
+  // The Commit.
   string commit = 2;
   // The Cargo profile, for example release or fast.
   string profile = 3;
   // The target triple.
   string target = 4;
+  // The Features.
   repeated string features = 5;
+  // The symbol table.
   Symbols symbols = 6;
 }
 
+// The Machine.
 message Machine {
+  // The Os.
   string os = 1;
+  // The Os version.
   string os_version = 2;
+  // The Arch.
   string arch = 3;
   // The CPU model name.
   string cpu = 4;
+  // The number of CPU threads.
   uint32 cpu_threads = 5;
+  // The number of CPU cores.
   uint32 cpu_cores = 6;
+  // The total RAM in megabytes.
   uint64 ram_mb = 7;
   // Set when a cgroup limits the process.
   optional float cgroup_cpu_cores = 8;
+  // The Cgroup memory mb.
   optional uint64 cgroup_memory_mb = 9;
   // The adapter name; clients only.
   string gpu = 10;
 }
 
+// The ThreadSelection.
 enum ThreadSelection {
+  // Thread Selection Unspecified.
   THREAD_SELECTION_UNSPECIFIED = 0;
+  // Thread Selection Main.
   THREAD_SELECTION_MAIN = 1;
+  // Thread Selection All.
   THREAD_SELECTION_ALL = 2;
 }
 
+// The GpuMode.
 enum GpuMode {
+  // Gpu Mode Unspecified.
   GPU_MODE_UNSPECIFIED = 0;
+  // Gpu Mode Off.
   GPU_MODE_OFF = 1;
+  // Gpu Mode Passes.
   GPU_MODE_PASSES = 2;
+  // Gpu Mode Detail.
   GPU_MODE_DETAIL = 3;
 }
 
@@ -171,12 +232,17 @@ enum GpuMode {
 message Options {
   // Sampling rate.
   uint32 hz = 1;
+  // The Threads.
   ThreadSelection threads = 2;
   // --over: only ticks or frames slower than this are sampled.
   optional float ticks_over_ms = 3;
+  // The Wall.
   bool wall = 4;
+  // The Timeline.
   bool timeline = 5;
+  // The Gpu.
   GpuMode gpu = 6;
+  // The Samples.
   bool samples = 7;
   // --seconds; unset when the capture runs until stopped.
   optional double window_s = 8;
@@ -184,22 +250,33 @@ message Options {
 
 // Typed allowlist of server settings; never a dump of server.properties.
 message Settings {
+  // The View distance.
   optional uint32 view_distance = 1;
+  // The Simulation distance.
   optional uint32 simulation_distance = 2;
+  // The Max players.
   optional uint32 max_players = 3;
+  // The Network compression threshold.
   optional int32 network_compression_threshold = 4;
 }
 
 // Typed allowlist of the game rules that change what a tick costs; never the world's whole rule set.
 message GameRules {
+  // The Random tick speed.
   optional int32 random_tick_speed = 1;
+  // The Max entity cramming.
   optional int32 max_entity_cramming = 2;
   // -1 spreads fire everywhere.
   optional int32 fire_spread_radius_around_player = 3;
+  // The Advance time.
   optional bool advance_time = 4;
+  // The Mob griefing.
   optional bool mob_griefing = 5;
+  // The Spawn mobs.
   optional bool spawn_mobs = 6;
+  // The Spawn monsters.
   optional bool spawn_monsters = 7;
+  // The Spawner blocks work.
   optional bool spawner_blocks_work = 8;
 }
 
@@ -209,10 +286,13 @@ message HorizonOptions {
   optional uint32 max_view_distance = 1;
   // How far the server serves LOD tiles, in chunks; 0 when off.
   optional uint32 lod_distance = 2;
+  // The Anticheat.
   optional bool anticheat = 3;
 }
 
+// The ModKind.
 enum ModKind {
+  // Mod Kind Unspecified.
   MOD_KIND_UNSPECIFIED = 0;
   // A .hmod content mod.
   MOD_KIND_CONTENT = 1;
@@ -222,55 +302,87 @@ enum ModKind {
   MOD_KIND_WASM = 3;
 }
 
+// The Mod.
 message Mod {
+  // The Id.
   string id = 1;
+  // The Version.
   string version = 2;
+  // The Kind.
   ModKind kind = 3;
   // The native mod's crate name.
   string crate_name = 4;
 }
 
+// The HealthSample.
 message HealthSample {
+  // The Side.
   Side side = 1;
+  // The T.
   double t = 2;
   // Servers fill tps and mspt_*.
   optional float tps = 3;
+  // The Mspt avg.
   optional float mspt_avg = 4;
+  // The Mspt p50.
   optional float mspt_p50 = 5;
+  // The Mspt p95.
   optional float mspt_p95 = 6;
+  // The Mspt max.
   optional float mspt_max = 7;
   // Clients fill fps and frame_*.
   optional float fps = 8;
+  // The Frame ms p50.
   optional float frame_ms_p50 = 9;
+  // The Frame ms p95.
   optional float frame_ms_p95 = 10;
+  // The Frame ms p99.
   optional float frame_ms_p99 = 11;
+  // The Frame ms max.
   optional float frame_ms_max = 12;
+  // The Frame cpu ms p50.
   optional float frame_cpu_ms_p50 = 13;
+  // The Frame gpu ms p50.
   optional float frame_gpu_ms_p50 = 14;
   // In cores, not percent.
   float cpu_process_cores = 15;
+  // The Cpu system cores.
   float cpu_system_cores = 16;
+  // The Rss mb.
   float rss_mb = 17;
+  // The Physical used mb.
   float physical_used_mb = 18;
+  // The Swap used mb.
   float swap_used_mb = 19;
+  // The Allocator commit mb.
   optional float allocator_commit_mb = 20;
   // alloc-count builds only.
   optional float allocs_per_s = 21;
+  // The Alloc mib per s.
   optional float alloc_mib_per_s = 22;
+  // The Players.
   uint32 players = 23;
+  // The Chunks.
   uint32 chunks = 24;
+  // The Entities.
   uint32 entities = 25;
 }
 
 // One in-memory tier: samples step_s apart, the first at t0.
 message HealthWindow {
+  // The Side.
   Side side = 1;
+  // The Step s.
   float step_s = 2;
+  // The T0.
   double t0 = 3;
+  // The Samples.
   repeated HealthSample samples = 4;
 }
 
+// The CounterKind.
 enum CounterKind {
+  // Counter Kind Unspecified.
   COUNTER_KIND_UNSPECIFIED = 0;
   // Grows through add; samples hold the running total.
   COUNTER_KIND_SUM = 1;
@@ -278,60 +390,85 @@ enum CounterKind {
   COUNTER_KIND_GAUGE = 2;
 }
 
+// The CounterDef.
 message CounterDef {
+  // The Side.
   Side side = 1;
+  // The Id.
   uint32 id = 2;
   // String id of the dotted name.
   uint32 name = 3;
+  // The Labels.
   repeated Label labels = 4;
   // String id of the unit, for example bytes; 0 when unitless.
   uint32 unit = 5;
+  // The Kind.
   CounterKind kind = 6;
 }
 
 // Both are string ids.
 message Label {
+  // The Key.
   uint32 key = 1;
+  // The Value.
   uint32 value = 2;
 }
 
 // ids[i] (a CounterDef.id) has values[i] at t.
 message CounterSample {
+  // The Side.
   Side side = 1;
+  // The T.
   double t = 2;
+  // The Ids.
   repeated uint32 ids = 3;
+  // The Values.
   repeated double values = 4;
 }
 
 // A tick or frame over the slow threshold.
 message SlowEvent {
+  // The Side.
   Side side = 1;
+  // The T.
   double t = 2;
+  // The tick or frame unit.
   Unit unit = 3;
   // The tick or frame counter.
   uint64 counter = 4;
+  // The Wall ms.
   float wall_ms = 5;
+  // The Cpu ms.
   float cpu_ms = 6;
   // The 8 largest spans.
   repeated SpanCost top = 7;
 }
 
+// The SpanCost.
 message SpanCost {
   // String id of the span name.
   uint32 name = 1;
+  // The Wall ms.
   float wall_ms = 2;
+  // The Cpu ms.
   float cpu_ms = 3;
+  // The Depth.
   uint32 depth = 4;
 }
 
 // The only free text in a capture: profile mark NAME.
 message Mark {
+  // The Side.
   Side side = 1;
+  // The T.
   double t = 2;
+  // The Name.
   string name = 3;
 }
 
+// The WarningCode.
 enum WarningCode {
+  // Warning Code Unspecified.
   WARNING_CODE_UNSPECIFIED = 0;
   // The connected server does not run Horizon, so only the client side was captured.
   WARNING_CODE_SERVER_NOT_HORIZON = 1;
@@ -347,35 +484,55 @@ enum WarningCode {
   WARNING_CODE_GPU_UNAVAILABLE = 6;
 }
 
+// The Warning.
 message Warning {
+  // The Side.
   Side side = 1;
+  // The T.
   double t = 2;
+  // The Code.
   WarningCode code = 3;
+  // The Args.
   repeated double args = 4;
 }
 
+// The StopReason.
 enum StopReason {
+  // Stop Reason Unspecified.
   STOP_REASON_UNSPECIFIED = 0;
+  // Stop Reason Normal.
   STOP_REASON_NORMAL = 1;
+  // Stop Reason Window Cap.
   STOP_REASON_WINDOW_CAP = 2;
+  // Stop Reason Disconnected.
   STOP_REASON_DISCONNECTED = 3;
+  // Stop Reason Shutdown.
   STOP_REASON_SHUTDOWN = 4;
 }
 
+// The Stop.
 message Stop {
+  // The Side.
   Side side = 1;
+  // The T.
   double t = 2;
+  // The Reason.
   StopReason reason = 3;
+  // The capture overhead.
   Overhead overhead = 4;
 }
 
 // What the capture cost, measured by each producer.
 message Overhead {
+  // The Spans ms per tick.
   float spans_ms_per_tick = 1;
   // Share of the tick or frame thread.
   float spans_share = 2;
+  // The Sampler share of thread.
   float sampler_share_of_thread = 3;
+  // The Writer core share.
   float writer_core_share = 4;
+  // The Dropped samples.
   uint64 dropped_samples = 5;
   // Messages dropped because the writer's channel was full; the writer adds them.
   uint64 dropped_messages = 6;
@@ -396,18 +553,25 @@ message Overhead {
 
 // Per thread, per block of block_s (default 5 s); span[i] ran under parent[i] (string ids, 0 for a root).
 message SpanBlock {
+  // The Side.
   Side side = 1;
   // String id of the thread name.
   uint32 thread = 2;
+  // The Block.
   uint32 block = 3;
+  // The T0.
   double t0 = 4;
+  // The Block s.
   float block_s = 5;
   // Ticks or frames in the block.
   uint32 units = 6;
+  // The Span.
   repeated uint32 span = 7;
+  // The Parent.
   repeated uint32 parent = 8;
   // Sums over the block's units.
   repeated float wall_ms = 9;
+  // The Cpu ms.
   repeated float cpu_ms = 10;
   // Units of the block in which the span ran.
   repeated uint32 seen = 11;
@@ -415,6 +579,7 @@ message SpanBlock {
 
 // Columnar spans of one thread over about one second, in start order; the arrays are parallel.
 message TimelineChunk {
+  // The Side.
   Side side = 1;
   // String id of the thread name.
   uint32 thread = 2;
@@ -422,6 +587,7 @@ message TimelineChunk {
   repeated uint32 name = 3;
   // Microseconds since the side's capture began.
   repeated uint64 start_us = 4;
+  // The Dur us.
   repeated uint32 dur_us = 5;
   // Spans this one ran inside on its thread; 0 for an outermost span.
   repeated uint32 depth = 6;
@@ -433,8 +599,11 @@ message SpanTotal {
   uint32 name = 1;
   // String id of the enclosing span; 0 for a root.
   uint32 parent = 2;
+  // The Depth.
   uint32 depth = 3;
+  // The Wall ms.
   double wall_ms = 4;
+  // The Cpu ms.
   double cpu_ms = 5;
   // Units in which the span ran.
   uint64 seen = 6;
@@ -442,39 +611,57 @@ message SpanTotal {
 
 // counts[i] holds the units with a wall time in [edges_ms[i-1], edges_ms[i]), the first from 0; the last bucket is open.
 message Histogram {
+  // The Edges ms.
   repeated float edges_ms = 1;
+  // The Counts.
   repeated uint64 counts = 2;
 }
 
 // A tick or frame kept with its whole span tree, parents before children.
 message WorstUnit {
+  // The T.
   double t = 1;
+  // The Counter.
   uint64 counter = 2;
+  // The Wall ms.
   float wall_ms = 3;
+  // The Cpu ms.
   float cpu_ms = 4;
+  // The Spans.
   repeated SpanCost spans = 5;
 }
 
+// The TimingSummary.
 message TimingSummary {
+  // The Count.
   uint64 count = 1;
+  // The Slowest 1pct ms.
   double slowest_1pct_ms = 2;
+  // The Slowest 01pct ms.
   double slowest_01pct_ms = 3;
 }
 
+// The SpanSummary.
 message SpanSummary {
+  // The Side.
   Side side = 1;
   // String id of the thread name.
   uint32 thread = 2;
+  // The tick or frame unit.
   Unit unit = 3;
   // Ticks or frames recorded.
   uint64 count = 4;
+  // The Spans.
   repeated SpanTotal spans = 5;
+  // The span duration histogram.
   Histogram histogram = 6;
   // The 16 worst units, worst first.
   repeated WorstUnit worst = 7;
   // The units' own wall and cpu time, summed.
   double wall_ms_total = 8;
+  // The Cpu ms total.
   double cpu_ms_total = 9;
+  // The timing summary.
   TimingSummary timing = 10;
 }
 
@@ -482,19 +669,27 @@ message SpanSummary {
 message WorkerKind {
   // String id of the job kind, for example generate.
   uint32 kind = 1;
+  // The Jobs.
   uint64 jobs = 2;
+  // The Cpu cores.
   float cpu_cores = 3;
+  // The Ms per job.
   float ms_per_job = 4;
 }
 
+// The Workers.
 message Workers {
+  // The Side.
   Side side = 1;
+  // The Kinds.
   repeated WorkerKind kinds = 2;
 }
 
 // path[i] has value_mb[i].
 message MemorySnapshot {
+  // The Side.
   Side side = 1;
+  // The T.
   double t = 2;
   // String id of the snapshot's name: start, a seconds mark, or stop.
   uint32 label = 3;
@@ -504,35 +699,51 @@ message MemorySnapshot {
   repeated double value_mb = 5;
 }
 
+// The TypeCount.
 message TypeCount {
   // String id of a registry id.
   uint32 type = 1;
+  // The Count.
   uint32 count = 2;
 }
 
+// The DimensionCounts.
 message DimensionCounts {
   // String id of the dimension's registry id, for example minecraft:overworld.
   uint32 dimension = 1;
+  // The Chunks.
   uint32 chunks = 2;
+  // The Entities.
   repeated TypeCount entities = 3;
+  // The Block entities.
   repeated TypeCount block_entities = 4;
 }
 
 // Sampled tick cost of one entity type in one dimension.
 message EntityCost {
+  // The Dimension.
   uint32 dimension = 1;
+  // The Entity.
   uint32 entity = 2;
+  // The Ms per tick.
   float ms_per_tick = 3;
+  // The Mobs ticked per tick.
   float mobs_ticked_per_tick = 4;
+  // The Us per mob.
   float us_per_mob = 5;
 }
 
+// The WorldSnapshot.
 message WorldSnapshot {
+  // The Side.
   Side side = 1;
+  // The T.
   double t = 2;
   // String id of the snapshot's name: start or stop.
   uint32 label = 3;
+  // The Dims.
   repeated DimensionCounts dims = 4;
+  // The Entity costs.
   repeated EntityCost entity_costs = 5;
 }
 
@@ -540,12 +751,17 @@ message WorldSnapshot {
 message PlayerTraffic {
   // Join order, from 1.
   uint32 index = 1;
+  // The Joined t.
   double joined_t = 2;
+  // When the player left, on the capture clock.
   optional double left_t = 3;
+  // The Bytes in.
   repeated uint64 bytes_in = 4;
+  // The Bytes out.
   repeated uint64 bytes_out = 5;
   // Empty on a side that does not count packets.
   repeated uint32 packets_in = 6;
+  // The Packets out.
   repeated uint32 packets_out = 7;
   // The player's name; empty on a client's own connection and in older captures.
   string name = 8;
@@ -555,17 +771,23 @@ message PlayerTraffic {
   uint32 view_distance = 10;
 }
 
+// The NetTraffic.
 message NetTraffic {
+  // The Side.
   Side side = 1;
+  // The Block s.
   float block_s = 2;
+  // The Players.
   repeated PlayerTraffic players = 3;
 }
 
 // A horizon-benchmark-report v1 (or a scene_replay result) as written, so the share and upload format stays one.
 message BenchResult {
+  // The Side.
   Side side = 1;
   // The report's own format name, for example horizon-benchmark-report.
   string format = 2;
+  // The Report json.
   string report_json = 3;
   // The corpus a scene_replay result ran on; empty for a game benchmark.
   string corpus_id = 4;
@@ -573,33 +795,49 @@ message BenchResult {
 
 // A named document a driver adds to a finished capture, for example a load test's run record.
 message Attachment {
+  // The Name.
   string name = 1;
+  // The Media type.
   string media_type = 2;
+  // The Body.
   string body = 3;
 }
 
+// The SampleSource.
 enum SampleSource {
+  // Sample Source Unspecified.
   SAMPLE_SOURCE_UNSPECIFIED = 0;
+  // Sample Source Cpu.
   SAMPLE_SOURCE_CPU = 1;
+  // Sample Source Wall.
   SAMPLE_SOURCE_WALL = 2;
+  // Sample Source Alloc.
   SAMPLE_SOURCE_ALLOC = 3;
   // Sampled heap bytes still allocated when the capture stopped, at their allocation's time block.
   SAMPLE_SOURCE_LIVE = 4;
 }
 
+// The SampleUnit.
 enum SampleUnit {
+  // Sample Unit Unspecified.
   SAMPLE_UNIT_UNSPECIFIED = 0;
+  // Sample Unit Ms.
   SAMPLE_UNIT_MS = 1;
+  // Sample Unit Bytes.
   SAMPLE_UNIT_BYTES = 2;
 }
 
 // What one counted sample weighs: count * period in unit.
 message SampleKind {
+  // The sample source.
   SampleSource source = 1;
+  // The sample unit.
   SampleUnit unit = 2;
+  // The Period.
   double period = 3;
 }
 
+// The SampledThread.
 message SampledThread {
   // String id of the thread name.
   uint32 name = 1;
@@ -607,6 +845,7 @@ message SampledThread {
   uint64 units = 2;
   // Units at or over SampleProfile.slow_over_ms.
   uint64 slow_units = 3;
+  // The tick or frame unit.
   Unit unit = 4;
 }
 
@@ -614,6 +853,7 @@ message SampledThread {
 message BlockUnits {
   // Index into SampleProfile.threads.
   uint32 thread = 1;
+  // The Units.
   repeated uint32 units = 2;
 }
 
@@ -621,8 +861,11 @@ message BlockUnits {
 message Functions {
   // String ids.
   repeated uint32 name = 1;
+  // The File.
   repeated uint32 file = 2;
+  // The Line.
   repeated uint32 line = 3;
+  // String ids of the crate names.
   repeated uint32 crate = 4;
   // Module-relative address of the first sampled instruction, for symbolizing offline.
   repeated uint64 addr = 5;
@@ -640,16 +883,23 @@ message Nodes {
 
 // Columnar, one row per distinct context; string id 0 means none.
 message Contexts {
+  // The Span.
   repeated uint32 span = 1;
+  // The Entity.
   repeated uint32 entity = 2;
+  // The Block.
   repeated uint32 block = 3;
+  // The Dim.
   repeated uint32 dim = 4;
+  // The Chunk x.
   repeated sint32 chunk_x = 5;
+  // The Chunk z.
   repeated sint32 chunk_z = 6;
 }
 
 // Columnar; row i counts count[i] samples that ended at node[i], one row per distinct combination.
 message Weights {
+  // The Node.
   repeated uint32 node = 1;
   // Index into SampleProfile.threads.
   repeated uint32 thread = 2;
@@ -663,35 +913,53 @@ message Weights {
   repeated uint32 context = 6;
   // Time block, from 0.
   repeated uint32 block = 7;
+  // The Count.
   repeated uint64 count = 8;
 }
 
+// The SampleProfile.
 message SampleProfile {
+  // The Side.
   Side side = 1;
+  // The Kinds.
   repeated SampleKind kinds = 2;
+  // The Threads.
   repeated SampledThread threads = 3;
   // Seconds per time block; the last block takes whatever follows it.
   float block_s = 4;
+  // The Block units.
   repeated BlockUnits block_units = 5;
+  // The Functions.
   Functions functions = 6;
+  // The Nodes.
   Nodes nodes = 7;
+  // The Contexts.
   Contexts contexts = 8;
+  // The Weights.
   Weights weights = 9;
   // The duration from which a tick or frame counts as slow.
   float slow_over_ms = 10;
 }
 
+// The GpuBackend.
 enum GpuBackend {
+  // Gpu Backend Unspecified.
   GPU_BACKEND_UNSPECIFIED = 0;
+  // Gpu Backend Vulkan.
   GPU_BACKEND_VULKAN = 1;
+  // Gpu Backend Metal.
   GPU_BACKEND_METAL = 2;
+  // DirectX 12.
   GPU_BACKEND_DX12 = 3;
+  // Gpu Backend Gl.
   GPU_BACKEND_GL = 4;
+  // Gpu Backend Other.
   GPU_BACKEND_OTHER = 5;
 }
 
 // How a pass's parts are timed on the device.
 enum GpuPartsMode {
+  // Gpu Parts Mode Unspecified.
   GPU_PARTS_MODE_UNSPECIFIED = 0;
   // One compute pass with a timestamp pair around each part.
   GPU_PARTS_MODE_INSIDE_PASSES = 1;
@@ -701,7 +969,9 @@ enum GpuPartsMode {
 
 // What the fragment counter counts on the device; unspecified when it could not be told.
 enum GpuFragmentUnit {
+  // Gpu Fragment Unit Unspecified.
   GPU_FRAGMENT_UNIT_UNSPECIFIED = 0;
+  // Gpu Fragment Unit Pixel.
   GPU_FRAGMENT_UNIT_PIXEL = 1;
   // Shaded 2x2 quads: four pixels each.
   GPU_FRAGMENT_UNIT_QUAD = 2;
@@ -709,6 +979,7 @@ enum GpuFragmentUnit {
 
 // Which timer's passes a GpuPasses holds.
 enum GpuSource {
+  // Gpu Source Unspecified.
   GPU_SOURCE_UNSPECIFIED = 0;
   // Horizon's own render passes.
   GPU_SOURCE_HORIZON = 1;
@@ -716,16 +987,21 @@ enum GpuSource {
   GPU_SOURCE_SHADER_PACK = 2;
 }
 
+// The GpuDevice.
 message GpuDevice {
   // The adapter name, as Machine.gpu.
   string adapter = 1;
+  // The GPU backend.
   GpuBackend backend = 2;
   // The driver's name and version text.
   string driver = 3;
+  // How pass parts are timed.
   GpuPartsMode parts_mode = 4;
   // Whether pipeline statistics queries exist.
   bool counters = 5;
+  // What the fragment counter counts.
   GpuFragmentUnit fragment_unit = 6;
+  // How far inside a pass the timer sees.
   GpuPassSplit pass_split = 7;
 }
 
@@ -743,29 +1019,37 @@ enum GpuPassSplit {
 message GpuPart {
   // String id of the part's name.
   uint32 name = 1;
+  // The Ms.
   float ms = 2;
 }
 
+// The GpuPass.
 message GpuPass {
   // String id of the pass's name.
   uint32 name = 1;
   // Median ms per frame over the capture's timed frames (the last 15 before gpu_frames existed); unset for a pass seen only through its parts.
   optional float ms = 2;
+  // The Parts.
   repeated GpuPart parts = 3;
 }
 
 // What a pass or a part of it shaded and sent through the pipeline in one frame.
 message GpuCounts {
+  // The Vertex shader invocations.
   uint64 vertex_shader_invocations = 1;
+  // The Clipper invocations.
   uint64 clipper_invocations = 2;
+  // The Clipper primitives out.
   uint64 clipper_primitives_out = 3;
   // Pixels or quads, per GpuDevice.fragment_unit.
   uint64 fragment_shader_invocations = 4;
 }
 
+// The GpuPartCounts.
 message GpuPartCounts {
   // String id of the part's name.
   uint32 name = 1;
+  // The Counts.
   GpuCounts counts = 2;
 }
 
@@ -773,6 +1057,7 @@ message GpuPartCounts {
 message GpuCounter {
   // String id of the pass's name.
   uint32 pass = 1;
+  // The Total.
   GpuCounts total = 2;
   // Pixels of the pass's depth attachment.
   uint64 pixels = 3;
@@ -782,26 +1067,35 @@ message GpuCounter {
 
 // The GPU pass timings of one timer at the end of a capture.
 message GpuPasses {
+  // The Side.
   Side side = 1;
+  // The GPU device.
   GpuDevice device = 2;
+  // The Passes.
   repeated GpuPass passes = 3;
+  // The Counters.
   repeated GpuCounter counters = 4;
+  // The GPU timer source.
   GpuSource source = 5;
 }
 
 // One frame a GPU timer timed: its passes' and parts' ms, a name's occurrences in the frame summed.
 message GpuFrame {
+  // The GPU timer source.
   GpuSource source = 1;
   // When the frame's commands began recording, on the capture clock.
   double t = 2;
   // From the frame's first timestamp to its last; unset when it had no whole pair.
   optional float total_ms = 3;
+  // The Passes.
   repeated GpuPass passes = 4;
 }
 
 // The timed frames of one side since its previous block.
 message GpuFrames {
+  // The Side.
   Side side = 1;
+  // The Frames.
   repeated GpuFrame frames = 2;
   // The CPU's own ms of every frame the window drew since the previous block, timed or not.
   repeated float cpu_frame_ms = 3;

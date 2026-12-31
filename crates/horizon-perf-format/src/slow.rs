@@ -9,10 +9,15 @@ pub const SLOW_RING_CAPACITY: usize = 256;
 pub const SLOW_TOP_SPANS: usize = 8;
 
 #[derive(Clone, Debug, PartialEq)]
+/// A slow span.
 pub struct SlowSpan {
+    /// The name.
     pub name: String,
+    /// Wall time in ms.
     pub wall_ms: f32,
+    /// CPU time in ms.
     pub cpu_ms: f32,
+    /// The depth.
     pub depth: u32,
 }
 
@@ -21,10 +26,15 @@ pub struct SlowSpan {
 pub struct SlowRecord {
     /// Seconds on the recorder's clock.
     pub t: f64,
+    /// The unit.
     pub unit: Unit,
+    /// The counter.
     pub counter: u64,
+    /// Wall time in ms.
     pub wall_ms: f32,
+    /// CPU time in ms.
     pub cpu_ms: f32,
+    /// The top spans.
     pub top: Vec<SlowSpan>,
 }
 
@@ -59,6 +69,7 @@ pub struct SlowRing {
 }
 
 impl SlowRing {
+    /// Create a new slow ring.
     pub fn new(threshold_ms: f32) -> Self {
         Self {
             threshold_ms,
@@ -66,14 +77,17 @@ impl SlowRing {
         }
     }
 
+    /// The threshold in ms.
     pub fn threshold_ms(&self) -> f32 {
         self.threshold_ms
     }
 
+    /// The length.
     pub fn len(&self) -> usize {
         self.events.len()
     }
 
+    /// Whether the ring is empty.
     pub fn is_empty(&self) -> bool {
         self.events.is_empty()
     }

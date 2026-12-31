@@ -22,15 +22,22 @@ pub const MAX_PART_INFLATED: u64 = 512 << 20;
 pub const MAX_PART_FIELD: u64 = 64 << 20;
 
 #[derive(Debug)]
+/// A merge error.
 pub enum MergeError {
     /// The gzip stream or the protobuf inside it is broken, or it ended early.
     Corrupt(String),
     /// The part is a newer format than this build reads.
-    FormatTooNew { found: u64 },
+    FormatTooNew {
+        /// The format version the part declares.
+        found: u64,
+    },
     /// The part inflates past [`MAX_PART_INFLATED`] or holds a field longer than [`MAX_PART_FIELD`].
     TooLarge,
     /// A top-level field of the part is not the server side's, for example the client's or a side-less attachment.
-    NotServerSide { field: u64 },
+    NotServerSide {
+        /// The field's number.
+        field: u64,
+    },
 }
 
 impl fmt::Display for MergeError {
@@ -79,6 +86,7 @@ impl Default for PartMerger {
 }
 
 impl PartMerger {
+    /// Create a new merger.
     pub fn new() -> Self {
         Self {
             gz: GzDecoder::new(Capped {
