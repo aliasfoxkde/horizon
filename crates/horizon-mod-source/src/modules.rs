@@ -11,7 +11,9 @@ use syn::Item;
 /// A source file of a crate, with its module path and the `cfg`s it is compiled under.
 #[derive(Clone)]
 pub struct ModuleFile {
+    /// The module path.
     pub module: String,
+    /// The file path.
     pub path: PathBuf,
     /// The conditions of the `mod` declarations that lead to it, outermost first.
     pub cfg: Vec<String>,

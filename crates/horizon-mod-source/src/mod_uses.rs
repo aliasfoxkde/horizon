@@ -25,6 +25,7 @@ pub struct DeclaredGameCode {
 }
 
 impl DeclaredGameCode {
+    /// Whether the declaration is empty.
     pub fn is_empty(&self) -> bool {
         self.functions.is_empty() && self.loops.is_empty() && self.internals.is_empty()
     }
@@ -45,19 +46,41 @@ pub struct ModInput {
 #[derive(Debug, PartialEq, Eq)]
 pub enum ReadError {
     /// A file or folder could not be read.
-    Io { path: PathBuf, error: String },
+    Io {
+        /// The path that could not be read.
+        path: PathBuf,
+        /// The error message.
+        error: String,
+    },
     /// A symbolic link in the folder: what it points to is not the mod's own.
     Symlink(PathBuf),
     /// A `#[path]` or `include!` in `file` brings in source from outside the folder, or from a
     /// place the scan cannot know.
-    Escapes { file: String, target: String },
+    Escapes {
+        /// The file with the `#[path]` or `include!`.
+        file: String,
+        /// The target outside the folder.
+        target: String,
+    },
     /// A `#[path]` or `include!` in `file` brings in a file of the folder the scan does not read:
     /// not a `.rs` file, under the root `target/` or a hidden folder, or missing.
-    NotScanned { file: String, target: String },
+    NotScanned {
+        /// The file with the `#[path]` or `include!`.
+        file: String,
+        /// The target not scanned.
+        target: String,
+    },
     /// The mod is made for exactly one build (a `[native.*]` table or internals): why.
     Exact(String),
     /// More source than is read: a file, or the whole mod.
-    TooLarge { what: String, size: u64, most: u64 },
+    TooLarge {
+        /// What is too large.
+        what: String,
+        /// The actual size.
+        size: u64,
+        /// The maximum allowed size.
+        most: u64,
+    },
     /// `horizon-mod.toml` is not valid TOML.
     Manifest(String),
 }
