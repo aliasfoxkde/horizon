@@ -5,6 +5,7 @@ use horizon_core::nbt::Tag;
 /// Borrowed decoded fields; registry lookup happens only while compiling a payload.
 #[derive(Clone, Copy, Debug)]
 pub struct TooltipDisplay<'a> {
+    /// Whether the tooltip is hidden.
     pub hide_tooltip: bool,
     hidden: &'a [Tag],
 }
@@ -44,6 +45,7 @@ impl<'a> TooltipDisplay<'a> {
         })
     }
 
+    /// Iterates over the hidden component identifiers.
     pub fn components(self) -> impl Iterator<Item = Identifier<'a>> {
         self.hidden
             .iter()
