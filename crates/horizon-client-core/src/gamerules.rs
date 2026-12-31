@@ -264,6 +264,7 @@ impl RuleRegistry {
             .position(|rule| rule.name == id)
             .and_then(|slot| u32::try_from(slot).ok())
     }
+    /// Returns the available rules.
     pub fn available_rules(&self, minecart_improvements: bool) -> impl Iterator<Item = &Rule> {
         self.rules
             .iter()
@@ -271,6 +272,7 @@ impl RuleRegistry {
             .filter(move |(index, _)| minecart_improvements || *index != RULES.len())
             .map(|(_, rule)| rule)
     }
+    /// Looks up a rule by name.
     pub fn rule(&self, name: &str) -> Option<&Rule> {
         self.available_rules(true).find(|r| r.matches(name))
     }
@@ -449,6 +451,7 @@ impl Default for GameRules {
     }
 }
 impl GameRules {
+    /// Creates game rules with experimental features.
     pub fn with_features(features: &[String]) -> Self {
         Self::with_registry(rule_registry(), features)
     }
@@ -493,6 +496,7 @@ impl GameRules {
         }
         rules
     }
+    /// Returns the available rules.
     pub fn available_rules(&self) -> impl Iterator<Item = &Rule> {
         self.registry.available_rules(self.minecart_improvements)
     }
@@ -500,6 +504,7 @@ impl GameRules {
     pub fn rule(&self, name: &str) -> Option<&Rule> {
         self.available_rules().find(|rule| rule.matches(name))
     }
+    /// Gets a rule value by name.
     pub fn get(&self, name: &str) -> Option<Value> {
         let index = self
             .registry
@@ -606,9 +611,11 @@ impl GameRules {
             ]),
         }
     }
+    /// Creates game rules from NBT.
     pub fn from_nbt(root: &Tag) -> Self {
         Self::from_nbt_with_features(root, &[])
     }
+    /// Creates game rules from NBT with experimental features.
     pub fn from_nbt_with_features(root: &Tag, features: &[String]) -> Self {
         Self::from_nbt_with_registry(root, features, rule_registry())
     }
@@ -647,9 +654,11 @@ impl GameRules {
         }
         rules
     }
+    /// Loads game rules from a world.
     pub fn load(world: &Path) -> Self {
         Self::load_with_features(world, &[])
     }
+    /// Loads game rules from a world with experimental features.
     pub fn load_with_features(world: &Path, features: &[String]) -> Self {
         Self::load_with_registry(world, features, rule_registry())
     }
@@ -670,6 +679,7 @@ impl GameRules {
             Err(_) => Self::with_registry(registry, features),
         }
     }
+    /// Saves game rules to a world.
     pub fn save(&self, world: &Path) -> crate::Result<()> {
         let dir = world.join("data/minecraft");
         fs::create_dir_all(&dir)?;
