@@ -126,6 +126,7 @@ impl StackGlint {
         }
     }
 
+    /// Whether there are no layers.
     pub fn is_empty(&self) -> bool {
         self.layers.is_empty()
     }

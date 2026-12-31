@@ -15,8 +15,11 @@ use std::collections::BTreeMap;
 const CELLS: usize = 16;
 
 pub(super) struct EdgeColumn<'a> {
+    /// The column's first cell.
     pub start: i32,
+    /// The column's last cell, exclusive.
     pub end: i32,
+    /// The column's exposed spans.
     pub spans: &'a [Span],
     /// The neighbour is planned but not drawn yet: its terrain is not known
     /// to be empty, so the sides facing it are left out, not drawn as walls.

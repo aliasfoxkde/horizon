@@ -24,7 +24,9 @@ use horizon_core::geometry::Direction;
 /// Controls a still-fluid box. The tint is stack ARGB, independent of biome tint.
 #[derive(Clone, Copy, Debug)]
 pub struct NativeFluidRenderOptions {
+    /// The tint, if any.
     pub argb: Option<u32>,
+    /// Whether the bottom face is drawn.
     pub render_bottom: bool,
     /// TextureAtlasSprite.uvShrinkRatio: 4 / the largest stitched atlas dimension.
     /// Explicit because Horizon's block sprites occupy arrays rather than a stitched atlas.
@@ -34,8 +36,11 @@ pub struct NativeFluidRenderOptions {
 /// A corner before the caller's pose, with UVs within the still sprite, and its outward normal.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FluidVertex {
+    /// Its position.
     pub pos: [f32; 3],
+    /// Its texture coordinate.
     pub uv: [f32; 2],
+    /// Its outward normal.
     pub normal: [i8; 3],
 }
 

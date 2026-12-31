@@ -302,6 +302,7 @@ impl Registry {
         }
     }
 
+    /// Whether there are no modifiers or types.
     pub fn is_empty(&self) -> bool {
         self.types.is_empty()
             && self.block_emitters.iter().all(Option::is_none)
@@ -352,6 +353,7 @@ impl Registry {
         std::mem::take(&mut *self.sounds.lock().unwrap_or_else(|e| e.into_inner()))
     }
 
+    /// The custom particle with an id.
     pub fn get(&self, id: &str) -> Option<&Arc<CustomParticle>> {
         self.types.get(id)
     }
@@ -404,7 +406,9 @@ impl std::fmt::Debug for Registry {
 /// What an emitter seeds on the custom particle it spawns: its own `red`... `custom` and customs.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Seed {
+    /// The seeded fields, by name.
     pub fields: BTreeMap<String, f64>,
+    /// The seeded customs, by name.
     pub customs: BTreeMap<String, f64>,
 }
 

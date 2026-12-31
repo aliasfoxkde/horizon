@@ -16,9 +16,13 @@ use std::collections::HashMap;
 /// slots players only take from.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ModMenuType {
+    /// Its id.
     pub id: &'static str,
+    /// Its container slots.
     pub slots: usize,
+    /// Its data slots.
     pub data_slots: usize,
+    /// The slots players only take from.
     pub results: Vec<usize>,
     /// its crafting grid, if it has one (`crafting`).
     pub crafting: Option<ModCrafting>,
@@ -31,7 +35,9 @@ pub struct ModMenuType {
 /// (`native_menu_links`) instead of the block entity's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ModLinks {
+    /// The first linked slot.
     pub from: usize,
+    /// How many.
     pub count: usize,
 }
 
@@ -47,8 +53,11 @@ impl ModLinks {
 /// entity holds the grid; the result is the menu's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ModCrafting {
+    /// The grid's first slot.
     pub grid: usize,
+    /// Its side.
     pub size: usize,
+    /// The slot showing what it crafts.
     pub result: usize,
 }
 
@@ -146,6 +155,7 @@ pub fn menu_reaches(brand: &str, menu: &str) -> bool {
 }
 
 impl FurnaceKind {
+    /// The recipe type it uses.
     pub fn recipe_type(self) -> &'static str {
         match self {
             Self::Furnace => "minecraft:smelting",
@@ -153,9 +163,11 @@ impl FurnaceKind {
             Self::Smoker => "minecraft:smoking",
         }
     }
+    /// Whether it works faster than a furnace.
     pub fn fast(self) -> bool {
         self != Self::Furnace
     }
+    /// The furnace kind of a block, if it is one.
     pub fn from_block(name: &str) -> Option<Self> {
         Self::from_factory(crate::block_entity_types::factory_block(name))
     }
@@ -189,10 +201,15 @@ pub const HOPPER_SLOTS: usize = 5;
 /// separate name-suffix checks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StockContainer {
+    /// The default title key.
     pub title_key: Option<&'static str>,
+    /// The menu type it opens.
     pub menu_type: Option<&'static str>,
+    /// Its item slot count.
     pub slots: Option<usize>,
+    /// Whether it joins double chests.
     pub chest_pairing: bool,
+    /// Whether it is a shulker box.
     pub shulker_box: bool,
 }
 
@@ -434,6 +451,7 @@ impl Campfire {
         }
         changed
     }
+    /// Whether it has nothing to do: no items while lit, no progress otherwise.
     pub fn idle(&self, lit: bool) -> bool {
         if lit {
             self.items.iter().all(Option::is_none)
@@ -443,6 +461,7 @@ impl Campfire {
     }
 }
 impl Skull {
+    /// A skull from its saved parts.
     pub fn new(
         profile: Option<horizon_core::nbt::Tag>,
         note_block_sound: Option<String>,
@@ -458,6 +477,7 @@ impl Skull {
     }
 }
 impl SkullSkin {
+    /// The skin a profile describes.
     pub fn of(profile: &horizon_core::nbt::Tag) -> Self {
         let download = crate::skins::profile_skin_url_nbt(profile).and_then(|url| {
             let location = crate::skins::skin_location(&crate::skins::texture_hash(&url)?);
@@ -676,6 +696,7 @@ impl BlockEntity {
         StockItemContainer::for_factory(name).map(|container| container.type_id())
     }
 
+    /// The container of a block, if it has one.
     pub fn for_block(name: &str) -> Option<Self> {
         let factory = crate::block_entity_types::factory_block(name);
         if crate::block_entity_types::factory_valid(name) == Some(false) {
@@ -872,6 +893,7 @@ impl BlockEntity {
             Self::ChiseledBookshelf(_) => name == "minecraft:chiseled_bookshelf",
         }
     }
+    /// Its menu type id.
     pub fn id(&self) -> &str {
         match self {
             Self::Chest(items) => StockItemContainer::Chest(items.len()).type_id(),
@@ -910,6 +932,7 @@ impl BlockEntity {
             Self::TestInstanceBlock(_) => "minecraft:test_instance_block",
         }
     }
+    /// The items it holds.
     pub fn contents(&self) -> Vec<ItemStack> {
         match self {
             Self::Chest(items) => items.iter().flatten().cloned().collect(),
@@ -947,6 +970,7 @@ impl BlockEntity {
             Self::Shelf(b) => b.items.iter().flatten().cloned().collect(),
         }
     }
+    /// Its slots.
     pub fn slots(&self) -> &[Option<ItemStack>] {
         match self {
             Self::Chest(items) => items,
@@ -986,6 +1010,7 @@ impl BlockEntity {
             | Self::Campfire(_) => &[],
         }
     }
+    /// Its slots, to change.
     pub fn slots_mut(&mut self) -> &mut [Option<ItemStack>] {
         match self {
             Self::Chest(items) => items,
@@ -1044,8 +1069,11 @@ pub fn is_shulker_block(name: &str) -> bool {
 /// A chest block's name with its `type` and `facing` properties.
 #[derive(Clone, Copy, Debug)]
 pub struct ChestHalf<'a> {
+    /// The block's name.
     pub block: &'a str,
+    /// Its `type` property.
     pub kind: &'a str,
+    /// Its `facing` property.
     pub facing: &'a str,
 }
 

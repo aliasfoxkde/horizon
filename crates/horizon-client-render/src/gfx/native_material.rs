@@ -353,9 +353,13 @@ const DISPLACED_ENTRIES: &str = "
 /// What the material's displaced pipeline is built against: `[displacement]`'s values and
 /// its group 1.
 pub struct DisplacedShape<'a> {
+    /// `[displacement] distance`, in blocks.
     pub distance: f32,
+    /// `[displacement] cells`: the grid's cell size.
     pub cells: u32,
+    /// `[displacement] steps`: stepped displacement.
     pub steps: bool,
+    /// The displaced grid's group 1.
     pub layout: &'a wgpu::BindGroupLayout,
 }
 
@@ -372,6 +376,7 @@ pub struct TerrainShape<'a> {
     pub sprite_views: &'a [wgpu::TextureView],
     /// The world target's colour format, and whether it holds linear light (`linear_blend`).
     pub format: wgpu::TextureFormat,
+    /// The world target holds linear light.
     pub linear: bool,
     /// The renderer was made with 4x MSAA on (`msaa::Msaa::built`): the pack's solid terrain
     /// gets four-sample pipelines too.
@@ -385,6 +390,7 @@ pub struct TerrainShape<'a> {
     /// The entities' group 0 (their atlas), for the shadow pass's entity draw and the entity
     /// stage, and the retained block entities' group 1 (their place), for that stage.
     pub entities: &'a wgpu::BindGroupLayout,
+    /// The retained block entities' group 1 (their place).
     pub retained_entities: &'a wgpu::BindGroupLayout,
     /// The weather's groups 0 and 1 (the entities' atlas, the fall clock), for the weather
     /// stage.
@@ -398,8 +404,11 @@ pub struct TerrainShape<'a> {
 /// The pack's terrain pipelines: solid (with the cutout test) and translucent, for the
 /// renderer's instanced draws and, where they run, its flat ones.
 pub struct MaterialPipelines {
+    /// The solid terrain pipeline, with the cutout test.
     pub solid: wgpu::RenderPipeline,
+    /// The translucent terrain pipeline.
     pub translucent: wgpu::RenderPipeline,
+    /// The flat solid and translucent pipelines, where flat draws run.
     pub flat: Option<(wgpu::RenderPipeline, wgpu::RenderPipeline)>,
     /// `solid` and the flat solid pipeline at four samples, for 4x MSAA; none with
     /// `[displacement]`, which keeps its single-sample path.
@@ -417,7 +426,9 @@ pub struct MaterialPipelines {
 /// material, each drawn over the same calls before its solid pipeline. Only under
 /// `[material] coverage = engine`: where the stage's own alpha cuts, the cut needs the stage.
 pub struct DepthPipelines {
+    /// The solid terrain's depth pre-pass pipeline.
     pub solid: wgpu::RenderPipeline,
+    /// The flat solid pipeline's pre-pass, where flat draws run.
     pub flat: Option<wgpu::RenderPipeline>,
     /// As `MaterialPipelines::msaa`, there where those are.
     pub msaa: Option<(wgpu::RenderPipeline, Option<wgpu::RenderPipeline>)>,

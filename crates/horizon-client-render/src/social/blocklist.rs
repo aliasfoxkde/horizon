@@ -15,7 +15,7 @@ use crate::auth;
 use std::{
     collections::HashSet,
     sync::{LazyLock, Mutex},
-    time::{Duration},
+    time::Duration,
 };
 
 /// `MinecraftServicesUserApiService.REQUEST_COOLDOWN_SECONDS`: one

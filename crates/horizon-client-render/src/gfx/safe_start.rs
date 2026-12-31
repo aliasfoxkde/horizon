@@ -12,7 +12,7 @@ use std::time::Duration;
 
 /// Written beside [`FILE`] when the window's graphics device is lost.
 pub const MARKER: &str = "horizon-device-lost";
-/// Written beside [`FILE`] when [`super::device::arm_search_watchdog`] times out (#19573).
+/// Written beside [`FILE`] when `super::device::arm_search_watchdog` times out (#19573).
 pub const WATCHDOG_MARKER: &str = "horizon-gpu-watchdog-hung";
 
 static WATCHDOG_DIR: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
@@ -266,6 +266,7 @@ impl Proof {
             healthy_at: None,
         };
     }
+    /// Notes a recovery at `now`.
     pub fn recovered(&mut self, now: Instant) {
         self.healthy_at = Some(now + HEALTHY_AFTER_RECOVERY);
     }

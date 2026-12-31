@@ -30,13 +30,17 @@ const NOTES_KEPT: usize = 3;
 /// A named timing: wall milliseconds and the thread's CPU milliseconds in it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Span {
+    /// What it times.
     pub name: &'static str,
+    /// Its wall milliseconds.
     pub ms: f32,
+    /// Its CPU milliseconds.
     pub cpu_ms: f32,
     /// How many timed spans it ran inside (0: none): `tick_mobs` is inside `tick`.
     pub depth: u8,
 }
 
+/// Turns recording on or off.
 pub fn enable(on: bool) {
     ENABLED.store(on, Ordering::Relaxed);
 }
@@ -326,15 +330,15 @@ pub fn merge(spans: &[Span]) -> Vec<Span> {
 }
 /// The run's timeline: every span on every thread, kept in per-thread buffers until a capture drains them as `timeline` chunks.
 pub mod timeline {
+    use crate::Instant;
     use std::{
         cell::RefCell,
         sync::{
             Arc, Mutex, PoisonError,
             atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering},
         },
-        time::{Duration},
+        time::Duration,
     };
-    use crate::Instant;
 
     /// The most spans a thread holds between two drains; a thread that records more drops them.
     const THREAD_EVENTS_MAX: usize = 1 << 18;
@@ -380,9 +384,11 @@ pub mod timeline {
     /// One finished span.
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
     pub struct Event {
+        /// What it timed.
         pub name: &'static str,
         /// Microseconds from the timeline's start.
         pub start_us: u64,
+        /// Its microseconds.
         pub dur_us: u32,
         /// How many spans it ran inside on its thread.
         pub depth: u8,
@@ -393,6 +399,7 @@ pub mod timeline {
     pub struct ThreadEvents {
         /// The thread's name; threads alive together under one name get `#2`, `#3`... after it.
         pub thread: String,
+        /// The spans.
         pub events: Vec<Event>,
     }
 
@@ -723,8 +730,8 @@ pub mod startup {
 #[cfg(test)]
 mod tests {
     use super::Span;
-    use std::sync::{Mutex, MutexGuard};
     use crate::Instant;
+    use std::sync::{Mutex, MutexGuard};
 
     /// Spans on for every thread ([`super::enable`]) is process-wide: a test that turns them on
     /// would make another, run beside it, record what it expects left out. Those tests take

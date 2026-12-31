@@ -29,7 +29,9 @@ const MAX_COUNTING_BUCKETS: usize = 4096;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Run {
     key: u64,
+    /// The first draw in the list.
     pub start: u32,
+    /// How many draws the run holds.
     pub len: u32,
     /// The caller's data, carried along (occlusion culling's test inputs).
     pub tag: [u32; 3],
@@ -54,6 +56,7 @@ pub(super) struct PageRuns {
 }
 
 impl PageRuns {
+    /// Drops every run and resets the sort state.
     pub fn clear(&mut self) {
         self.runs.clear();
         self.total_draws = 0;

@@ -6,8 +6,11 @@ use glam::{DVec3, Mat3, Mat4, Vec3};
 #[repr(C)]
 #[derive(Clone, Copy, Debug, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct PreparedModelVertex {
+    /// Its position.
     pub pos: [f32; 4],
+    /// Its texture coordinate.
     pub uv: [f32; 4],
+    /// Its normal.
     pub normal: [f32; 4],
     /// x is 1 when the face takes the instance tint; y is the face emission level.
     pub flags: [u32; 4],
@@ -17,10 +20,15 @@ pub struct PreparedModelVertex {
 #[repr(C)]
 #[derive(Clone, Copy, Debug, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct PreparedModelInstance {
+    /// The model matrix.
     pub model: [[f32; 4]; 4],
+    /// The normal matrix.
     pub normal: [[f32; 4]; 3],
+    /// The tint.
     pub tint: [f32; 4],
+    /// The packed light.
     pub light: u32,
+    /// Padding.
     pub _pad: [u32; 3],
 }
 
@@ -101,33 +109,47 @@ impl PreparedInstanceBuilder {
 /// A prepared copy drawn at `cpu_vertices` in the entity stream, before the CPU vertices that follow it.
 #[derive(Clone, Copy)]
 pub struct PreparedModelDraw {
+    /// The CPU vertex count before it.
     pub cpu_vertices: u32,
+    /// The geometry's generation.
     pub generation: u64,
+    /// Its slot.
     pub slot: u32,
+    /// The instance drawn.
     pub instance: PreparedModelInstance,
 }
 
 /// The CPU entity pipelines a prepared draw is ordered against.
 pub struct EntityRangePass<'a> {
+    /// The pipeline.
     pub pipeline: &'a wgpu::RenderPipeline,
+    /// Its group 0.
     pub group: &'a wgpu::BindGroup,
+    /// The core models, with a shader pack.
     pub core_models: Option<&'a super::core_models::World>,
+    /// The vertex buffer.
     pub vertices: &'a wgpu::Buffer,
+    /// The index buffer.
     pub indices: &'a wgpu::Buffer,
 }
 
 /// One slice of the ordinary entity stream, then the instanced copies at its end.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct OrderedSpan {
+    /// The stream range's start.
     pub start: u32,
+    /// Its end.
     pub end: u32,
+    /// The instanced run at its end.
     pub run: Option<InstanceRun>,
 }
 
 /// Consecutive prepared copies drawn as one `draw_indexed`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct InstanceRun {
+    /// The first instance.
     pub first: u32,
+    /// How many.
     pub count: u32,
 }
 
@@ -284,6 +306,7 @@ impl PreparedModels {
             .ok_or_else(|| "prepared model slot has no geometry".into())
     }
 
+    /// Makes the prepared model store.
     pub fn create(
         device: &wgpu::Device,
         reuse: &super::reuse::Reuse,
@@ -456,6 +479,7 @@ impl PreparedModels {
 static SLOT_CAP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(u64::MAX);
 
 #[cfg(feature = "test-support")]
+/// Caps the slots, for tests.
 pub fn cap_prepared_instance_slots(slots: u64) {
     SLOT_CAP.store(slots, std::sync::atomic::Ordering::Relaxed);
 }
@@ -481,6 +505,7 @@ pub fn test_prepared_generation() -> Option<u64> {
     (generation != u64::MAX).then_some(generation)
 }
 
+/// How many instances fit with the device's buffer limit, capped in tests.
 pub fn prepared_instance_room_for(already: u64, incoming: usize, max_buffer: u64) -> usize {
     let stride = std::mem::size_of::<PreparedModelInstance>() as u64;
     let device = max_instance_slots(stride, max_buffer);
@@ -492,6 +517,7 @@ pub fn prepared_instance_room_for(already: u64, incoming: usize, max_buffer: u64
 }
 
 #[cfg(feature = "test-support")]
+/// The room under the test cap, if one is set.
 pub fn capped_prepared_room(already: u64, incoming: usize) -> Option<usize> {
     let cap = SLOT_CAP.load(std::sync::atomic::Ordering::Relaxed);
     (cap != u64::MAX).then(|| prepared_instance_room_for(already, incoming, u64::MAX))

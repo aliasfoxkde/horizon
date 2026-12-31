@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 /// CPU-side frame returned to the game before any screenshot file is written.
 pub struct PendingScreenshot {
+    /// Where it is saved.
     pub path: PathBuf,
     /// F2 and world-icon requests finish asynchronously; control captures do not.
     pub background: bool,
@@ -25,14 +26,18 @@ impl super::Renderer {
 }
 
 pub(super) struct HdrScreenshot {
+    /// The screenshot's size in pixels.
     pub size: [u32; 2],
+    /// Its RGBA8 pixels.
     pub pixels: Vec<u8>,
 }
 
 /// Files successfully written for a requested screenshot.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SavedScreenshot {
+    /// The screenshot's size in pixels.
     pub size: [u32; 2],
+    /// Where the HDR picture went, where one was saved.
     pub hdr_path: Option<PathBuf>,
 }
 
@@ -40,6 +45,7 @@ type SaveOutcome = (PathBuf, std::result::Result<SavedScreenshot, String>);
 
 /// A screenshot being encoded after the owning-thread hook has returned.
 pub struct ScreenshotSave {
+    /// The name asked for.
     pub original: PathBuf,
     receiver: std::sync::mpsc::Receiver<SaveOutcome>,
 }

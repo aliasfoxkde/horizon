@@ -106,6 +106,7 @@ pub fn game_home() -> PathBuf {
 pub fn logs_dir(home: &Path) -> PathBuf {
     home.join("logs")
 }
+/// The game folder's crash reports directory.
 pub fn crash_reports_dir(home: &Path) -> PathBuf {
     home.join("crash-reports")
 }
@@ -138,9 +139,11 @@ fn archive_index(name: &str, date: NaiveDate) -> Option<u32> {
 /// What one rollover does to the archives already there.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Rollover {
+    /// The archive to delete, if any.
     pub delete: Option<String>,
     /// In order: each target is free when its rename runs.
     pub renames: Vec<(String, String)>,
+    /// The new archive's name.
     pub archive: String,
 }
 
@@ -227,6 +230,7 @@ fn roll(file: &mut File, dir: &Path, date: NaiveDate) -> io::Result<()> {
 
 /// The open `latest.log` and the lock that keeps it this game's.
 pub struct Latest {
+    /// The open log.
     pub file: File,
     _lock: File,
 }
@@ -398,8 +402,11 @@ pub const TAP_THREAD_BYTES: usize = 128;
 /// A line the log tap kept: its level, the thread it names and the message.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TappedLine {
+    /// The line's level.
     pub level: log::Level,
+    /// The thread it names.
     pub thread: String,
+    /// The message.
     pub message: String,
 }
 

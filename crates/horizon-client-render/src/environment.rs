@@ -14,6 +14,7 @@ use std::sync::{Arc, LazyLock, OnceLock, RwLock};
 
 mod noise;
 
+/// The environment attribute system.
 pub struct Environment {
     system: System,
     /// What the packs' expressions read; the frame sets it before sampling.
@@ -36,27 +37,41 @@ type LevelAttributes = HashMap<String, &'static (Json, OnceLock<Option<Environme
 static LEVELS: LazyLock<RwLock<LevelAttributes>> = LazyLock::new(Default::default);
 
 #[derive(Clone, Copy, Debug, Default, serde::Serialize, serde::Deserialize)]
+/// The sky's sampled colours and angles.
 pub struct Sky {
+    /// The sky's colour.
     pub sky_color: [f32; 3],
+    /// The fog's colour.
     pub fog_color: [f32; 3],
+    /// How much sky light there is.
     pub sky_light_factor: f32,
+    /// Its colour.
     pub sky_light_color: [f32; 3],
+    /// Block light's tint.
     pub block_light_tint: [f32; 3],
+    /// Ambient light's colour.
     pub ambient_light_color: [f32; 3],
+    /// The sun's angle.
     pub sun_angle: f32,
+    /// The moon's angle.
     pub moon_angle: f32,
     /// The moon's phase the sky draws, 0 full to 7 waxing gibbous: vanilla's `visual/moon_phase`,
     /// one a day on the day clock sampled.
     #[serde(default)]
     pub moon_phase: u32,
+    /// The stars' angle.
     pub star_angle: f32,
+    /// Their brightness.
     pub star_brightness: f32,
+    /// The sunrise glow.
     pub sunrise_color: [f32; 4],
+    /// The clouds' colour.
     pub cloud_color: [f32; 4],
     /// `gameplay/sky_light_level`, the server-side sky darkening, 0 to 15 as the attribute.
     pub sky_light_level: f32,
     /// Environmental fog (`visual/fog_start_distance` / `fog_end_distance`).
     pub fog_start: f32,
+    /// Where the fog ends.
     pub fog_end: f32,
     /// `visual/cloud_fog_end_distance`.
     pub cloud_fog_end: f32,
@@ -74,6 +89,7 @@ pub struct Sample<'a> {
     pub clock: Option<&'a dyn Fn(&str) -> i64>,
     /// `Level.getRainLevel` and `getThunderLevel`, 0 where the dimension has no weather.
     pub rain: f32,
+    /// The thunder level.
     pub thunder: f32,
     /// The biomes around the camera (`EnvironmentAttributeProbe`'s Gaussian mix).
     pub blend: Option<&'a BiomeBlend<'a>>,
@@ -81,6 +97,7 @@ pub struct Sample<'a> {
     pub biome: Option<&'a AttributeMap>,
     /// The same for the packs' biome post-process group.
     pub post_blend: Option<&'a BiomeBlend<'a>>,
+    /// The biome at the camera for post-process.
     pub post_biome: Option<&'a AttributeMap>,
 }
 
@@ -142,6 +159,7 @@ impl PackModifiers {
         out
     }
 
+    /// Whether there are no modifiers.
     pub fn is_empty(&self) -> bool {
         self.biomes.is_empty() && self.dimensions.is_empty()
     }
@@ -157,27 +175,39 @@ impl PackModifiers {
 /// player, camera and positional contexts), set before the frame samples the sky.
 #[derive(Clone, Debug, Default)]
 pub struct Frame {
+    /// The rain level.
     pub rain: f32,
+    /// The thunder level.
     pub thunder: f32,
+    /// The game time.
     pub game_time: i64,
+    /// The day time.
     pub day_time: i64,
     /// The render distance in chunks.
     pub render_distance: i32,
     /// `skyType`: 1 for the overworld's sky, 2 for the End's, 0 for none.
     pub sky_type: i32,
+    /// The dimension's id.
     pub dimension: String,
+    /// The player's position.
     pub player: [f64; 3],
     /// The player's motion per tick (`p.speedSq`).
     pub player_velocity: [f64; 3],
+    /// Whether they stand on the ground.
     pub player_on_ground: bool,
+    /// Whether they are in water.
     pub in_water: bool,
+    /// The camera's position.
     pub camera: [f64; 3],
     /// The sky and block light at the camera.
     pub sky_light: i32,
+    /// The block light at the camera.
     pub block_light: i32,
     /// The camera's biome (`o.biome()`), and its climate (`o.temperature`, `o.downfall`).
     pub biome: String,
+    /// The biome's temperature.
     pub temperature: f32,
+    /// Its downfall.
     pub downfall: f32,
 }
 
@@ -900,6 +930,7 @@ fn timeline_ids(root: &ResourceSource, json: &Json, out: &mut Vec<String>, depth
 }
 
 impl Environment {
+    /// Loads the Overworld's environment from resources.
     pub fn load(root: &ResourceSource) -> Result<Self> {
         Self::load_dimension(root, "overworld")
     }

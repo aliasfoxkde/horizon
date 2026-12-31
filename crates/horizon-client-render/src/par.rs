@@ -53,6 +53,7 @@ pub struct FramePool {
     /// How many threads would take parts now, the calling one among them; 1 when there is no one
     /// to share with, and the loop stays as it is.
     pub lanes: fn() -> usize,
+    /// The frame's run.
     pub run: FrameRun,
 }
 

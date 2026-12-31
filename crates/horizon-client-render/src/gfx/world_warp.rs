@@ -368,6 +368,7 @@ pub struct WarpedMotion {
     pub offset: [f32; 4],
     /// This frame's warp and the previous frame's (`WorldWarp::uniform`).
     pub warp: WarpUniform,
+    /// Last frame's.
     pub previous_warp: WarpUniform,
 }
 

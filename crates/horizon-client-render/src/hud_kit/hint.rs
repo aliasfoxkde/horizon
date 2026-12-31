@@ -100,6 +100,7 @@ pub struct HintRow {
 }
 
 impl HintRow {
+    /// A hint row of glyphs and a caption.
     pub fn new(glyphs: impl IntoIterator<Item = Glyph>, caption: impl Into<String>) -> Self {
         Self {
             glyphs: glyphs.into_iter().collect(),

@@ -1,5 +1,4 @@
 //! Prepare local worlds without blocking the window's event loop.
-use crate::Instant;
 use super::*;
 use horizon_client::vanillagen::TerrainResources;
 use horizon_world::item_defaults::ItemData;

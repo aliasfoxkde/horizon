@@ -12,12 +12,16 @@ pub const STRUCTURE_OFFSET: [i32; 3] = [0, 1, 1];
 /// `TestInstanceBlockEntity.Status`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
+    /// Cleared, ready to run.
     Cleared,
+    /// Running.
     Running,
+    /// Finished.
     Finished,
 }
 
 impl Status {
+    /// Its saved name.
     pub fn serialized_name(self) -> &'static str {
         match self {
             Self::Cleared => "cleared",
@@ -25,11 +29,13 @@ impl Status {
             Self::Finished => "finished",
         }
     }
+    /// The status with a saved name.
     pub fn of_serialized_name(name: &str) -> Option<Self> {
         [Self::Cleared, Self::Running, Self::Finished]
             .into_iter()
             .find(|s| s.serialized_name() == name)
     }
+    /// Its ordinal.
     pub fn index(self) -> i32 {
         self as i32
     }
@@ -49,10 +55,15 @@ impl Status {
 pub struct Data {
     /// The test's registry id.
     pub test: Option<String>,
+    /// The test's size.
     pub size: [i32; 3],
+    /// Its rotation.
     pub rotation: Rotation,
+    /// Whether entities are ignored.
     pub ignore_entities: bool,
+    /// Its status.
     pub status: Status,
+    /// Its error message.
     pub error_message: Option<Tag>,
 }
 
@@ -107,13 +118,18 @@ impl Data {
 /// `TestInstanceBlockEntity.ErrorMarker`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ErrorMarker {
+    /// Where it is.
     pub pos: [i32; 3],
+    /// Its text.
     pub text: Tag,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
+/// A test instance block's saved data.
 pub struct TestInstanceBlock {
+    /// Its data.
     pub data: Data,
+    /// Its error markers.
     pub error_markers: Vec<ErrorMarker>,
 }
 

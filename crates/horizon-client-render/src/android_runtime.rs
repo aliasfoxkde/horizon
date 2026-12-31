@@ -135,6 +135,7 @@ pub fn configure_keypad(enabled: bool) {
     clear_keypad();
 }
 
+/// Whether the on-screen keypad is on.
 pub fn keypad_enabled() -> bool {
     KEYPAD_ENABLED.load(Ordering::Relaxed)
 }

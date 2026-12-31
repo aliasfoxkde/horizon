@@ -69,7 +69,6 @@
 //! table's end, which `origins` holds; and each page's count is clamped to its
 //! region, which `scatter` never writes past. A region has room for `RUNS` draws
 //! of every record of its page, the most a section has, so nothing is clamped.
-use crate::Instant;
 use super::{
     Frustum, SectionKey,
     arena::{Arena, try_create},
@@ -79,6 +78,7 @@ use super::{
     submit::Queue,
     upload::Uploads,
 };
+use crate::Instant;
 use crate::{graphics::GpuCullingOffer, mesher::Sides};
 use glam::{DVec3, DVec4, Mat4, Vec3};
 use std::{
@@ -343,9 +343,11 @@ const TEST_READ: wgpu::BufferUsages = if cfg!(test) {
 
 /// What a frame's pass works from.
 pub(super) struct FrameInputs<'a> {
+    /// The camera the walk culls from.
     pub camera: DVec3,
     /// The level's lowest block y and its height in sections.
     pub min_y: i32,
+    /// The level's height in sections.
     pub sections: i32,
     /// The render distance in columns, as the walk takes it.
     pub radius: i32,
@@ -362,6 +364,7 @@ pub(super) struct FrameInputs<'a> {
     /// whether occlusion culling is on: frames that can run its test then
     /// do, by its gate (`GpuCulling::occluding`).
     pub view_proj: Mat4,
+    /// Whether occlusion culling is on this frame.
     pub occlude: bool,
 }
 
@@ -774,6 +777,7 @@ impl Records {
         self.records.get(id as usize).filter(|r| r.page().is_some())
     }
     #[cfg(any(test, debug_assertions))]
+    /// How many sections each page holds.
     pub fn page_sections(&self) -> &[u32] {
         &self.page_sections
     }
@@ -809,6 +813,7 @@ impl Records {
 #[derive(Default)]
 pub(super) struct Fades {
     due: BinaryHeap<Reverse<(Instant, SectionKey)>>,
+    /// The chunk fade-in time the flags were decided with.
     pub fade_ms: Option<u64>,
 }
 
@@ -1736,6 +1741,7 @@ impl GpuCulling {
     pub fn forget(&mut self) {
         self.records.all_dirty = true;
     }
+    /// Starts this frame's statistics readback, to run after the frame's submission.
     pub fn submitted(&mut self) -> Option<impl FnOnce() + super::external::MaybeSend + 'static> {
         let i = self.current.take()?;
         let r = &self.readbacks[i];

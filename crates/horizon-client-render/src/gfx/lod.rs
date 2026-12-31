@@ -1,17 +1,14 @@
 //! Far meshes share the terrain arenas and passes, with their actual bounds
 //! rather than the 16³ boxes used by the near-section residency walk.
-use crate::Instant;
 use super::{Frustum, Renderer, SectionGpu};
+use crate::Instant;
 use crate::{
     fast_hash::{FxHashMap, FxHashSet},
     lod::{MAX_LEVEL, TileKey},
     mesher::SectionMesh,
 };
 use glam::{DVec3, Vec3};
-use std::{
-    collections::VecDeque,
-    time::{Duration},
-};
+use std::{collections::VecDeque, time::Duration};
 
 /// Finished tile meshes not uploaded yet, the tiles they replace (removed
 /// once every mesh is in) and the columns they leave out.
@@ -311,6 +308,7 @@ impl LodTracker {
 /// Small, its meshes boxed: `draw_frame` walks every tile each frame (thousands at long far
 /// distances), and that walk is bound by the memory it reads.
 pub(super) struct Tile {
+    /// Its mesh.
     pub mesh: Box<SectionGpu>,
     bounds: Bounds,
     /// When it began to fade in; none while the rest of its job uploads.
@@ -402,9 +400,13 @@ pub(super) fn instance(origin: [f32; 3], fade: u32) -> [f32; 4] {
 }
 
 pub(super) struct Visible {
+    /// The tile's key.
     pub key: TileKey,
+    /// What its list sorts by.
     pub distance: u64,
+    /// Its camera-relative origin.
     pub origin: [f32; 3],
+    /// Its fade code.
     pub fade: u32,
     /// Replaced, standing until its replacements are whole: its water goes
     /// after theirs (`Renderer::render`'s water tiers), so depth leaves it only
@@ -419,6 +421,7 @@ impl Tile {
             .as_deref()
             .map_or(&self.mesh, |(mesh, _)| mesh)
     }
+    /// The mesh drawn this frame, mutably.
     pub fn drawn_mut(&mut self) -> &mut SectionGpu {
         match self.previous.as_deref_mut() {
             Some((mesh, _)) => mesh,
@@ -446,6 +449,7 @@ impl Tile {
     pub fn meshes_mut(&mut self) -> impl Iterator<Item = &mut SectionGpu> {
         std::iter::once(&mut *self.mesh).chain(self.previous.as_deref_mut().map(|(mesh, _)| mesh))
     }
+    /// The tile as a visible entry, where it is in the frustum and not fully faded.
     pub fn visible(
         &self,
         key: TileKey,
@@ -554,6 +558,7 @@ impl Renderer {
         }
     }
 
+    /// Removes a far tile.
     pub fn remove_lod(&mut self, key: TileKey) {
         if let Some(copies) = &mut self.capture_copies {
             copies.forget_tile(key);
@@ -565,6 +570,7 @@ impl Renderer {
         }
     }
 
+    /// Removes every far tile.
     pub fn clear_lods(&mut self) {
         if let Some(copies) = &mut self.capture_copies {
             copies.clear_tiles();

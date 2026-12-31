@@ -19,15 +19,25 @@ const PREPARE_WEIGHT: usize = 10;
 /// `ChunkStatus`, as far as the chunk status map tells them apart.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
+    /// Nothing generated.
     Empty,
+    /// Structure starts.
     StructureStarts,
+    /// Structure references.
     StructureReferences,
+    /// Biomes.
     Biomes,
+    /// Terrain.
     Terrain,
+    /// Features.
     Features,
+    /// Light initialised.
     InitializeLight,
+    /// Light.
     Light,
+    /// Spawn ready.
     Spawn,
+    /// Fully generated.
     Full,
 }
 impl Status {
@@ -51,8 +61,11 @@ impl Status {
 /// `LevelLoadingScreen.Reason`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Reason {
+    /// A Nether portal.
     NetherPortal,
+    /// An End portal.
     EndPortal,
+    /// Anything else.
     Other,
 }
 
@@ -96,7 +109,9 @@ enum ClientState {
 pub struct PlayerCheck {
     /// `ClientLevel.isOutsideBuildHeight(camera y)`.
     pub outside_build_height: bool,
+    /// Whether the camera entity is a spectator.
     pub spectator: bool,
+    /// Whether it is alive.
     pub alive: bool,
 }
 
@@ -112,6 +127,7 @@ pub struct LevelLoadTracker {
     pub reason: Reason,
 }
 impl LevelLoadTracker {
+    /// A tracker closing `close_delay_ms` after the level is ready.
     pub fn new(close_delay_ms: u64) -> Self {
         Self {
             state: None,
@@ -241,9 +257,13 @@ impl LevelLoadTracker {
 /// `LevelLoadListener.Stage`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
+    /// The server starts.
     StartServer,
+    /// The global spawn is prepared.
     PrepareGlobalSpawn,
+    /// The initial chunks load.
     LoadInitialChunks,
+    /// The player's chunks load.
     LoadPlayerChunks,
 }
 

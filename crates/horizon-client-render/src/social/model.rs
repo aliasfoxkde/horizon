@@ -4,42 +4,64 @@ use serde_json::Value;
 /// authlib's `FriendsService.ResultCode`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ResultCode {
+    /// The call succeeded.
     Success,
+    /// It failed.
     Error,
+    /// The service is unavailable.
     ServiceNotAvailable,
+    /// Too many requests.
     TooManyRequests,
+    /// It was refused.
     Forbidden,
+    /// The client must upgrade.
     UpgradeNeeded,
+    /// A connection issue.
     ConnectionIssue,
+    /// Temporarily unavailable.
     TemporaryUnavailable,
+    /// Unknown profile.
     UnknownProfile,
+    /// Not authorized.
     Unauthorized,
+    /// Another error.
     GenericError,
 }
 
 /// `FriendDto`: one friend or one pending request.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Friend {
+    /// The profile's UUID.
     pub id: u128,
+    /// Its name.
     pub name: String,
 }
 
 /// authlib's `FriendData`: the three lists the service answers.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FriendData {
+    /// The friends.
     pub friends: Vec<Friend>,
+    /// Incoming requests.
     pub incoming: Vec<Friend>,
+    /// Outgoing ones.
     pub outgoing: Vec<Friend>,
 }
 
 /// authlib's `PresenceStatus`, as `updatePresence` stores it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PresenceStatus {
+    /// Online.
     Online,
+    /// Playing offline.
     PlayingOffline,
+    /// Playing on a Realm.
     PlayingRealms,
+    /// Playing on a server.
     PlayingServer,
+    /// Playing on a hosted server.
     PlayingHostedServer,
+    /// Offline.
     Offline,
 }
 impl PresenceStatus {
@@ -60,7 +82,9 @@ impl PresenceStatus {
 /// `PresenceStatusDto`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Presence {
+    /// The profile's UUID.
     pub id: u128,
+    /// Its status.
     pub status: PresenceStatus,
 }
 

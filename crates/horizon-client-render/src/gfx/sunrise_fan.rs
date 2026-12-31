@@ -13,6 +13,7 @@
 //! dots change sign there are tested in full.
 use glam::Vec3;
 
+/// The fan's triangle count, as the sky shader tests it.
 pub const TRIANGLES: usize = 16;
 
 /// One vertex per triangle corner, each as `(position, weight)`: the apex

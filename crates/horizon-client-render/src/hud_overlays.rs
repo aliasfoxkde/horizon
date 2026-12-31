@@ -105,9 +105,11 @@ pub struct EffectIcon {
     /// `IMobEffectExtension.getSortOrder`: `MobEffect.getColor` unless a content mod declared
     /// an order.
     pub sort_order: i32,
+    /// Whether it is ambient.
     pub ambient: bool,
     /// Remaining ticks, -1 for infinite.
     pub duration: i32,
+    /// Whether the icon is shown.
     pub show_icon: bool,
 }
 
@@ -250,13 +252,21 @@ impl SavingIndicator {
 /// fade times and `overlayMessageString` / `overlayMessageTime`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Titles {
+    /// The title.
     pub title: Option<Text>,
+    /// The subtitle.
     pub subtitle: Option<Text>,
+    /// Ticks the title has left.
     pub time: i32,
+    /// Its fade-in ticks.
     pub fade_in: i32,
+    /// Its stay ticks.
     pub stay: i32,
+    /// Its fade-out ticks.
     pub fade_out: i32,
+    /// The action bar's text.
     pub overlay: Option<Text>,
+    /// Its ticks left.
     pub overlay_time: i32,
     /// `animateOverlayMessageColor`: the "Now Playing" rainbow.
     pub overlay_animated: bool,
@@ -437,6 +447,7 @@ impl Titles {
 /// The selected item as `Hud.tick` compares it: its item id and hover name.
 #[derive(Clone, Debug, PartialEq)]
 pub struct HeldName {
+    /// Its item id.
     pub item: String,
     /// `ItemStack.getHoverName`.
     pub hover_name: Text,
@@ -463,7 +474,9 @@ impl HeldName {
 /// `Hud.toolHighlightTimer` and `lastToolHighlight`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ToolHighlight {
+    /// Ticks the name has left.
     pub timer: i32,
+    /// The name last shown.
     pub last: Option<HeldName>,
     /// A part's `highlight_tip` for `last`, asked each tick the name shows:
     /// drawn in place of `last`'s styled name. It never restarts the timer.
@@ -527,6 +540,7 @@ impl ToolHighlight {
 /// One `LerpingBossEvent` as `BossHealthOverlay` draws it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BossBar {
+    /// Its name.
     pub name: Text,
     /// `getProgress()` (the lerped value).
     pub progress: f32,
@@ -548,8 +562,11 @@ const BOSS_OVERLAYS: [&str; 5] = [
 /// next bar's `y`, as `boss_overlay` asks its `place` callback.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BossBarPlace {
+    /// The bar's left.
     pub x: i32,
+    /// Its top.
     pub y: i32,
+    /// The spacing to the next bar.
     pub increment: i32,
 }
 
@@ -794,6 +811,7 @@ pub fn sidebar(
 /// What `GuiGraphicsExtractor.itemDecorations` draws over a stack.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ItemDecorations {
+    /// The stack's count.
     pub count: u32,
     /// The text shown instead of the count, if any.
     pub count_text: Option<String>,
@@ -966,6 +984,7 @@ pub fn confusion_overlay(w: i32, h: i32, strength: f32) -> Vec<GuiDraw> {
 pub struct CameraOverlays {
     /// `Options.vignette`: `vignetteBrightness` and the border warning strength.
     pub vignette: Option<(f32, f32)>,
+    /// Whether the camera is first-person.
     pub first_person: bool,
     /// `LocalPlayer.isScoping`.
     pub scoping: bool,
@@ -976,12 +995,15 @@ pub struct CameraOverlays {
     pub equipment: Vec<String>,
     /// `getTicksFrozen` and `getPercentFrozen`.
     pub ticks_frozen: i32,
+    /// How frozen the player is, 0 to 1.
     pub percent_frozen: f32,
     /// The partial tick and `oPortalEffectIntensity` / `portalEffectIntensity`.
     pub partial: f32,
+    /// The portal effect's old and new intensity.
     pub portal: [f32; 2],
     /// `getEffectBlendFactor(NAUSEA, partial)` and `Options.screenEffectScale`.
     pub nausea: f32,
+    /// The screen effect scale.
     pub screen_effect_scale: f32,
 }
 
@@ -1159,24 +1181,26 @@ pub struct SubtitleFrame {
     pub show: bool,
     /// `SoundManager.getListenerTransform`: position, forward and up.
     pub position: [f64; 3],
+    /// The listener's forward.
     pub forward: [f64; 3],
+    /// Its up.
     pub up: [f64; 3],
     /// `options.notificationDisplayTime`.
     pub multiplier: f64,
     /// `options.getBackgroundColor(0.8F)` (ARGB, `Settings::text_background`).
     pub background: u32,
+    /// The screen width.
     pub width: i32,
+    /// The screen height.
     pub height: i32,
 }
 /// Milliseconds on a monotonic clock (`Util.getMillis`).
 pub fn now_ms() -> i64 {
     static START: std::sync::OnceLock<crate::Instant> = std::sync::OnceLock::new();
-    START
-        .get_or_init(crate::Instant::now)
-        .elapsed()
-        .as_millis() as i64
+    START.get_or_init(crate::Instant::now).elapsed().as_millis() as i64
 }
 #[derive(Default)]
+/// The subtitle overlay state.
 pub struct SubtitleOverlay {
     subtitles: Vec<Subtitle>,
     listening: bool,

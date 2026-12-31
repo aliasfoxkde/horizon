@@ -102,6 +102,7 @@ impl BlockStates {
         self.states.len()
     }
 
+    /// Whether there are no states.
     pub fn is_empty(&self) -> bool {
         self.states.is_empty()
     }

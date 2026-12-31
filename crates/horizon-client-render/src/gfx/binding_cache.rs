@@ -2,12 +2,16 @@
 //! bound slice, not on the bytes written into those buffers.
 
 pub(super) struct BindingKey<B, const N: usize> {
+    /// The bound slice's first element.
     pub first: u64,
+    /// The bound slice's length.
     pub count: u64,
+    /// The bound buffers' identities.
     pub buffers: [B; N],
 }
 
 impl<B: PartialEq, const N: usize> BindingKey<B, N> {
+    /// Whether the slice and buffers are the same as this key's.
     pub fn matches(&self, first: u64, count: u64, buffers: [&B; N]) -> bool {
         self.first == first
             && self.count == count

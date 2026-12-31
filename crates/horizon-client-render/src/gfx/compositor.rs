@@ -6,6 +6,7 @@ use crate::Result;
 use std::sync::Arc;
 use winit::window::Window;
 
+/// The window's surface compositor.
 pub struct Compositor {
     surface: wgpu::Surface<'static>,
     device: wgpu::Device,
@@ -112,6 +113,7 @@ impl Compositor {
         }
     }
 
+    /// Resizes the surface.
     pub fn resize(&mut self, width: u32, height: u32) {
         self.suspended =
             !super::drawable_size(width, height, self.device.limits().max_texture_dimension_2d);

@@ -373,6 +373,7 @@ impl LodBake {
             side * side,
         )
     }
+    /// Puts a grid of columns.
     pub fn put_grid(
         &self,
         approximate: bool,
@@ -767,7 +768,7 @@ mod tests {
             .len()
         };
         let bake = LodBake::open(&dimension, shape, 100, 10, String::new, tile_bytes * 4).unwrap();
-        let old = std::time::SystemTime::now() - std::time::Duration::from_secs(1000);
+        let old = web_time::SystemTime::now() - std::time::Duration::from_secs(1000);
         let first = Key::Grid {
             approximate: false,
             x: x(0),

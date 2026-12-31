@@ -23,6 +23,8 @@
 //! Which states tick is a table by state id, built by the game from the block
 //! registry; whether a slot is made is decided when the slot is promoted at
 //! the start of the next tick, from the block state then.
+#[cfg(test)]
+use crate::Instant;
 use crate::chunk::block_entity::{BlockEntity, ModContainer, ModEnergyBuffer, ModFluidTanks};
 use crate::fast_hash::{FxHashMap, FxHashSet};
 use horizon_mod_runtime::attachments::{Attachments, observer::AttachmentObserver};
@@ -76,6 +78,7 @@ pub struct BlockEntityLease {
     generation: u64,
 }
 
+/// A block position.
 pub type Pos = (i32, i32, i32);
 
 /// How a block entity's ticker stands: a slot in `Level.blockEntityTickers`, one waiting for the
@@ -106,6 +109,7 @@ pub enum Ticking {
 }
 
 #[derive(Default)]
+/// Every loaded block entity, by position.
 pub struct BlockEntities {
     map: revised::Revised,
     generations: FxHashMap<Pos, u64>,
@@ -209,8 +213,11 @@ pub struct BlockEntities {
 /// A removed block entity held for the `block_drops` event of its break: its position, the
 /// identity it had and its saved data, read before the removal took its `CustomName` away.
 pub struct Broken {
+    /// Its position.
     pub pos: Pos,
+    /// The identity it had.
     pub generation: u64,
+    /// Its saved data.
     pub data: horizon_core::nbt::Compound,
 }
 
@@ -227,7 +234,9 @@ pub struct ClientSnapshot {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct BlockEntityIdentity {
+    /// The position.
     pub position: [i32; 3],
+    /// Its generation.
     pub generation: u64,
 }
 
@@ -270,15 +279,22 @@ fn shows_box(entity: &BlockEntity) -> bool {
 /// The block entities a frame or a tick looks at by kind, apart from the mesher's lists.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Listed {
+    /// A beacon.
     Beacon,
+    /// A vault.
     Vault,
+    /// A campfire.
     Campfire,
+    /// A brushable block.
     Brushable,
+    /// A shelf.
     Shelf,
     /// A client ticks spawners, trial spawners and vaults near the player, and potent sulfur
     /// everywhere it knows.
     Spawner,
+    /// A trial spawner.
     TrialSpawner,
+    /// A potent sulfur block.
     PotentSulfur,
 }
 
@@ -506,12 +522,15 @@ impl BlockEntities {
     pub fn has_states(&self) -> bool {
         !self.states.is_empty()
     }
+    /// Replaces the ticking table.
     pub fn set_states(&mut self, states: Vec<Ticking>) {
         self.states = states;
     }
+    /// How the entity of a state ticks.
     pub fn ticking(&self, state: u32) -> Ticking {
         self.states.get(state as usize).copied().unwrap_or_default()
     }
+    /// Replaces the mod containers.
     pub fn set_mod_containers(&mut self, containers: FxHashMap<u32, Arc<ModContainer>>) {
         self.mod_containers = containers;
     }
@@ -519,6 +538,7 @@ impl BlockEntities {
     pub fn mod_container(&self, state: u32) -> Option<&Arc<ModContainer>> {
         self.mod_containers.get(&state)
     }
+    /// Replaces the mod fluid tanks.
     pub fn set_mod_fluids(&mut self, fluids: FxHashMap<u32, Arc<ModFluidTanks>>) {
         self.mod_fluids = fluids;
     }
@@ -526,21 +546,26 @@ impl BlockEntities {
     pub fn mod_fluids(&self, state: u32) -> Option<&Arc<ModFluidTanks>> {
         self.mod_fluids.get(&state)
     }
+    /// Replaces the stateful entity table.
     pub fn set_stateful_entities(&mut self, states: Vec<bool>) {
         self.stateful_entities = states.into();
     }
+    /// Whether it has one.
     pub fn has_stateful_entity_table(&self) -> bool {
         !self.stateful_entities.is_empty()
     }
+    /// It, shared.
     pub fn stateful_entities(&self) -> Arc<[bool]> {
         self.stateful_entities.clone()
     }
+    /// Whether a state's entity is stateful.
     pub fn stateful_entity(&self, state: u32) -> bool {
         self.stateful_entities
             .get(state as usize)
             .copied()
             .unwrap_or(false)
     }
+    /// Replaces the mod energy buffers.
     pub fn set_mod_energy(&mut self, energy: FxHashMap<u32, Arc<ModEnergyBuffer>>) {
         self.mod_energy = energy;
     }
@@ -858,6 +883,7 @@ impl BlockEntities {
     pub fn revision(&self, pos: &Pos) -> Option<u64> {
         self.map.revision(pos)
     }
+    /// A block entity to change, waking it.
     pub fn get_mut(&mut self, pos: &Pos) -> Option<&mut BlockEntity> {
         self.wake(pos);
         let entity = self.map.get_mut(pos)?;
@@ -866,6 +892,7 @@ impl BlockEntities {
         }
         Some(entity)
     }
+    /// Every one to change, waking them.
     pub fn iter_mut(&mut self) -> impl Iterator<Item = (&Pos, &mut BlockEntity)> {
         self.wake_all();
         self.bump_sign_revision();
@@ -876,16 +903,19 @@ impl BlockEntities {
     pub fn entries(&self) -> impl Iterator<Item = (&Pos, &BlockEntity)> {
         self.map.iter()
     }
+    /// Every one's value to change.
     pub fn values_mut(&mut self) -> impl Iterator<Item = &mut BlockEntity> {
         self.wake_all();
         self.bump_sign_revision();
         self.map.values_mut()
     }
+    /// Puts one to sleep.
     pub fn sleep(&mut self, pos: Pos) {
         if self.map.contains_key(&pos) && self.asleep.insert(pos) {
             self.awake_tickers = None;
         }
     }
+    /// Whether it sleeps.
     pub fn is_asleep(&self, pos: &Pos) -> bool {
         self.asleep.contains(pos)
     }
@@ -1264,7 +1294,7 @@ impl BlockEntities {
             self.sign_editors.remove(p);
         }
     }
-    /// [`Self::unload`] of the block entities in `chunks`, reading theirs alone ([`Self::by_chunk`])
+    /// [`Self::unload`] of the block entities in `chunks`, reading theirs alone (`by_chunk`)
     /// rather than every block entity of the world. The same block entities go, with the same of
     /// what they hold, and those that sleep elsewhere stay asleep.
     pub fn unload_chunks(&mut self, chunks: &[(i32, i32)]) {
@@ -1304,6 +1334,7 @@ impl BlockEntities {
         }
         self.retire_taken(gone);
     }
+    /// Removes every block entity.
     pub fn clear(&mut self) {
         self.unload_attachments();
         self.generations.clear();
@@ -1534,7 +1565,6 @@ mod revision_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Instant;
 
     fn hopper() -> BlockEntity {
         BlockEntity::Chest(vec![None; 5])

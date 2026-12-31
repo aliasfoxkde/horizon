@@ -3,6 +3,7 @@
 use crate::{chunk::Chunk, streaming::ChunkGenerator};
 use horizon_world::registry::BlockRegistry;
 
+/// The rolling test terrain.
 pub struct TestTerrain {
     stone: u32,
     dirt: u32,
@@ -16,6 +17,7 @@ pub struct TestTerrain {
     plains: u16,
 }
 impl TestTerrain {
+    /// Its blocks from the registry.
     pub fn new(registry: &BlockRegistry, biomes: &crate::biome::Biomes) -> crate::Result<Self> {
         let id = |name: &str| -> crate::Result<u32> {
             Ok(registry

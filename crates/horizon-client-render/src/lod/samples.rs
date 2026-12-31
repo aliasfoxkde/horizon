@@ -19,6 +19,7 @@ pub(super) struct Samples {
 }
 
 impl Samples {
+    /// `key`'s ready columns, when the tile is active and ready.
     pub fn get(&self, key: &TileKey) -> Option<&Arc<TileColumns>> {
         self.shards.get(&shard_of(*key))?.get(key)
     }
@@ -66,6 +67,7 @@ impl Samples {
         });
     }
     #[cfg(any(test, debug_assertions))]
+    /// Every kept tile and its columns, across the shards.
     pub fn iter(&self) -> impl Iterator<Item = (&TileKey, &Arc<TileColumns>)> {
         self.shards.values().flat_map(|shard| shard.iter())
     }

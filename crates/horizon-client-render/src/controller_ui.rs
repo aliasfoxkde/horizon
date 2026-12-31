@@ -18,12 +18,17 @@ use crate::{
 /// `rows`; nothing else names them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
+    /// General settings.
     General,
+    /// Button binds.
     Bindings,
+    /// The controller.
     Device,
 }
 impl Page {
+    /// Every page.
     pub const ALL: [Page; 3] = [Page::General, Page::Bindings, Page::Device];
+    /// Its name.
     pub fn name(self) -> &'static str {
         match self {
             Page::General => "General",
@@ -44,29 +49,39 @@ impl Page {
 /// A line of what the game knows, for reading rather than changing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Info {
+    /// The player.
     Player,
+    /// The controller.
     Device,
+    /// Its ids.
     Ids,
+    /// The detected family.
     Detected,
+    /// The family in use.
     Using,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A row of the controller screen.
 pub enum Item {
+    /// A vanilla option.
     Option(Opt),
     /// A switch this screen owns, not a vanilla option: it has no key in `Opt`.
     Switch(Switch),
     /// Wait for a button to bind to this action.
     Bind(&'static str),
+    /// Resets the binds.
     ResetBinds,
     /// Opens the radial menu's pages (`radial_editor`).
     Radial,
+    /// Some information.
     Info(Info),
 }
 
 /// A pad switch the controller screen lists itself, outside the oversized `Opt` matches
 /// (docs/layers.md#file-size).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A pad switch the controller screen lists.
 pub enum Switch {
     /// A broken block ticks the pad and a split buzzes, as in Bedrock.
     BlockVibration,
@@ -98,8 +113,11 @@ impl Switch {
 }
 
 #[derive(Clone, Copy)]
+/// A row: what it sets and how it is described.
 pub struct Setting {
+    /// What it sets.
     pub item: Item,
+    /// How it is described.
     pub text: &'static str,
 }
 /// What the chosen value does, for a setting whose values each do something different.
@@ -390,8 +408,11 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
 /// The controller a player's game sees, from its own reader or the splitscreen router.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Device {
+    /// The device's name.
     pub name: String,
+    /// Its vendor id.
     pub vendor: Option<u16>,
+    /// Its product id.
     pub product: Option<u16>,
 }
 
@@ -400,6 +421,7 @@ pub struct Device {
 pub struct Context {
     /// The player whose profile holds these settings.
     pub player: String,
+    /// The controller, if one is connected.
     pub device: Option<Device>,
     /// The glyph family of `device`, before the player's choice.
     pub detected: GlyphStyle,

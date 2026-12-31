@@ -12,6 +12,7 @@ pub(super) fn shader() -> String {
         + include_str!("../hdr_stats.wgsl")
 }
 
+/// The per-sprite HDR emission thresholds, measured on the GPU.
 pub struct EmissionStats {
     /// One texel per sprite: x the layer in its array, y the array.
     pub view: wgpu::TextureView,
@@ -21,6 +22,7 @@ pub struct EmissionStats {
 }
 
 impl EmissionStats {
+    /// Builds the threshold texture, one texel per sprite.
     pub fn new(device: &wgpu::Device, split: u32, arrays: u32) -> Self {
         let texture = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("Horizon HDR emission thresholds"),

@@ -10,17 +10,23 @@ use super::{
 
 /// What the backend's allocator holds (`Renderer::gpu_memory_by_label`).
 pub struct GpuMemory {
+    /// Bytes allocated.
     pub allocated: u64,
+    /// Bytes reserved.
     pub reserved: u64,
     /// Bytes by label of what holds them, largest first.
     pub labels: Vec<(String, u64)>,
+    /// The device's memory blocks.
     pub blocks: Vec<GpuBlock>,
 }
 
 /// One block of device memory: its size, the bytes allocated in it and its largest allocations.
 pub struct GpuBlock {
+    /// The block's size in bytes.
     pub size: u64,
+    /// Bytes allocated in it.
     pub used: u64,
+    /// Its largest allocations' names.
     pub names: Vec<String>,
 }
 

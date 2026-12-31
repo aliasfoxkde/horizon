@@ -60,6 +60,7 @@ pub(in crate::gfx) struct ObjectMotion {
     target: Option<([u32; 2], wgpu::TextureView)>,
 }
 
+/// The motion target's format: xy the vector, zw the confidence.
 pub const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 
 /// motion.wgsl with the world warp's functions: motion is measured where things are drawn.

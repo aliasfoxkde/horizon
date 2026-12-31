@@ -37,10 +37,13 @@ pub fn stage_light([u0, v0]: [f32; 2]) -> u32 {
 /// always the classic set.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct CrackSprite {
+    /// The solid crack's rect.
     pub solid: [f32; 4],
+    /// The translucent one's.
     pub translucent: [f32; 4],
 }
 
+/// The crack geometry of a breaking model.
 pub fn geometry(
     model: &BakedModel,
     origin: glam::Vec3,

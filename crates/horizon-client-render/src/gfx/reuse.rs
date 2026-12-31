@@ -115,6 +115,7 @@ pub struct On<'a> {
     generation: u32,
 }
 impl On<'_> {
+    /// The shader module for the descriptor, kept and reused where one matches.
     pub fn create_shader_module(
         &self,
         descriptor: wgpu::ShaderModuleDescriptor<'_>,
@@ -124,6 +125,7 @@ impl On<'_> {
             self.device.create_shader_module(descriptor)
         })
     }
+    /// The bind group layout for the descriptor, kept and reused where one matches.
     pub fn create_bind_group_layout(
         &self,
         descriptor: &wgpu::BindGroupLayoutDescriptor<'_>,
@@ -133,6 +135,7 @@ impl On<'_> {
             self.device.create_bind_group_layout(descriptor)
         })
     }
+    /// The pipeline layout for the descriptor, kept and reused where one matches.
     pub fn create_pipeline_layout(
         &self,
         descriptor: &wgpu::PipelineLayoutDescriptor<'_>,
@@ -142,6 +145,7 @@ impl On<'_> {
             self.device.create_pipeline_layout(descriptor)
         })
     }
+    /// The render pipeline for the descriptor, kept and reused where one matches.
     pub fn create_render_pipeline(
         &self,
         descriptor: &wgpu::RenderPipelineDescriptor<'_>,

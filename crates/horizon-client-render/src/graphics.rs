@@ -4,6 +4,7 @@
 //! player makes here depart from it.
 use std::{fs, path::Path};
 
+/// The settings file's name.
 pub const FILE: &str = "horizon-graphics.txt";
 /// Written beside it before a window's HDR output is switched on, naming the graphics driver it
 /// starts on ([`hdr_marker_text`]), and removed once the first HDR frame is presented. Found at
@@ -28,7 +29,9 @@ fn marker_driver(text: &str) -> &str {
 /// own display's (`gfx::DisplayReading`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Reported {
+    /// Where SDR white sits, in nits.
     pub paper_white: u32,
+    /// The display's peak, in nits.
     pub peak: u32,
     /// The peak is the system's own figure (DXGI's `MaxLuminance`): the display's, or a
     /// calibration profile's (Windows HDR Calibration), which Horizon can't tell apart. Auto
@@ -92,14 +95,20 @@ fn nits_setting(nits: u32) -> u32 {
 pub enum Preset {
     /// Every saving on, over the lowest settings (`preset::table`).
     FullPerformance,
+    /// Performance.
     Performance,
+    /// Balanced.
     Balanced,
+    /// Quality.
     Quality,
+    /// Ultra.
     Ultra,
+    /// Every option as the player set it.
     #[default]
     Custom,
 }
 impl Preset {
+    /// Every preset.
     pub const ALL: [Preset; 6] = [
         Preset::FullPerformance,
         Preset::Performance,
@@ -108,6 +117,7 @@ impl Preset {
         Preset::Ultra,
         Preset::Custom,
     ];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             Preset::FullPerformance => "full_performance",
@@ -118,6 +128,7 @@ impl Preset {
             Preset::Custom => "custom",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             Preset::FullPerformance => "Full Performance",
@@ -141,17 +152,22 @@ impl Preset {
 /// camera, bounds and occluder evidence still match.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum EntityCullingMode {
+    /// Never cull.
     #[default]
     Off,
+    /// Cull on the CPU in the same frame.
     Synchronous,
+    /// Cull on a worker and apply matching results later.
     Asynchronous,
 }
 impl EntityCullingMode {
+    /// Every mode.
     pub const ALL: [EntityCullingMode; 3] = [
         EntityCullingMode::Off,
         EntityCullingMode::Synchronous,
         EntityCullingMode::Asynchronous,
     ];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             Self::Off => "off",
@@ -159,6 +175,8 @@ impl EntityCullingMode {
             Self::Asynchronous => "async",
         }
     }
+    /// Its name for players.
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             Self::Off => "Off",
@@ -180,17 +198,22 @@ impl EntityCullingMode {
 /// Particle visibility strategy, independent of Entity Culling.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum ParticleCullingMode {
+    /// Never cull.
     #[default]
     Off,
+    /// Cull on the CPU in the same frame.
     Synchronous,
+    /// Cull on a worker and apply matching results later.
     Asynchronous,
 }
 impl ParticleCullingMode {
+    /// Every mode.
     pub const ALL: [ParticleCullingMode; 3] = [
         ParticleCullingMode::Off,
         ParticleCullingMode::Synchronous,
         ParticleCullingMode::Asynchronous,
     ];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             Self::Off => "off",
@@ -198,6 +221,7 @@ impl ParticleCullingMode {
             Self::Asynchronous => "async",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             Self::Off => "Off",
@@ -223,17 +247,22 @@ pub enum PresentMode {
     /// with VSync off: VSync on always presents with Fifo.
     #[default]
     Auto,
+    /// Present at the display's rate.
     Fifo,
+    /// Present the newest frame, dropping older ones.
     Mailbox,
+    /// Present without waiting.
     Immediate,
 }
 impl PresentMode {
+    /// Every mode.
     pub const ALL: [PresentMode; 4] = [
         PresentMode::Auto,
         PresentMode::Fifo,
         PresentMode::Mailbox,
         PresentMode::Immediate,
     ];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             PresentMode::Auto => "auto",
@@ -242,6 +271,7 @@ impl PresentMode {
             PresentMode::Immediate => "immediate",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             PresentMode::Auto => "Auto (VSync)",
@@ -266,12 +296,15 @@ pub enum GraphicsApi {
     /// Vulkan, then DirectX 12 (Windows), then OpenGL when neither has a surface, adapter or device.
     #[default]
     Auto,
+    /// Vulkan.
     Vulkan,
+    /// DirectX 12.
     Dx12,
     /// OpenGL, for GPUs with no Vulkan or DirectX 12 driver (Windows and Linux).
     OpenGl,
 }
 impl GraphicsApi {
+    /// Every API.
     pub const ALL: [GraphicsApi; 4] = [
         GraphicsApi::Auto,
         GraphicsApi::Vulkan,
@@ -298,6 +331,7 @@ impl GraphicsApi {
             &LINUX
         }
     }
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             GraphicsApi::Auto => "auto",
@@ -306,6 +340,7 @@ impl GraphicsApi {
             GraphicsApi::OpenGl => "opengl",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             GraphicsApi::Auto => "Auto",
@@ -346,6 +381,7 @@ pub enum Pacing {
 /// The performance overlay drawn over the HUD.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Overlay {
+    /// No overlay.
     #[default]
     Off,
     /// Frames per second and frame time.
@@ -365,12 +401,14 @@ pub enum FarDetail {
     Reduced,
 }
 impl FarDetail {
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             FarDetail::Full => "full",
             FarDetail::Reduced => "reduced",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             FarDetail::Full => "Full",
@@ -389,19 +427,23 @@ impl FarDetail {
 /// Frame generation: a frame made between each two real ones.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum FrameGeneration {
+    /// No frame generation.
     #[default]
     Off,
     /// AMD FidelityFX Super Resolution 3.1's frame interpolation, ported to WGSL.
     Fsr31,
 }
 impl FrameGeneration {
+    /// Every mode.
     pub const ALL: [FrameGeneration; 2] = [FrameGeneration::Off, FrameGeneration::Fsr31];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             FrameGeneration::Off => "off",
             FrameGeneration::Fsr31 => "fsr3.1",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             FrameGeneration::Off => "Off",
@@ -441,6 +483,7 @@ pub enum LeafCullingMode {
     Hollow,
 }
 impl LeafCullingMode {
+    /// Every mode.
     pub const ALL: [LeafCullingMode; 5] = [
         LeafCullingMode::Off,
         LeafCullingMode::Hidden,
@@ -448,6 +491,7 @@ impl LeafCullingMode {
         LeafCullingMode::SolidAggressive,
         LeafCullingMode::Hollow,
     ];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             LeafCullingMode::Off => "off",
@@ -457,6 +501,7 @@ impl LeafCullingMode {
             LeafCullingMode::Hollow => "hollow",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             LeafCullingMode::Off => "Off",
@@ -485,14 +530,20 @@ impl LeafCullingMode {
 /// and TAA builds the full-size picture from the jittered frames (FSR's and DLSS's ratios).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Upscaling {
+    /// Native resolution.
     #[default]
     Native,
+    /// Quality.
     Quality,
+    /// Balanced.
     Balanced,
+    /// Performance.
     Performance,
+    /// Ultra performance.
     UltraPerformance,
 }
 impl Upscaling {
+    /// Every mode.
     pub const ALL: [Upscaling; 5] = [
         Upscaling::Native,
         Upscaling::Quality,
@@ -500,6 +551,7 @@ impl Upscaling {
         Upscaling::Performance,
         Upscaling::UltraPerformance,
     ];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             Upscaling::Native => "native",
@@ -509,6 +561,7 @@ impl Upscaling {
             Upscaling::UltraPerformance => "ultraPerformance",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             Upscaling::Native => "Native",
@@ -538,15 +591,22 @@ impl Upscaling {
 
 /// The Screenshot Quality choices, times the game's resolution.
 pub const SCREENSHOT_QUALITIES: [u32; 4] = [1, 2, 4, 8];
+/// Whether HDR output is on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum HdrMode {
+    /// HDR off.
     #[default]
     Off,
+    /// HDR on.
     On,
+    /// Follow the display.
     Auto,
 }
 impl HdrMode {
+    /// Every mode.
     pub const ALL: [Self; 3] = [Self::Off, Self::On, Self::Auto];
+    /// The value in the file.
+    /// The value in the file.
     pub fn key(self) -> &'static str {
         match self {
             Self::Off => "false",
@@ -554,6 +614,7 @@ impl HdrMode {
             Self::Auto => "auto",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             Self::Off => "Off",
@@ -582,7 +643,9 @@ pub enum HdrLook {
     Vanilla,
 }
 impl HdrLook {
+    /// Every look.
     pub const ALL: [Self; 2] = [Self::Horizon, Self::Vanilla];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             Self::Horizon => "horizon",
@@ -607,7 +670,9 @@ pub enum RayTracingMode {
     Off,
 }
 impl RayTracingMode {
+    /// Every mode.
     pub const ALL: [Self; 3] = [Self::Auto, Self::On, Self::Off];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             Self::Auto => "auto",
@@ -615,6 +680,7 @@ impl RayTracingMode {
             Self::Off => "off",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             Self::Auto => "Auto",
@@ -636,9 +702,11 @@ static TRANSLUCENT_BATCHING_OFFERED: std::sync::atomic::AtomicBool =
 /// the renderer starts; not without indirect multi-draw or on OpenGL, which loops over a
 /// multi-draw's entries on the CPU, nor where vanilla frames draw flat (they read the section
 /// arena's translucent quads). Where it can't, the settings grey its switch out.
+/// Records whether translucent batching is offered.
 pub fn offer_translucent_batching(on: bool) {
     TRANSLUCENT_BATCHING_OFFERED.store(on, std::sync::atomic::Ordering::Relaxed);
 }
+/// Whether translucent batching is offered.
 pub fn translucent_batching_offered() -> bool {
     TRANSLUCENT_BATCHING_OFFERED.load(std::sync::atomic::Ordering::Relaxed)
 }
@@ -649,17 +717,22 @@ pub fn translucent_batching_offered() -> bool {
 /// makes it faster; a quiet world stays on one thread and starts no helper.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum ParallelTickMode {
+    /// Never share the tick.
     #[default]
     Off = 0,
+    /// Share only while it helps.
     Auto = 1,
+    /// Always share.
     On = 2,
 }
 impl ParallelTickMode {
+    /// Every mode.
     pub const ALL: [ParallelTickMode; 3] = [
         ParallelTickMode::Off,
         ParallelTickMode::Auto,
         ParallelTickMode::On,
     ];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             Self::Off => "off",
@@ -667,6 +740,7 @@ impl ParallelTickMode {
             Self::On => "on",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             Self::Off => "Off",
@@ -686,12 +760,16 @@ impl ParallelTickMode {
 /// CPU limits the frame and it makes the frame faster (`autotune::GpuCullingAuto`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum GpuCullingMode {
+    /// Never use GPU culling.
     #[default]
     Off,
+    /// Use it where offered.
     On,
+    /// Use it only while it makes the frame faster.
     Auto,
 }
 impl GpuCullingMode {
+    /// Every mode.
     pub const ALL: [GpuCullingMode; 3] = [
         GpuCullingMode::Off,
         GpuCullingMode::On,
@@ -713,6 +791,7 @@ impl GpuCullingMode {
             Self::Auto => "auto",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> &'static str {
         match self {
             Self::Off => "Off",
@@ -750,6 +829,7 @@ pub enum GpuCullingOffer {
     /// The graphics device was lost while its frames were drawn (`lose_gpu_culling`): off
     /// for the renderers after it, until Horizon restarts.
     DeviceLost = 5,
+    /// GPU culling can be switched on.
     Offered = 4,
 }
 impl GpuCullingOffer {
@@ -767,9 +847,11 @@ impl GpuCullingOffer {
 }
 static GPU_CULLING_OFFER: std::sync::atomic::AtomicU8 =
     std::sync::atomic::AtomicU8::new(GpuCullingOffer::Unsupported as u8);
+/// Records whether GPU culling is offered and why not.
 pub fn offer_gpu_culling(offer: GpuCullingOffer) {
     GPU_CULLING_OFFER.store(offer as u8, std::sync::atomic::Ordering::Relaxed);
 }
+/// Whether GPU culling is offered and why not.
 pub fn gpu_culling_offer() -> GpuCullingOffer {
     match GPU_CULLING_OFFER.load(std::sync::atomic::Ordering::Relaxed) {
         1 => GpuCullingOffer::Software,
@@ -784,9 +866,11 @@ pub fn gpu_culling_offer() -> GpuCullingOffer {
 /// `recover_device`): the renderers made after it don't offer it (`GpuCullingOffer::DeviceLost`),
 /// so a fault in its frames can't lose the device again after every recovery.
 static GPU_CULLING_LOST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Marks GPU culling as lost until Horizon restarts.
 pub fn lose_gpu_culling() {
     GPU_CULLING_LOST.store(true, std::sync::atomic::Ordering::Relaxed);
 }
+/// Whether GPU culling was lost.
 pub fn gpu_culling_lost() -> bool {
     GPU_CULLING_LOST.load(std::sync::atomic::Ordering::Relaxed)
 }
@@ -833,8 +917,10 @@ impl Graphics {
         }
     }
 }
+/// Horizon's own graphics settings.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Graphics {
+    /// The simple-level preset.
     pub preset: Preset,
     /// Distant surface terrain range, in chunks; 0 disables LODs.
     pub lod_distance: u32,
@@ -884,20 +970,27 @@ pub struct Graphics {
     /// The LabPBR maps' video memory (their top mip level), in MiB; 0 leaves it to Horizon:
     /// a quarter of the block textures' budget. Applies when resources next load.
     pub pbr_budget_mib: u32,
+    /// Whether the sky draws.
     pub sky: bool,
+    /// Whether fog draws.
     pub fog: bool,
+    /// Whether rain and snow draw.
     pub weather: bool,
+    /// Whether textures animate.
     pub animated_textures: bool,
     /// Dithers the small mip levels of cutouts from 64 texels up, so a high-resolution pack's
     /// fine plants keep their coverage in the distance; off is vanilla's look.
     pub dither_cutout_mips: bool,
+    /// How frames are presented.
     pub present_mode: PresentMode,
+    /// How the frame limiter waits.
     pub pacing: Pacing,
     /// Chunk worker threads; 0 uses every core but one. Applies at the next start.
     pub workers: u32,
     /// Parallel Tick (Performance graphics, beside Worker Threads): applies from the next tick,
     /// and no preset sets it.
     pub parallel_tick: ParallelTickMode,
+    /// The performance overlay.
     pub overlay: Overlay,
     /// World resolution as a percentage of the window's (50..=200).
     pub resolution_scale: u32,
@@ -1052,6 +1145,7 @@ fn bool_text(v: bool) -> &'static str {
     if v { "true" } else { "false" }
 }
 impl Graphics {
+    /// Loads the settings from `dir`.
     pub fn load(dir: &Path) -> Self {
         let mut g: Self = fs::read_to_string(dir.join(FILE))
             .map(|t| Self::parse(&t))
@@ -1115,6 +1209,7 @@ impl Graphics {
             ..before.clone()
         }
     }
+    /// Parses the settings text.
     pub fn parse(text: &str) -> Self {
         let mut g = Self::default();
         // UI Brightness: `hdrUiNits`, else an older file's share of Paper White.
@@ -1263,6 +1358,7 @@ impl Graphics {
         }
         g
     }
+    /// The settings text.
     pub fn serialize(&self) -> String {
         let mut text = format!(
             "preset:{}\nlodDistance:{}\nfarDetail:{}\ncaveCulling:{}\nentityCulling:{}\nentityCullingPrecheck:{}\nparticleCulling:{}\nleafCulling:{}\nopaqueIce:{}\nblockEntityCacheShulkerBoxes:{}\nblockEntityCacheSigns:{}\nblockEntityCacheDecoratedPots:{}\nblockEntityCacheBells:{}\nblockEntityCacheChests:{}\nblockEntityCacheBanners:{}\nblockEntityCacheCopperGolemStatues:{}\nchunkUpdates:{}\nuploadBudgetKiB:{}\ntextureBudgetMiB:{}\npbrBudgetMiB:{}\nsky:{}\nfog:{}\nweather:{}\nanimatedTextures:{}\nditherCutoutMips:{}\npresentMode:{}\nframePacing:{}\nworkers:{}\noverlay:{}\nresolutionScale:{}\ndynamicResolution:{}\ntargetFps:{}\nfxaa:{}\ntaa:{}\nupscaling:{}\nupscalingSharpness:{}\nscreenshotQuality:{}\nframeGeneration:{}\nhdr:{}\nhdrPaperWhite:{}\nhdrPeak:{}\nhdrBlackLevel:{}\nhdrUiNits:{}\nhdrColorBoost:{}\nhdrLook:{}\nbatteryMode:{}\nshadowCache:{}\nrayTracing:{}\ngraphicsApi:{}\npickedShaderPack:{}\nbatchTranslucent:{}\ngpuCulling:{}\nparallelTick:{}\n",
@@ -1342,9 +1438,11 @@ impl Graphics {
         text += &format!("msaa4x:{}\n", bool_text(self.msaa4x));
         text
     }
+    /// Saves the settings to `dir`.
     pub fn save(&self, dir: &Path) {
         let _ = self.try_save(dir);
     }
+    /// Saves, reporting errors.
     pub fn try_save(&self, dir: &Path) -> std::io::Result<()> {
         fs::write(dir.join(FILE), self.serialize())
     }

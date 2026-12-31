@@ -18,7 +18,9 @@ pub struct Environment {
     pub powder_snow_fog: Option<u32>,
     /// The fog ends of Blindness (5), Darkness (15) and bosses that add world fog (96).
     pub blindness_fog_distance: f32,
+    /// How far Darkness fog ends.
     pub darkness_fog_distance: f32,
+    /// How far a boss's world fog ends.
     pub boss_fog_distance: f32,
     /// How much the underwater fog colour washes out (1 vanilla, 0 none).
     pub water_fog_brightening: f32,
@@ -47,7 +49,9 @@ impl Default for Environment {
 pub struct PackColors {
     /// By dye id (`DyeColor` order): `getTextureDiffuseColor`, `getTextColor`, the sheep's wool.
     pub dye_diffuse: [Option<u32>; 16],
+    /// Their text colours.
     pub dye_text: [Option<u32>; 16],
+    /// Their sheep colours.
     pub sheep: [Option<u32>; 16],
     /// `RedStoneWireBlock.COLORS` by power.
     pub redstone: [Option<u32>; 16],
@@ -67,15 +71,20 @@ pub struct PackColors {
 /// vanilla's).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FluidFog {
+    /// The flat colour, if any.
     pub color: Option<u32>,
+    /// The fog's radius multiplier.
     pub radius: f32,
+    /// Its fade multiplier.
     pub fade: f32,
 }
 
 /// The fog the packs' fluid modifiers give water and lava.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct FluidFogs {
+    /// Water's fog.
     pub water: Option<FluidFog>,
+    /// Lava's fog.
     pub lava: Option<FluidFog>,
 }
 

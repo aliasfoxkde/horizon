@@ -13,6 +13,7 @@ use crate::{
 use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a screen quad blends.
 pub enum Blend {
     /// `GUI_TEXTURED` / screen effects: alpha blending.
     Alpha,
@@ -30,6 +31,7 @@ pub struct ScreenVertex {
     pub uv: [f32; 2],
     /// Atlas rectangle (u0, v0, u1, v1) of the sprite.
     pub rect: [f32; 4],
+    /// Its colour, RGBA.
     pub color: [f32; 4],
 }
 /// Linear filtering (`TextureMetadataSection.blur`), else nearest.
@@ -42,8 +44,11 @@ pub fn sampling(flags: TextureFlags) -> u32 {
     bit(flags.blur, SAMPLE_BLUR) | bit(flags.clamp, SAMPLE_CLAMP)
 }
 #[derive(Clone, Debug)]
+/// A quad drawn over the screen.
 pub struct ScreenQuad {
+    /// Its corners.
     pub vertices: [ScreenVertex; 4],
+    /// How it blends.
     pub blend: Blend,
     /// How the sprite is sampled: [`SAMPLE_BLUR`] and [`SAMPLE_CLAMP`].
     pub sampling: u32,
@@ -56,6 +61,7 @@ pub struct CameraQuads {
     quads: Vec<ScreenQuad>,
 }
 impl CameraQuads {
+    /// Quads projected by `projection`.
     pub fn new(projection: [f32; 16]) -> Self {
         Self {
             projection,
@@ -106,15 +112,19 @@ fn rgba(argb: u32) -> [f32; 4] {
 
 /// What the camera sees this frame.
 pub struct ScreenInputs<'a> {
+    /// The sprites by name.
     pub sprites: &'a HashMap<String, Rect>,
     /// `.png.mcmeta` sampling of the standalone textures among `sprites`.
     pub flags: &'a HashMap<String, TextureFlags>,
+    /// The screen's aspect.
     pub aspect: f32,
+    /// The tick fraction.
     pub partial: f32,
     /// Particle sprite of the view-blocking block around the eye.
     pub block_overlay: Option<String>,
     /// Eye in water: (lightmap brightness at the eye, yaw, pitch).
     pub water: Option<(f32, f32, f32)>,
+    /// Whether the camera is on fire.
     pub on_fire: bool,
     /// How far the fire overlay moves down, in its own heights (PvP & HUD's lower fire; 0 is
     /// vanilla's place).
@@ -132,13 +142,17 @@ pub struct ScreenInputs<'a> {
 pub struct ScreenEffects {
     /// `Hud.vignetteBrightness`.
     pub vignette_brightness: f32,
+    /// The portal intensity.
     pub portal: f32,
+    /// Its previous value.
     pub o_portal: f32,
     /// Nausea's `MobEffectInstance.BlendState` factor and the previous tick's.
     pub nausea: f32,
+    /// Nausea's factor last tick.
     pub o_nausea: f32,
     /// `LocalPlayer.spinningEffectTime` and `spinningEffectSpeed` (degrees).
     pub spinning_time: f32,
+    /// The spinning speed.
     pub spinning_speed: f32,
 }
 impl Default for ScreenEffects {
@@ -212,6 +226,7 @@ impl ScreenEffects {
         }
     }
     #[horizon_mod_api_macros::replaceable]
+    /// The quads this frame draws.
     pub fn build(&self, input: &ScreenInputs) -> Vec<ScreenQuad> {
         let mut out = Vec::new();
         let sprite = |name: &str| input.sprites.get(name).map(|r| [r.u0, r.v0, r.u1, r.v1]);

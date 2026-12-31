@@ -26,6 +26,7 @@ pub const MAX_ROWS_PER_COL: i32 = 20;
 /// One `PlayerInfo` the list can show.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TabPlayer {
+    /// The player's UUID.
     pub uuid: u128,
     /// `GameProfile.name`: the score holder and team member name.
     pub name: String,
@@ -36,7 +37,9 @@ pub struct TabPlayer {
     /// `tabListDisplayName` as a component (its root style matters: a
     /// spectator's name is made italic at the root).
     pub display_name: Option<Comp>,
+    /// Their order in the list.
     pub list_order: i32,
+    /// Whether their hat layer is drawn.
     pub show_hat: bool,
     /// Skin texture path, e.g. `entity/player/wide/steve`.
     pub skin: String,
@@ -331,9 +334,11 @@ impl HealthState {
 pub struct TabInputs<'a> {
     /// The listed players (`getListedOnlinePlayers`), in any order.
     pub players: &'a [TabPlayer],
+    /// The scoreboard.
     pub board: &'a Scoreboard,
     /// The objective in the `list` display slot.
     pub objective: Option<&'a Objective>,
+    /// The screen width.
     pub screen_width: i32,
     /// `ClientPacketListener.onlineMode`: heads are shown.
     pub online_mode: bool,
@@ -356,7 +361,9 @@ pub const MAX_LATENCY_WIDTH: i32 = 128;
 
 /// A typed paint insertion just before a listed player's stock ping sprite.
 pub struct LatencySlot<'a> {
+    /// Where the stock ping sprite goes.
     pub sprite_at: usize,
+    /// The player.
     pub player: &'a TabPlayer,
     /// Left, top, exclusive right and exclusive bottom in GUI pixels.
     pub bounds: [i32; 4],
@@ -385,7 +392,9 @@ pub type NameMark = &'static [(u8, u8, u8, u8, u32)];
 /// `PlayerTabOverlay`: the header, footer, visibility and heart states.
 #[derive(Clone, Debug, Default)]
 pub struct TabList {
+    /// The header.
     pub header: Option<Text>,
+    /// The footer.
     pub footer: Option<Text>,
     visible: bool,
     health: HashMap<u128, HealthState>,

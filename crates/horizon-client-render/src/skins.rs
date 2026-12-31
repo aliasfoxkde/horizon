@@ -3,6 +3,8 @@
 //! `SkinManager` lookup (which texture a player shows, and when the default
 //! one) and `SkinTextureDownloader.processLegacySkin`.
 
+#[cfg(test)]
+use crate::Instant;
 use horizon_protocol::rsa::{RsaPublicKey, SignatureHash};
 use std::sync::{
     Arc,
@@ -13,8 +15,11 @@ use std::sync::{
 /// `SignatureState`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Signature {
+    /// No signature.
     Unsigned,
+    /// A valid signature.
     Signed,
+    /// A bad one.
     Invalid,
 }
 
@@ -98,11 +103,15 @@ fn parse_profile_property_keys(body: &[u8]) -> Vec<RsaPublicKey> {
 /// the payload doesn't decode or names a URL outside the allowed domains.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Textures {
+    /// The skin's URL.
     pub skin: Option<String>,
     /// The skin's `metadata.model` is `slim` (`PlayerModelType.SLIM`).
     pub slim: bool,
+    /// The cape's URL.
     pub cape: Option<String>,
+    /// The elytra's URL.
     pub elytra: Option<String>,
+    /// Whether the textures were signed.
     pub signed: bool,
 }
 
@@ -391,9 +400,13 @@ pub fn profile_skin_url_nbt(profile: &horizon_core::nbt::Tag) -> Option<String> 
 /// name). A non-string field drops the same way.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ProfilePatch {
+    /// The skin's texture.
     pub texture: Option<String>,
+    /// The cape's.
     pub cape: Option<String>,
+    /// The elytra's.
     pub elytra: Option<String>,
+    /// Whether the skin is slim.
     pub slim: Option<bool>,
 }
 
@@ -474,7 +487,9 @@ pub use crate::chunk::block_entity::NameOrId;
 /// property map (its `textures` property is the skin).
 #[derive(Clone, Debug)]
 pub struct ResolvedProfile {
+    /// The account's UUID.
     pub id: u128,
+    /// Its name.
     pub name: String,
     /// `(name, value, signature)` properties.
     pub properties: Vec<(String, String, Option<String>)>,
@@ -494,6 +509,7 @@ impl ResolvedProfile {
 /// Where a `Dynamic` profile's resolution stands (`resolveProfile`'s future).
 #[derive(Clone, Debug)]
 pub enum Resolve {
+    /// Being resolved.
     Pending,
     /// The services' answer: `None` for no profile or no answer, which the
     /// cache holds like any result (`Optional.empty`).
@@ -585,6 +601,7 @@ impl Default for Resolver {
     }
 }
 impl Resolver {
+    /// A resolver.
     pub fn new() -> Self {
         let (send, done) = std::sync::mpsc::channel();
         Self {
@@ -1149,16 +1166,22 @@ pub fn fetch_own_properties(id: u128) -> Vec<(String, String, Option<String>)> {
 /// Where a texture download stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Download {
+    /// Downloaded.
     Ready,
+    /// Waiting.
     Pending,
+    /// It failed.
     Failed,
 }
 
 /// `MinecraftProfileTexture.Type`: which texture cache a download is in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
+    /// A skin.
     Skin,
+    /// A cape.
     Cape,
+    /// An elytra.
     Elytra,
 }
 
@@ -1421,6 +1444,7 @@ impl Downloader {
     pub fn remember_image(&mut self, location: &str, rgba: &[u8]) {
         self.remember(location.to_owned(), rgba.to_vec());
     }
+    /// A store rooted at `root`.
     pub fn new(root: std::path::PathBuf) -> Self {
         let (send, done) = std::sync::mpsc::channel();
         Self {
@@ -1739,6 +1763,7 @@ pub struct SkinSlots {
     kept: std::collections::HashSet<String>,
 }
 impl SkinSlots {
+    /// Slots for `capacity` skins.
     pub fn new(capacity: usize) -> Self {
         Self {
             capacity,
@@ -1873,8 +1898,7 @@ mod tests {
     #[test]
     fn new_lookups_are_paced_per_minute() {
         let mut resolver = super::Resolver::new();
-        resolver.last_lookup_refill =
-            crate::Instant::now() + std::time::Duration::from_secs(60);
+        resolver.last_lookup_refill = crate::Instant::now() + std::time::Duration::from_secs(60);
         for _ in 0..super::LOOKUPS_PER_MINUTE {
             assert!(resolver.take_lookup_budget());
         }
@@ -2173,7 +2197,7 @@ mod tests {
         }
         use super::{Signature, location_of, skin_location, texture_uris, unpack, unpack_known};
         use base64::Engine;
-        use std::{hint::black_box};
+        use std::hint::black_box;
 
         const RUNS: usize = 21;
         const CALLS: usize = 256;
@@ -2578,7 +2602,6 @@ mod tests {
     }
 
     use super::*;
-    use crate::Instant;
 
     #[test]
     fn skull_block_entity_profiles_supply_head_skins() {
@@ -2931,8 +2954,8 @@ mod tests {
         let cache = std::env::temp_dir().join(format!(
             "horizon-resource-skin-{}-{}",
             std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
+            web_time::SystemTime::now()
+                .duration_since(web_time::UNIX_EPOCH)
                 .unwrap()
                 .as_nanos()
         ));

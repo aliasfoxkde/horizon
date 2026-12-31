@@ -17,7 +17,9 @@ pub const INTENTIONALLY_EMPTY: &str = "minecraft:intentionally_empty";
 /// `SampledFloat` as sounds use it: constants and `MultipliedFloats`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Sampled {
+    /// A constant value.
     Constant(f32),
+    /// The product of several.
     Product(Vec<Sampled>),
 }
 impl Sampled {
@@ -57,23 +59,33 @@ impl Sampled {
 pub struct Sound {
     /// The file identifier (`namespace:path`, under `sounds/` with `.ogg`).
     pub location: String,
+    /// Its volume range.
     pub volume: Sampled,
+    /// Its pitch range.
     pub pitch: Sampled,
+    /// How often it is picked.
     pub weight: i32,
     /// `Sound.Type.SOUND_EVENT` (a reference to another event).
     pub event: bool,
+    /// Whether it streams.
     pub stream: bool,
+    /// Whether it is preloaded.
     pub preload: bool,
+    /// How far it carries.
     pub attenuation_distance: i32,
     /// The `EMPTY_SOUND` / `INTENTIONALLY_EMPTY_SOUND` singletons (vanilla
     /// compares them by identity).
     pub sentinel: Sentinel,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// The empty-sound singletons, compared by identity.
 pub enum Sentinel {
+    /// No sentinel.
     #[default]
     None,
+    /// The empty sound.
     Empty,
+    /// The intentionally empty sound.
     IntentionallyEmpty,
 }
 impl Sound {
@@ -177,6 +189,7 @@ fn split(id: &str) -> (&str, &str) {
         None => ("minecraft", id),
     }
 }
+/// The id with its namespace defaulted.
 pub fn normalize(id: &str) -> String {
     let (namespace, path) = split(id);
     format!("{namespace}:{path}")
@@ -313,9 +326,11 @@ impl SoundRegistry {
             }
         }
     }
+    /// The event's sounds.
     pub fn get(&self, event: &str) -> Option<&WeighedSoundEvents> {
         self.events.get(event)
     }
+    /// Whether the event is registered.
     pub fn contains(&self, event: &str) -> bool {
         self.events.contains_key(event)
     }

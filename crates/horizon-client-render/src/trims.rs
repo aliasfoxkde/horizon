@@ -29,6 +29,7 @@ impl TrimSlots {
         self.prepared = None;
     }
 
+    /// Prepares the wanted trim textures into the atlas.
     pub fn prepare(
         &mut self,
         wanted: Vec<TrimTexture>,
@@ -132,9 +133,13 @@ fn asset_path(folder: &str, id: &str, suffix: &str) -> String {
 /// pattern's asset id and `palette` (none when absent) as the palette.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct TrimOverride {
+    /// The material it matches.
     pub material: Option<String>,
+    /// The pattern it matches.
     pub pattern: Option<String>,
+    /// The texture to use.
     pub texture: Option<String>,
+    /// The palette to use.
     pub palette: Option<String>,
 }
 impl TrimOverride {

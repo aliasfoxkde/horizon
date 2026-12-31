@@ -49,11 +49,16 @@ pub(crate) fn jclamp(v: f64, lo: f64, hi: f64) -> f64 {
 }
 
 #[derive(Clone, Debug)]
+/// The world border.
 pub struct WorldBorder {
     geometry: BorderGeometry,
+    /// Damage taken per block outside it.
     pub damage_per_block: f64,
+    /// The zone inside it without damage.
     pub safe_zone: f64,
+    /// How near it warns, in blocks.
     pub warning_distance: i32,
+    /// How long the warning lasts, in ticks.
     pub warning_time: i32,
 }
 impl Default for WorldBorder {
@@ -86,6 +91,7 @@ impl WorldBorder {
     pub fn geometry(&self) -> &BorderGeometry {
         &self.geometry
     }
+    /// Its centre.
     pub fn center(&self) -> [f64; 2] {
         self.geometry.center()
     }
@@ -93,6 +99,7 @@ impl WorldBorder {
     pub fn set_center(&mut self, center: [f64; 2]) {
         let _ = self.geometry.set_center(center);
     }
+    /// The largest size allowed.
     pub fn absolute_max_size(&self) -> i32 {
         self.geometry.absolute_max()
     }
@@ -120,6 +127,7 @@ impl WorldBorder {
     pub fn status(&self) -> BorderStatus {
         self.geometry.status()
     }
+    /// Sets its size, clamped.
     pub fn set_size(&mut self, size: f64) {
         let _ = self.geometry.set_size(size.clamp(1.0, MAX_SIZE));
     }
@@ -152,6 +160,7 @@ impl WorldBorder {
     pub fn distance(&self, x: f64, z: f64) -> f64 {
         self.geometry.distance_to_border(x, z)
     }
+    /// Whether the point is inside.
     pub fn contains(&self, x: f64, z: f64) -> bool {
         self.geometry.is_within_bounds(x, z, 0.0)
     }
@@ -174,6 +183,7 @@ impl WorldBorder {
             z.clamp(min_z + half, (max_z - half).max(min_z + half)),
         ]
     }
+    /// Its saved form.
     pub fn pack(&self) -> horizon_core::nbt::Tag {
         use horizon_core::nbt::Tag;
         Tag::compound([
@@ -191,6 +201,7 @@ impl WorldBorder {
             ("lerp_time", Tag::Long(self.remaining_ticks())),
         ])
     }
+    /// Reads it back.
     pub fn unpack(tag: &horizon_core::nbt::Tag) -> Self {
         use horizon_core::nbt::Tag;
         let d = |k: &str, default: f64| match tag.get(k) {

@@ -20,7 +20,9 @@ use naga::valid::{Capabilities, ValidationFlags, Validator};
 
 /// One program, ready for wgpu.
 pub struct Program {
+    /// Its vertex module.
     pub vertex: naga::Module,
+    /// Its fragment module.
     pub fragment: naga::Module,
     /// Every uniform block either stage declares, with its binding.
     pub blocks: Vec<(String, u32)>,

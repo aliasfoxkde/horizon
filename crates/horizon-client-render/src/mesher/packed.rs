@@ -48,10 +48,12 @@ pub const PACKED_BASE: u32 = 1 << 28;
 /// passes read it (including flat shader packs).
 static PACK: AtomicBool = AtomicBool::new(false);
 
+/// Turns the compact layout on or off.
 pub fn pack_quads(on: bool) {
     PACK.store(on, Ordering::Relaxed);
 }
 
+/// Whether it is on.
 pub fn packing() -> bool {
     PACK.load(Ordering::Relaxed)
 }
@@ -448,6 +450,7 @@ pub fn place(records: &[Option<[u32; 6]>], quads: &[[TerrainVertex; 4]]) -> Vec<
     out
 }
 
+/// Writes packed records for quads into `out`.
 pub fn place_into(
     records: &[Option<[u32; 6]>],
     quads: &[[TerrainVertex; 4]],

@@ -2,8 +2,8 @@
 //! `Streaming::free` takes it, so the only way back is to have the game mesh the section
 //! again. They wait here, each longer than the last, so a real shortage of memory does not
 //! spin the mesher, and the first refusal of a section is logged with its cause.
-use crate::Instant;
 use super::SectionKey;
+use crate::Instant;
 use crate::{fast_hash::FxHashMap, world::DirtySections};
 use std::time::Duration;
 
@@ -86,9 +86,11 @@ impl UploadRetries {
             self.refused.retain(|&(x, _, z), _| keep(x, z));
         }
     }
+    /// Drops every pending retry.
     pub fn clear(&mut self) {
         self.refused.clear();
     }
+    /// Whether no section is waiting for a retry.
     pub fn is_empty(&self) -> bool {
         self.refused.is_empty()
     }
@@ -98,9 +100,9 @@ impl UploadRetries {
 mod tests {
     use super::super::SectionKey;
     use super::{FIRST, MAX, UploadRetries, delay};
+    use crate::Instant;
     use crate::world::DirtySections;
     use std::time::Duration;
-    use crate::Instant;
 
     const KEY: SectionKey = (3, 5, -2);
 

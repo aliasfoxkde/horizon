@@ -8,38 +8,54 @@ fn same_sprite(left: &str, right: &str) -> bool {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// How a native model's quads are drawn.
 pub enum NativeModelMaterial {
     /// Use each baked quad's material; unsupported translucent/tripwire quads fail the whole call.
     #[default]
     Model,
+    /// The solid material.
     Solid,
+    /// The cutout material.
     Cutout,
+    /// The cutout material with mipmaps.
     CutoutMipped,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// How a native model's quads are shaded.
 pub enum NativeModelShade {
     /// Respect the baked quad's directional-shading flag.
     #[default]
     Model,
+    /// No shading.
     Off,
     /// The level's two entity light directions, even at full block/sky light.
+    /// The entity light directions.
     Entity,
 }
 
 /// Transform UVs only on the explicitly named original sprite, in unit-sprite coordinates.
 #[derive(Clone, Copy, Debug, PartialEq)]
+/// A UV shift from one sprite to another.
 pub struct NativeModelUvShift<'a> {
+    /// The sprite it applies to.
     pub source_sprite: &'a str,
+    /// The sprite its UVs become.
     pub target_sprite: &'a str,
+    /// The UV scale.
     pub scale: [f32; 2],
+    /// The UV offset.
     pub offset: [f32; 2],
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+/// How a native model is drawn.
 pub struct NativeModelRenderOptions<'a> {
+    /// Its material.
     pub material: NativeModelMaterial,
+    /// Its shading.
     pub shade: NativeModelShade,
+    /// The UV shift, if any.
     pub uv_shift: Option<NativeModelUvShift<'a>>,
     /// Optional compatibility policy applied toward each face's UV bounds center before shifting.
     /// Zero retains the baked UVs. For an older JSON FaceBakery use its actual atlas shrink ratio;

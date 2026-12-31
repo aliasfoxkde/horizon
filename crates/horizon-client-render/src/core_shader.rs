@@ -4,7 +4,7 @@
 //!
 //! The pack's GLSL (26.3's `#include` or the older `#moj_import`, with explicit locations or
 //! without) is written again as the Vulkan-flavoured GLSL 450 naga reads:
-//! - GLSL vanilla's GL compiler takes and naga doesn't is rewritten first ([`glsl_fixups`]: a
+//! - GLSL vanilla's GL compiler takes and naga doesn't is rewritten first (`glsl_fixups`: a
 //!   helper taking the `sampler2D` it reads, an array sized by its initializer only);
 //! - includes are inlined, each file once (as `GlslPreprocessor` imported them), from `include`;
 //! - vanilla's uniform blocks get the bindings of [`BLOCKS`], and each of [`SAMPLERS`] is split
@@ -53,6 +53,7 @@ pub struct Glue<'a> {
 
 /// The engine's colour storage conversion, applied after the pack's fragment stage.
 pub(crate) struct FragmentGlue<'a> {
+    /// Declarations before the pack's fragment `main`.
     pub prelude: &'a str,
     /// A GLSL expression of the vanilla colour `hz_color`.
     pub color: &'a str,
@@ -61,7 +62,9 @@ pub(crate) struct FragmentGlue<'a> {
 /// A pipeline's two stages, validated.
 #[derive(Debug)]
 pub struct CoreProgram {
+    /// Its vertex module.
     pub vertex: naga::Module,
+    /// Its fragment module.
     pub fragment: naga::Module,
     /// The blocks and samplers that are none of vanilla's, in binding order: the `i`th is at
     /// [`other_binding`]`(i)` (a sampler's object one after its texture; a block leaves that

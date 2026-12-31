@@ -37,6 +37,7 @@ mod collide;
 mod explosions;
 pub use explosions::ExplosionParticle;
 mod groups;
+/// The particle engine's hook point for native mods.
 pub mod hooks;
 mod mod_behaviour;
 mod native;
@@ -45,6 +46,7 @@ pub use groups::register_particle_groups;
 use mod_behaviour::{ModBehaviour, mod_curve};
 pub use native::{ParticleController, ParticleUpdate, register_particle_providers};
 use spawn::next_double_between;
+/// Resource packs' Polytone custom particles and block particle emitters.
 pub mod polytone;
 mod polytone_gpu;
 mod polytone_model;
@@ -252,26 +254,35 @@ struct ModSet {
 /// One live particle (`Particle` + `SingleQuadParticle` state).
 #[derive(Clone, Debug)]
 pub struct Particle {
+    /// The particle type.
     pub ty: ParticleType,
+    /// Its position.
     pub position: [f64; 3],
+    /// Its position last tick.
     pub previous: [f64; 3],
+    /// Its velocity.
     pub velocity: [f64; 3],
     bb: Aabb,
     bb_width: f32,
     bb_height: f32,
+    /// Whether it is on the ground.
     pub on_ground: bool,
     has_physics: bool,
     /// Particles that move without collision (`move` overridden).
     free_move: bool,
     stopped_by_collision: bool,
     removed: bool,
+    /// Its age, in ticks.
     pub age: i32,
+    /// How long it lives.
     pub lifetime: i32,
+    /// Its gravity.
     pub gravity: f32,
     friction: f32,
     speed_up_when_y_blocked: bool,
     /// `quadSize`.
     pub size: f32,
+    /// Its colour, RGBA 0 to 1.
     pub rgba: [f32; 4],
     roll: f32,
     o_roll: f32,
@@ -345,6 +356,7 @@ pub fn breaking_position(
 /// A burst of particles about an entity's box (`around_self`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Burst {
+    /// How many.
     pub count: u32,
     /// Scale of the Gaussian speeds; `None` spawns them at rest without drawing any.
     pub speed: Option<f64>,
@@ -674,6 +686,7 @@ impl Particle {
         self.removed |= !alive;
         alive
     }
+    /// Marks it removed.
     pub fn remove(&mut self) {
         self.removed = true;
     }
@@ -685,6 +698,7 @@ impl Particle {
     pub fn random(&mut self) -> &mut LegacyRandom {
         &mut self.random
     }
+    /// Draws it at full brightness or with the world's light.
     pub fn set_full_bright(&mut self, full_bright: bool) {
         self.light = if full_bright {
             Light::FullBright
@@ -792,6 +806,7 @@ impl Particle {
         self.rgba[1] = g;
         self.rgba[2] = b;
     }
+    /// Whether it is still live.
     pub fn is_alive(&self) -> bool {
         !self.removed
     }
@@ -947,12 +962,19 @@ fn fade_amount(progress: f32, fade_in: f32, fade_out: f32) -> f32 {
 /// A particle's fields as the parity probe reports them.
 #[derive(Clone, Debug)]
 pub struct ParticleSnapshot {
+    /// Its age.
     pub age: i32,
+    /// How long it lives.
     pub lifetime: i32,
+    /// Whether it was removed.
     pub removed: bool,
+    /// Whether it is on the ground.
     pub on_ground: bool,
+    /// Its position.
     pub position: [f64; 3],
+    /// Its velocity.
     pub velocity: [f64; 3],
+    /// Its position last tick.
     pub previous: [f64; 3],
     /// `SingleQuadParticle` state; `None` for `NoRenderParticle`s.
     pub quad: Option<QuadSnapshot>,
@@ -962,9 +984,11 @@ pub struct ParticleSnapshot {
 pub struct QuadSnapshot {
     /// `getQuadSize` at partial ticks 0 and 0.5.
     pub size: [f32; 2],
+    /// Its colour.
     pub rgba: [f32; 4],
     /// `roll`, `oRoll`.
     pub roll: [f32; 2],
+    /// The sprite's name.
     pub sprite: String,
     /// `getU0`, `getU1`, `getV0`, `getV1` within the sprite.
     pub uv: [f32; 4],
@@ -973,16 +997,25 @@ pub struct QuadSnapshot {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
+/// What a tracking emitter follows.
 pub enum TrackingTarget {
+    /// The local player.
     LocalPlayer,
-    Entity(i32),
+    /// An entity, by id.
+    Entity(
+        /// The entity id.
+        i32,
+    ),
 }
 
 /// The entity position and current dimensions that `getX/Y/Z(double)` use.
 #[derive(Clone, Copy)]
 pub struct TrackingBody {
+    /// The feet position.
     pub feet: [f64; 3],
+    /// Its width.
     pub width: f64,
+    /// Its height.
     pub height: f64,
 }
 
@@ -995,11 +1028,15 @@ struct TrackingEmitter {
 
 /// World access for particle physics.
 pub struct ParticleLevel<'a> {
+    /// The world.
     pub world: &'a World,
+    /// Block facts.
     pub facts: &'a BlockFacts,
+    /// Block collision shapes.
     pub collision: &'a BlockCollisionRegistry<'a>,
     /// Local player feet position and vertical velocity (`PlayerCloudParticle`).
     pub player: Option<([f64; 3], f64)>,
+    /// The last chunk looked up.
     pub cached_chunk: std::cell::Cell<Option<((i32, i32), Option<&'a crate::chunk::Chunk>)>>,
 }
 impl<'a> ParticleLevel<'a> {
@@ -1012,6 +1049,7 @@ impl<'a> ParticleLevel<'a> {
         ]
     }
     #[inline(always)]
+    /// The block at the position.
     pub fn block(&self, x: i32, y: i32, z: i32) -> horizon_world::registry::BlockStateId {
         let (cx, cz) = (x >> 4, z >> 4);
         let chunk = match self.cached_chunk.get() {
@@ -1356,6 +1394,7 @@ fn below_half_pixel(radius: f64, distance_squared: f64, pixel_focal_length: f32)
 }
 
 impl ParticleEngine {
+    /// Loads the engine's particle definitions from resources.
     pub fn new(
         root: &ResourceSource,
         atlas: &HashMap<String, Rect>,
@@ -1566,9 +1605,11 @@ impl ParticleEngine {
         self.rects.push(self.atlas.get(name).map(|&(rect, _)| rect));
         (self.names.len() - 1) as u32
     }
+    /// How many live particles.
     pub fn len(&self) -> usize {
         self.particles.len() + self.groups.iter().map(|g| g.particles.len()).sum::<usize>()
     }
+    /// Whether there are none.
     pub fn is_empty(&self) -> bool {
         self.particles.is_empty() && self.groups.iter().all(|g| g.particles.is_empty())
     }

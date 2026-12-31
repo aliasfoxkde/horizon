@@ -4,8 +4,11 @@
 #[derive(Clone, Copy, Debug, bytemuck::Pod, bytemuck::Zeroable)]
 // exhaustive: the game builds it with a literal; mods only read it
 pub struct Vertex {
+    /// Its position.
     pub pos: [f32; 3],
+    /// Its texture coordinate.
     pub uv: [f32; 2],
+    /// Its texture layer.
     pub layer: u32,
     /// RGBA8: tint multiplied by directional shade and ambient occlusion.
     pub color: u32,

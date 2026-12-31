@@ -108,7 +108,9 @@ struct HorizonPipelineVertex {
 ";
 
 /// The renderer's entry points in a built pipeline's shader.
+/// The vertex entry point.
 pub const VERTEX_ENTRY: &str = "horizon_vs_pipeline";
+/// The fragment entry point.
 pub const FRAGMENT_ENTRY: &str = "horizon_fs_pipeline";
 
 static REGISTERED: OnceLock<Vec<RenderPipeline>> = OnceLock::new();
@@ -135,7 +137,9 @@ pub struct Built {
     pub id: Identifier,
     /// The whole shader: prelude, the mod's file, entry points.
     pub shader: String,
+    /// How it blends.
     pub blend: PipelineBlend,
+    /// How it tests depth.
     pub depth: WorldDepth,
     /// Whether the load may go on without it ([`RenderPipeline::optional()`]).
     pub optional: bool,

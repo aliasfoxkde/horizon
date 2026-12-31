@@ -37,7 +37,7 @@ fn tile_file(name: &str) -> Option<&str> {
 /// items draw from the HUD atlas): for each
 /// `<ns>:block/<name>`, or connected-texture tile `assets/<ns>/.../<name>.png`, whose
 /// `<name><suffix>.png` sits beside it, the overlay is loaded too and paired with it, blocks
-/// first, then tiles, each by name, at most [`MAX`] - [`NATIVE`] (native mods keep their share of
+/// first, then tiles, each by name, at most [`MAX`] - `NATIVE` (native mods keep their share of
 /// the table). A pack without such files adds nothing.
 pub fn load_optifine(root: &ResourceSource, sprites: &mut Sprites) -> Vec<(String, String)> {
     let suffix = horizon_optifine::emissive::suffix(root);
@@ -99,8 +99,8 @@ pub fn load_optifine(root: &ResourceSource, sprites: &mut Sprites) -> Vec<(Strin
 /// where its alpha is at least 0.1 (OptiFine renders SOLID textures' overlays as CUTOUT).
 pub const CUTOUT: u32 = 1 << 31;
 
-/// The frame's overlay table: native mods' pairs (at most [`NATIVE`] requested), then the packs'
-/// OptiFine pairs flagged [`CUTOUT`] (at most [`MAX`] - [`NATIVE`], as [`load_optifine`] loads),
+/// The frame's overlay table: native mods' pairs (at most `NATIVE` requested), then the packs'
+/// OptiFine pairs flagged [`CUTOUT`] (at most [`MAX`] - `NATIVE`, as [`load_optifine`] loads),
 /// one per base layer with native mods' first, sorted by base layer for the shader's early exit.
 pub fn table<'a>(
     layers: &BTreeMap<String, u32>,

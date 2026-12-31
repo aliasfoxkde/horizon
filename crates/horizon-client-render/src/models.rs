@@ -1,4 +1,5 @@
 //! A blockstate-driven inspection gallery, separate from gameplay simulation.
+/// The model catalog.
 pub mod catalog;
 mod cube;
 use crate::{Result, sprites::Sprites};
@@ -19,14 +20,18 @@ static STANDALONE_FIXTURE: std::sync::Mutex<Option<(StandaloneModels, usize)>> =
 /// Standalone file ids and forms with unforgeable registration-time ownership.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct StandaloneModels {
+    /// The file ids.
     pub names: Vec<String>,
+    /// Their forms.
     pub forms: Vec<StandaloneFormRegistration>,
 }
 
 /// A form with the mod identity attached by hook dispatch.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StandaloneFormRegistration {
+    /// The mod that registered it.
     pub owner: &'static str,
+    /// Its form.
     pub form: mod_api::StandaloneModelForm,
 }
 
@@ -74,6 +79,7 @@ pub fn standalone() -> StandaloneModels {
 pub struct StandaloneFixture;
 
 #[cfg(feature = "test-support")]
+/// Holds the standalone fixture with these names until dropped.
 pub fn standalone_fixture(names: Vec<String>) -> StandaloneFixture {
     let names = standalone_names(names);
     let mut fixture = STANDALONE_FIXTURE
@@ -154,18 +160,28 @@ const GALLERY: [Placement; 16] = [
 
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
+/// One baked model quad.
 pub struct ModelInstance {
+    /// Its four corners.
     pub positions: [[f32; 3]; 4],
+    /// Their texture coordinates.
     pub uv: [[f32; 2]; 4],
+    /// Its texture layer.
     pub layer: u32,
+    /// Its shade.
     pub shade: f32,
 }
 #[derive(Default)]
+/// The models prepared from a resource root.
 pub struct PreparedModels {
+    /// The state models.
     pub catalog: StateModels,
+    /// Where models are placed.
     pub placements: Vec<(BlockPos, BlockStateId)>,
+    /// The raw model states.
     pub states: Vec<Value>,
 }
+/// Prepares the models.
 pub fn prepare(
     root: &crate::resource_source::ResourceRoot,
     registry: &BlockRegistry,
@@ -238,6 +254,7 @@ pub(crate) fn prepare_with_models(
         states,
     })
 }
+/// A face of a model at a block position.
 pub fn instance(face: &catalog::BakedFace, position: BlockPos) -> ModelInstance {
     let origin = [position.x as f32, position.y as f32, position.z as f32];
     ModelInstance {
@@ -251,6 +268,7 @@ pub fn instance(face: &catalog::BakedFace, position: BlockPos) -> ModelInstance 
     }
 }
 
+/// Loads the face visibility from block models.
 pub fn load_visibility(
     root: &Path,
     registry: &BlockRegistry,

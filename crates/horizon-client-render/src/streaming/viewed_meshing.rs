@@ -8,11 +8,11 @@
 //!
 //! The sets are the meshes on the client's side; their copy into the renderer and their drawing
 //! are the next parts of arismoko/horizon#4187. Nothing here touches the player's world or its `Streaming`.
-use crate::Instant;
 use super::{
     MeshSettings, Streaming, WorkerContext,
     mesh_job::{Faces, mesh_section},
 };
+use crate::Instant;
 use crate::{
     chunk::free_columns,
     fast_hash::FxHashMap,
@@ -27,7 +27,7 @@ use std::{
         Arc, Mutex, TryLockError,
         atomic::{AtomicUsize, Ordering},
     },
-    time::{Duration},
+    time::Duration,
 };
 
 /// How long a viewed level's set stays after no view names it: a portal that leaves the screen
@@ -134,7 +134,9 @@ pub struct ViewedLevel<'a> {
     pub id: u64,
     /// A view names it this frame.
     pub wanted: bool,
+    /// Whether the Nether shading applies.
     pub nether_shading: bool,
+    /// The world.
     pub world: &'a mut World,
 }
 

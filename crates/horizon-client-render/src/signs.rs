@@ -54,7 +54,9 @@ pub enum ClickAction<'a> {
     ShowDialog(&'a Tag),
     /// `ClickEvent.Custom`.
     Custom {
+        /// The dialog's id.
         id: String,
+        /// Its payload, if any.
         payload: Option<&'a Tag>,
     },
 }
@@ -81,6 +83,7 @@ pub fn click_action(event: &Tag) -> Option<ClickAction<'_>> {
     }
 }
 impl SignText {
+    /// Whether every line is empty.
     pub fn is_empty(&self) -> bool {
         self.lines.iter().all(String::is_empty)
     }
@@ -162,6 +165,7 @@ impl SignText {
 }
 
 impl SignData {
+    /// Its block id.
     pub fn id(&self) -> &'static str {
         if self.hanging {
             "minecraft:hanging_sign"
@@ -221,6 +225,7 @@ impl SignData {
         ]);
         out
     }
+    /// Reads the saved data.
     pub fn decode(&mut self, tag: &Tag) {
         let side = |t: Option<&Tag>| -> SignText {
             let mut out = SignText::default();

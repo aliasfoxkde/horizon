@@ -7,8 +7,11 @@ use std::path::PathBuf;
 /// premultiplied). An animated texture is its frames one under another, as in its file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TexturePixels {
+    /// Its width.
     pub width: u32,
+    /// Its height.
     pub height: u32,
+    /// Its RGBA pixels.
     pub rgba: Vec<u8>,
 }
 

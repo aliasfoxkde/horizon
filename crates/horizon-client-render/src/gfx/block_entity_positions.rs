@@ -1,6 +1,6 @@
 //! Membership and revisions of block entities attached to section meshes.
-use crate::Instant;
 use super::*;
+use crate::Instant;
 impl Renderer {
     /// What goes with section `key`'s new mesh, before its quads go in: its old mesh is
     /// released. The fade it keeps.

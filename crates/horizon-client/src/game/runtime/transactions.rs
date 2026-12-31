@@ -26,6 +26,7 @@
 //! damage, death or attribute operations.
 //! An entity added inside one goes at an abort, one removed is only marked until the root
 //! commit, and mods hear of joins and leaves at the root commit (`transactions/entities.rs`).
+#[cfg(test)]
 use crate::Instant;
 use super::{BlockEntity, BlockStateId, Game, machines::HopperState};
 use horizon_client::block_entity_anim::EndGateway;

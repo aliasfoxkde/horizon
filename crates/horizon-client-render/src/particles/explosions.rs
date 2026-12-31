@@ -11,9 +11,13 @@ use horizon_core::{geometry::Vec3, random::RandomSource};
 #[derive(Clone, Debug, PartialEq)]
 // exhaustive: the game builds it with a literal; it mirrors vanilla's record
 pub struct ExplosionParticle {
+    /// The particle.
     pub options: ParticleOptions,
+    /// How far out it appears.
     pub scaling: f32,
+    /// What its speed is multiplied by.
     pub speed: f32,
+    /// Its weight in the pick.
     pub weight: u32,
 }
 impl ExplosionParticle {

@@ -214,7 +214,9 @@ pub fn effect_lines<'a>(
 /// A `PotionIngredient`: item ids plus an optional potion filter.
 #[derive(Clone, Debug)]
 pub struct PotionIngredient {
+    /// The accepted item ids.
     pub items: HashSet<String>,
+    /// The accepted potions, any when none.
     pub potions: Option<HashSet<String>>,
 }
 impl PotionIngredient {
@@ -259,6 +261,7 @@ impl PotionIngredient {
             potions,
         }
     }
+    /// Whether the stack fits.
     pub fn test(&self, stack: &ItemStack) -> bool {
         self.items.contains(&*stack.item)
             && self
@@ -268,14 +271,21 @@ impl PotionIngredient {
     }
 }
 #[derive(Clone, Debug)]
+/// A brewing recipe.
 pub struct BrewingRecipe {
+    /// Its id.
     pub id: String,
+    /// What goes in the bottle slot.
     pub input: PotionIngredient,
+    /// What goes in the ingredient slot.
     pub reagent: PotionIngredient,
+    /// What comes out.
     pub output: ItemStack,
 }
 #[derive(Clone)]
+/// The brewing recipes.
 pub struct Brewing {
+    /// The recipes.
     pub recipes: Vec<BrewingRecipe>,
     /// `RecipePropertySet.BREWING_REAGENTS`.
     pub reagents: HashSet<String>,
@@ -283,6 +293,7 @@ pub struct Brewing {
     pub inputs: HashSet<String>,
 }
 impl Brewing {
+    /// Loads them from the resource packs.
     pub fn load(root: &Path, items: &Items, overlay: &PackOverlay) -> Self {
         let mut sources =
             horizon_items::recipe_sources::sources(root, overlay).unwrap_or_else(|e| {
@@ -331,14 +342,17 @@ impl Brewing {
             inputs,
         }
     }
+    /// The recipe for an input and a reagent.
     pub fn find(&self, input: &ItemStack, reagent: &ItemStack) -> Option<&BrewingRecipe> {
         self.recipes
             .iter()
             .find(|r| r.input.test(input) && r.reagent.test(reagent))
     }
+    /// Whether the stack is a reagent.
     pub fn is_reagent(&self, stack: &ItemStack) -> bool {
         self.reagents.contains(&*stack.item)
     }
+    /// Whether it is a potion bottle.
     pub fn is_bottle(&self, stack: &ItemStack) -> bool {
         self.inputs.contains(&*stack.item)
     }
@@ -452,6 +466,7 @@ impl BrewingStand {
             out.bottles = Some(bottles);
         }
     }
+    /// Whether nothing is brewing.
     pub fn idle(&self) -> bool {
         let bottles = [
             self.items[0].is_some(),

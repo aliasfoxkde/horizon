@@ -28,9 +28,13 @@ use crate::{
 use winit::keyboard::KeyCode;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A calibration step.
 pub enum Step {
+    /// Black level.
     Black,
+    /// Peak brightness.
     Peak,
+    /// Paper white.
     PaperWhite,
 }
 const STEPS: [Step; 3] = [Step::Black, Step::Peak, Step::PaperWhite];
@@ -43,11 +47,17 @@ pub type Picture = (Step, f32, f32);
 
 /// What the options screen does after an input here.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What the options screen does after an input here.
 pub enum Outcome {
+    /// Nothing happened.
     Nothing,
+    /// A click was handled.
     Click,
+    /// A value changed.
     Changed,
+    /// Save and leave.
     Save,
+    /// Cancel and leave.
     Cancel,
 }
 
@@ -55,12 +65,16 @@ pub enum Outcome {
 /// and gives it back as it was.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WindowState {
+    /// Fullscreen.
     Fullscreen,
+    /// Maximized.
     Maximized,
+    /// Windowed.
     Windowed,
 }
 
 impl WindowState {
+    /// The state of a window that is fullscreen, maximized or neither.
     pub fn of(fullscreen: bool, maximized: bool) -> Self {
         match (fullscreen, maximized) {
             (true, _) => Self::Fullscreen,
@@ -75,6 +89,7 @@ impl WindowState {
     }
 }
 
+/// An HDR calibration in progress.
 pub struct Calibration {
     /// The steps shown, and which of them is current.
     steps: &'static [Step],

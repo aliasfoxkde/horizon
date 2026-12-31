@@ -1,3 +1,4 @@
+#[cfg(test)]
 use crate::Instant;
 use super::budget::{BudgetedWrite, Reservation};
 use super::dir::{ExportDestination, StagedFile, Staging};

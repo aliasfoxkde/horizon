@@ -27,9 +27,13 @@ pub(super) fn shader() -> String {
 /// seen through walls: no depth test.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Batch<'a> {
+    /// The quads.
     pub quads: &'a [Vertex],
+    /// The quads seen through walls.
     pub quads_through: &'a [Vertex],
+    /// The lines.
     pub lines: &'a [[f32; 8]],
+    /// The lines seen through walls.
     pub lines_through: &'a [[f32; 8]],
     /// Where each stage but the last ends, as counts of quads, quads through walls, lines and
     /// lines through walls: each slice holds its stages in frame order, and what follows the
@@ -40,6 +44,7 @@ pub struct Batch<'a> {
 }
 
 impl Batch<'_> {
+    /// Whether it draws nothing.
     pub fn is_empty(&self) -> bool {
         self.pipelines.runs.is_empty()
             && self.quads.is_empty()

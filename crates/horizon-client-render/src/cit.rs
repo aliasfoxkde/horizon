@@ -53,6 +53,7 @@ pub fn read_properties(source: &ResourceSource, path: &str) -> Option<Properties
 /// The rules with an index by item and a cache of what each stack matched.
 #[derive(Debug, Default)]
 pub struct CitRules {
+    /// The rules.
     pub rules: Vec<Rule>,
     /// The pack's `cit.properties`.
     pub global: Global,
@@ -114,6 +115,7 @@ impl CitRules {
         }
     }
 
+    /// Whether there are none.
     pub fn is_empty(&self) -> bool {
         self.rules.is_empty()
     }

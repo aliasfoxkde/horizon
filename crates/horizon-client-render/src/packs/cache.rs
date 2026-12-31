@@ -1,5 +1,7 @@
 //! Overlay reuse validated by source topology and filesystem stamps.
 //! Published output is an owned cache artifact; hits do not traverse its tree.
+#[cfg(test)]
+use crate::Instant;
 use super::{Pack, Source, build_overlay_uncached};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::zip::Zip;
@@ -482,7 +484,6 @@ pub(super) fn build(vanilla: &Path, packs: &[Pack], out: &Path) -> io::Result<()
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Instant;
     use crate::{packs, text::Text};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -490,7 +491,7 @@ mod tests {
     fn prune_keeps_the_most_recently_used_overlays_and_those_in_use() {
         let f = Fixture::new();
         let cache = f.0.join("cache");
-        let now = std::time::SystemTime::now();
+        let now = web_time::SystemTime::now();
         // KEEP + 4 overlays, overlay 0 used last; one more not an overlay.
         let overlays: Vec<PathBuf> = (0..KEEP + 4)
             .map(|i| {
@@ -543,7 +544,7 @@ mod tests {
         f.write("cache/00000000000000ff/assets/a.png", b"x");
         hold(&held).unwrap();
         // Older than KEEP others, and still in use.
-        let old = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+        let old = web_time::SystemTime::now() - std::time::Duration::from_secs(3600);
         fs::File::options()
             .write(true)
             .open(use_path(&held))
@@ -845,7 +846,7 @@ mod tests {
     fn a_large_zip_is_stamped_by_its_directory_and_time() {
         let f = Fixture::new();
         let path = f.0.join("large.zip");
-        let at = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1 << 30);
+        let at = web_time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1 << 30);
         let write = |name: &str, first: u8, modified| {
             let mut body = vec![0u8; 1 << 18];
             body[0] = first;
@@ -947,7 +948,7 @@ mod tests {
         packs::build_overlay(&vanilla, std::slice::from_ref(&pack), &out).unwrap();
         // A rebuild empties the output first: this file survives a cache hit only.
         fs::write(out.join("kept"), b"").unwrap();
-        let later = std::time::SystemTime::now() + std::time::Duration::from_secs(60);
+        let later = web_time::SystemTime::now() + std::time::Duration::from_secs(60);
         fs::OpenOptions::new()
             .append(true)
             .open(&zip)
@@ -1187,7 +1188,7 @@ mod tests {
     #[test]
     #[ignore = "requires prepared resources and real pack paths in environment"]
     fn benchmark_real_resource_root() {
-        use std::{hint::black_box};
+        use std::hint::black_box;
         let vanilla = PathBuf::from(std::env::var("HORIZON_OVERLAY_BENCH_VANILLA").unwrap());
         assert!(vanilla.join("horizon-resources.json").is_file());
         let paths: Vec<PathBuf> =

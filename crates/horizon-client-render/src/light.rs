@@ -14,6 +14,8 @@
 //! most 15 blocks, so the 48-wide region determines the centre exactly.
 //! `relight_block` applies vanilla's incremental decrease/increase passes
 //! directly to resident chunks after a block change.
+#[cfg(test)]
+use crate::Instant;
 use crate::fast_hash::{FxHashMap, FxHashSet};
 use crate::{
     blocks::BlockFacts,
@@ -47,6 +49,7 @@ struct Cell {
     shaped: bool,
     faces: [u16; 6],
 }
+/// The per-state light tables.
 pub struct LightTables {
     cells: Vec<Cell>,
     /// `faceShapeOccludes(a, b)` for every pair of distinct face shapes.
@@ -267,9 +270,11 @@ impl LightTables {
         bottom & 0xF != 0
             || ((top | bottom) >= 16 && self.packed_blocked(top, bottom, Direction::Down as usize))
     }
+    /// The light a state emits.
     pub fn emission(&self, state: u32) -> u8 {
         self.cells[state as usize].emission
     }
+    /// How much it damps light passing through.
     pub fn dampening(&self, state: u32) -> u8 {
         self.cells[state as usize].dampening
     }
@@ -1429,6 +1434,7 @@ impl LightChanges {
         }
         classes
     }
+    /// Whether no section changed.
     pub fn is_empty(&self) -> bool {
         self.sections.is_empty()
     }
@@ -1989,7 +1995,6 @@ fn relight_layer(
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use crate::Instant;
     use crate::chunk::{HEIGHT, MIN_Y, SECTIONS};
 
     #[test]
@@ -2858,7 +2863,7 @@ pub(crate) mod tests {
     #[test]
     #[ignore = "microbenchmark; run with --ignored --nocapture"]
     fn benchmark_worker_light_results() {
-        use std::{hint::black_box};
+        use std::hint::black_box;
         let mut fixture = Chunk::empty(0, 0);
         for (si, s) in fixture.sections.iter_mut().enumerate() {
             let section = Arc::make_mut(s);

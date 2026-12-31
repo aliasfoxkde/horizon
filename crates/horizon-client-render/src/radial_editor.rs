@@ -1,7 +1,7 @@
 //! The radial menu's pages in the controller settings (Horizon's own; `radial.rs` has their
 //! rules, `radial_overlay.rs` draws them in play), on the settings shell (`settings_shell`): a
 //! sheet per page with its eight slots, what changes the page, and what changes them all. A
-//! page's own name is typed on a small page of its own, [`NameEntry`].
+//! page's own name is typed on a small page of its own, `NameEntry`.
 use crate::{
     gamepad::{self, GlyphOf, MenuJob},
     graphics_style::{self as style, BUTTON_H},

@@ -14,6 +14,7 @@ const BACKGROUND: &str = "assets/minecraft/textures/gui/title/background";
 /// is made: kept decoded, they held 24 MiB through the whole game.
 #[derive(Debug)]
 pub struct Faces {
+    /// The face size.
     pub size: u32,
     /// The faces' PNG files in cube order; none for a one-colour cube.
     files: Vec<Vec<u8>>,
@@ -374,6 +375,7 @@ pub struct Rotation {
     yaw: f32,
 }
 impl Rotation {
+    /// Advances the rotation and returns the yaw.
     pub fn update(&mut self, now: f32, speed: f32) -> f32 {
         self.yaw = (self.yaw - (now - self.last).max(0.0) * 2.0 * speed) % 360.0;
         self.last = now;

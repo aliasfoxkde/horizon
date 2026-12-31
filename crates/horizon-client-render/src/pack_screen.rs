@@ -16,10 +16,15 @@ use std::{collections::HashMap, sync::Arc};
 
 /// `PackCompatibility`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A pack's compatibility with this game version.
 pub enum Compat {
+    /// It fits.
     Compatible,
+    /// It targets an older version.
     TooOld,
+    /// A newer one.
     TooNew,
+    /// Its version is unknown.
     Unknown,
 }
 
@@ -36,33 +41,47 @@ impl Compat {
 /// `PackSource`: how the description is decorated.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Source {
+    /// From `resourcepacks/`.
     Default,
+    /// A built-in pack.
     BuiltIn,
+    /// A feature pack.
     Feature,
+    /// A world's pack.
     World,
+    /// A server's pack.
     Server,
 }
 
 /// A pack as the screen shows it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PackInfo {
+    /// Its id.
     pub id: String,
+    /// Its title.
     pub title: Text,
+    /// Its description.
     pub description: Text,
     /// The description component's own (root) style.
     pub description_style: Style,
+    /// Its files.
     pub source: Source,
+    /// Its compatibility.
     pub compat: Compat,
     /// The pack's `pack.png` ([`load_icon`]); none draws `unknown_pack`.
     pub icon: Option<Arc<[u8]>>,
+    /// Whether it is required.
     pub required: bool,
+    /// Where it sits.
     pub position: Position,
+    /// Whether it can't move.
     pub fixed: bool,
     /// Left out of both lists (a mod's `PackRegistration::hidden`): the selection model still
     /// holds it, so a selected hidden pack stays selected and loads.
     pub hidden: bool,
 }
 impl PackInfo {
+    /// It as the selection sees it.
     pub fn selectable(&self) -> Selectable {
         Selectable {
             id: self.id.clone(),
@@ -364,6 +383,7 @@ struct Confirm {
 /// What a click on the screen asks the game to do.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
+    /// Nothing.
     None,
     /// The player accepted `pack.dropConfirm`.
     Import(Vec<std::path::PathBuf>),
@@ -383,10 +403,15 @@ pub enum Action {
 pub struct PackScreen {
     /// `resourcePack.title`, or `dataPack.title` from Create World.
     pub title: Text,
+    /// The screen width.
     pub width: i32,
+    /// The screen height.
     pub height: i32,
+    /// Whether it is opened in a world.
     pub in_world: bool,
+    /// The packs it lists.
     pub packs: Vec<PackInfo>,
+    /// The selection model.
     pub model: SelectionModel,
     search: TextField,
     focus: Focus,
@@ -987,6 +1012,7 @@ impl PackScreen {
             l.held = None;
         }
     }
+    /// Scrolls the list under the pointer.
     pub fn scroll(&mut self, x: f64, y: f64, amount: f64) {
         if self.confirm.is_some() || self.search.contains(x, y) {
             return;
@@ -1068,6 +1094,7 @@ impl PackScreen {
         // go nowhere, and Search then submitted stale text.
         self.browser.is_some()
     }
+    /// Whether the search box takes typing.
     pub fn search_focused(&self) -> bool {
         // The browser's own box counts: the game routes typing by this.
         self.browser_typing() || (self.confirm.is_none() && self.focus == Focus::Search)

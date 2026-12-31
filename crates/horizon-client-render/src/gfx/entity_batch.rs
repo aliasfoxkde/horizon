@@ -2,6 +2,8 @@
 use super::Vertex;
 use super::native_entity::{EntityRuns, with_ray_layer};
 use super::rt::scene::GEOMETRIES;
+#[cfg(test)]
+use crate::Instant;
 
 /// Entity materials by a quad's overlay (`Vertex::layer`), in draw order:
 /// ordinary entities, world text drawn with a depth bias (35,
@@ -22,8 +24,11 @@ const MATERIALS: usize = 16;
 /// The materials a pack's `[entity]` stage draws, its runs' quads taking their kind
 /// (`tag_kinds`): ordinary entities, translucent items and improved transparency's.
 const STAGED: [usize; 3] = [0, 8, 9];
+/// A solid terrain model's overlay.
 pub const TERRAIN_MODEL_SOLID_OVERLAY: u32 = 42;
+/// A cutout one's.
 pub const TERRAIN_MODEL_CUTOUT_OVERLAY: u32 = 43;
+/// A cutout mipped one's.
 pub const TERRAIN_MODEL_CUTOUT_MIPPED_OVERLAY: u32 = 44;
 /// The overlay of a resource pack's Polytone custom particle drawn additively
 /// (`additive_translucent`): fog tints its colour as vanilla's particle shader does, which the
@@ -424,8 +429,7 @@ fn ordinary_vertices_before(vertices: &[Vertex], cut: u32, oit: bool) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Instant;
-    use std::{hint::black_box};
+    use std::hint::black_box;
 
     #[test]
     fn ordinary_cuts_skip_shadows_and_text() {

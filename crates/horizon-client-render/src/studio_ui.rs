@@ -23,37 +23,55 @@ use std::{
 #[serde(rename_all = "camelCase")]
 pub struct RecordingMetadata {
     #[serde(default)]
+    /// The server's name.
     pub server_name: String,
     #[serde(default)]
+    /// A player-given name.
     pub custom_server_name: Option<String>,
     #[serde(default)]
+    /// Whether it was single-player.
     pub singleplayer: bool,
     #[serde(default)]
+    /// Its length, in seconds.
     pub duration: u32,
     #[serde(default)]
+    /// When it was made, in seconds since the epoch.
     pub date: u64,
     #[serde(default)]
+    /// The Minecraft version.
     pub mcversion: String,
     #[serde(default)]
+    /// The file format's name.
     pub file_format: String,
     #[serde(default)]
+    /// Its version.
     pub file_format_version: u32,
     #[serde(default)]
+    /// What recorded it.
     pub generator: String,
     #[serde(default)]
+    /// The players in it.
     pub players: Vec<String>,
 }
 
 /// A saved replay item displayed in the Studio Browser list.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SavedRecordingItem {
+    /// Its file.
     pub path: PathBuf,
+    /// The file's name.
     pub filename: String,
+    /// Its title.
     pub title: String,
+    /// Its length, in milliseconds.
     pub duration_ms: u32,
+    /// When it was made.
     pub date: u64,
+    /// Its size, in bytes.
     pub file_size: u64,
+    /// The server's name.
     pub server_name: String,
+    /// Whether it was single-player.
     pub singleplayer: bool,
 }
 
@@ -86,21 +104,35 @@ impl SavedRecordingItem {
 
 /// User actions triggered by the Studio Browser UI.
 #[derive(Clone, Debug, PartialEq)]
+/// A user action in the Studio browser.
 pub enum StudioAction {
+    /// Nothing.
     None,
-    OpenReplay(PathBuf),
+    /// Open a replay.
+    OpenReplay(
+        /// Its file.
+        PathBuf,
+    ),
+    /// Open the recordings folder.
     OpenFolder,
+    /// Refresh the list.
     Refresh,
+    /// Leave the screen.
     Back,
 }
 
 /// The Studio Replay Browser screen state and renderer.
 #[derive(Clone, Debug)]
 pub struct StudioUi {
+    /// The saved recordings.
     pub recordings: Vec<SavedRecordingItem>,
+    /// The selected one.
     pub selected: Option<usize>,
+    /// The scroll offset.
     pub scroll: f32,
+    /// The search text.
     pub search: String,
+    /// Where recordings are kept.
     pub record_dir: PathBuf,
 }
 

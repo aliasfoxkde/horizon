@@ -31,7 +31,9 @@ pub struct WorldView {
     /// Degrees, as the player's camera turns: yaw, pitch, and a roll about the view direction
     /// (positive turns the picture counterclockwise).
     pub yaw: f32,
+    /// Degrees up or down.
     pub pitch: f32,
+    /// Degrees about the view direction.
     pub roll: f32,
     /// The vertical field of view, in degrees (1 to 170).
     pub fov_degrees: f32,
@@ -48,6 +50,7 @@ pub struct WorldView {
 }
 
 impl WorldView {
+    /// A view of the world.
     pub fn new(
         id: u64,
         camera: DVec3,
@@ -71,6 +74,7 @@ impl WorldView {
         }
     }
 
+    /// With a roll.
     pub fn with_roll(self, roll: f32) -> Self {
         Self { roll, ..self }
     }
@@ -175,16 +179,22 @@ pub struct WorldViewDrawn<'a> {
     /// How deep it is seen in views: 1 for a view with no parent, its parent's and 1 for one
     /// with ([`MAX_WORLD_VIEW_DEPTH`]). (`depth` is its depth texture.)
     pub nesting_depth: u32,
+    /// The device.
     pub device: &'a wgpu::Device,
+    /// The queue.
     pub queue: &'a wgpu::Queue,
+    /// The command encoder.
     pub encoder: &'a mut wgpu::CommandEncoder,
     /// The view's picture (the world's light in `color_format`, as [`crate::render_slots::WorldDrawn::color`] holds
     /// it, before the tone curve and without the hand or the HUD), and a view of it. The target
     /// is the view's while it is asked for each frame and is drawn over the next frame: copy it
     /// (it can be copied and sampled) to keep a still.
     pub color: &'a wgpu::Texture,
+    /// A view of the colour target.
     pub color_view: &'a wgpu::TextureView,
+    /// Its format.
     pub color_format: wgpu::TextureFormat,
+    /// The target's size.
     pub size: [u32; 2],
     /// Its depth (Depth32Float, reversed: 0 is the sky), sampleable.
     pub depth: &'a wgpu::TextureView,
@@ -203,6 +213,7 @@ pub struct WorldViewDrawn<'a> {
 pub struct WorldViewRefusal {
     /// The refused view's [`WorldView::id`].
     pub id: u64,
+    /// Why it was refused.
     pub reason: WorldViewRefusalReason,
 }
 
@@ -217,7 +228,12 @@ pub enum WorldViewRefusalReason {
     /// Its size, a side of 0 or over [`MAX_WORLD_VIEW_SIDE`].
     Side([u32; 2]),
     /// Its size, a side over `max_side`, the largest texture side of this device.
-    DeviceLimit { size: [u32; 2], max_side: u32 },
+    DeviceLimit {
+        /// Its size.
+        size: [u32; 2],
+        /// The largest texture side.
+        max_side: u32,
+    },
     /// Its clip plane, out of range ([`WorldView::with_clip_plane`]).
     ClipPlane([f64; 4]),
     /// A view pushed before it this frame has its id.
@@ -230,7 +246,12 @@ pub enum WorldViewRefusalReason {
     TooMany,
     /// Its `pixels` would take this frame's views past [`WORLD_VIEW_PIXEL_BUDGET`], with `left`
     /// to spare.
-    PixelBudget { pixels: u64, left: u64 },
+    PixelBudget {
+        /// The pixels wanted.
+        pixels: u64,
+        /// The pixels left.
+        left: u64,
+    },
     /// The frame turned out to be the title screen's or a loading screen's, which draw no view:
     /// refused after its push, which could not know.
     TitleScreen,

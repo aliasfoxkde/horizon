@@ -20,6 +20,7 @@ pub struct FogTables {
     water_fog_end: Vec<f32>,
 }
 impl FogTables {
+    /// Loads the fog tables from the biomes' data.
     pub fn load(root: &Path, biomes: &Biomes) -> Self {
         let mut water_fog_end = vec![1.0; biomes.list.len()];
         for (name, &id) in &biomes.index {
@@ -188,22 +189,31 @@ fn camera_fog_type(
 
 /// Everything `FogRenderer.setupFog` reads for one frame.
 pub struct FogInputs<'a> {
+    /// The fog type.
     pub fog_type: FogType,
+    /// The sky.
     pub sky: &'a Sky,
     /// Biome water fog colour (`visual/water_fog_color`).
     pub water_fog_color: [f32; 3],
+    /// The biome id.
     pub biome: u16,
+    /// The render distance.
     pub render_distance_chunks: i32,
     /// Extend ordinary Overworld atmosphere for terrain beyond vanilla's range.
     pub distant_terrain: bool,
     /// The Cloud Distance option, in chunks.
     pub cloud_range_chunks: i32,
+    /// The camera's Y.
     pub camera_y: f64,
+    /// The level's lowest block.
     pub min_y: i32,
     /// Flat worlds use a 1-block void darkness range.
     pub flat: bool,
+    /// The camera's forward direction.
     pub forward: [f32; 3],
+    /// The rain level.
     pub rain: f32,
+    /// The thunder level.
     pub thunder: f32,
     /// Dimensions with a sky disc (overworld): sunrise tint and sky mix apply.
     pub skybox: bool,

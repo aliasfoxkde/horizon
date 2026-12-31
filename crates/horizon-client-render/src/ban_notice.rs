@@ -13,7 +13,9 @@ pub const SUSPENSION_HELP: &str = "https://aka.ms/mcjavamoderation";
 pub struct BanDetails {
     /// Epoch milliseconds the ban ends; `None` is permanent.
     pub expires_ms: Option<i64>,
+    /// Why it was banned.
     pub reason: Option<String>,
+    /// The message shown with it.
     pub reason_message: Option<String>,
 }
 
@@ -62,14 +64,18 @@ impl Default for UserProperties {
 /// authlib's `ProfileResult.actions()`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ProfileActions {
+    /// Whether a name change is forced.
     pub forced_name_change: bool,
+    /// Whether the skin is banned.
     pub using_banned_skin: bool,
 }
 
 /// What the title screen learns about the account.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AccountStatus {
+    /// The account's properties.
     pub properties: UserProperties,
+    /// What the profile allows.
     pub actions: ProfileActions,
 }
 impl AccountStatus {

@@ -6,55 +6,89 @@ pub(super) const ABOUT: &str =
     "Find which graphics settings run best on this computer. Results stay on this computer.";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// An action on the benchmark page.
 pub enum BenchmarkAction {
+    /// A quick benchmark.
     Quick,
+    /// A thorough one.
     Thorough,
+    /// Apply the changes.
     Apply,
+    /// Undo them.
     Undo,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A row of the benchmark page.
 pub enum BenchmarkRow {
+    /// An action row.
     Action(BenchmarkAction),
+    /// A result row, by index.
     Result(usize),
+    /// The status row.
     Status,
+    /// A change row, by index.
     Change(usize),
 }
 
 #[derive(Clone, Debug, Default)]
+/// What the benchmark page shows.
 pub struct BenchmarkView {
+    /// The status line.
     pub status: &'static str,
+    /// Whether it can start.
     pub can_start: bool,
+    /// Whether changes can be applied.
     pub can_apply: bool,
+    /// Whether they can be undone.
     pub can_undo: bool,
+    /// The results.
     pub results: Vec<BenchmarkResult>,
+    /// The changes it would make.
     pub changes: Vec<BenchmarkChange>,
 }
 
 #[derive(Clone, Debug)]
+/// One benchmark's result.
 pub struct BenchmarkResult {
+    /// The group benchmarked.
     pub group: &'static str,
+    /// The candidate profile.
     pub candidate: String,
+    /// The profile measured.
     pub profile: String,
+    /// Its outcome.
     pub outcome: BenchmarkOutcome,
 }
 
 #[derive(Clone, Debug)]
+/// How one benchmark ended.
 pub enum BenchmarkOutcome {
+    /// Not run yet.
     Pending,
+    /// It failed, with a reason.
     Failed(&'static str),
+    /// It was measured.
     Measured {
+        /// The average frames per second.
         average: f64,
+        /// The lowest.
         low: f64,
+        /// The load time, in milliseconds.
         load_ms: f64,
+        /// The score.
         score: f64,
     },
 }
 
 #[derive(Clone, Debug)]
+/// One setting the benchmark would change.
 pub struct BenchmarkChange {
+    /// The setting.
     pub setting: &'static str,
+    /// Its value before.
     pub before: String,
+    /// Its value after.
     pub after: String,
 }
 

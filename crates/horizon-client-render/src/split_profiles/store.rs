@@ -3,6 +3,7 @@ use std::{fs, io, path::Path};
 
 const HIDDEN: &str = ".hidden";
 
+/// The saved entries.
 pub fn names(root: &Path) -> io::Result<Vec<String>> {
     let entries = match fs::read_dir(root) {
         Ok(entries) => entries,
@@ -37,6 +38,7 @@ fn valid(name: &str) -> io::Result<()> {
     }
 }
 
+/// Hides one, never removing it.
 pub fn hide(root: &Path, name: &str) -> io::Result<()> {
     valid(name)?;
     fs::write(root.join(name).join(HIDDEN), b"")

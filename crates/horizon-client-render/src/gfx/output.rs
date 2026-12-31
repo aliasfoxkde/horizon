@@ -112,14 +112,19 @@ pub struct FrameConfiguration {
 /// The display a 0.2 pack's `Frame` describes (docs/api/shaders-reference-0.2.md).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct DisplayValues {
+    /// The display shows HDR.
     pub hdr: bool,
     /// The peak over paper white, at least 1.
     pub headroom: f32,
+    /// The nits of paper white.
     pub paper_white: f32,
+    /// The peak nits.
     pub peak: f32,
+    /// The black level in nits.
     pub black_level: f32,
 }
 impl DisplayValues {
+    /// An SDR display: no HDR, 80 nits of paper white, no black level.
     pub const SDR: Self = Self {
         hdr: false,
         headroom: 1.0,

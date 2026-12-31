@@ -11,6 +11,7 @@ pub use horizon_client_core::sound_source::SOUND_SOURCES;
 
 /// Per-source volumes for the mixer (soundCategory_* except master).
 static SOURCE_VOLUMES: std::sync::RwLock<[f32; 11]> = std::sync::RwLock::new([1.0; 11]);
+/// Sets the mixer's per-source volumes, indexed like `SOUND_SOURCES` without master.
 pub fn set_source_volumes(volumes: [f32; 11]) {
     *SOURCE_VOLUMES.write().unwrap_or_else(|e| e.into_inner()) = volumes;
 }
@@ -138,6 +139,7 @@ pub fn source_volume(i: usize) -> f32 {
     }
 }
 
+/// The player settings, mirrored from `options.txt`.
 #[derive(Clone, Debug)]
 pub struct Settings {
     /// Degrees, 30..=110 (options.txt stores (fov - 70) / 40).
@@ -156,77 +158,126 @@ pub struct Settings {
     pub sound_device: String,
     /// Requested scale (0 = auto); rendering caps it to the current framebuffer.
     pub gui_scale: u32,
+    /// Whether the view bobs while walking.
     pub view_bobbing: bool,
     /// Brightness 0..1 (gamma).
     pub gamma: f32,
     /// 10..=260 (260 = unlimited).
     pub max_fps: u32,
+    /// Whether frames wait for the display.
     pub vsync: bool,
+    /// Whether the window is fullscreen.
     pub fullscreen: bool,
     /// Smooth lighting (ao).
     pub smooth_lighting: bool,
     /// "false", "fast" or "true" (renderClouds).
     pub clouds: String,
+    /// How far clouds draw, in chunks.
     pub cloud_range: i32,
     /// 0 all, 1 decreased, 2 minimal.
     pub particles: u8,
+    /// How far entities draw.
     pub entity_distance: f32,
+    /// Whether entities cast shadows.
     pub entity_shadows: bool,
+    /// The better-grass mode.
     pub better_grass: BetterGrassMode,
+    /// How many blocks biome colours blend over.
     pub biome_blend: i32,
     /// "fast", "fancy", "fabulous" or "custom".
     pub graphics_preset: String,
+    /// Mipmap levels for block and item textures.
     pub mipmap_levels: i32,
+    /// How far rain and snow draw.
     pub weather_radius: i32,
+    /// How long chunks fade in, in seconds.
     pub chunk_fade: f32,
+    /// Whether the vignette darkens the edges.
     pub vignette: bool,
+    /// Whether saving shows an indicator.
     pub autosave_indicator: bool,
+    /// Whether leaves draw with alpha cutout.
     pub cutout_leaves: bool,
+    /// Whether translucent geometry keeps its order.
     pub improved_transparency: bool,
     /// 0 off, 1 crosshair, 2 hotbar.
     pub attack_indicator: u8,
+    /// The FPS cap when idle, as options.txt stores it.
     pub inactivity_fps_limit: String,
+    /// How chunk updates are prioritized.
     pub prioritize_chunk_updates: u8,
+    /// How much menus blur the background.
     pub menu_blur: i32,
+    /// Whether the mouse's Y axis is inverted.
     pub invert_y: bool,
+    /// How fast the mouse wheel scrolls.
     pub mouse_wheel_sensitivity: f32,
+    /// Whether the wheel scrolls in whole notches.
     pub discrete_scroll: bool,
+    /// Whether crouching toggles instead of holding.
     pub toggle_crouch: bool,
+    /// Whether sprinting toggles instead of holding.
     pub toggle_sprint: bool,
+    /// Whether jumping happens automatically at blocks.
     pub auto_jump: bool,
+    /// The language code.
     pub language: String,
+    /// Whether the font is forced to unicode.
     pub force_unicode: bool,
+    /// Whether Japanese glyphs are used.
     pub japanese_glyphs: bool,
+    /// How much chat is shown.
     pub chat_visibility: u8,
+    /// Whether chat keeps colour codes.
     pub chat_colors: bool,
+    /// Whether links in chat are clickable.
     pub chat_links: bool,
+    /// Whether opening a chat link asks first.
     pub chat_links_prompt: bool,
+    /// Chat background opacity.
     pub chat_opacity: f32,
     /// Chat Delay in seconds (`chatDelay`): player chat shows this far apart.
     pub chat_delay: f64,
+    /// Opacity of text backgrounds.
     pub text_background_opacity: f32,
+    /// Chat text scale.
     pub chat_scale: f32,
+    /// Chat width, as a share of the screen.
     pub chat_width: f32,
+    /// Chat height when focused.
     pub chat_height_focused: f32,
+    /// Chat height when not focused.
     pub chat_height_unfocused: f32,
+    /// Space between chat lines.
     pub chat_line_spacing: f32,
+    /// Whether chat suggests commands.
     pub auto_suggestions: bool,
+    /// Whether the debug screen is reduced.
     pub reduced_debug_info: bool,
+    /// Whether UI text is drawn in high contrast.
     pub high_contrast: bool,
     /// `showSubtitles`: the closed-caption overlay.
     pub show_subtitles: bool,
     /// `notificationDisplayTime`: a multiplier for subtitle and toast times.
     pub notification_display_time: f32,
+    /// Whether the main hand is on the left.
     pub main_hand_left: bool,
     /// Enabled resource packs, bottom first (resourcePacks).
+    /// Enabled resource packs, bottom first.
     pub resource_packs: Vec<String>,
+    /// The key bindings.
     pub keys: KeyBinds,
     /// Every option in its stored form (the typed fields above mirror it).
+    /// Every option in its stored form (the typed fields above mirror it).
     pub file: OptionsFile,
+    /// Whether the mouse's X axis is inverted.
     pub invert_x: bool,
     /// Allow widgets to replace the default mouse cursor icon.
+    /// Allow widgets to replace the default mouse cursor icon.
     pub allow_cursor_changes: bool,
+    /// Whether attack toggles instead of holding.
     pub toggle_attack: bool,
+    /// Whether use toggles instead of holding.
     pub toggle_use: bool,
     /// Taps of the sprint key counted as double taps (sprintWindow).
     pub sprint_window: i32,
@@ -399,6 +450,7 @@ impl Settings {
         // The controller's lines end their load: the settings made from P1's already hold them.
         crate::gamepad::store::loaded();
     }
+    /// Loads the settings from `options.txt` beside the other files in `path`'s folder.
     pub fn load(path: &Path) -> Self {
         let mut horizon = path
             .parent()
@@ -513,6 +565,7 @@ impl Settings {
             },
         );
     }
+    /// Parses `options.txt` text.
     pub fn parse(text: &str) -> Self {
         Self::from_file(OptionsFile::parse(text))
     }
@@ -811,6 +864,7 @@ impl Settings {
     pub fn serialize(&self) -> String {
         self.to_file().serialize()
     }
+    /// Writes `options.txt` and the other stores beside it.
     pub fn save(&self, path: &Path) {
         self.describe_for_crashes();
         if let Err(e) = fs::write(path, self.serialize()) {
@@ -853,6 +907,7 @@ impl Settings {
     pub fn narrator(&self) -> horizon_narrator::Status {
         horizon_narrator::Status::by_id(self.file.int("narrator"))
     }
+    /// Sets the narrator status in the file.
     pub fn set_narrator(&mut self, status: horizon_narrator::Status) {
         self.file
             .set("narrator", crate::options_file::V::Int(status.id()));
@@ -866,6 +921,7 @@ impl Settings {
             default,
         )
     }
+    /// The chat's options.
     pub fn chat_options(&self) -> crate::chat::ChatOptions {
         crate::chat::ChatOptions {
             opacity: f64::from(self.chat_opacity),
@@ -883,119 +939,222 @@ impl Settings {
 /// One option instance.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Opt {
+    /// Field of view, in degrees.
     Fov,
+    /// Render distance, in chunks.
     RenderDistance,
+    /// Simulation distance, in chunks.
     SimulationDistance,
+    /// Mouse sensitivity.
     Sensitivity,
+    /// Mouse wheel sensitivity.
     WheelSensitivity,
+    /// Whether the wheel scrolls in whole notches.
     DiscreteScroll,
+    /// Whether the mouse's X axis is inverted.
     InvertX,
+    /// Whether the mouse's Y axis is inverted.
     InvertY,
+    /// Whether widgets may change the cursor.
     AllowCursorChanges,
+    /// A sound source's volume (index into `SOUND_SOURCES`).
     Volume(usize),
     /// Setting `.1` of the native mod in row `.0` of Options > Mods, a range on a slider.
     ModSetting(u16, u16),
+    /// The audio device.
     SoundDevice,
+    /// GUI scale.
     GuiScale,
+    /// View bobbing.
     ViewBobbing,
+    /// Brightness.
     Gamma,
+    /// The frame rate cap.
     MaxFps,
+    /// VSync.
     Vsync,
+    /// Fullscreen.
     Fullscreen,
+    /// Smooth lighting.
     SmoothLighting,
+    /// Clouds.
     Clouds,
+    /// Cloud distance.
     CloudRange,
+    /// Particles.
     Particles,
+    /// Entity distance.
     EntityDistance,
+    /// Entity shadows.
     EntityShadows,
+    /// Better grass.
     BetterGrass,
+    /// Biome blend.
     BiomeBlend,
+    /// The graphics preset.
     Preset,
+    /// Mipmap levels.
     Mipmaps,
+    /// Weather radius.
     WeatherRadius,
+    /// Chunk fade time.
     ChunkFade,
+    /// Vignette.
     Vignette,
+    /// Autosave indicator.
     Autosave,
+    /// Cutout leaves.
     CutoutLeaves,
+    /// Improved transparency.
     ImprovedTransparency,
+    /// Attack indicator.
     AttackIndicator,
+    /// The idle frame rate cap.
     InactivityFps,
+    /// Chunk builder priority.
     ChunkBuilder,
+    /// Menu blur.
     MenuBlur,
+    /// Toggle crouch.
     ToggleCrouch,
+    /// Toggle sprint.
     ToggleSprint,
+    /// Toggle attack.
     ToggleAttack,
+    /// Toggle use.
     ToggleUse,
+    /// Auto jump.
     AutoJump,
+    /// The sprint double-tap window.
     SprintWindow,
+    /// Platform quit shortcuts.
     QuitShortcuts,
+    /// Ctrl-click acts as right-click.
     CtrlClickEmulatesRightClick,
+    /// The operator items tab.
     OperatorItemsTab,
+    /// Chat visibility.
     ChatVisibility,
+    /// Chat colours.
     ChatColors,
+    /// Chat links.
     ChatLinks,
+    /// The chat link prompt.
     ChatLinksPrompt,
+    /// Chat opacity.
     ChatOpacity,
+    /// Text background opacity.
     TextBackgroundOpacity,
+    /// Chat scale.
     ChatScale,
+    /// Chat width.
     ChatWidth,
+    /// Chat height when focused.
     ChatHeightFocused,
+    /// Chat height when not focused.
     ChatHeightUnfocused,
+    /// Chat line spacing.
     ChatLineSpacing,
+    /// Command suggestions.
     AutoSuggestions,
+    /// Hide matched names.
     HideMatchedNames,
+    /// Reduced debug info.
     ReducedDebugInfo,
+    /// Only secure chat.
     OnlySecureChat,
+    /// Save chat drafts.
     SaveChatDrafts,
+    /// High contrast.
     HighContrast,
+    /// Subtitles.
     ShowSubtitles,
+    /// Music frequency.
     MusicFrequency,
+    /// Notification display time.
     NotificationDisplayTime,
+    /// The narrator.
     Narrator,
+    /// The text background.
     TextBackground,
+    /// Chat delay.
     ChatDelay,
+    /// Distortion effects.
     DistortionEffects,
+    /// Field-of-view effects.
     FovEffects,
+    /// Darkness pulsing.
     DarknessPulsing,
+    /// Damage tilt.
     DamageTilt,
+    /// Glint speed.
     GlintSpeed,
+    /// Glint strength.
     GlintStrength,
+    /// Hide lightning flashes.
     HideLightningFlashes,
+    /// The monochrome logo.
     MonochromeLogo,
+    /// Panorama speed.
     PanoramaSpeed,
+    /// Hide splash texts.
     HideSplashTexts,
+    /// The narrator hotkey.
     NarratorHotkey,
+    /// Rotate with minecarts.
     RotateWithMinecarts,
+    /// High-contrast block outlines.
     HighContrastBlockOutlines,
+    /// Force the unicode font.
     ForceUnicode,
+    /// Japanese glyphs.
     JapaneseGlyphs,
     /// Horizon's controller settings (`horizon-controller.txt`).
     PadEnabled,
+    /// Controller vibration.
     PadVibration,
     /// How hard the handles (and the pad's own rumble actuators) buzz
     /// (`PadSettings::vibration_strength`).
     PadVibrationStrength,
     /// How hard an Xbox pad's impulse triggers buzz (`PadSettings::impulse_strength`).
     PadImpulseStrength,
+    /// Play while unfocused.
     PadPlayInBackground,
+    /// Adaptive triggers.
     PadAdaptiveTriggers,
+    /// The lightbar.
     PadLightbar,
+    /// Look sensitivity.
     PadLookSensitivity,
+    /// Pointer speed.
     PadPointerSpeed,
+    /// Scroll speed.
     PadScrollSpeed,
+    /// Repeat delay.
     PadRepeatDelay,
+    /// Repeat interval.
     PadRepeatInterval,
+    /// Invert the X axis.
     PadInvertX,
+    /// Invert the Y axis.
     PadInvertY,
+    /// Craft on servers.
     PadCraftOnServers,
+    /// Toggle sneak.
     PadToggleSneak,
+    /// Move deadzone.
     PadMoveDeadzone,
+    /// Look deadzone.
     PadLookDeadzone,
+    /// Trigger threshold.
     PadTriggerThreshold,
+    /// Whether pad glyphs are shown.
     PadGlyphs,
     /// A Nintendo pad's face buttons by place or by letter (`PadSettings::nintendo_letters`).
     PadNintendoButtons,
+    /// The on-screen keyboard.
     PadKeyboard,
+    /// The gameplay guide.
     PadGameplayGuide,
     /// The radial menu's opener held or pressed once (`PadSettings::radial_mode`).
     PadRadialMode,
@@ -1007,12 +1166,19 @@ pub enum Opt {
     Page(usize, usize),
     /// 3D skin layers: the player's outer layer as extruded slabs.
     SkinLayers3d,
+    /// Main hand.
     MainHand,
+    /// Allow server listing.
     AllowServerListing,
+    /// Realms notifications.
     RealmsNotifications,
+    /// In-game notifications.
     InGameNotification,
+    /// Share presence with friends.
     SharePresence,
+    /// Directional audio.
     DirectionalAudio,
+    /// The music toast.
     MusicToast,
     /// `Options.exclusiveFullscreen`.
     ExclusiveFullscreen,

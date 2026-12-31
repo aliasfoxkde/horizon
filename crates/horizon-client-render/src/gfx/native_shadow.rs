@@ -163,11 +163,17 @@ fn horizon_shadow_taken(base: vec3<f32>, layer: u32) -> bool {
 /// (whose module holds `displacement` and the vertex stage), group 1's layout and the height
 /// maps.
 pub struct ShadowGrid<'a> {
+    /// How far the grid reaches.
     pub distance: f32,
+    /// Cells across.
     pub cells: u32,
+    /// Whether displacement steps.
     pub steps: bool,
+    /// The material stage whose module holds `displacement` and the vertex stage.
     pub material: &'a horizon_shader_api::check::CheckedStage,
+    /// Group 1's layout.
     pub layout: &'a wgpu::BindGroupLayout,
+    /// The height maps.
     pub normals: &'a wgpu::TextureView,
 }
 
@@ -227,16 +233,21 @@ pub fn distortion(distance: f32, resolution: u32) -> f32 {
 /// in, and that terrain's colour.
 pub struct ShadowMap {
     depth: wgpu::Texture,
+    /// The depth map's view.
     pub view: wgpu::TextureView,
     translucent: wgpu::Texture,
+    /// The translucent map's view.
     pub translucent_view: wgpu::TextureView,
+    /// The translucent terrain's colour.
     pub color_view: wgpu::TextureView,
+    /// The sampler the passes read the map with.
     pub sampler: wgpu::Sampler,
     /// The 1×1 map still holds the zeroes it was made with.
     blank_uncleared: bool,
 }
 
 impl ShadowMap {
+    /// Makes the map at the pack's resolution, or 1×1 without `[shadow]`.
     pub fn new(device: &wgpu::Device, settings: Option<&Settings>) -> Self {
         let size = settings.map_or(1, |s| s.resolution);
         let texture = |label, format, usage| {
@@ -383,14 +394,18 @@ impl ShadowMap {
 /// where they run, its flat ones, and the frame they read (group 3, the uniform alone: the
 /// stages' own group 3 also holds the map being drawn).
 pub struct NativeShadow {
+    /// The instanced terrain draw.
     pub solid: wgpu::RenderPipeline,
+    /// The flat terrain draw, where it runs.
     pub flat: Option<wgpu::RenderPipeline>,
     /// The translucent terrain's draws into the translucent map and the colour, instanced and
     /// flat.
     pub translucent: wgpu::RenderPipeline,
+    /// The flat translucent terrain draw, where it runs.
     pub flat_translucent: Option<wgpu::RenderPipeline>,
     /// The entities' draw, with the entities' group 0 (`ENTITY_ENTRIES`).
     pub entity: wgpu::RenderPipeline,
+    /// The frame the pipelines read (group 3, the uniform alone).
     pub group: wgpu::BindGroup,
     /// `[displacement]`'s grid (gfx/displace.rs's shadow list).
     pub displaced: Option<wgpu::RenderPipeline>,
@@ -538,6 +553,7 @@ fn shader_source(
 }
 
 impl NativeShadow {
+    /// Compiles the shadow pipelines for the pack's shaders.
     pub fn new(
         device: &wgpu::Device,
         shape: &TerrainShape<'_>,

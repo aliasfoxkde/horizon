@@ -17,7 +17,9 @@ use crate::{
 /// with its real client host without lower client systems depending on gameplay.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RenderPhase {
+    /// Draws the screen's background.
     Background,
+    /// Draws the screen's foreground.
     Foreground,
 }
 
@@ -26,68 +28,111 @@ pub enum RenderPhase {
 pub enum Draw {
     /// `blitSprite`, the id without its namespace.
     Sprite {
+        /// The sprite's name.
         sprite: String,
+        /// Left edge.
         x: i32,
+        /// Top edge.
         y: i32,
+        /// Width.
         w: i32,
+        /// Height.
         h: i32,
+        /// The tint, ARGB.
         color: i32,
     },
     /// `blit` of a texture region; `texture` is the full path (`textures/…png`).
     Blit {
+        /// The texture path.
         texture: String,
+        /// Left edge.
         x: i32,
+        /// Top edge.
         y: i32,
+        /// Width.
         w: i32,
+        /// Height.
         h: i32,
+        /// The u coordinate.
         u: f32,
+        /// The v coordinate.
         v: f32,
+        /// The source size.
         src: [i32; 2],
+        /// The texture size.
         tex: [i32; 2],
+        /// The tint, ARGB.
         color: i32,
     },
     /// `fill`, corners sorted.
     Fill {
+        /// Left edge.
         x0: i32,
+        /// Top edge.
         y0: i32,
+        /// Right edge.
         x1: i32,
+        /// Bottom edge.
         y1: i32,
+        /// The colour, ARGB.
         color: i32,
     },
     /// `textHighlight`.
     Highlight {
+        /// Left edge.
         x0: i32,
+        /// Top edge.
         y0: i32,
+        /// Right edge.
         x1: i32,
+        /// Bottom edge.
         y1: i32,
     },
+    /// Text.
     Text {
+        /// The text.
         text: Text,
+        /// Left edge.
         x: i32,
+        /// Top edge.
         y: i32,
+        /// The colour, ARGB.
         color: i32,
+        /// Whether it has a shadow.
         shadow: bool,
     },
     /// `enableScissor`, `disableScissor`.
     Scissor {
+        /// Left edge.
         x0: i32,
+        /// Top edge.
         y0: i32,
+        /// Right edge.
         x1: i32,
+        /// Bottom edge.
         y1: i32,
     },
+    /// Ends the scissor.
     NoScissor,
     /// `setTooltipForNextFrame`: the split lines and the mouse.
     Tooltip {
+        /// The lines.
         lines: Vec<Text>,
+        /// The mouse x.
         x: i32,
+        /// The mouse y.
         y: i32,
     },
 }
 
+/// Vanilla's white text colour.
 pub const WHITE: i32 = -1;
+/// Vanilla's grey.
 pub const GRAY: u32 = 0xAAAAAA;
+/// Vanilla's dark grey.
 pub const DARK_GRAY: u32 = 0x555555;
 
+/// Pushes a filled rectangle, its corners ordered.
 pub fn fill(out: &mut Vec<Draw>, x0: i32, y0: i32, x1: i32, y1: i32, color: i32) {
     out.push(Draw::Fill {
         x0: x0.min(x1),
@@ -121,6 +166,7 @@ pub enum Backdrop {
     Panorama,
 }
 
+/// Pushes a sprite draw.
 pub fn sprite(out: &mut Vec<Draw>, sprite: &str, x: i32, y: i32, w: i32, h: i32) {
     out.push(Draw::Sprite {
         sprite: sprite.to_owned(),
@@ -240,6 +286,7 @@ impl Measure<'_> {
     pub fn width_drawn(&self, t: &Text) -> i32 {
         self.0.width_drawn(t) as i32
     }
+    /// The width of `s`, in pixels.
     pub fn width_str(&self, s: &str) -> i32 {
         self.0.width(s) as i32
     }
@@ -619,20 +666,35 @@ pub fn inside(mouse: (i32, i32), x: i32, y: i32, w: i32, h: i32) -> bool {
 /// are in characters.
 #[derive(Clone, Debug)]
 pub struct TextField {
+    /// The text.
     pub value: String,
+    /// The cursor position.
     pub cursor: usize,
+    /// The other end of the selection.
     pub highlight: usize,
+    /// The first shown character.
     pub display: usize,
+    /// The longest text allowed.
     pub max_length: usize,
+    /// Whether it draws a border.
     pub bordered: bool,
+    /// Left edge.
     pub x: i32,
+    /// Top edge.
     pub y: i32,
+    /// Width.
     pub width: i32,
+    /// Height.
     pub height: i32,
+    /// Whether it has focus.
     pub focused: bool,
+    /// The text colour, ARGB.
     pub text_color: i32,
+    /// Whether the text has a shadow.
     pub text_shadow: bool,
+    /// The hint shown when empty.
     pub hint: Option<Text>,
+    /// The completion shown after the cursor.
     pub suggestion: Option<String>,
     /// `getMessage`: what the narrator calls the box.
     pub message: String,
@@ -661,6 +723,7 @@ impl crate::clipboard::Editable for MeasuredField<'_, '_> {
     }
 }
 impl TextField {
+    /// An empty box.
     pub fn new(x: i32, y: i32, width: i32, height: i32) -> Self {
         Self {
             value: String::new(),
@@ -681,6 +744,7 @@ impl TextField {
             message: String::new(),
         }
     }
+    /// The width text may use.
     pub fn inner_width(&self) -> i32 {
         if self.bordered {
             self.width - 8
@@ -763,6 +827,7 @@ impl TextField {
         self.move_cursor_to(m, start, false);
         true
     }
+    /// Moves the cursor to `pos`, extending the selection or not.
     pub fn move_cursor_to(&mut self, m: &Measure, pos: usize, extend: bool) {
         self.set_cursor(m, pos);
         if !extend {
@@ -890,6 +955,7 @@ impl TextField {
             self.move_cursor_to(m, at, extend);
         }
     }
+    /// Whether the point is inside.
     pub fn contains(&self, x: f64, y: f64) -> bool {
         x >= self.x as f64
             && y >= self.y as f64

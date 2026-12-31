@@ -7,6 +7,7 @@ use horizon_assets::{
 use std::{collections::BTreeMap, sync::Arc};
 
 #[derive(Default)]
+/// The models parsed from a resource root.
 pub struct ParsedModels {
     models: BTreeMap<String, Arc<CuboidModel>>,
     source: ResourceSource,
@@ -119,6 +120,7 @@ impl ParsedModels {
             .with_assets(Arc::new(RootAssets(source.clone())))
             .with_loaders(Arc::new(crate::mod_model_loaders::ModLoaders)))
     }
+    /// The item library from them.
     pub fn into_item_library(self) -> std::result::Result<Arc<ModelLibrary>, String> {
         let source = self.source;
         ModelLibrary::with_shared_item_generator(self.models)

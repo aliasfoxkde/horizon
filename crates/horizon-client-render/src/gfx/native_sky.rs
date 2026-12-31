@@ -24,8 +24,10 @@ const PACK_ENTRY: &str = "
 }
 ";
 
+/// The sky the pack's `[sky]` shaders draw.
 pub struct NativeSky {
     pipeline: wgpu::RenderPipeline,
+    /// The pack's name, for logs.
     pub label: String,
     /// `[sky] reads`: none without.
     pub(super) kept: Option<StageReads>,

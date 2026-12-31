@@ -184,6 +184,7 @@ pub fn wanted(device: &wgpu::Device) -> bool {
         && device.limits().max_storage_buffers_per_shader_stage >= STORAGE_BUFFERS
 }
 
+/// The visibility buffer: pass 1 marks covered pixels, pass 2 culls quads by them.
 pub struct Visbuffer {
     /// Pass 1 over the quads `fs_opaque` draws (no discard) and the rest.
     opaque: wgpu::RenderPipeline,

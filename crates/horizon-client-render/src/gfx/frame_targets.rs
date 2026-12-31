@@ -180,6 +180,7 @@ pub(super) struct Abandoned {
     pub encoder: Option<wgpu::CommandEncoder>,
     /// The section copies staged before the frame.
     pub copies: Option<wgpu::CommandBuffer>,
+    /// The swapchain image the frame took.
     pub surface: Option<wgpu::SurfaceTexture>,
     /// Frame generation's pair, taken from its present thread.
     pub generated: Option<(wgpu::Texture, wgpu::Texture)>,

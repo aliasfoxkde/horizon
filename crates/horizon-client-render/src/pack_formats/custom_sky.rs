@@ -15,6 +15,7 @@ use crate::custom_sky::{self as engine, Draw, Image, SkyLayers, State};
 #[derive(Default)]
 pub struct CustomSky {
     worlds: Vec<(i32, Vec<SkyLayer>)>,
+    /// One decoded texture per layer, in `worlds` order.
     pub images: Vec<Image>,
 }
 
@@ -58,6 +59,7 @@ impl CustomSky {
         out
     }
 
+    /// Whether no world has a custom sky.
     pub fn is_empty(&self) -> bool {
         self.worlds.is_empty()
     }

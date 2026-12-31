@@ -36,21 +36,31 @@ fn tr(key: &str, args: &[&dyn std::fmt::Display]) -> String {
 }
 
 #[derive(Default)]
+/// The split-screen settings screen's state.
 pub struct SplitUi {
+    /// Whether split-screen is on.
     pub on: bool,
+    /// Whether it is idle.
     pub idle: bool,
+    /// The arrangement in use.
     pub live: Option<Draft>,
+    /// The monitors found.
     pub monitors: Vec<Monitor>,
+    /// The main window's name.
     pub main: String,
+    /// The players' names.
     pub names: Vec<String>,
+    /// The arrangement to apply.
     pub apply: Option<Draft>,
     /// Identify pressed: every view says which window it is in.
     pub identify: bool,
     /// Names: the names in the views' corners are shown (the game sets it), and pressed.
     pub names_shown: bool,
+    /// Toggle Names pressed: hide or show the names.
     pub toggle_names: bool,
     /// P1 has a controller (the game sets it), and Give Up Pad pressed: it's offered to join.
     pub p1_pad: bool,
+    /// Give Up Pad pressed: a controller is offered to join.
     pub give_up_pad: bool,
     edit: Option<Draft>,
     selected: Option<usize>,
@@ -130,14 +140,20 @@ fn layout_glyph(three: bool, layout: u8) -> Glyph {
         ]),
     }
 }
+/// What a click did on the screen.
 pub enum Click {
+    /// Nothing.
     Nothing,
+    /// A press began.
     Pressed,
+    /// It finished.
     Done,
+    /// It switched something.
     Switch,
 }
 
 impl SplitUi {
+    /// Forgets the in-progress edits.
     pub fn reset(&mut self) {
         self.edit = None;
         self.selected = None;

@@ -114,7 +114,9 @@ const BACK_RIGHT: usize = 17;
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    /// Whether the keypad overlay is on.
     pub enabled: bool,
+    /// The actions the player rebound, by action.
     pub bindings: BTreeMap<String, Vec<String>>,
 }
 impl Settings {
@@ -172,6 +174,7 @@ impl Settings {
                 .then_some(button)
         })
     }
+    /// Reads the profile at `path`, or the default.
     pub fn load(path: &Path) -> Self {
         std::fs::read(path)
             .ok()
@@ -225,6 +228,7 @@ impl Keypad {
             self.settings = settings.clone();
         }
     }
+    /// Forgets the held keys and pending actions.
     pub fn clear(&mut self) {
         self.held.clear();
         self.actions = 0;

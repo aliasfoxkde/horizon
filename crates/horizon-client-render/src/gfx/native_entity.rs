@@ -183,6 +183,7 @@ impl EntityRuns {
         self.1.push((start, id));
     }
 
+    /// Forgets everything.
     pub fn clear(&mut self) {
         self.0.clear();
         self.1.clear();

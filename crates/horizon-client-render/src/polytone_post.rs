@@ -29,11 +29,13 @@ pub struct PolyGlobals {
     /// The world's projection (reverse-Z, as 26.3's and Horizon's are), and its model-view (the
     /// camera's turn).
     pub projection: glam::Mat4,
+    /// Its model-view.
     pub model_view: glam::Mat4,
     /// The sun's angle in radians, 0 at the horizon.
     pub sun_angle: f32,
     /// The time of day in ticks (0 to 24000), and the game ticks this frame advanced.
     pub day_time: f32,
+    /// The ticks advanced this frame.
     pub delta_time: f32,
     /// The player's feet: `PolyPlayerBlockPos`, and `PolyPlayerOffset` as vanilla's
     /// `CameraOffset` is (the block position less the position, so `polyPlayerPos()` is the

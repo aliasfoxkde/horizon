@@ -23,6 +23,7 @@ pub struct Tags {
 }
 
 impl Tags {
+    /// Reads the pack's tags.
     pub fn new(root: &ResourceSource) -> Self {
         Self {
             root: root.clone(),

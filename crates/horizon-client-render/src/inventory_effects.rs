@@ -11,15 +11,23 @@ use crate::{
 };
 
 #[derive(Debug, PartialEq)]
+/// A drawn effect panel.
 pub struct EffectPanel<'a> {
     /// The effect the panel shows.
     pub effect: &'a EffectInstance,
+    /// Its icon.
     pub icon: EffectIcon,
+    /// Its name.
     pub name: String,
+    /// Its time left.
     pub duration: String,
+    /// Its left edge.
     pub x: i32,
+    /// Its top edge.
     pub y: i32,
+    /// Its width.
     pub width: i32,
+    /// The space to the next panel.
     pub spacing: i32,
 }
 
@@ -27,8 +35,11 @@ pub struct EffectPanel<'a> {
 /// origin (including recipe book shifts) and its image width.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EffectsSpace {
+    /// The window's width.
     pub screen_width: i32,
+    /// The container's origin.
     pub origin: [i32; 2],
+    /// Its image width.
     pub image_width: i32,
 }
 
@@ -48,8 +59,11 @@ impl EffectsSpace {
 /// `offset` GUI pixels right, or `hidden` (a native mod drew its own).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EffectsLayout {
+    /// Whether icons are compact.
     pub compact: bool,
+    /// How far right they are shifted.
     pub offset: i32,
+    /// Whether they are hidden.
     pub hidden: bool,
 }
 

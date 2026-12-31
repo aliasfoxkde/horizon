@@ -116,14 +116,17 @@ impl MeshTuneConfig {
         }
     }
 
+    /// The most vertices one meshlet's output can hold.
     pub const fn max_vertices(self) -> u32 {
         self.slice_quads * 4
     }
 
+    /// The most primitives one meshlet's output can hold.
     pub const fn max_primitives(self) -> u32 {
         self.slice_quads * 2
     }
 
+    /// The most slices one meshlet can hold.
     pub const fn max_slices_per_meshlet(self) -> u32 {
         64u32.div_ceil(self.slice_quads)
     }
@@ -188,13 +191,18 @@ impl MeshTuneConfig {
 /// Resolution mode parsed from `HORIZON_MESH_TUNE`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TuneDirective {
+    /// Benchmark and pick the best config.
     Auto,
+    /// Use the checked default without benchmarking.
     DefaultOnly,
+    /// Re-run the benchmark even with a cached profile.
     Rebench,
+    /// Use this config, checked against device limits.
     Forced(MeshTuneConfig),
 }
 
 impl TuneDirective {
+    /// Parses `HORIZON_MESH_TUNE`, falling back to the legacy slice-quads variable.
     pub fn parse(raw: Option<&str>, legacy_slice_quads: Option<&str>) -> Self {
         if let Some(val) = raw.map(str::trim).filter(|s| !s.is_empty()) {
             match val.to_ascii_lowercase().as_str() {
@@ -224,6 +232,7 @@ impl TuneDirective {
         Self::Auto
     }
 
+    /// Reads the directive from the environment.
     pub fn from_env() -> Self {
         let tune = std::env::var(TUNE_ENV_VAR).ok();
         let legacy = std::env::var(super::mesh_shader::SLICE_QUADS_ENV_VAR).ok();
@@ -234,18 +243,26 @@ impl TuneDirective {
 /// Timing record for a single micro-benchmarked candidate.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CandidateTiming {
+    /// The config it timed.
     pub config: MeshTuneConfig,
+    /// Its median GPU time in nanoseconds.
     pub median_gpu_ns: u64,
 }
 
 /// Persisted autotune profile stored at `<game_home>/cache/mesh-shader-tune.json`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TuneProfile {
+    /// The profile format's version.
     pub version: u32,
+    /// The device/driver/shader cache key it was made for.
     pub device_key: String,
+    /// The adapter's name, for display.
     pub adapter_name: String,
+    /// The winning config.
     pub winner: MeshTuneConfig,
+    /// How long the calibration ran, in milliseconds.
     pub calibration_ms: u64,
+    /// Every candidate's timing.
     pub candidates: Vec<CandidateTiming>,
 }
 
@@ -456,9 +473,13 @@ fn resolve_forced_config(
 #[allow(dead_code)]
 #[derive(Clone, Debug)]
 pub struct TuneOutcome {
+    /// The resolved config.
     pub config: MeshTuneConfig,
+    /// Where it came from (cache, benchmark, env, default).
     pub source: &'static str,
+    /// How long the calibration ran, in milliseconds.
     pub calibration_ms: u64,
+    /// Every candidate's timing, where one ran.
     pub candidates: Vec<CandidateTiming>,
 }
 

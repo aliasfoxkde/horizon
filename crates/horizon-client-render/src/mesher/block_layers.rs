@@ -27,6 +27,7 @@ fn source_name(kind: FluidKind) -> &'static str {
 }
 
 impl BlockLayerTable {
+    /// Resolves the layer overrides.
     pub fn resolve(registry: &BlockRegistry, layers: &BlockLayers) -> Self {
         let pick = |state: &horizon_world::chunk::BlockState| {
             layers.layer(&state.name, |key| {

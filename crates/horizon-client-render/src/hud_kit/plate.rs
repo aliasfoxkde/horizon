@@ -26,7 +26,10 @@ pub enum Plate {
     Notice,
     /// Behind a hint that sits on the world, the gameplay guide's rows: black at `alpha`, the
     /// player's Text Background Opacity (`Settings::text_background`), with no edge.
-    Backing { alpha: u8 },
+    Backing {
+        /// Its alpha.
+        alpha: u8,
+    },
 }
 
 impl Plate {

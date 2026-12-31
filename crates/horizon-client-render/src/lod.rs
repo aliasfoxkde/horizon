@@ -7,13 +7,16 @@ use crate::{
     mesher::SectionMesh,
     streaming::{LodSampler, LodSource, WorkerContext},
 };
+/// Bakes far tiles' meshes on worker threads.
 pub mod bake;
+/// The far tiles' cache on disk.
 pub mod cache;
 mod detail;
 mod kept;
 mod mesh;
 #[cfg(test)]
 pub(crate) use mesh::{far_look, far_top_vertex};
+/// The compact layout far tiles' meshes pack into.
 pub mod packed;
 mod samples;
 use horizon_world::registry::BlockStateId;
@@ -308,19 +311,29 @@ const DETAIL_REQUEST: usize = 512;
 const DETAIL_BUDGET: std::time::Duration = std::time::Duration::from_millis(3);
 /// Top solid face and optional fluid face, in absolute block coordinates.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A column's top faces.
 pub struct Surface {
+    /// The top solid face.
     pub height: i32,
+    /// Its block.
     pub state: BlockStateId,
+    /// The fluid face above it, if any.
     pub water: Option<(i32, BlockStateId)>,
+    /// The biome.
     pub biome: u16,
 }
 /// A half-open material run; gaps between runs remain air.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Span {
+    /// Its bottom.
     pub min: i16,
+    /// Its top.
     pub max: i16,
+    /// The material.
     pub state: BlockStateId,
+    /// The biome.
     pub biome: u16,
+    /// The packed light.
     pub light: u16,
 }
 /// A column's material runs. Almost every far column has one to four, so
@@ -329,18 +342,23 @@ pub struct Span {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Spans(smallvec::SmallVec<[Span; 4]>);
 impl Spans {
+    /// No spans.
     pub const fn new() -> Self {
         Self(smallvec::SmallVec::new_const())
     }
+    /// Room for `capacity`.
     pub fn with_capacity(capacity: usize) -> Self {
         Self(smallvec::SmallVec::with_capacity(capacity))
     }
+    /// Adds a span.
     pub fn push(&mut self, span: Span) {
         self.0.push(span);
     }
+    /// Reserves room for more.
     pub fn reserve(&mut self, additional: usize) {
         self.0.reserve(additional);
     }
+    /// The spans.
     pub fn as_slice(&self) -> &[Span] {
         &self.0
     }
@@ -1122,8 +1140,11 @@ impl TileColumns {
     }
 }
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// A column's surface and spans.
 pub struct Column {
+    /// The top faces.
     pub surface: Option<Surface>,
+    /// The material runs.
     pub spans: Spans,
 }
 impl Column {
@@ -1152,6 +1173,7 @@ impl Column {
             spans,
         }
     }
+    /// A column from a surface.
     pub fn from_surface(surface: Option<Surface>) -> Self {
         let mut column = Self {
             surface,
@@ -1180,6 +1202,7 @@ impl Column {
         column
     }
     #[inline]
+    /// Merges or adds a span.
     pub fn push(&mut self, span: Span) {
         if let Some(last) = self.spans.last_mut()
             && last.max == span.min
@@ -2049,15 +2072,21 @@ fn surface_in(ready: &FxHashMap<TileKey, Arc<TileColumns>>, x: i32, z: i32) -> O
     })
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+/// A far tile: its column, at a level.
 pub struct TileKey {
+    /// Its column x.
     pub x: i32,
+    /// Its column z.
     pub z: i32,
+    /// Its level, 0 the finest.
     pub level: u8,
 }
 impl TileKey {
+    /// Its side in blocks.
     pub fn size(self) -> i32 {
         16 << self.level
     }
+    /// Its corner.
     pub fn origin(self) -> [i32; 3] {
         [self.x * self.size(), 0, self.z * self.size()]
     }
@@ -2980,6 +3009,7 @@ impl Lod {
     pub fn set_shader_pack(&self, on: bool) {
         self.shared.shader_pack.store(on, Ordering::Relaxed);
     }
+    /// A far-terrain worker.
     pub fn new(source: Arc<dyn LodSource>, context: Arc<WorkerContext>) -> Self {
         Self::assemble(Some(source), Some(context), true)
     }
@@ -3340,6 +3370,7 @@ impl Lod {
         self.ready
             .insert(key, Arc::new(TileColumns::from_columns(&columns)));
     }
+    /// The active and ready tiles.
     pub fn stats(&self) -> (usize, usize) {
         (self.active.len(), self.ready.len())
     }
@@ -3347,6 +3378,7 @@ impl Lod {
     pub fn kept(&self) -> (usize, usize) {
         (self.kept.len(), self.kept.bytes())
     }
+    /// The desired and sampled tiles.
     pub fn progress(&self) -> (usize, usize) {
         let mut desired = 0;
         let mut sampled = 0;
@@ -3370,6 +3402,7 @@ impl Lod {
                 (wanted + CELLS * CELLS, refined + mask)
             })
     }
+    /// How many detail samples were refined.
     pub fn refined_samples(&self) -> usize {
         self.active
             .iter()
@@ -3383,6 +3416,7 @@ impl Lod {
             && !self.plan.split.contains(key)
             && !(key.level == 0 && self.covered.contains(&(key.x, key.z)))
     }
+    /// Takes the tiles removed since the last call.
     pub fn removed(&mut self) -> Vec<TileKey> {
         std::mem::take(&mut self.removed)
     }
@@ -3610,6 +3644,7 @@ impl Lod {
             self.mark_data_changed(key);
         }
     }
+    /// Invalidates a chunk's tiles.
     pub fn invalidate_chunk(&mut self, x: i32, z: i32) {
         // The tiles touching the chunk: a few per level, not every active one.
         for level in 0..=MAX_LEVEL {

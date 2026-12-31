@@ -46,6 +46,7 @@ const GOLD: u32 = 0xFFAA00;
 /// What a click on the screen asks the game to do.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
+    /// Nothing.
     None,
     /// The Open Mods Folder button.
     OpenFolder,
@@ -236,11 +237,13 @@ fn field(key: &str, value: &str, underlined: bool) -> Text {
 /// The Mods screen and its state.
 #[derive(Clone, Debug)]
 pub struct ModsScreen {
+    /// The screen width.
     pub width: i32,
+    /// The screen height.
     pub height: i32,
     in_world: bool,
     entries: Vec<Entry>,
-    /// The mods' icons by [`Entry::icon`], 128x128 RGBA, for [`Self::bind_icons`].
+    /// The mods' icons by `Entry::icon`, 128x128 RGBA, for [`Self::bind_icons`].
     pub icons: HashMap<String, Arc<[u8]>>,
     search: TextField,
     descending: bool,
@@ -402,6 +405,7 @@ impl ModsScreen {
             self.search.height,
         ) = (x, y, w, h);
     }
+    /// Resizes the screen.
     pub fn resize(&mut self, width: i32, height: i32) {
         (self.width, self.height) = (width, height);
         self.place();
@@ -471,6 +475,7 @@ impl ModsScreen {
         }
     }
 
+    /// Whether the search box takes typing.
     pub fn search_focused(&self) -> bool {
         self.search.focused
     }
@@ -802,6 +807,7 @@ impl ModsScreen {
             g.panel[3] - pinned,
         );
     }
+    /// A mouse release: drops the held scrollbars.
     pub fn release(&mut self) {
         self.list.held = None;
         self.panel.held = None;

@@ -47,10 +47,13 @@ use std::{
 pub struct ModelPart {
     /// x, y, z, xRot, yRot, zRot, xScale, yScale, zScale.
     pub pose: [f32; 9],
+    /// The textured polygons: four corners of x, y, z, u, v.
     pub polygons: Vec<[[f32; 5]; 4]>,
+    /// The named children.
     pub children: Vec<(String, ModelPart)>,
 }
 impl ModelPart {
+    /// Reads a baked model part from JSON.
     pub fn parse(v: &Value) -> Self {
         let mut pose = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
         if let Some(a) = v["pose"].as_array() {
@@ -89,6 +92,7 @@ impl ModelPart {
             children,
         }
     }
+    /// The child called `name`.
     pub fn child(&self, name: &str) -> Option<&ModelPart> {
         self.children
             .iter()
@@ -161,10 +165,13 @@ fn pack_normal(normal: Vec3) -> [i8; 4] {
 /// Everything a draw call needs besides the geometry.
 #[derive(Clone, Copy)]
 pub struct Paint {
+    /// The sprite.
     pub sprite: Rect,
     /// 0xRRGGBB multiplied with the texture (`-1` = white in vanilla).
     pub tint: u32,
+    /// The packed light.
     pub light: u32,
+    /// The light directions for two faces.
     pub lights: (Vec3, Vec3),
     /// The texture's OptiFine emissive overlay (`_e`): drawn again over it at full
     /// brightness, with the same shading.
@@ -188,6 +195,7 @@ fn part_transform(mut m: Mat4, p: [f32; 9]) -> Mat4 {
     m
 }
 
+/// Draws a model part and its children, pushing vertices.
 pub fn draw_part(
     part: &ModelPart,
     name: &str,
@@ -1103,12 +1111,19 @@ pub fn push_text(
 /// avoid `world.block()` and lookups across unrelated animation maps.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AnimKind {
+    /// A shulker box.
     Shulker,
+    /// A bell.
     Bell,
+    /// A decorated pot.
     DecoratedPot,
+    /// A skull.
     Skull,
+    /// An End gateway.
     Gateway,
+    /// A conduit.
     Conduit,
+    /// An enchanting-table book.
     Book,
 }
 
@@ -1120,6 +1135,7 @@ pub struct BlockAnim {
     pub shulker: (f32, f32),
     /// `BellBlockEntity.ticks` and the click direction while `shaking`.
     pub bell_ticks: i32,
+    /// The click direction while the bell shakes.
     pub bell_shake: Option<&'static str>,
     /// `ConduitBlockEntity` tickCount, isActive, isHunting and activeRotation.
     pub conduit: (i32, bool, bool, f32),
@@ -1138,10 +1154,15 @@ pub struct BlockAnim {
 /// One `submitText` call (`AbstractSignRenderer.submitSignText`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct TextCall {
+    /// The pose.
     pub matrix: Mat4,
+    /// The x in the pose.
     pub x: f32,
+    /// The y in the pose.
     pub y: f32,
+    /// The text.
     pub text: String,
+    /// The style.
     pub style: Style,
     /// ARGB.
     pub color: u32,
@@ -1174,10 +1195,15 @@ impl TextCall {
 /// draws each frame, which then allocates nothing.
 #[derive(Clone, Copy, Debug)]
 pub struct TextRun<'a> {
+    /// The pose.
     pub matrix: Mat4,
+    /// The x in the pose.
     pub x: f32,
+    /// The y in the pose.
     pub y: f32,
+    /// The text.
     pub text: &'a str,
+    /// The style.
     pub style: &'a Style,
     /// ARGB.
     pub color: u32,
@@ -1191,6 +1217,7 @@ pub struct TextRun<'a> {
 
 /// Inputs from the game for one frame of block-entity rendering.
 pub struct Scene<'a> {
+    /// The camera position.
     pub camera: DVec3,
     /// `isScoping` in first person: glowing sign text is outlined at any distance.
     pub spyglass_outline: bool,
@@ -1200,11 +1227,15 @@ pub struct Scene<'a> {
     pub anim: &'a dyn Fn([i32; 3], AnimKind) -> BlockAnim,
     /// When set, sign text is recorded here as text calls instead of drawn.
     pub texts: Option<&'a std::cell::RefCell<Vec<TextCall>>>,
+    /// The tick fraction.
     pub partial: f32,
+    /// The game time.
     pub game_time: i64,
     /// `Level.getMaxY` (End gateway beams while spawning).
     pub max_y: i32,
+    /// The world.
     pub world: &'a World,
+    /// The sprites by name.
     pub sprites: &'a HashMap<String, Rect>,
     /// The packs' OptiFine emissive overlays of the sprites.
     pub emissive: &'a horizon_optifine::emissive::Emissive,
@@ -1214,6 +1245,7 @@ pub struct Scene<'a> {
     pub translucent_sprites: &'a HashSet<String>,
     /// Changes on every atlas/resource reload, even if sprite rectangles do not.
     pub atlas_revision: u64,
+    /// Whether the Nether lighting applies.
     pub nether: bool,
     /// Chest lid openness (`ChestLidController.getOpenNess`) at a position.
     pub lid: &'a dyn Fn([i32; 3]) -> f32,
@@ -1265,12 +1297,19 @@ pub struct BlockEntityRenderer {
 /// sign text has a renderer-side cache.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CacheOptions {
+    /// Whether shulker boxes are cached.
     pub shulker_boxes: bool,
+    /// Whether sign text is cached.
     pub signs: bool,
+    /// Whether decorated pots are cached.
     pub decorated_pots: bool,
+    /// Whether bells are cached.
     pub bells: bool,
+    /// Whether chests are cached.
     pub chests: bool,
+    /// Whether banners are cached.
     pub banners: bool,
+    /// Whether copper golem statues are cached.
     pub copper_golem_statues: bool,
 }
 /// Independent section inputs to cached block-entity geometry. `mesh` changes
@@ -1278,7 +1317,9 @@ pub struct CacheOptions {
 /// when that section's block-entity membership or states change.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct StaticSectionRevision {
+    /// Changes on every mesh upload.
     pub mesh: u64,
+    /// Changes when the section's block entities change.
     pub block_entities: u64,
 }
 impl CacheOptions {
@@ -1498,13 +1539,19 @@ struct StaticEntry {
 /// sections intersecting its coarse frustum set.
 #[derive(Clone)]
 pub struct StaticSectionSnapshot {
+    /// The section.
     pub section: [i32; 3],
+    /// Its origin.
     pub origin: [i32; 3],
+    /// Its revision.
     pub revision: u64,
+    /// How many entities.
     pub entities: u32,
+    /// Its vertices.
     pub vertices: Arc<[Vertex]>,
 }
 #[derive(Clone, Copy, Debug, Default)]
+/// Per-frame static cache statistics.
 pub struct StaticCacheFrameStats {
     /// Number of per-section CPU snapshots rebuilt this frame.
     pub snapshot_rebuilds: u64,
@@ -1515,7 +1562,9 @@ pub struct StaticCacheFrameStats {
     pub snapshot_revision: u64,
     /// Vertex bytes actually written to static GPU buffers this frame.
     pub static_bytes_uploaded: u64,
+    /// Static entities drawn.
     pub static_entities_drawn: u64,
+    /// Dynamic entities drawn.
     pub dynamic_entities_drawn: u64,
 }
 #[derive(Default)]
@@ -1785,6 +1834,7 @@ const MODELS: [(&str, &str); 27] = [
 const VIEW_DISTANCE: f64 = 64.0;
 
 impl BlockEntityRenderer {
+    /// Loads the renderer's resources.
     pub fn load(
         root: &ResourceRoot,
         registry: &BlockRegistry,
@@ -1882,6 +1932,7 @@ impl BlockEntityRenderer {
             None => self.vanilla.clone(),
         }
     }
+    /// Replaces the shapes drawn.
     pub fn set_shapes(&self, shapes: Arc<BlockEntityShapes>) {
         let changed = {
             let mut current = self.shapes.write().unwrap_or_else(PoisonError::into_inner);
@@ -2139,6 +2190,7 @@ impl BlockEntityRenderer {
             _ => false,
         }
     }
+    /// Draws a frame of block entities.
     pub fn render<'a>(
         &self,
         scene: &Scene,
@@ -4119,11 +4171,15 @@ pub struct BeamShape {
     pub scale: f32,
     /// Animation time: game time mod 40 plus the partial tick.
     pub time: f32,
+    /// The beam's start Y.
     pub start: i32,
+    /// The beam's height.
     pub height: i32,
     /// RGB.
     pub color: u32,
+    /// The solid beam's radius.
     pub solid_radius: f32,
+    /// The glow's radius.
     pub glow_radius: f32,
 }
 /// `BeaconRenderer.submitBeaconBeam` under `base` (the block's corner): the
@@ -4219,9 +4275,13 @@ impl BeamPart {
 /// `EndGatewayRenderState`'s beam fields (zero when there is no beam).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct GatewayBeam {
+    /// The beam's height.
     pub height: i32,
+    /// Its scale.
     pub scale: f32,
+    /// Its colour, RGB.
     pub color: u32,
+    /// Its animation time.
     pub animation_time: f32,
 }
 
@@ -4256,6 +4316,7 @@ pub fn gateway_beam(
 /// Entity-shader layers for `rendertype_end_portal`: end portals draw 15
 /// layers of `end_portal.png` over `end_sky.png`, End gateways 16.
 pub const END_PORTAL_LAYER: u32 = 9;
+/// The End gateway's beam layer.
 pub const END_GATEWAY_LAYER: u32 = 10;
 /// `TheEndPortalRenderer.TRANSFORMATION`: the slab from y=6/16 to y=12/16.
 fn end_portal_transform(base: Mat4) -> Mat4 {

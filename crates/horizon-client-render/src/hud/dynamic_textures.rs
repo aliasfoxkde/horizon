@@ -1,8 +1,8 @@
 //! Client mods' dynamic textures (`ClientRenderClientHost::create_dynamic_texture`, #11138),
 //! vanilla's `DynamicTexture` registered in the `TextureManager` under an id. Here every image
-//! lives in one page of the HUD atlas ([`PAGE`] texels) that the atlas packs only when a client
-//! mod is loaded ([`super::HudAtlas::build_over_with_image`]). The page is two halves, and each
-//! mod packs all its images into one of them ([`DynamicTextures::create`] says which), so two
+//! lives in one page of the HUD atlas (`PAGE` texels) that the atlas packs only when a client
+//! mod is loaded (`super::HudAtlas::build_over_with_image`). The page is two halves, and each
+//! mod packs all its images into one of them (`DynamicTextures::create` says which), so two
 //! mods never take room from each other. An image's id names its rect among the atlas's sprites,
 //! so `DrawContext::sprite` (`native_sprite`), `gui_sprite` and an inline `TextObject::Atlas` of
 //! `minecraft:gui` draw it as any other GUI sprite, and no resource reload is needed. An update
@@ -472,7 +472,7 @@ impl DynamicTextures {
     }
     /// The images bound to `atlas`, a rebuilt one (a resource reload): every image keeps its place
     /// in the new atlas's page, its name goes back among the sprites and its kept pixels are
-    /// patched again. A sprite the packs have under the image's id, in either form ([`clashes`]),
+    /// patched again. A sprite the packs have under the image's id, in either form (`clashes`),
     /// keeps the name. An atlas with no page leaves the names out and the pixels kept, until one
     /// has a page again. A create, an update, a free and the frame's [`DynamicTextures::patches`]
     /// first bind the images to an atlas they have not seen (by its `revision`), so the images

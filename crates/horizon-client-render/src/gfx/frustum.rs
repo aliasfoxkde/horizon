@@ -11,7 +11,9 @@ use glam::{DVec3, Mat4, Vec3, Vec4};
 pub struct Frusta(pub Frustum, pub Option<Frustum>);
 /// What `Resident::visible` culls with: a frustum or a union of them.
 pub trait Cull {
+    /// Whether the box is partly inside.
     fn intersects(&self, min: Vec3, max: Vec3) -> bool;
+    /// Whether it is wholly inside.
     fn contains(&self, min: Vec3, max: Vec3) -> bool;
     /// Whether a section is tested by the box around its geometry, not its whole 16 blocks.
     fn tight(&self) -> bool {
@@ -125,7 +127,9 @@ impl Cull for JoinedFrusta {
 /// (`shadow_casters`): a box must meet all of them.
 #[derive(Clone, Copy, Debug)]
 pub struct ShadowCull {
+    /// The shadow camera's frustum.
     pub light: Frustum,
+    /// What can shade the camera's view.
     pub casters: Option<[Frustum; 2]>,
     /// `shadowDistance × shadowDistanceRenderMul`: only what lies within this many blocks of the
     /// camera along each axis, a cube around it. Our probe's Iris 1.11.7 maps keep the sections

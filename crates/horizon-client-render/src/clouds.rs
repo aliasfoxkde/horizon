@@ -79,6 +79,7 @@ const SNAP_CELLS: i64 = 4;
 const SHARED_CELLS: usize = 16_384;
 
 #[derive(Clone)]
+/// The cloud cells in rings around an origin.
 pub struct CellIter {
     radius: i32,
     ring: i32,
@@ -87,6 +88,7 @@ pub struct CellIter {
 }
 
 impl CellIter {
+    /// Its cells at `radius`.
     pub fn new(radius: i32) -> Self {
         Self {
             radius,
@@ -142,13 +144,21 @@ pub fn cells(radius: i32) -> CellIter {
 /// Per-frame cloud inputs. Resources are immutable for the renderer's lifetime:
 /// resource-pack reloads replace the renderer and its cache together.
 pub struct Input<'a> {
+    /// The cloud texture: width, height and opaque texels.
     pub texture: &'a (u32, u32, Vec<bool>),
+    /// Its texture coordinate scale.
     pub uv: [f32; 2],
+    /// The camera position.
     pub camera: glam::DVec3,
+    /// The game time.
     pub time: i64,
+    /// The tick fraction.
     pub partial_tick: f64,
+    /// The range in chunks.
     pub range: i32,
+    /// Whether fast clouds are on.
     pub fast: bool,
+    /// The cloud colour.
     pub color: [f32; 4],
 }
 
@@ -176,11 +186,13 @@ pub(crate) struct Uniform {
 
 impl Uniform {
     #[inline]
+    /// Its offset.
     pub fn offset(&self) -> [f32; 3] {
         [self.offset[0], self.offset[1], self.offset[2]]
     }
 
     #[inline]
+    /// Its alpha.
     pub fn alpha(&self) -> f32 {
         self.colors[0][3]
     }
@@ -343,11 +355,17 @@ const SECTOR_COUNT: usize = 16;
 /// Bounds are in mesh-local coordinates; add [`Uniform::offset`] per frame for camera-relative AABB.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct CloudTile {
+    /// The sector's west bound.
     pub min_x: f32,
+    /// Its east bound.
     pub max_x: f32,
+    /// Its north bound.
     pub min_z: f32,
+    /// Its south bound.
     pub max_z: f32,
+    /// Its first index.
     pub first_index: u32,
+    /// How many indices.
     pub index_count: u32,
 }
 
@@ -363,7 +381,9 @@ pub(crate) struct Mesh {
     mask: Option<CloudMask>,
     wrap_x: Vec<usize>,
     wrap_z: Vec<usize>,
+    /// The mesh's vertices.
     pub vertices: Vec<crate::mesher::Vertex>,
+    /// Its tile indices.
     pub tile_indices: Vec<u32>,
     tiles: Vec<CloudTile>,
     quad_tile: Vec<u8>,
@@ -639,6 +659,7 @@ impl Mesh {
         }
     }
 
+    /// Rebuilds for the input if needed; true when it did, and the uniform.
     pub fn prepare(&mut self, input: &Input<'_>) -> (bool, Uniform) {
         let (key, uniform) = input.state();
         if self.key.as_ref() == Some(&key) {

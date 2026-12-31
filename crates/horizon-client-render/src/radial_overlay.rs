@@ -95,14 +95,18 @@ pub fn icon(action: RadialAction) -> Icon {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum View {
     #[default]
+    /// The first-person view.
     FirstPerson,
+    /// Behind the player.
     ThirdPersonBack,
+    /// In front of the player.
     ThirdPersonFront,
 }
 
 /// The states the toggles on the dial show, read by the game each frame.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Toggles {
+    /// The camera's view.
     pub view: View,
     /// F1: the HUD is hidden.
     pub hud_hidden: bool,
@@ -143,24 +147,32 @@ pub fn toggle_state(
 pub const ROOMY_H: f32 = 150.0;
 /// The tab row's height, roomy and not.
 pub const TAB_H: f32 = 12.0;
+/// The tab row's height in a tight view.
 pub const TAB_H_SMALL: f32 = 10.0;
 /// The header's top in a view with nothing to keep clear of, and the gap under its row.
 pub const HEADER_TOP: f32 = 2.0;
+/// The gap under the header's row.
 pub const HEADER_GAP: f32 = 3.0;
 /// Kept free over the view's bottom in a roomy view (the hotbar; more for the status rows above
 /// it), and the gap above that.
 pub const HOTBAR_RESERVE: f32 = 24.0;
+/// The gap above the reserved bottom.
 pub const BOTTOM_GAP: f32 = 2.0;
 /// A tile is this share of the view's height, between these sizes.
 pub const TILE_SHARE: f32 = 0.11;
+/// The smallest tile.
 pub const TILE_MIN: f32 = 18.0;
+/// The largest tile.
 pub const TILE_MAX: f32 = 26.0;
 /// An icon in a tile, and the large one in the hub.
 pub const ICON: f32 = 16.0;
+/// The hub's large icon.
 pub const BIG_ICON: f32 = 32.0;
 /// The ring's radius at most, and the clear space left at the view's sides and the band's ends.
 pub const RADIUS_MAX: f32 = 64.0;
+/// The clear space at the view's sides.
 pub const SIDE_MARGIN: f32 = 4.0;
+/// The clear space at the band's ends.
 pub const BAND_MARGIN: f32 = 1.0;
 /// Two neighbouring tiles are at least this far apart.
 pub const TILE_GAP: f32 = 2.0;
@@ -171,20 +183,27 @@ pub const HUB_LINES: [(f32, usize); 3] = [(34.0, 3), (22.0, 2), (12.0, 1)];
 /// The hub shows the large icon from this radius, over at most this many lines, the lines'
 /// middle this far below the hub's centre and the icon this far over them.
 pub const BIG_ICON_HUB: f32 = 40.0;
+/// The most lines of icon text.
 pub const ICON_LINES_MAX: usize = 2;
+/// How far below the hub's centre the icon's lines start.
 pub const ICON_TEXT_DROP: f32 = 6.0;
+/// The gap between the icon and its text.
 pub const ICON_GAP: f32 = 2.0;
 /// State chips under the tiles from this tile size.
 pub const CHIP_TILE: f32 = 22.0;
 /// A chip: its gap under its tile, its height, its text's padding and its widest.
 pub const CHIP_GAP: f32 = 2.0;
+/// A chip's height.
 pub const CHIP_H: f32 = 10.0;
+/// Its text's padding.
 pub const CHIP_PAD: f32 = 3.0;
+/// Its widest.
 pub const CHIP_MAX: f32 = 76.0;
 /// The selected tile grows this much on each side.
 pub const GROW: f32 = 1.0;
 /// A line of text with its shadow, and the step between two in the hub.
 pub const LINE_H: f32 = 9.0;
+/// The step between two hub lines.
 pub const LINE_STEP: f32 = 10.0;
 /// The space a line keeps from the hub's edge, on each side.
 pub const HUB_TEXT_INSET: f32 = 2.0;
@@ -193,7 +212,9 @@ pub const HINT_GAP: f32 = 6.0;
 /// The hint beside the ring sits this share of the ring's radius below its centre, level with the
 /// lower diagonal tiles.
 pub const HINT_DROP: f32 = 0.75;
+/// The hint plate's padding.
 pub const HINT_PAD: f32 = 3.0;
+/// The hint's height.
 pub const HINT_H: f32 = 14.0;
 /// The space between a glyph and its text.
 pub const GLYPH_GAP: f32 = 3.0;
@@ -207,6 +228,7 @@ pub const SECTOR_INSET: f32 = 0.02;
 pub const SECTOR_EDGE: f32 = 2.0;
 /// An unavailable action's slash: half its reach on each axis, and its width.
 pub const SLASH_REACH: f32 = 7.0;
+/// The slash's width.
 pub const SLASH_W: f32 = 2.0;
 /// An empty slot's pip.
 pub const PIP: f32 = 3.0;
@@ -276,24 +298,32 @@ const MOVE: [f32; 4] = [0.23, 1.0, 0.32, 1.0];
 
 /// Opening: a fade and a scale from `OPEN_SCALE`.
 pub const OPEN: Tween = Tween::new(Duration::from_millis(90), QUICK);
+/// The scale the dial opens from.
 pub const OPEN_SCALE: f32 = 0.94;
 /// The lit sector easing to a new slot, or sweeping open from `SWEEP_FROM` of its width.
 pub const SELECT: Tween = Tween::new(Duration::from_millis(80), MOVE);
+/// The share of the sector the sweep opens from.
 pub const SWEEP_FROM: f32 = 0.5;
 /// A page turn: the tiles slide `TURN_SLIDE` in from the bumper's side, fading over
 /// `TURN_FADE_PX` of it, and the strip scrolls.
 pub const TURN: Tween = Tween::new(Duration::from_millis(160), MOVE);
+/// How far a page's tiles slide in.
 pub const TURN_SLIDE: f32 = 8.0;
+/// Over how many pixels they fade.
 pub const TURN_FADE_PX: f32 = 12.0;
 /// A commit: the chosen tile flashes, then everything fades. A cancel only fades.
 pub const COMMIT_FLASH: Tween = Tween::new(Duration::from_millis(100), QUICK);
+/// The closing tween.
 pub const CLOSE: Tween = Tween::new(Duration::from_millis(80), QUICK);
 
 /// What the dial showed: the page, the selection and whether the stick must be let go.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Seen {
+    /// The page shown.
     pub page: usize,
+    /// The selected tile.
     pub selected: Option<usize>,
+    /// Whether the stick must be let go.
     pub waiting: bool,
 }
 
@@ -453,23 +483,37 @@ pub fn slot_angle(slot: usize) -> f32 {
 ///   the Cancel hint only when roomy.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Layout {
+    /// The width.
     pub w: f32,
+    /// The height.
     pub h: f32,
+    /// Whether the view is roomy.
     pub roomy: bool,
     /// The tab row: its top and height.
     pub header_y: f32,
+    /// The tab row's height.
     pub tab_h: f32,
     /// The band the ring sits in, top and bottom.
     pub top: f32,
+    /// The bottom reserved.
     pub bottom: f32,
+    /// The hub's x.
     pub cx: f32,
+    /// The hub's y.
     pub cy: f32,
+    /// The tile size.
     pub tile: f32,
+    /// The ring's radius.
     pub r: f32,
+    /// The hub's radius.
     pub hub: f32,
+    /// The hub's text lines.
     pub lines: usize,
+    /// Whether chips are drawn.
     pub chips: bool,
+    /// Whether the large icon is drawn.
     pub big_icon: bool,
+    /// Whether the Cancel hint is drawn.
     pub cancel: bool,
     /// The radius the band and the view's width allow, before neighbours' clearance.
     fit: f32,
@@ -682,6 +726,7 @@ fn meets_disc([x, y, w, h]: [f32; 4], [cx, cy]: [f32; 2], r: f32) -> bool {
 
 /// What the dial shows this frame, from the game.
 pub struct Dial<'a> {
+    /// The pages.
     pub pages: &'a Pages,
     /// The page, selection and waiting shown (live, or fading out after a close).
     pub seen: Seen,
@@ -689,6 +734,7 @@ pub struct Dial<'a> {
     pub available: [bool; SLOTS],
     /// Why slot `i` can't run, as a language key, for the hub.
     pub why: [Option<&'static str>; SLOTS],
+    /// The toggles.
     pub toggles: Toggles,
     /// The bumpers that turn back and on, `[back, on]`; `None` where that bumper doesn't (it
     /// opens the dial, and the other turns on).

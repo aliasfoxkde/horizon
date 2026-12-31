@@ -3,6 +3,8 @@
 //! the render distance rejects all of its sections with one test, and the
 //! sections that remain are reached by index rather than by hashing keys.
 #[cfg(test)]
+use crate::Instant;
+#[cfg(test)]
 use super::Frustum;
 use super::{Cull, SectionKey};
 use crate::fast_hash::{FxHashMap, FxHashSet};
@@ -89,6 +91,7 @@ impl<T> Default for Resident<T> {
 }
 
 impl<T> Resident<T> {
+    /// How many sections are resident.
     pub fn len(&self) -> usize {
         self.items.len()
     }
@@ -115,12 +118,15 @@ impl<T> Resident<T> {
                 .sum::<usize>()
             + self.column_index.capacity() * (size_of::<((i32, i32), u32)>() + 1)
     }
+    /// Whether `key` is resident.
     pub fn contains(&self, key: SectionKey) -> bool {
         self.slots.contains_key(&key)
     }
+    /// Every resident value.
     pub fn values(&self) -> impl Iterator<Item = &T> {
         self.items.iter().map(|(_, v)| v)
     }
+    /// Every resident value, mutably.
     pub fn values_mut(&mut self) -> impl Iterator<Item = &mut T> {
         self.items.iter_mut().map(|(_, v)| v)
     }
@@ -145,6 +151,7 @@ impl<T> Resident<T> {
     pub fn find(&self, key: SectionKey) -> Option<&T> {
         self.slots.get(&key).map(|&slot| self.get(slot))
     }
+    /// `key`'s value, mutably, when it is resident.
     pub fn find_mut(&mut self, key: SectionKey) -> Option<&mut T> {
         let slot = *self.slots.get(&key)?;
         Some(self.get_mut(slot))
@@ -153,6 +160,7 @@ impl<T> Resident<T> {
     pub fn get(&self, slot: u32) -> &T {
         &self.items[slot as usize].1
     }
+    /// The section in `slot`, mutably.
     pub fn get_mut(&mut self, slot: u32) -> &mut T {
         &mut self.items[slot as usize].1
     }
@@ -172,6 +180,7 @@ impl<T> Resident<T> {
     pub fn removals(&self) -> u64 {
         self.removals
     }
+    /// Empties the resident set.
     pub fn clear(&mut self) {
         self.removals += 1;
         self.items.clear();
@@ -377,6 +386,7 @@ impl<T> Resident<T> {
         }
         removed
     }
+    /// Removes `key`, returning its value.
     pub fn remove(&mut self, key: SectionKey) -> Option<T> {
         let slot = self.slots.remove(&key)?;
         self.removals += 1;
@@ -445,7 +455,9 @@ pub struct Visible {
     /// In a shader pack's shadow list (`Renderer::shadow_visible`), its place
     /// in the light's order instead (`external::sort_shadow_sections`).
     pub distance: u64,
+    /// The section's key.
     pub key: SectionKey,
+    /// Its slot in the `Resident`.
     pub slot: u32,
     /// Its camera-relative origin.
     pub origin: [f32; 3],
@@ -859,7 +871,6 @@ impl<T> Resident<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Instant;
     use std::collections::{HashMap, HashSet};
 
     #[test]
@@ -1247,7 +1258,7 @@ mod tests {
     #[test]
     #[ignore = "timing, not a check"]
     fn column_walk_speed() {
-use std::time::{Duration};
+        use std::time::Duration;
         let mut r = Resident::default();
         let mut map = HashMap::new();
         for x in -33i32..=33 {
@@ -1334,7 +1345,6 @@ use std::time::{Duration};
     #[test]
     #[ignore = "benchmark"]
     fn tight_bounds_benchmark() {
-
         let mut r_fallback = Resident::default();
         let mut r_tight = Resident::default();
 

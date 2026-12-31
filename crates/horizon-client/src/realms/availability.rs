@@ -39,6 +39,7 @@
 //! A worker whose service panics still answers, with [`Availability::UnexpectedError`], so the
 //! next [`get`] checks again. Vanilla's future would never complete there, and its screens
 //! would wait for good.
+#[cfg(test)]
 use crate::Instant;
 use super::client::{CompatibleVersion, RealmsClient, RealmsError};
 use horizon_client_render::auth::AuthSession;

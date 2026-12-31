@@ -100,12 +100,17 @@ pub mod joml {
     /// A JOML `Quaternionf` (x, y, z, w).
     #[derive(Clone, Copy, Debug, PartialEq)]
     pub struct Quat {
+        /// The x component.
         pub x: f32,
+        /// The y component.
         pub y: f32,
+        /// The z component.
         pub z: f32,
+        /// The w component.
         pub w: f32,
     }
     impl Quat {
+        /// The identity quaternion.
         pub const IDENTITY: Self = Self {
             x: 0.0,
             y: 0.0,
@@ -197,7 +202,9 @@ pub mod joml {
     /// paths (and so the rounding) of later operations. `m[column * 4 + row]`.
     #[derive(Clone, Copy, Debug, PartialEq)]
     pub struct Mat4 {
+        /// The column-major elements.
         pub m: [f32; 16],
+        /// The property flags.
         pub properties: u8,
     }
     impl Default for Mat4 {
@@ -321,12 +328,15 @@ pub mod joml {
             }
             self.properties &= !(PERSPECTIVE | IDENTITY | TRANSLATION);
         }
+        /// Rotates about x.
         pub fn rotate_x(&mut self, ang: f32) {
             self.rotate_axis(0, ang);
         }
+        /// Rotates about y.
         pub fn rotate_y(&mut self, ang: f32) {
             self.rotate_axis(1, ang);
         }
+        /// Rotates about z.
         pub fn rotate_z(&mut self, ang: f32) {
             // rotateTowardsXY also short-cuts on identity, but rotateZ has
             // already taken that branch.
@@ -451,6 +461,7 @@ pub mod joml {
             out.properties = AFFINE | ORTHONORMAL;
             Some(out)
         }
+        /// As a glam matrix.
         pub fn to_glam(self) -> glam::Mat4 {
             glam::Mat4::from_cols_array(&self.m)
         }
@@ -567,9 +578,13 @@ pub fn field_of_view_modifier(p: &FovPlayer, first_person: bool, effect_scale: f
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CameraFluid {
     #[default]
+    /// In no fluid.
     None,
+    /// In water.
     Water,
+    /// In lava.
     Lava,
+    /// In powder snow.
     PowderSnow,
 }
 
@@ -577,8 +592,11 @@ pub enum CameraFluid {
 /// the camera's left and up, relative to the camera.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct NearPlane {
+    /// The near plane's centre.
     pub forward: [f64; 3],
+    /// Its half extent left.
     pub left: [f64; 3],
+    /// Its half extent up.
     pub up: [f64; 3],
 }
 impl NearPlane {
@@ -601,21 +619,34 @@ impl NearPlane {
 /// `Camera`: the eye-height and field-of-view easing and the view placement.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Camera {
+    /// The eye height.
     pub eye_height: f32,
+    /// The eye height last tick.
     pub eye_height_old: f32,
+    /// The field of view modifier.
     pub fov_modifier: f32,
+    /// The modifier last tick.
     pub old_fov_modifier: f32,
+    /// The eye position.
     pub position: [f64; 3],
+    /// The x rotation, in degrees.
     pub x_rot: f32,
+    /// The y rotation, in degrees.
     pub y_rot: f32,
+    /// The rotation.
     pub rotation: Quat,
+    /// The forward direction.
     pub forwards: [f32; 3],
+    /// The up direction.
     pub up: [f32; 3],
+    /// The left direction.
     pub left: [f32; 3],
+    /// Whether the camera is detached from the entity.
     pub detached: bool,
     /// The entity's eye and view rotation (yaw, pitch), where a detached camera backs off
     /// from.
     pub eye: [f64; 3],
+    /// The entity's view rotation.
     pub eye_rotation: [f32; 2],
 }
 impl Default for Camera {
@@ -901,12 +932,17 @@ pub fn modify_fov_based_on_death_or_fluid(
 /// `ClientAvatarState`: the walked distance, view bob and cloak of a player.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct AvatarBob {
+    /// The walked distance.
     pub walk_dist: f32,
+    /// The walked distance last tick.
     pub walk_dist_o: f32,
+    /// The view bob.
     pub bob: f32,
+    /// The bob last tick.
     pub bob_o: f32,
     /// `xCloak`, `yCloak`, `zCloak`: a point trailing the player, which the cape leans from.
     pub cloak: [f64; 3],
+    /// The cloak point last tick.
     pub cloak_o: [f64; 3],
 }
 impl AvatarBob {
@@ -974,9 +1010,11 @@ impl AvatarBob {
         self.bob_o = self.bob;
         self.bob = 0.0;
     }
+    /// The bob at `partial`.
     pub fn interpolated_bob(&self, partial: f32) -> f32 {
         lerp(partial, self.bob_o, self.bob)
     }
+    /// The walk distance interpolated backwards, as the bob uses it.
     pub fn backwards_interpolated_walk_distance(&self, partial: f32) -> f32 {
         let wda = self.walk_dist - self.walk_dist_o;
         -(self.walk_dist + wda * partial)
@@ -994,10 +1032,15 @@ pub struct BobState {
     pub player: Option<(f32, f32)>,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+/// The hurt and death timing a bobbing camera entity reports.
 pub struct HurtBob {
+    /// The hurt time.
     pub hurt_time: f32,
+    /// Its duration.
     pub hurt_duration: i32,
+    /// The hurt direction.
     pub hurt_dir: f32,
+    /// The death time, when dead or dying.
     pub death_time: Option<f32>,
 }
 /// `PoseStack.rotateDegrees` on the pose with an `Axis`.

@@ -8,8 +8,10 @@ use horizon_world::{
 use serde_json::Value;
 use std::{collections::BTreeSet, io, path::Path, sync::Arc};
 
+/// The material block names.
 pub const MATERIALS: [&str; 6] = ["bedrock", "dirt", "stone", "sand", "oak_planks", "bricks"];
 #[derive(Clone, Copy)]
+/// A state's heightmap facts.
 pub struct StateFacts {
     air: bool,
     fluid: bool,
@@ -35,6 +37,7 @@ impl HeightmapState for StateFacts {
     }
 }
 #[derive(Clone)]
+/// Heightmap facts per block state.
 pub struct Properties(Arc<Vec<StateFacts>>);
 #[cfg(any(test, feature = "test-support"))]
 impl Properties {
@@ -68,7 +71,9 @@ impl TerrainBlockStates for Properties {
 pub struct Assets {
     /// Leaked once per process: shared by world generation threads.
     pub registry: &'static BlockRegistry,
+    /// The states' facts.
     pub properties: Properties,
+    /// The states of the materials.
     pub material_states: [BlockStateId; 6],
     /// Block names in `#minecraft:blocks_fluid_flow` (fluid flow vectors).
     pub blocks_fluid_flow: BTreeSet<String>,
@@ -76,28 +81,39 @@ pub struct Assets {
 /// The block models and their baked sprites, read from the pack at `root` over
 /// an existing block registry: everything the mesher and renderer need.
 pub struct RenderAssets {
+    /// The sprite size.
     pub sprite_size: u32,
+    /// The smallest mipmap size.
     pub sprite_minimum_size: u32,
     /// The block sprites' RGBA, layer by layer: as built until a renderer has
     /// them, then kept compressed ([`SpritePixels`]).
     pub pixels: SpritePixels,
+    /// How many texture layers.
     pub texture_layers: u32,
+    /// The state models.
     pub model_catalog: crate::models::StateModels,
     /// Shared parsed resources; item-only validation errors surface at item preparation.
     pub model_library: std::result::Result<Arc<horizon_assets::resolve::ModelLibrary>, String>,
+    /// Where models are placed.
     pub model_placements: Vec<(horizon_core::position::BlockPos, BlockStateId)>,
+    /// The model gallery's entries.
     pub model_gallery: Vec<Value>,
+    /// The sprite animations.
     pub animations: Vec<crate::sprites::SpriteAnimation>,
+    /// The layer of each sprite.
     pub sprite_layers: std::collections::BTreeMap<String, u32>,
     /// OptiFine's emissive block overlays: base sprite and overlay sprite names.
     pub emissive: Vec<(String, String)>,
+    /// Which layers are translucent.
     pub translucent_layers: Vec<bool>,
     /// Each layer's `MipmapGenerator` settings.
     pub sprite_mips: Vec<crate::mipmap::Settings>,
     /// The resource packs' LabPBR maps (normals, specular), layer by layer at `pbr_size`:
     /// empty when they ship none.
     pub pbr_normals: Vec<u8>,
+    /// The specular maps.
     pub pbr_specular: Vec<u8>,
+    /// Their size.
     pub pbr_size: u32,
     /// OptiFine connected textures (empty without `optifine/ctm` files).
     pub connected: crate::connected::ConnectedTextures,
@@ -170,6 +186,7 @@ struct PixelStore {
     packed: std::sync::OnceLock<Vec<u8>>,
 }
 impl SpritePixels {
+    /// Pixels from their bytes.
     pub fn new(pixels: Vec<u8>) -> Self {
         Self(Arc::new(PixelStore {
             len: pixels.len(),
@@ -182,6 +199,7 @@ impl SpritePixels {
     pub fn len(&self) -> usize {
         self.0.len
     }
+    /// Whether there are none.
     pub fn is_empty(&self) -> bool {
         self.0.len == 0
     }
@@ -230,6 +248,7 @@ fn invalid(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 impl Assets {
+    /// Loads the block registry's data from `root`.
     pub fn load(root: &Path) -> Result<Self> {
         let manifest: Value = horizon_world::json_file::read(&root.join("horizon-resources.json"))?;
         if manifest["data_version"].as_i64() != Some(i64::from(DATA_VERSION)) {
@@ -341,6 +360,7 @@ impl Assets {
     }
 }
 impl RenderAssets {
+    /// Loads the block models and sprites.
     pub fn load(root: &crate::resource_source::ResourceRoot, assets: &Assets) -> Result<Self> {
         Self::load_with(root, assets, true)
     }

@@ -14,12 +14,7 @@ use crate::{
 #[cfg(any(test, feature = "test-support"))]
 use glam::Vec4;
 use glam::{DVec3, Mat4, Vec3};
-use std::{
-    collections::HashMap,
-    path::PathBuf,
-    sync::Arc,
-    time::Duration,
-};
+use std::{collections::HashMap, path::PathBuf, sync::Arc, time::Duration};
 use wgpu::util::DeviceExt;
 use winit::window::Window;
 // RenderPipelines.CRUMBLING: dst * src + src * dst, alpha replaced.
@@ -272,6 +267,7 @@ mod entity_batch;
 mod entity_outline;
 #[cfg(any(test, feature = "test-support"))]
 #[doc(hidden)]
+/// Offscreen entity pipeline readback for cross-crate rendering tests.
 pub mod entity_pixel_test;
 mod fluid;
 mod prepared_model;
@@ -651,9 +647,13 @@ fn shader_loop_proofs() {
 
 pub(crate) mod animate;
 mod arena;
+/// `horizon-ctl render-capture`: what the renderer needs to draw the current frame again
+/// without the game.
 pub mod capture;
 mod celestial;
 mod census;
+/// Splitscreen: several players' renderers draw offscreen on one device, and the compositor
+/// copies each frame into its place on a window's surface.
 pub mod compositor;
 pub(crate) mod core_lightmap;
 pub(crate) mod core_lines;
@@ -663,7 +663,10 @@ pub(crate) mod core_text;
 mod cull;
 mod dx12_compiler;
 mod end_sky;
+/// Entity models posed on the GPU.
 pub mod entity_skin;
+/// The hook an external shader pipeline fills: the renderer calls it at fixed points of a world
+/// frame and draws vanilla's way wherever it doesn't answer.
 pub mod external;
 mod flat;
 mod frame_export;
@@ -681,16 +684,20 @@ mod in_flight;
 mod material_animate;
 #[cfg(test)]
 mod material_animation_tests;
+/// What a start that lost its graphics device leaves for the next one.
 pub mod safe_start;
 pub use hdr::{Calibration as HdrCalibration, Output as HdrOutput};
 pub use output::{DisplayReading, EffectiveOutput, FrameConfiguration, FrameRequest};
 
+/// The colour of block light for Horizon's shader packs: a grid of cells around the camera.
 pub mod block_light;
 mod custom_sky;
 mod displace;
 mod frame_policy;
+/// Seeded, bolt-local lightning meshes retained until their last active bolt disappears.
 pub mod lightning;
 mod linear_blend;
+/// The light sources a `[ray_tracing] lights = true` pack's rays aim at.
 pub mod ray_lights;
 #[cfg(test)]
 use frame_policy::frame_format;
@@ -700,7 +707,9 @@ mod looks;
 #[cfg(any(test, feature = "test-support"))]
 pub use looks::PartLooks;
 mod mod_celestial;
+/// Mods' render pipelines on the GPU and the quads a frame draws with them.
 pub mod mod_pipelines;
+/// The entity stage of Horizon's own shader packs.
 pub mod native_entity;
 mod native_executor;
 mod native_material;
@@ -718,6 +727,7 @@ pub(crate) mod output;
 mod output_apply;
 mod pack_atlas;
 mod pack_center_depth;
+/// The uniforms a shader pack's gbuffers programs read per draw.
 pub mod pack_draw;
 mod pack_entities;
 mod pack_hand;
@@ -728,7 +738,9 @@ mod pack_primitives;
 mod pack_shadow;
 mod pack_sky;
 mod pack_textures;
+/// GPU time of each pass of a shader pack and of Horizon's own passes.
 pub mod pack_timing;
+/// The uniform buffers a shader pack's programs read: frame, inputs and player status.
 pub mod pack_uniforms;
 mod pack_visibility;
 mod pack_weather;
@@ -737,6 +749,7 @@ use pass_timing_api::{after_culling_pass, pixel_count, world_pass_after_culling}
 mod not_drawn;
 pub use not_drawn::NotDrawn;
 mod page_runs;
+/// Vanilla 26.3's CubeMapTexture and CubeMap, separate from the pixel-filtered GUI atlas.
 pub mod panorama;
 mod readback;
 mod resident;
@@ -746,18 +759,22 @@ mod screenshot;
 pub use screenshot::{PendingScreenshot, ScreenshotSave};
 mod screenshot_readback;
 #[doc(hidden)]
+/// The night sky's stars, built once into a static vertex buffer.
 pub mod stars;
 mod surface_setup;
 use surface_setup::{AdapterChoice, AdapterFailure, open_adapter, pick_adapter, set_up_surface};
 mod off_page;
 use off_page::move_off_page;
+/// The frame's commands finished, submitted and presented on a thread of their own.
 pub mod submit;
 mod sunrise_fan;
 mod timing;
+/// Vanilla 26.3 MeshData.SortState / VertexSorting.byDistance.
 pub mod translucency;
 pub(crate) mod upload;
 mod upload_retry;
 use upload_retry::UploadRetries;
+/// A 360-degree capture of the world: the six 90-degree cube faces seen from one eye position.
 pub mod cube_capture;
 mod view;
 mod view_sections;
@@ -765,8 +782,10 @@ mod visbuffer;
 mod wgsl_prefix;
 mod world_handover;
 mod world_post;
+/// Native mods' world primitives: lines, boxes, beams and text a mod hands the game each frame.
 pub mod world_primitives;
 mod world_views;
+/// A world warp: a bend a mod gives every camera-relative world position before the projection.
 pub mod world_warp;
 pub use world_warp::WorldWarp;
 
@@ -958,6 +977,7 @@ struct GpuStaticEntitySection {
     revision: u64,
     vertices: u32,
 }
+/// A section's position.
 pub type SectionKey = (i32, i32, i32);
 /// What a section's mesh brings with it besides its quads (`Renderer::upload`): placed with
 /// the mesh.
@@ -1344,14 +1364,20 @@ impl ShrinkGate {
         left == COMPACT_BUDGET && self.0.is_none_or(|at| now >= at)
     }
 }
+/// What one frame draws.
 pub struct Frame<'a> {
+    /// The camera position.
     pub camera: DVec3,
+    /// The yaw, in degrees.
     pub yaw: f32,
+    /// The pitch, in degrees.
     pub pitch: f32,
+    /// The vertical field of view, in degrees.
     pub fov_degrees: f32,
     /// The camera entity's eye and view rotation (yaw, pitch): the camera's own except in a
     /// third-person view.
     pub eye: DVec3,
+    /// The eye's view rotation.
     pub eye_rotation: [f32; 2],
     /// The camera is the entity's eye: no third-person view.
     pub first_person: bool,
@@ -1361,6 +1387,7 @@ pub struct Frame<'a> {
     /// The spinning effect multiplied into the level's projection only
     /// (`crate::camera::spinning_effect_matrix`), not the hand's.
     pub spin: Mat4,
+    /// The sky.
     pub sky: Sky,
     /// Block edits and chunk membership that can change the shader pack's shadow map.
     pub shadow_scene_revision: (u64, u64),
@@ -1376,6 +1403,7 @@ pub struct Frame<'a> {
     pub world_warp: Option<WorldWarp>,
     /// `Camera.depthFar`: the far plane (`crate::camera::depth_far`).
     pub depth_far: f32,
+    /// Whether the camera is under water.
     pub underwater: bool,
     /// The y of the horizontal water plane around the camera, in world blocks, while one
     /// of Horizon's own packs reads the water mirror (`Game::water_plane`,
@@ -1401,6 +1429,7 @@ pub struct Frame<'a> {
     pub boss_world_fog: bool,
     /// Environmental fog start/end (Nether 10..96), if any.
     pub environment_fog: Option<(f32, f32)>,
+    /// The water fog colour.
     pub water_fog: [f32; 3],
     /// `FogRenderer.setupFog` result; replaces the underwater/environment fields when set.
     pub fog: Option<crate::fog::FogData>,
@@ -1418,10 +1447,12 @@ pub struct Frame<'a> {
     /// the fishing line and debug gizmos, depth tested, then gizmos drawn
     /// over everything.
     pub debug_lines: &'a [[f32; 8]],
+    /// Gizmos drawn over everything.
     pub debug_lines_on_top: &'a [[f32; 8]],
     /// `DebugCrosshairRenderer`'s axes, camera relative like `debug_lines`:
     /// drawn after the hand at its projection, without the bob or fog.
     pub debug_crosshair: &'a [[f32; 8]],
+    /// The HUD batch.
     pub hud: &'a HudBatch,
     /// `GlintAlpha` (accessibility Glint Strength); the entity shader uses it
     /// for held/world items, independent of what the HUD batch last drew.
@@ -1454,11 +1485,15 @@ pub struct Frame<'a> {
     /// Ordinary entity models posed on the GPU (`entity_skin`), drawn before `entities`'
     /// ordinary ones; only when `Renderer::skins_entities` said so.
     pub skin: Option<&'a entity_skin::SkinFrame>,
+    /// The weather vertices.
     pub weather: &'a [crate::weather::Vertex],
+    /// The weather's time.
     pub weather_time: crate::weather::Time,
     /// Horizon Extras' dynamic lights, nearest first (`dynamic_light::select`); empty when off.
     pub dynamic_lights: &'a [[f32; 4]],
+    /// The coloured dynamic lights.
     pub colored_lights: &'a [crate::dynamic_light::Colored],
+    /// The emissive texture layers.
     pub emissive_layers: &'a [[u32; 4]],
     /// Cloud mesh inputs; geometry and GPU storage are retained by the renderer.
     pub clouds: Option<crate::clouds::Input<'a>>,
@@ -1495,6 +1530,7 @@ pub struct Frame<'a> {
     pub pack: pack_uniforms::PackInputs,
     /// The world border wall, when near enough to be drawn.
     pub border: Option<BorderDraw>,
+    /// The game time, in ticks.
     pub game_time: f32,
     /// `GlobalSettingsUniform` GameTime: (game time % 24000 + partial tick) / 24000.
     pub shader_game_time: f32,
@@ -1504,6 +1540,7 @@ pub struct Frame<'a> {
     /// A destroy-stage sprite: projected UVs repeat inside a rect of this size, from the
     /// origin each crack vertex carries (`breaking::stage_light`).
     pub crumbling_sprite: [f32; 4],
+    /// The tick count.
     pub ticks: u64,
     /// The darkness effect on the lightmap: the brightness it takes off the
     /// gamma option and the pulsing scale subtracted from the light.
@@ -1528,7 +1565,9 @@ pub struct Frame<'a> {
 pub struct BorderDraw {
     /// The cached wall buffer; uploaded only when `rebuilt`.
     pub vertices: [crate::border_render::BorderVertex; 16],
+    /// Whether the wall buffer was rebuilt.
     pub rebuilt: bool,
+    /// The wall's transforms.
     pub transforms: crate::border_render::BorderTransforms,
     /// Walls to draw (indices of four-vertex quads), nearest first.
     pub sides: Vec<usize>,
@@ -1544,6 +1583,7 @@ struct BorderUniform {
 /// A frame to save as a PNG: F2's screenshot, an agent's `game_screenshot`,
 /// or the icon the Select World list shows.
 pub struct ScreenshotRequest {
+    /// Where it is saved.
     pub path: PathBuf,
     /// `GameRenderer.takeAutoScreenshot`: centre-crop the frame to a square
     /// and average it down to this size. `None` saves the frame as drawn.
@@ -1754,6 +1794,7 @@ fn should_defer_sky(s: SkyDeferral) -> bool {
         && !(s.has_stars && s.core_sky_draws_stars)
 }
 
+/// The renderer: the device, pipelines and per-frame state.
 pub struct Renderer {
     /// The last frame's world warp (`Frame::world_warp`), for culls made outside its draw.
     world_warp: Option<WorldWarp>,
@@ -1800,6 +1841,7 @@ pub struct Renderer {
     /// The watch was just made: the settings' Auto values take what it reported.
     display_fresh: bool,
     window: Arc<Window>,
+    /// The device.
     pub device: wgpu::Device,
     /// The shader modules, layouts and pipelines kept for the next renderer on
     /// this device ([`reuse`]).
@@ -1812,6 +1854,7 @@ pub struct Renderer {
     /// Set by the device's lost callback. wgpu reports nothing else when an
     /// operation fails on a lost device (no error scope sees it).
     device_lost: Arc<std::sync::atomic::AtomicBool>,
+    /// The surface's configuration.
     pub config: wgpu::SurfaceConfiguration,
     solid: SolidPipeline,
     /// `solid` split in two passes for the world pass (terrain.wgsl's `opaque_quad`).
@@ -2311,6 +2354,7 @@ pub struct Renderer {
     shadow_translucent_scratch: Vec<(u64, [u32; 5], (u32, Option<u32>))>,
     /// Lava's sprite layers, which a pack's solid terrain draws (`pack_atlas::game_terrain`).
     pack_lava_layers: Vec<u16>,
+    /// The HUD renderer.
     pub hud: HudRenderer,
     /// Vanilla's menu background blur, made on first use.
     menu_blur: Option<crate::menu_blur::MenuBlur>,
@@ -2318,7 +2362,9 @@ pub struct Renderer {
     post_effects: Option<crate::post_chain::PostEffects>,
     /// Where a screenshot's frame is drawn when the swapchain cannot be read back.
     readback: readback::Readback,
+    /// The adapter's info.
     pub info: wgpu::AdapterInfo,
+    /// Whether it is suspended.
     pub suspended: bool,
     /// Why the last window frame was not drawn; `None` once one is (`not_drawn`).
     not_drawn: Option<NotDrawn>,
@@ -2338,12 +2384,15 @@ pub struct Renderer {
     /// in GPU frames (`gpu_culling`) they are the newest GPU frame's whose counts came back,
     /// a frame or a few earlier (`stats_lag`).
     pub drawn_sections: usize,
+    /// The section draws last frame.
     pub section_draws: usize,
+    /// The draw calls they took.
     pub section_draw_calls: usize,
     /// `draw_frame`'s frames past its early returns, and the one whose statistics are shown.
     frame_serial: u64,
     stats_frame: u64,
     gui_only: bool,
+    /// Bytes uploaded so far.
     pub uploaded_bytes: u64,
     started: Instant,
     /// The next frame to write to a PNG path (control socket, F2, world icon).
@@ -2493,12 +2542,12 @@ static ADAPTER_WAIT: std::sync::Mutex<AdapterWait> = std::sync::Mutex::new(Adapt
     noted: false,
 });
 static ADAPTER_NOTED: std::sync::Condvar = std::sync::Condvar::new();
-/// How long [`await_adapter`] waits for the renderer it expects: opening a device takes
+/// How long `await_adapter` waits for the renderer it expects: opening a device takes
 /// seconds on some drivers, and a boot renderer that fails ends the game anyway.
 const ADAPTER_WAIT_LIMIT: std::time::Duration = std::time::Duration::from_secs(20);
 /// A window renderer opens beside the resource load about to start (the loading screen's):
 /// a load whose block textures don't fit the eight arrays every GPU binds waits for its
-/// adapter ([`await_adapter`]) instead of giving textures up that sixteen arrays would hold
+/// adapter (`await_adapter`) instead of giving textures up that sixteen arrays would hold
 /// (#21509).
 pub fn expect_adapter() {
     ADAPTER_WAIT
@@ -2730,6 +2779,7 @@ fn box_mip_chain(pixels: &[u8], size: u32, layers: u32) -> Vec<u8> {
     out
 }
 impl PreparedTextures {
+    /// Prepares the textures.
     pub fn new(
         pixels: &[u8],
         size: u32,
@@ -2977,6 +3027,7 @@ impl Renderer {
         self.prepared_ranges.clear();
     }
 
+    /// Makes a renderer for the window.
     pub async fn new(
         window: Arc<Window>,
         offscreen: bool,
@@ -6035,7 +6086,7 @@ impl Renderer {
         }
     }
     /// Follows the window to `width` x `height`. A size the swapchain can't take
-    /// ([`drawable_size`]) keeps the last one and draws nothing until the next.
+    /// (`drawable_size`) keeps the last one and draws nothing until the next.
     pub fn resize(&mut self, width: u32, height: u32) {
         if self.frame_export.is_some() {
             return;
@@ -6253,6 +6304,7 @@ impl Renderer {
             );
         }
     }
+    /// How many sections are resident.
     pub fn section_count(&self) -> usize {
         self.sections.len()
     }
@@ -6300,6 +6352,7 @@ impl Renderer {
             })
     }
 
+    /// Whether the section is resident.
     pub fn has_section(&self, key: SectionKey) -> bool {
         self.sections.contains(key)
     }
@@ -7176,6 +7229,7 @@ impl Renderer {
     fn complete_column(&self) -> SectionMask {
         SectionMask::below(self.layout.sections())
     }
+    /// The columns with far detail.
     pub fn lod_detail_columns(&self) -> impl Iterator<Item = (i32, i32)> + '_ {
         let complete = self.complete_column();
         self.detail_columns
@@ -7250,6 +7304,7 @@ impl Renderer {
             }
         }
     }
+    /// Removes the given columns.
     pub fn remove_columns(&mut self, columns: impl IntoIterator<Item = (i32, i32)>) {
         let columns: Vec<(i32, i32)> = columns.into_iter().collect();
         if let Some(copies) = &mut self.capture_copies {
@@ -7391,10 +7446,16 @@ impl Renderer {
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
             surface.configure(device, config);
         }
-        let memory = pollster::block_on(memory.pop());
-        if let Some(e) = memory.or(pollster::block_on(validation.pop())) {
-            return Err(e.to_string());
+        // The web's error-scope pops are promises; the browser console shows them.
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let memory = pollster::block_on(memory.pop());
+            if let Some(e) = memory.or(pollster::block_on(validation.pop())) {
+                return Err(e.to_string());
+            }
         }
+        #[cfg(target_arch = "wasm32")]
+        let _ = (memory, validation);
         if device_lost.load(std::sync::atomic::Ordering::Relaxed) {
             return Err("the graphics device was lost".into());
         }
@@ -7555,6 +7616,7 @@ impl Renderer {
         self.skins_entities() && !self.improved_transparency && self.pack_post.is_none()
     }
 
+    /// The share of frames that were generated.
     pub fn frame_generation_share(&self) -> Option<f32> {
         self.frame_gen.made_share
     }
@@ -7949,9 +8011,15 @@ impl Renderer {
         let build = move || {
             let memory = scoped.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
             let built = crate::crash::contain(build);
+            #[cfg(not(target_arch = "wasm32"))]
             match pollster::block_on(memory.pop()) {
                 Some(_) => Ok(Err(pack_post::Refused::no_room())),
                 None => built,
+            }
+            #[cfg(target_arch = "wasm32")]
+            {
+                let _ = memory;
+                built
             }
         };
         // wgpu validates each of the pack's modules again, and runs its backend, on this thread.
@@ -8887,6 +8955,7 @@ impl Renderer {
         }
     }
     #[horizon_mod_api_macros::replaceable]
+    /// Draws a frame; false when nothing was drawn.
     pub fn render(&mut self, frame: &Frame) -> Result<bool> {
         self.world_warp = frame.world_warp.filter(WorldWarp::is_valid);
         // A lost device cannot accept uploads either. Leave recovery to the
@@ -15018,9 +15087,18 @@ impl GpuChecks {
     }
     /// The out-of-memory scope's error and the validation scope's.
     fn errors(self) -> (Option<wgpu::Error>, Option<wgpu::Error>) {
-        let validation = pollster::block_on(self.validation.pop());
-        let memory = pollster::block_on(self.memory.pop());
-        (memory, validation)
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let validation = pollster::block_on(self.validation.pop());
+            let memory = pollster::block_on(self.memory.pop());
+            (memory, validation)
+        }
+        // The web's error-scope pops are promises; the browser console shows them.
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = self;
+            (None, None)
+        }
     }
 }
 /// How many times the window's size a scaled screenshot is: the Resolution Scale
@@ -15143,6 +15221,7 @@ mod view_frustum;
 pub use view_frustum::Frustum;
 
 #[cfg(feature = "test-support")]
+/// A frustum from `planes` with no warp, for tests.
 pub fn test_frustum(planes: [Vec4; 6]) -> JoinedFrusta {
     JoinedFrusta::new(Frustum { planes, warp: None }, [])
 }

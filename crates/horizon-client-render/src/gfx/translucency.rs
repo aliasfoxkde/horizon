@@ -100,6 +100,7 @@ fn fits_compact(centers: &[[f32; 3]]) -> bool {
 }
 
 #[derive(Default)]
+/// Sorts quads back to front with reusable buffers.
 pub struct Sorter {
     keys: Vec<u64>,
     radix_a: Vec<(u32, u32)>,
@@ -108,6 +109,7 @@ pub struct Sorter {
 }
 
 impl Sorter {
+    /// The quad indices, farthest first from `camera`.
     pub fn sort(&mut self, centers: &[[f32; 3]], camera: [f32; 3]) -> &[u32] {
         self.sort_by_dist(centers, |c| {
             let dx = camera[0] - c[0];
@@ -235,6 +237,7 @@ enum Centers {
     Full(Box<[[f32; 3]]>),
 }
 
+/// What the last sort was made for, and whether it is still valid.
 pub struct SortState {
     centers: Centers,
     last_block: [i32; 3],
@@ -309,6 +312,7 @@ impl SortState {
         }
     }
 
+    /// Whether the order is current.
     pub fn is_sorted(&self) -> bool {
         self.sorted
     }

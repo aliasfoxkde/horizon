@@ -22,6 +22,7 @@ pub(super) const VIEW_ID: u64 = 0xC0BE_CA97_0000_0001;
 pub const FACE_FOV: f32 = 90.0;
 /// A face's side in pixels, at least and at most (the largest world view target).
 pub const MIN_SIZE: u32 = 16;
+/// The largest face, in pixels.
 pub const MAX_SIZE: u32 = crate::render_views::MAX_WORLD_VIEW_SIDE;
 /// Frames a face may be asked for without being drawn (a title screen, views a mod filled up)
 /// before the capture gives up.
@@ -31,8 +32,11 @@ const PATIENCE: u32 = 600;
 /// player's own yaw and pitch (yaw 0 is south, +Z, and turning right adds; pitch -90 is up).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Face {
+    /// Its name, used in file names.
     pub name: &'static str,
+    /// The yaw to look at it.
     pub yaw: f32,
+    /// The pitch to look at it.
     pub pitch: f32,
 }
 
@@ -87,11 +91,13 @@ impl Face {
 /// The finished capture: six `size` by `size` RGBA8 faces, top row first, in [`FACES`] order.
 #[derive(Debug)]
 pub struct CubeCapture {
+    /// The face size in pixels.
     pub size: u32,
     /// The player's yaw when the capture began: the middle of an equirectangular picture.
     pub center_yaw: f32,
     /// The eye position all six faces were seen from.
     pub eye: [f64; 3],
+    /// The six faces' RGBA8 pixels.
     pub faces: [Vec<u8>; 6],
 }
 

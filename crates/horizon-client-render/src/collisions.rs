@@ -29,6 +29,7 @@ use horizon_world::{
 };
 use std::{io, path::Path, sync::Arc};
 
+/// Loads the block collision table from `root`.
 pub fn load<'r>(root: &Path, registry: &'r BlockRegistry) -> Result<BlockCollisionRegistry<'r>> {
     let file = BlockTableFile::open(&root.join("cached-collision.nbt"), registry)?;
     let cached = CachedCollisionRegistry::from_table(file.table("collision")?)?;
@@ -42,7 +43,9 @@ pub fn load<'r>(root: &Path, registry: &'r BlockRegistry) -> Result<BlockCollisi
 /// entity (`PowderSnowBlock` and `LiquidBlock.getCollisionShape`).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct PowderSnowSubject<'a> {
+    /// What the entity holds in its main hand.
     pub main_hand: Option<CollisionItem<'a>>,
+    /// How far it has fallen.
     pub fall_distance: f64,
     /// `FallingBlockEntity`.
     pub falling_block: bool,
@@ -83,15 +86,20 @@ pub fn with_piston_noclip<T>(
     f()
 }
 
+/// The world's collisions for a scene.
 pub struct SceneCollisions<'w, 'r> {
+    /// The world.
     pub world: &'w World,
+    /// Its block collision table.
     pub binding: &'w BlockCollisionRegistry<'r>,
     /// The entity colliding, for powder snow; None: no fall, no boots.
     pub subject: Option<PowderSnowSubject<'w>>,
 }
 /// Already selected entity boxes alongside the resident block collision world.
 pub struct EntityCollisions<'a, W> {
+    /// The block collisions.
     pub blocks: W,
+    /// The entity boxes.
     pub entities: &'a [Aabb],
     /// The world border and the moving entity's x and z
     /// (`CollisionGetter.borderCollision`); None: the blocks' answer.
@@ -320,6 +328,7 @@ impl<'w> SceneCollisions<'w, '_> {
             false,
         )
     }
+    /// Whether the bounds collide with nothing.
     pub fn unobstructed(&mut self, bounds: Aabb) -> Result<bool> {
         Ok(no_world_collision(
             self,
@@ -711,7 +720,9 @@ impl EntityMovementWorld for EmptyCollisions {
 /// Collision queries over any block lookup (test worlds without chunks):
 /// every chunk is present, nothing is suffocating, no entities collide.
 pub struct LookupCollisions<'w, 'r> {
+    /// The block at a position.
     pub block: &'w dyn Fn(i32, i32, i32) -> horizon_world::registry::BlockStateId,
+    /// The collision table.
     pub binding: &'w BlockCollisionRegistry<'r>,
 }
 impl BlockCollisionWorld for LookupCollisions<'_, '_> {

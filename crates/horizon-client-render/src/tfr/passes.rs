@@ -24,7 +24,7 @@
 //! - `DEPTH_COPY_WGSL` reads `texture_depth_2d` (`Depth32Float`) and writes sampleable `R32Float`.
 //!   Motion expects depth as `texture_2d<f32>` (R32Float copy); prepare reads `texture_depth_2d` directly.
 //!
-//! Conventions: Horizon reversed-Z (near=1, far/sky~0), WebGPU clip depth [0,1],
+//! Conventions: Horizon reversed-Z (near=1, far/sky~0), WebGPU clip depth `[0,1]`,
 //! UV origin top-left. Rotation-only camera-relative VPs (`projection * pose * rotation`).
 //!
 //! Supported storage formats (must match WGSL declarations and be storage-capable):
@@ -66,19 +66,24 @@ pub const MOTION_SCALE: f32 = 0.5;
 /// Dispatch/output size.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct TfrSize {
+    /// The width.
     pub width: u32,
+    /// The height.
     pub height: u32,
 }
 
 impl TfrSize {
+    /// A size.
     pub const fn new(width: u32, height: u32) -> Self {
         Self { width, height }
     }
 
+    /// Whether both sides are non-zero.
     pub const fn is_valid(self) -> bool {
         self.width > 0 && self.height > 0
     }
 
+    /// The motion field's size.
     pub const fn motion_size(self) -> Self {
         Self {
             width: ((self.width as f32) * MOTION_SCALE).ceil().max(1.0) as u32,
@@ -113,7 +118,7 @@ pub struct PrepareParams {
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct ComposeParams {
-    /// x: reprojection strength [0,1]; y: history stability [0,0.35];
+    /// x: reprojection strength `[0,1]`; y: history stability `[0,0.35]`;
     /// z: reserved; w: use external edge texture (0/1).
     pub mode: [f32; 4],
     /// x,y: source/history texture size in texels; z,w: reserved.
@@ -121,6 +126,7 @@ pub struct ComposeParams {
 }
 
 impl MotionParams {
+    /// The parameters for one frame.
     pub fn new(
         geo_reproject: [[f32; 4]; 4],
         sky_reproject: [[f32; 4]; 4],
@@ -145,6 +151,7 @@ impl MotionParams {
 }
 
 impl PrepareParams {
+    /// The parameters for one dispatch.
     pub fn new(texel_size: [f32; 2], edge_scale: f32) -> Self {
         Self {
             params: [texel_size[0], texel_size[1], edge_scale, 0.0],
@@ -153,6 +160,7 @@ impl PrepareParams {
 }
 
 impl ComposeParams {
+    /// The parameters for one dispatch.
     pub fn new(
         reprojection_strength: f32,
         history_stability: f32,
@@ -220,17 +228,29 @@ fn workgroups(width: u32, height: u32) -> (u32, u32, u32) {
 
 /// Compiled pipelines, layouts and dispatch helpers for TFR passes.
 pub struct TfrPipelines {
+    /// The motion pass's layout.
     pub motion_layout: wgpu::BindGroupLayout,
+    /// The prepare pass's layout.
     pub prepare_layout: wgpu::BindGroupLayout,
+    /// The compose pass's layout.
     pub compose_layout: wgpu::BindGroupLayout,
+    /// The blit's layout.
     pub blit_layout: wgpu::BindGroupLayout,
+    /// The depth copy's layout.
     pub depth_copy_layout: wgpu::BindGroupLayout,
+    /// The motion pass's pipeline.
     pub motion_pipeline: wgpu::ComputePipeline,
+    /// The prepare pass's pipeline.
     pub prepare_pipeline: wgpu::ComputePipeline,
+    /// The compose pass's pipeline.
     pub compose_pipeline: wgpu::ComputePipeline,
+    /// The blit's pipeline.
     pub blit_pipeline: wgpu::ComputePipeline,
+    /// The depth copy's pipeline.
     pub depth_copy_pipeline: wgpu::ComputePipeline,
+    /// The world colour's format.
     pub color_format: wgpu::TextureFormat,
+    /// The edge field's format.
     pub edge_format: wgpu::TextureFormat,
 }
 
@@ -545,6 +565,7 @@ impl TfrPipelines {
         }
     }
 
+    /// Binds the motion pass's resources.
     pub fn motion_bind_group(
         &self,
         device: &wgpu::Device,
@@ -572,6 +593,7 @@ impl TfrPipelines {
         })
     }
 
+    /// Binds the prepare pass's resources.
     pub fn prepare_bind_group(
         &self,
         device: &wgpu::Device,
@@ -614,6 +636,7 @@ impl TfrPipelines {
         })
     }
 
+    /// Binds the compose pass's resources.
     pub fn compose_bind_group(
         &self,
         device: &wgpu::Device,
@@ -666,6 +689,7 @@ impl TfrPipelines {
         })
     }
 
+    /// Binds the blit's resources.
     pub fn blit_bind_group(
         &self,
         device: &wgpu::Device,
@@ -693,6 +717,7 @@ impl TfrPipelines {
         })
     }
 
+    /// Binds the depth copy's resources.
     pub fn depth_copy_bind_group(
         &self,
         device: &wgpu::Device,
@@ -715,6 +740,7 @@ impl TfrPipelines {
         })
     }
 
+    /// Encodes the motion pass.
     pub fn encode_motion(
         &self,
         encoder: &mut wgpu::CommandEncoder,
@@ -732,6 +758,7 @@ impl TfrPipelines {
         pass.dispatch_workgroups(x, y, z);
     }
 
+    /// Encodes the prepare pass.
     pub fn encode_prepare(
         &self,
         encoder: &mut wgpu::CommandEncoder,
@@ -749,6 +776,7 @@ impl TfrPipelines {
         pass.dispatch_workgroups(x, y, z);
     }
 
+    /// Encodes the compose pass.
     pub fn encode_compose(
         &self,
         encoder: &mut wgpu::CommandEncoder,
@@ -766,6 +794,7 @@ impl TfrPipelines {
         pass.dispatch_workgroups(x, y, z);
     }
 
+    /// Encodes the blit.
     pub fn encode_blit(
         &self,
         encoder: &mut wgpu::CommandEncoder,
@@ -783,6 +812,7 @@ impl TfrPipelines {
         pass.dispatch_workgroups(x, y, z);
     }
 
+    /// Encodes the depth copy.
     pub fn encode_depth_copy(
         &self,
         encoder: &mut wgpu::CommandEncoder,
@@ -849,18 +879,31 @@ impl BindGroupCache {
 /// `record_*` cache bind groups in this resource object and recreate them only when
 /// input view/buffer handles change or resources are resized/recreated.
 pub struct TfrGpuResources {
+    /// The scene size.
     pub scene_size: TfrSize,
+    /// The motion's size.
     pub motion_size: TfrSize,
+    /// The history colour.
     pub history_color: wgpu::Texture,
+    /// Its view.
     pub history_color_view: wgpu::TextureView,
+    /// The history depth.
     pub history_depth: wgpu::Texture,
+    /// Its view.
     pub history_depth_view: wgpu::TextureView,
+    /// The motion field.
     pub motion: wgpu::Texture,
+    /// Its view.
     pub motion_view: wgpu::TextureView,
+    /// The edge field.
     pub edge: wgpu::Texture,
+    /// Its view.
     pub edge_view: wgpu::TextureView,
+    /// The composed output.
     pub compose_out: wgpu::Texture,
+    /// Its view.
     pub compose_out_view: wgpu::TextureView,
+    /// A linear sampler.
     pub linear_sampler: wgpu::Sampler,
     bind_groups: std::cell::RefCell<BindGroupCache>,
 }
@@ -1025,6 +1068,7 @@ impl TfrGpuResources {
         self.bind_groups.borrow().creates
     }
 
+    /// Records the depth copy, reusing its bind group.
     pub fn record_depth_copy(
         &self,
         device: &wgpu::Device,
@@ -1046,6 +1090,7 @@ impl TfrGpuResources {
         pipelines.encode_depth_copy(encoder, bg, self.scene_size.width, self.scene_size.height);
     }
 
+    /// Records the motion pass.
     pub fn record_motion(
         &self,
         device: &wgpu::Device,
@@ -1067,6 +1112,7 @@ impl TfrGpuResources {
         pipelines.encode_motion(encoder, bg, self.motion_size.width, self.motion_size.height);
     }
 
+    /// Records the prepare pass.
     pub fn record_prepare(
         &self,
         device: &wgpu::Device,
@@ -1109,6 +1155,7 @@ impl TfrGpuResources {
         pipelines.encode_prepare(encoder, bg, width, height);
     }
 
+    /// Records the compose pass.
     pub fn record_compose(
         &self,
         device: &wgpu::Device,
@@ -1155,6 +1202,7 @@ impl TfrGpuResources {
         pipelines.encode_compose(encoder, bg, width, height);
     }
 
+    /// Records the blit.
     pub fn record_blit(
         &self,
         device: &wgpu::Device,

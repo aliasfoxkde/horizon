@@ -9,18 +9,29 @@
 /// under it, inverted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Colour {
+    /// The colour under it, inverted.
     Inverted,
+    /// White.
     White,
+    /// Red.
     Red,
+    /// Orange.
     Orange,
+    /// Yellow.
     Yellow,
+    /// Green.
     Green,
+    /// Cyan.
     Cyan,
+    /// Blue.
     Blue,
+    /// Magenta.
     Magenta,
+    /// Black.
     Black,
 }
 impl Colour {
+    /// Every colour.
     pub const ALL: [Colour; 10] = [
         Colour::Inverted,
         Colour::White,
@@ -33,6 +44,7 @@ impl Colour {
         Colour::Magenta,
         Colour::Black,
     ];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             Colour::Inverted => "inverted",
@@ -62,6 +74,7 @@ impl Colour {
         }
     }
     /// The name in the current language.
+    /// Its name for players.
     pub fn label(self) -> String {
         crate::lang::get_or(
             &format!("horizon.pvp.colour.{}", self.name()),
@@ -122,6 +135,7 @@ fn step_by(v: u8, (lo, hi): (u8, u8), by: u8, back: bool) -> u8 {
     }
 }
 
+/// The crosshair's shape.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Shape {
     /// Four arms, as vanilla's.
@@ -130,12 +144,15 @@ pub enum Shape {
     T,
     /// Four diagonal arms.
     X,
+    /// A circle.
     Circle,
+    /// A square.
     Square,
     /// Only the dot.
     Dot,
 }
 impl Shape {
+    /// Every shape.
     pub const ALL: [Shape; 6] = [
         Shape::Cross,
         Shape::T,
@@ -144,6 +161,7 @@ impl Shape {
         Shape::Square,
         Shape::Dot,
     ];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             Shape::Cross => "cross",
@@ -164,6 +182,7 @@ impl Shape {
             Shape::Dot => "Dot",
         }
     }
+    /// Its name for players.
     pub fn label(self) -> String {
         crate::lang::get_or(
             &format!("horizon.pvp.shape.{}", self.name()),
@@ -178,18 +197,24 @@ impl Shape {
 /// A time of day this player's view can stay at (`ViewTime::day_time` in vanilla's ticks).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ViewTime {
+    /// Morning.
     Morning,
+    /// Noon.
     Noon,
+    /// Sunset.
     Sunset,
+    /// Midnight.
     Midnight,
 }
 impl ViewTime {
+    /// Every time.
     pub const ALL: [ViewTime; 4] = [
         ViewTime::Morning,
         ViewTime::Noon,
         ViewTime::Sunset,
         ViewTime::Midnight,
     ];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             ViewTime::Morning => "morning",
@@ -215,6 +240,7 @@ impl ViewTime {
             ViewTime::Midnight => 18000,
         }
     }
+    /// Its name for players.
     pub fn label(self) -> String {
         crate::lang::get_or(&format!("horizon.pvp.time.{}", self.name()), self.english())
     }
@@ -225,12 +251,17 @@ impl ViewTime {
 /// The weather this player's view can show.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ViewWeather {
+    /// No weather.
     Clear,
+    /// Rain.
     Rain,
+    /// Thunder and rain.
     Thunder,
 }
 impl ViewWeather {
+    /// Every weather.
     pub const ALL: [ViewWeather; 3] = [ViewWeather::Clear, ViewWeather::Rain, ViewWeather::Thunder];
+    /// Its id in the file.
     pub fn name(self) -> &'static str {
         match self {
             ViewWeather::Clear => "clear",
@@ -253,6 +284,7 @@ impl ViewWeather {
             ViewWeather::Thunder => (1.0, 1.0),
         }
     }
+    /// Its name for players.
     pub fn label(self) -> String {
         crate::lang::get_or(
             &format!("horizon.pvp.weather.{}", self.name()),
@@ -278,11 +310,15 @@ pub fn view_day_time(world: i64, fixed: Option<ViewTime>) -> i64 {
 pub struct Crosshair {
     /// Off: vanilla's crosshair sprite (a resource pack's included).
     pub custom: bool,
+    /// The shape.
     pub shape: Shape,
     /// Arm length in GUI pixels (the circle's and square's radius past the gap).
     pub size: u8,
+    /// Space from the middle, in pixels.
     pub gap: u8,
+    /// Arm thickness, in pixels.
     pub thickness: u8,
+    /// The colour.
     pub colour: Colour,
     /// A one-pixel black rim around every part.
     pub outline: bool,
@@ -291,8 +327,11 @@ pub struct Crosshair {
     /// The colour while the crosshair is over a living entity; `None` keeps `colour`.
     pub hover: Option<Colour>,
 }
+/// Arm length range.
 pub const SIZES: (u8, u8) = (1, 12);
+/// Gap range.
 pub const GAPS: (u8, u8) = (0, 8);
+/// Thickness range.
 pub const THICKNESSES: (u8, u8) = (1, 4);
 impl Default for Crosshair {
     fn default() -> Self {
@@ -314,6 +353,7 @@ impl Default for Crosshair {
 /// vanilla's 15x15 sprite): bit `x` of row `y` is the pixel `x - 32`, `y - 32` from it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Mask(pub [u64; 64]);
+/// The middle of the mask, in half-pixels.
 pub const MASK_CENTRE: i32 = 32;
 impl Mask {
     fn set(&mut self, x: i32, y: i32) {
@@ -329,6 +369,7 @@ impl Mask {
             }
         }
     }
+    /// Whether the pixel is set.
     pub fn get(&self, x: i32, y: i32) -> bool {
         let (gx, gy) = (x + MASK_CENTRE, y + MASK_CENTRE);
         (0..64).contains(&gx) && (0..64).contains(&gy) && self.0[gy as usize] >> gx & 1 == 1
@@ -457,16 +498,21 @@ impl CrosshairCache {
 /// accessibility option's high contrast one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Outline {
+    /// Whether the outline is custom.
     pub custom: bool,
     /// A solid colour, at `opacity` percent.
     pub colour: Colour,
+    /// The stroke opacity, in percent.
     pub opacity: u8,
     /// Times vanilla's width (`Window.getAppropriateLineWidth`).
+    /// The stroke width, times vanilla's.
     pub thickness: u8,
     /// The block's faces tinted with this colour, lightly.
     pub fill: Option<Colour>,
 }
+/// Opacity range.
 pub const OPACITIES: (u8, u8) = (10, 100);
+/// Thickness range.
 pub const OUTLINE_THICKNESSES: (u8, u8) = (1, 4);
 /// How much the fill covers the block's faces, in percent.
 pub const FILL_OPACITY: u8 = 25;
@@ -501,11 +547,14 @@ impl Outline {
 /// The tint a hurt entity flashes (`OverlayTexture`'s red rows). Off, vanilla's: red over 30%.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Hit {
+    /// Whether the tint is custom.
     pub custom: bool,
+    /// The tint colour.
     pub colour: Colour,
     /// How much of the colour covers the entity, in percent.
     pub opacity: u8,
 }
+/// Opacity range.
 pub const HIT_OPACITIES: (u8, u8) = (0, 100);
 impl Default for Hit {
     fn default() -> Self {
@@ -540,6 +589,7 @@ pub struct Frame {
     pub glint: u32,
 }
 impl Pvp {
+    /// What the renderer reads this frame.
     pub fn frame(&self) -> Frame {
         Frame {
             outline: self.outline.stroke(),
@@ -554,44 +604,58 @@ impl Pvp {
 pub struct Hud {
     /// The armour worn, head first, with each piece's durability.
     pub armour: bool,
+    /// Where the armour widget sits.
     pub armour_corner: Corner,
+    /// Whether durability is shown as a percent.
     pub armour_percent: bool,
     /// The active effects: icon, name and level, time left. They replace vanilla's icons.
     pub effects: bool,
+    /// Where the effects widget sits.
     pub effects_corner: Corner,
     /// How many of the held item the inventory holds (arrows with a bow or crossbow).
     pub held: bool,
+    /// Where the held item widget sits.
     pub held_corner: Corner,
     /// The latency the server reports for this player (the tab list's bars), in multiplayer.
     pub ping: bool,
+    /// Where the ping widget sits.
     pub ping_corner: Corner,
     /// The block position and the direction faced, as F3 shows them; hidden when F3 is
     /// reduced (`reducedDebugInfo`).
     pub coords: bool,
+    /// Where the coordinates widget sits.
     pub coords_corner: Corner,
     /// The server's address, in multiplayer.
     pub server: bool,
+    /// Where the server widget sits.
     pub server_corner: Corner,
     /// Hits in a row the server confirmed, until this player is hurt or 3 seconds pass.
     pub combo: bool,
+    /// Where the combo widget sits.
     pub combo_corner: Corner,
     /// Frames drawn in the last second.
     pub fps: bool,
+    /// Where the FPS widget sits.
     pub fps_corner: Corner,
     /// Left and right clicks in the last second.
     pub cps: bool,
+    /// Where the CPS widget sits.
     pub cps_corner: Corner,
     /// The movement keys, mouse buttons and jump, lit while held, with clicks per second.
     pub keys: bool,
+    /// Where the keys widget sits.
     pub keys_corner: Corner,
     /// The computer's local time.
     pub clock: bool,
+    /// Where the clock widget sits.
     pub clock_corner: Corner,
     /// How far the last hit landed from the eyes, for 3 seconds; it only measures.
     pub reach: bool,
+    /// Where the reach widget sits.
     pub reach_corner: Corner,
     /// Horizontal speed in blocks per second.
     pub speed: bool,
+    /// Where the speed widget sits.
     pub speed_corner: Corner,
     /// A dark box behind each widget.
     pub background: bool,
@@ -604,6 +668,7 @@ pub struct Hud {
 }
 impl Hud {
     /// Whether any widget is on: with none, the HUD draws nothing and reads nothing.
+    /// Whether any widget is on.
     pub fn any(&self) -> bool {
         [
             self.armour,
@@ -663,8 +728,10 @@ impl Default for Hud {
 pub use crate::extras::Corner;
 /// The widgets' boxes at first: the extras' 0x78 alpha, 47%.
 pub const HUD_OPACITY: u8 = 47;
+/// Opacity range.
 pub const HUD_OPACITIES: (u8, u8) = (0, 100);
 impl Hud {
+    /// The boxes' colour, ARGB.
     /// The boxes' colour, ARGB.
     pub fn background_argb(&self) -> u32 {
         alpha(self.opacity) << 24
@@ -715,8 +782,11 @@ impl Default for Tweaks {
         }
     }
 }
+/// Range of the fire overlay's drop.
 pub const FIRE_LOWER: (u8, u8) = (0, 80);
+/// Range of the shield's size.
 pub const SHIELD_SIZES: (u8, u8) = (50, 100);
+/// Range of the totem's size.
 pub const TOTEM_SIZES: (u8, u8) = (25, 100);
 impl Tweaks {
     /// `colour` as the glint shaders read it: `0` for vanilla's, else `0xFF` alpha over RGB in
@@ -753,6 +823,7 @@ impl ChatOptions {
 
 /// Combat feel (`docs/pvp.md`): how fights look. Legacy draws them as 1.8.9 did; what the
 /// game sends to a server never changes, so a vanilla server and its anticheat see 26.3.
+/// Combat feel: how fights look.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Combat {
     /// Legacy (1.8.9) instead of Modern.
@@ -782,18 +853,26 @@ impl Combat {
     }
 }
 
+/// The PvP and HUD options.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Pvp {
+    /// The crosshair.
     pub crosshair: Crosshair,
+    /// The block outline.
     pub outline: Outline,
+    /// The hurt tint.
     pub hit: Hit,
+    /// The HUD widgets.
     pub hud: Hud,
+    /// The smaller tweaks.
     pub tweaks: Tweaks,
+    /// Chat options.
     pub chat: ChatOptions,
     /// Where each HUD widget sits and its size.
     pub layout: crate::pvp_hud::Layout,
     /// The key that opens the HUD editor from the game (unbound at first).
     pub editor_key: String,
+    /// Combat feel.
     pub combat: Combat,
 }
 /// The HUD editor key's name for the controls (`Extras::set_key`).
@@ -1080,8 +1159,10 @@ pub fn apply_preset(s: &mut crate::settings::Settings) {
 /// text; a test keeps them equal).
 macro_rules! opts {
     ($($name:ident, $id:literal, $caption:literal, $description:literal;)*) => {
+        #[allow(missing_docs)]
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
         pub enum Opt { $($name),* }
+        #[allow(missing_docs)]
         impl Opt {
             pub const ALL: &'static [Opt] = &[$(Opt::$name),*];
             pub fn caption_key(self) -> &'static str {
@@ -1310,6 +1391,7 @@ impl Opt {
             _ => Some(Crosshair),
         }
     }
+    /// The switch's value in `p`, when the option is a switch.
     pub fn switch(self, p: &Pvp) -> Option<bool> {
         let c = &p.crosshair;
         Some(match self {

@@ -90,7 +90,9 @@ struct PageTable {
 pub struct Call {
     /// The page's key (`TRANSLUCENT_KEYS`).
     pub page: u32,
+    /// The first index in the page's index list.
     pub first: u32,
+    /// How many indices the call draws.
     pub count: u32,
 }
 
@@ -99,6 +101,7 @@ struct CachedGroup<const N: usize> {
     group: wgpu::BindGroup,
 }
 
+/// The flat (non-instanced) draws: the frame's quads flattened into one index list.
 pub struct Flat {
     /// The solid draws in one pass (`fs_solid`), where the GPU doesn't hide pixels
     /// by tiles (`split_solid` in `Renderer::draw_frame`: elsewhere than Metal).
@@ -107,9 +110,11 @@ pub struct Flat {
     /// `opaque_quad`): the quads with no cutout first, through a shader that never discards,
     /// then the rest.
     pub solid_opaque: SolidPipeline,
+    /// The cutout half of Metal's two solid passes.
     pub solid_cutout: SolidPipeline,
     /// The solid draws as the water mirror's camera draws them (`fs_solid_mirror`).
     pub solid_mirror: wgpu::RenderPipeline,
+    /// The translucent draws.
     pub translucent: wgpu::RenderPipeline,
     /// `solid` and `translucent` as a mirrored world view draws them, culling the front.
     pub(crate) flipped: super::world_views::Flipped,
@@ -165,7 +170,9 @@ pub struct Flat {
     /// again, every one whole, for the mirror, which is drawn before the test and sees what
     /// the camera's test may hide. Empty otherwise.
     pub mirror_calls: Vec<Call>,
+    /// Where phase 2's calls begin in `calls`.
     pub phase1_calls: usize,
+    /// How many of phase 1's calls are solid.
     pub solid_calls: usize,
     /// Metal's two solid passes over phase 1: the opaque one draws
     /// `calls[..pass_calls[0]]`, the cutout one `calls[pass_calls[1]..phase1_calls]`;
@@ -794,9 +801,11 @@ impl Flat {
     pub fn set_translucent_page_vertices(&mut self, vertices: u64) {
         self.translucent_blocks_per_page = vertices.div_ceil(GRAIN);
     }
+    /// Frees the id of a placed range for reuse.
     pub fn remove(&mut self, id: u32) {
         self.free_ids.push(id);
     }
+    /// Drops every page table, cached group and free id.
     pub fn clear(&mut self) {
         self.pages.clear();
         self.looks.clear();

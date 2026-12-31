@@ -14,9 +14,13 @@ use std::collections::{BTreeSet, HashMap};
 /// validated and never listed by `mod_forced_chunks`; it ends with its level.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct TransientTicket {
+    /// Who holds it.
     pub controller: u32,
+    /// The operation it is held for.
     pub operation: u128,
+    /// The chunk held.
     pub chunk: (i32, i32),
+    /// Whether natural spawning runs there.
     pub natural_spawning: bool,
 }
 

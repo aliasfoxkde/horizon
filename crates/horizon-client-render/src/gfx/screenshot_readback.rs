@@ -4,7 +4,9 @@ use super::{Result, ScreenshotRequest, hdr10_to_rgb16, padded_row, square_downsc
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 
 pub(super) struct Reader {
+    /// The device the readback maps and polls.
     pub device: wgpu::Device,
+    /// The surface the frame was rendered at.
     pub config: wgpu::SurfaceConfiguration,
 }
 impl Reader {
@@ -94,6 +96,7 @@ impl Readbacks {
         self.0.is_empty()
     }
 
+    /// Starts the readback on a worker (or inline on wasm).
     pub fn start(
         &mut self,
         reader: Reader,
@@ -130,6 +133,7 @@ impl Readbacks {
         }
     }
 
+    /// Takes the oldest finished readback's outcome, if one is ready.
     pub fn poll(&mut self) -> Option<Outcome> {
         let outcome = match self.0.first()?.try_recv() {
             Ok(result) => result,

@@ -11,9 +11,11 @@
 //! D-pad, a button, or a look gesture on the world) and keeps it until it
 //! lifts, so moving, looking and pressing never take each other's fingers.
 use crate::Instant;
+/// Aiming helpers.
 pub mod aim;
 mod custom;
 mod draw;
+/// The touch controls' layout: modes, placements and settings.
 pub mod layout;
 pub use aim::{
     attack_indicator, camera_delta, hotbar_slot, item_places_entity_on_tap, item_uses_on_tap,
@@ -68,6 +70,7 @@ enum Role {
 /// [`Self::update`] and reads [`Self::poll_state`] once a tick.
 #[derive(Default)]
 pub struct TouchControls {
+    /// The player's layout settings.
     pub settings: Settings,
     /// The game needs the crosshair whatever the scheme.
     pub force_crosshair: bool,
@@ -83,7 +86,9 @@ pub struct TouchControls {
     pub context_use: bool,
     /// Flying: jump and sneak move up and down.
     pub vertical_movement: bool,
+    /// Whether the player swims.
     pub swimming: bool,
+    /// Whether the player is riding.
     pub mounted: bool,
     /// The player is sneaking: the sneak button shows held.
     pub sneaking: bool,
@@ -103,12 +108,17 @@ pub struct TouchControls {
     pub aim: Option<[f32; 2]>,
     /// A world hold is active this tick, and whether it uses the item.
     pub holding: bool,
+    /// Whether the world hold uses the item.
     pub holding_use: bool,
     /// A button was pressed; the game plays the click and clears it.
     pub clicked: bool,
+    /// Open chat was requested.
     pub chat_requested: bool,
+    /// Settings were requested.
     pub settings_requested: bool,
+    /// The debug screen was requested.
     pub debug_requested: bool,
+    /// A view change was requested.
     pub perspective_requested: bool,
     fingers: BTreeMap<u64, (Role, [f32; 2])>,
     /// The key or action each custom button finger holds.

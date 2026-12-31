@@ -9,6 +9,8 @@
 //! `ByteBuffer`s base64 (`ByteBufferTypeAdapter`). The screens that collect
 //! the evidence and call `send_report` are a later part, as in vanilla where
 //! they live outside authlib.
+#[cfg(test)]
+use crate::Instant;
 use crate::auth;
 use serde::Serialize;
 use std::time::Duration;
@@ -17,10 +19,15 @@ use std::time::Duration;
 /// `getAbuseReportLimits` returns `DEFAULTS` whatever the account.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AbuseReportLimits {
+    /// The longest comment.
     pub max_opinion_comments_length: i32,
+    /// How many messages one report may name.
     pub max_reported_message_count: i32,
+    /// How many evidence messages it may carry.
     pub max_evidence_message_count: i32,
+    /// Messages before the reported one.
     pub leading_context_message_count: i32,
+    /// After it.
     pub trailing_context_message_count: i32,
 }
 impl AbuseReportLimits {
@@ -39,7 +46,9 @@ impl AbuseReportLimits {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ClientInfo {
+    /// The client's version string.
     pub client_version: String,
+    /// The locale's language tag.
     pub locale: String,
 }
 
@@ -47,6 +56,7 @@ pub struct ClientInfo {
 /// `ReportEnvironment.thirdParty`'s server address.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ThirdPartyServerInfo {
+    /// The server's address.
     pub address: String,
 }
 
@@ -54,7 +64,9 @@ pub struct ThirdPartyServerInfo {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RealmInfo {
+    /// The Realm's id.
     pub realm_id: String,
+    /// Its slot.
     pub slot_id: i32,
 }
 
@@ -62,6 +74,7 @@ pub struct RealmInfo {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReportedEntity {
+    /// The account's undashed UUID.
     pub profile_id: String,
 }
 
@@ -70,20 +83,30 @@ pub struct ReportedEntity {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReportChatMessage {
+    /// The line's index.
     pub index: i32,
+    /// Its sender's UUID.
     pub profile_id: String,
+    /// Its session.
     pub session_id: String,
+    /// Its timestamp.
     pub timestamp: String,
+    /// Its salt.
     pub salt: i64,
+    /// Who had seen it.
     pub last_seen: Vec<String>,
+    /// The message.
     pub message: String,
+    /// Its signature.
     pub signature: String,
+    /// Whether it is the reported line.
     pub message_reported: bool,
 }
 
 /// authlib's `ReportEvidence`: the reported line and its context.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct ReportEvidence {
+    /// The lines.
     pub messages: Vec<ReportChatMessage>,
 }
 
@@ -92,13 +115,18 @@ pub struct ReportEvidence {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AbuseReport {
+    /// The player's comment.
     pub opinion_comments: String,
     #[serde(skip_serializing_if = "Option::is_none")]
+    /// The reason, for the kinds that carry one.
     pub reason: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    /// The evidence.
     pub evidence: Option<ReportEvidence>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    /// The reported skin's URL.
     pub skin_url: Option<String>,
+    /// The account reported.
     pub reported_entity: ReportedEntity,
     /// `InstantTypeAdapter`'s ISO-8601 form of `createdTime`.
     pub created_time: String,
@@ -164,15 +192,21 @@ impl AbuseReport {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AbuseReportRequest {
+    /// The request version.
     pub version: i32,
     /// The report's own id, undashed.
     pub id: String,
+    /// The report.
     pub report: AbuseReport,
+    /// The client's info.
     pub client_info: ClientInfo,
     #[serde(skip_serializing_if = "Option::is_none")]
+    /// The server, on a server report.
     pub third_party_server_info: Option<ThirdPartyServerInfo>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    /// The Realm, on a Realm report.
     pub realm_info: Option<RealmInfo>,
+    /// The kind of report.
     pub report_type: String,
 }
 impl AbuseReportRequest {
@@ -270,7 +304,6 @@ fn submit_report(url: &str, bearer: &str, body: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Instant;
 
     fn entity() -> ReportedEntity {
         ReportedEntity {

@@ -19,17 +19,22 @@ pub enum InputMode {
     /// Follow whichever device was used last.
     #[default]
     Auto,
+    /// Touch and the Android keyboard.
     Touch,
+    /// Keyboard and mouse.
     KeyboardMouse,
+    /// A controller.
     Controller,
 }
 impl InputMode {
+    /// Every mode.
     pub const ALL: [Self; 4] = [
         Self::Auto,
         Self::Touch,
         Self::KeyboardMouse,
         Self::Controller,
     ];
+    /// Its name.
     pub fn label(self) -> &'static str {
         match self {
             Self::Auto => "Automatic",
@@ -193,9 +198,11 @@ impl Devices {
             self.active = None;
         }
     }
+    /// Forgets every device.
     pub fn clear(&mut self) {
         *self = Self::default();
     }
+    /// The id of the controller in use.
     pub fn active_id(&self) -> Option<i32> {
         self.active
     }

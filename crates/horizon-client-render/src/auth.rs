@@ -6,8 +6,9 @@
 use std::{
     path::Path,
     sync::{Arc, Mutex, OnceLock},
-    time::{Duration, SystemTime},
+    time::Duration,
 };
+use web_time::SystemTime;
 
 /// MinecraftServicesEnvironment.PROD.
 pub const DEFAULT_DISCOVERY: &str = "https://discovery.minecraftservices.com/minecraft/client";
@@ -16,8 +17,11 @@ const MAX_SESSION_FILE_AGE: Duration = Duration::from_secs(120);
 
 /// A signed-in account (vanilla's User with type msa).
 pub struct AuthSession {
+    /// The player's name.
     pub name: String,
+    /// Their UUID.
     pub uuid: u128,
+    /// Their Xbox user id.
     pub xuid: Option<String>,
     access_token: String,
 }
@@ -50,6 +54,7 @@ impl AuthSession {
         }
     }
 
+    /// The access token.
     pub fn access_token(&self) -> &str {
         &self.access_token
     }
@@ -96,7 +101,7 @@ impl AuthSession {
         let age = meta
             .modified()
             .ok()
-            .and_then(|m| SystemTime::now().duration_since(m).ok())
+            .and_then(|m| std::time::SystemTime::now().duration_since(m).ok())
             .unwrap_or_default();
         if age > MAX_SESSION_FILE_AGE {
             return refuse("it is too old (start the game from the launcher)");
@@ -129,6 +134,7 @@ static CURRENT: OnceLock<Arc<AuthSession>> = OnceLock::new();
 pub fn set_current(session: AuthSession) {
     let _ = CURRENT.set(Arc::new(session));
 }
+/// The account, once set.
 pub fn current() -> Option<Arc<AuthSession>> {
     CURRENT.get().cloned()
 }
@@ -343,8 +349,11 @@ fn join_server_once(session: &AuthSession, server_hash: &str) -> Result<(), Join
 /// to fetch a new one (refreshedAfter, epoch milliseconds). Like the access
 /// token it stays in memory: vanilla's profilekeys file is never written.
 pub struct ChatKeyPair {
+    /// The private signing key.
     pub private: horizon_protocol::rsa::RsaPrivateKey,
+    /// The public key.
     pub public: horizon_protocol::secure_chat::ProfileKey,
+    /// When it should be fetched again.
     pub refreshed_after: i64,
 }
 impl std::fmt::Debug for ChatKeyPair {
@@ -557,7 +566,9 @@ pub fn own_textures(session: &AuthSession) -> Option<crate::skins::Textures> {
 /// (MinecraftServicesSessionService.hasJoinedServer).
 #[derive(Clone, Debug, PartialEq)]
 pub struct JoinedProfile {
+    /// The player's UUID.
     pub uuid: u128,
+    /// Their profile properties.
     pub properties: Vec<horizon_protocol::packets::login::Property>,
 }
 

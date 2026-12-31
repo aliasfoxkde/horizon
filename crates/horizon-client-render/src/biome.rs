@@ -17,9 +17,13 @@ use std::{
 static WARNED_MISSING: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// How a biome's grass colour is modified.
 pub enum GrassModifier {
+    /// Unmodified.
     None,
+    /// The dark forest's blend.
     DarkForest,
+    /// The swamp's.
     Swamp,
 }
 /// A `natural_mob_spawns` / `spawn_overrides` entry list.
@@ -57,7 +61,9 @@ pub fn parse_entries(list: &Value) -> Vec<SpawnEntry> {
 /// `MobSpawnSettings.MobSpawnCost`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpawnCost {
+    /// The energy budget.
     pub energy_budget: f64,
+    /// Its charge.
     pub charge: f64,
 }
 /// The `spawn_costs` of a `natural_mob_spawns` value.
@@ -79,6 +85,7 @@ pub fn parse_costs(costs: &Value) -> HashMap<String, SpawnCost> {
 }
 
 #[derive(Clone, Debug)]
+/// A biome's data.
 pub struct BiomeInfo {
     /// `natural_mob_spawns` by category (creature, monster, ...).
     pub spawns: HashMap<String, Vec<SpawnEntry>>,
@@ -89,20 +96,31 @@ pub struct BiomeInfo {
     /// The `gameplay/increased_fire_burnout` attribute (jungles, swamps, peaks,
     /// mushroom fields).
     pub increased_fire_burnout: bool,
+    /// Its id.
     pub name: String,
+    /// Its temperature.
     pub temperature: f32,
     /// `temperature_modifier: frozen` (the frozen oceans).
     pub frozen: bool,
+    /// Its downfall.
     pub downfall: f32,
+    /// Whether it has precipitation.
     pub precipitation: bool,
+    /// Its grass colour.
     pub grass: u32,
+    /// How grass is modified.
     pub modifier: GrassModifier,
+    /// Its foliage colour.
     pub foliage: u32,
+    /// Its dry foliage colour.
     pub dry_foliage: u32,
+    /// Its water colour.
     pub water: u32,
+    /// Its sky colour, when it has one.
     pub sky: Option<u32>,
     /// The biome's own fog colour attribute; otherwise the dimension's applies.
     pub fog: Option<u32>,
+    /// Its water fog colour.
     pub water_fog: u32,
     /// `minecraft:visual/ambient_particles` entries and their probabilities.
     pub ambient_particles: Vec<(ParticleType, f32)>,
@@ -161,7 +179,9 @@ impl BiomeInfo {
 /// the network registry's are `registry_order`'s.
 #[derive(Clone)]
 pub struct Biomes {
+    /// The biomes, by id.
     pub list: Vec<BiomeInfo>,
+    /// The ids by name.
     pub index: HashMap<String, u16>,
     info_noise: SimplexNoise,
     colormaps: Arc<Colormaps>,
@@ -356,6 +376,7 @@ pub fn mod_biome_files(prepared: &std::path::Path) -> Vec<(String, Value)> {
     out
 }
 impl Biomes {
+    /// Loads the biomes from resources.
     pub fn load(root: &ResourceRoot) -> Result<Self> {
         Self::load_with(root, colormap)
     }
@@ -479,6 +500,7 @@ impl Biomes {
         names.sort_by(|a, b| identifier_order(a, b));
         names
     }
+    /// The id of a biome, plains when unknown.
     pub fn id(&self, name: &str) -> u16 {
         self.index
             .get(name)
@@ -623,6 +645,7 @@ impl Biomes {
             frozen: info.frozen,
         })
     }
+    /// The grass colour of a biome at a position.
     pub fn grass(&self, id: u16, x: f64, z: f64) -> u32 {
         let b = self.get(id);
         match b.modifier {

@@ -3,12 +3,16 @@ use super::catalog::BakedFace;
 use horizon_assets::model::Direction;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A cube face's style.
 pub struct CubeStyle {
+    /// Its texture layer.
     pub layer: u32,
     /// UV at spatial (u,v)=(0,0), then the two signed unit-axis derivatives.
     pub uv: [i8; 6],
+    /// Its packed shade bits.
     pub shade_bits: u32,
 }
+/// The face's cardinal shade, as vanilla shades cube faces.
 pub fn shade(face: &BakedFace) -> f32 {
     match face
         .quad
@@ -21,6 +25,7 @@ pub fn shade(face: &BakedFace) -> f32 {
         Direction::West | Direction::East => 0.6,
     }
 }
+/// The six faces' styles, where every face is a full cube face.
 pub fn cube_styles(faces: &[BakedFace]) -> Option<[CubeStyle; 6]> {
     if faces.len() != 6 {
         return None;

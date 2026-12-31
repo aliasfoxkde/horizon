@@ -171,7 +171,6 @@ use std::{
         atomic::{AtomicU32, Ordering},
         mpsc::{Receiver, TryRecvError},
     },
-    thread::JoinHandle,
     time::{Duration},
 };
 use winit::{

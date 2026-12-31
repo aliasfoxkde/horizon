@@ -46,8 +46,11 @@ pub fn direction_index(name: &str) -> Option<u8> {
 /// copper chests) and `EnderChestBlockEntity`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ChestLid {
+    /// Whether anyone has it open.
     pub should_be_open: bool,
+    /// How open it is, 0..1.
     pub openness: f32,
+    /// The previous tick's openness.
     pub o_openness: f32,
 }
 
@@ -109,15 +112,25 @@ pub fn chest_lid_x_rot(open: f32) -> f32 {
 /// `EnchantingTableBlockEntity` book fields.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct EnchantingBook {
+    /// Its tick counter.
     pub time: i32,
+    /// How far the page has flipped.
     pub flip: f32,
+    /// The previous tick's flip.
     pub o_flip: f32,
+    /// The flip's progress.
     pub flip_t: f32,
+    /// The flip's angle.
     pub flip_a: f32,
+    /// How open it is.
     pub open: f32,
+    /// The previous tick's openness.
     pub o_open: f32,
+    /// Its rotation.
     pub rot: f32,
+    /// The previous tick's rotation.
     pub o_rot: f32,
+    /// The target rotation.
     pub t_rot: f32,
 }
 
@@ -147,14 +160,22 @@ pub fn mth_frac(v: f32) -> f32 {
 /// `EnchantTableRenderState` (`EnchantTableRenderer.extractRenderState`) and
 /// the `BookModel.State` its `submit` builds.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+/// The book's render state.
 pub struct BookRender {
+    /// The page flip.
     pub flip: f32,
+    /// How open it is.
     pub open: f32,
+    /// The tick time.
     pub time: f32,
+    /// Its y rotation.
     pub y_rot: f32,
     /// `BookModel.State.forAnimation`: openness, pageFlip1, pageFlip2.
+    /// Openness for the model.
     pub openness: f32,
+    /// The first page's flip.
     pub page_flip1: f32,
+    /// The second page's flip.
     pub page_flip2: f32,
 }
 
@@ -236,18 +257,26 @@ impl EnchantingBook {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ShulkerStatus {
     #[default]
+    /// Lid closed.
     Closed,
+    /// Lid opening.
     Opening,
+    /// Lid open.
     Opened,
+    /// Lid closing.
     Closing,
 }
 
 /// `ShulkerBoxBlockEntity` lid state.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Shulker {
+    /// How many players have it open.
     pub open_count: i32,
+    /// Its lid status.
     pub status: ShulkerStatus,
+    /// How open the lid is.
     pub progress: f32,
+    /// The previous tick's progress.
     pub progress_old: f32,
 }
 
@@ -333,6 +362,7 @@ impl Shulker {
         self.open_count += 1;
         (self.open_count, self.open_count == 1)
     }
+    /// A non-spectator user closed it: the new count and whether it was the last.
     pub fn stop_open(&mut self) -> (i32, bool) {
         self.open_count -= 1;
         (self.open_count, self.open_count <= 0)
@@ -402,6 +432,7 @@ impl Shulker {
 /// What the bell's tick asks about an entity it gathered when rung.
 #[derive(Clone, Copy, Debug)]
 pub struct BellEntity {
+    /// Its position.
     pub position: [f64; 3],
     /// `isAlive() && !isRemoved()`.
     pub alive: bool,
@@ -412,15 +443,22 @@ pub struct BellEntity {
 /// `BellBlockEntity`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Bell {
+    /// Ticks since it was rung.
     pub ticks: i32,
+    /// Whether it shakes.
     pub shaking: bool,
     /// `clickDirection` as a 3D data value.
+    /// The direction it was clicked from.
     pub click_direction: Option<u8>,
+    /// Game time of the last ring.
     pub last_ring_timestamp: i64,
     /// `nearbyEntities`: the living entities around the bell when it was last
     /// gathered, as caller-defined handles.
+    /// The living entities gathered around it.
     pub nearby: Option<Vec<u64>>,
+    /// Whether it resonates.
     pub resonating: bool,
+    /// Ticks left resonating.
     pub resonation_ticks: i32,
 }
 
@@ -535,19 +573,28 @@ impl Bell {
 /// The conduit's `destroyTarget` as the client sees it.
 #[derive(Clone, Copy, Debug)]
 pub struct ConduitTarget {
+    /// Its position.
     pub position: [f64; 3],
+    /// The eye's height.
     pub eye_y: f64,
+    /// How wide it is.
     pub width: f32,
+    /// How tall it is.
     pub height: f32,
 }
 
 /// `ConduitBlockEntity` (client side).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Conduit {
+    /// Its tick counter.
     pub tick_count: i32,
+    /// The eye's rotation.
     pub active_rotation: f32,
+    /// Whether it is active.
     pub is_active: bool,
+    /// Whether it hunts a target.
     pub is_hunting: bool,
+    /// The blocks giving it power.
     pub effect_blocks: Vec<[i32; 3]>,
 }
 
@@ -707,7 +754,9 @@ impl ConduitServer {
 /// `SkullBlockEntity` animation (client ticker of dragon and piglin heads).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Skull {
+    /// Whether it animates.
     pub animating: bool,
+    /// Its tick counter.
     pub tick_count: i32,
 }
 impl Skull {
@@ -725,10 +774,13 @@ impl Skull {
 /// `DecoratedPotBlockEntity.WobbleStyle`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WobbleStyle {
+    /// A positive wobble.
     Positive,
+    /// A negative wobble.
     Negative,
 }
 impl WobbleStyle {
+    /// How many ticks the wobble lasts.
     pub fn duration(self) -> i32 {
         match self {
             Self::Positive => 7,
@@ -740,7 +792,9 @@ impl WobbleStyle {
 /// `DecoratedPotBlockEntity` wobble fields.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct PotWobble {
+    /// Game time it started.
     pub started_at: i64,
+    /// The wobble in progress.
     pub style: Option<WobbleStyle>,
 }
 impl PotWobble {
@@ -772,7 +826,9 @@ impl PotWobble {
 /// `TheEndGatewayBlockEntity` fields the beam reads.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct EndGateway {
+    /// Ticks it has been open.
     pub age: i64,
+    /// Ticks until it can teleport again.
     pub teleport_cooldown: i32,
 }
 impl EndGateway {
@@ -828,6 +884,7 @@ pub enum Ticker {
     Book,
     /// `ShulkerBoxBlockEntity.tick`, with the box's facing.
     Shulker {
+        /// The box's facing as a 3D data value.
         facing: u8,
     },
     /// `BellBlockEntity.clientTick`.
@@ -836,8 +893,10 @@ pub enum Ticker {
     Conduit,
     /// `SkullBlockEntity.animation` (dragon and piglin heads only).
     Skull {
+        /// Whether the head is powered.
         powered: bool,
     },
+    /// `DecoratedPotBlockEntity` wobble.
     Pot,
     /// `TheEndGatewayBlockEntity.beamAnimationTick`.
     Gateway,
@@ -876,15 +935,24 @@ pub fn ticker(name: &str, prop: impl Fn(&str) -> Option<String>) -> Option<Ticke
 /// The animated block entities of a level, by position.
 #[derive(Clone, Debug)]
 pub struct BlockEntityAnims {
+    /// Chest lids by position.
     pub chests: FxHashMap<[i32; 3], ChestLid>,
+    /// Enchanting books by position.
     pub books: FxHashMap<[i32; 3], EnchantingBook>,
     /// `EnchantingTableBlockEntity.RANDOM`, shared by every table.
+    /// The enchanting tables' shared random.
     pub book_random: LegacyRandom,
+    /// Shulkers by position.
     pub shulkers: FxHashMap<[i32; 3], Shulker>,
+    /// Bells by position.
     pub bells: FxHashMap<[i32; 3], Bell>,
+    /// Conduits by position.
     pub conduits: FxHashMap<[i32; 3], Conduit>,
+    /// Skulls by position.
     pub skulls: FxHashMap<[i32; 3], Skull>,
+    /// Decorated pots by position.
     pub pots: FxHashMap<[i32; 3], PotWobble>,
+    /// Gateways by position.
     pub gateways: FxHashMap<[i32; 3], EndGateway>,
     /// The integrated server's copies of the gateways (`portalTick`).
     pub gateway_servers: FxHashMap<[i32; 3], EndGateway>,
@@ -893,10 +961,13 @@ pub struct BlockEntityAnims {
     /// The client level's random (conduit particles).
     pub random: LegacyRandom,
     /// [`Ticker`] by block state id (see [`BlockEntityAnims::classify`]).
+    /// The ticker by block state id.
     pub kinds: Vec<Option<Ticker>>,
     /// The drawn block entities with a ticker, sorted by position, and the
     /// renderer's block entity revision they were read at.
+    /// The drawn block entities with a ticker.
     pub present: Vec<([i32; 3], Ticker)>,
+    /// The block entity revision they were read at.
     pub present_revision: Option<u64>,
 }
 impl Default for BlockEntityAnims {
@@ -981,6 +1052,7 @@ impl BlockEntityAnims {
         self.gateway_servers.remove(&pos);
         self.conduit_servers.remove(&pos);
     }
+    /// Drops the state of every position `keep` refuses.
     pub fn retain(&mut self, keep: impl Fn([i32; 3]) -> bool) {
         self.chests.retain(|p, _| keep(*p));
         self.books.retain(|p, _| keep(*p));

@@ -317,6 +317,7 @@ pub(super) fn scaled(size: [u32; 2], scale: f32) -> [u32; 2] {
     size.map(|s| ((s as f32 * scale).ceil() as u32).max(1))
 }
 
+/// A pack's post chain: its passes, the decode before them and the tonemap after.
 pub struct NativePost {
     passes: Vec<(String, wgpu::RenderPipeline)>,
     layout: wgpu::BindGroupLayout,
@@ -368,6 +369,7 @@ pub struct NativePost {
 pub struct NativeFrame {
     /// The solid terrain's second target, the post stage's `scene_surface`.
     surface: wgpu::Texture,
+    /// The solid terrain's second target, the post stage's `scene_surface`.
     pub surface_view: wgpu::TextureView,
     pub(super) buffer: wgpu::Buffer,
     /// Group 3 of the sky and material stages, and its entries (a material stage that traces
@@ -381,6 +383,7 @@ pub struct NativeFrame {
     /// The light sources a `[ray_tracing]` pack's rays aim at, where its files name them
     /// (`NativePack::build` adds them).
     pub ray_lights: Option<super::ray_lights::RayLights>,
+    /// Group 3, binding 0: the frame every stage reads.
     pub group: wgpu::BindGroup,
     /// The world's depth before translucent terrain (the material stage's `opaque_depth`,
     /// binding 6), copied each frame.
@@ -434,6 +437,7 @@ pub struct NativeFrame {
     /// Whether the world's frame holds linear light for the pack (`[frame] blend = "linear"`),
     /// the decoding copy and the mirror it decoded (`linear_mirror`).
     pub linear: bool,
+    /// The decoding copy pipeline for the world's frame.
     pub decoder: Decoder,
     /// The mirror's: as `decoder`, keeping its alpha; made on the mirror's first frame, so a pack
     /// without one makes no pipeline for it.

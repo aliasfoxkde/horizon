@@ -16,8 +16,8 @@ fn fixture() -> (Scratch, Assets, RenderAssets, MeshTables, Biomes) {
     let path = std::env::temp_dir().join(format!(
         "terrain-source-{}-{}",
         std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
+        web_time::SystemTime::now()
+            .duration_since(web_time::UNIX_EPOCH)
             .unwrap()
             .as_nanos()
     ));

@@ -43,6 +43,7 @@ pub(super) struct ViewCamera {
 const ENTITY_MARGIN: f32 = 1.0 / 1024.0;
 
 impl ViewCamera {
+    /// Builds the view's camera matrices from the mod's view description.
     pub fn new(view: &native_render::WorldView, camera: DVec3, far: f32) -> Self {
         let aspect = view.size[0] as f32 / view.size[1] as f32;
         let mut rotation = crate::camera::view_matrix_rolled(view.yaw, view.pitch, view.roll);
@@ -99,7 +100,9 @@ fn near_plane_on(view_proj: Mat4, plane: Vec4, k: f32) -> Mat4 {
 /// are the ones the view unmirrored drops (gfx.rs builds the per-section ones, `flat::Flat` the
 /// flat ones).
 pub(crate) struct Flipped {
+    /// The solid pipeline with front faces culled.
     pub solid: SolidPipeline,
+    /// The translucent pipeline with front faces culled.
     pub translucent: wgpu::RenderPipeline,
 }
 
@@ -120,6 +123,7 @@ pub(super) struct Kept {
     capture_target: Option<Target>,
     flipped: Flipped,
     clipped_entities: wgpu::RenderPipeline,
+    /// This frame's views and their sections.
     pub sections: super::view_sections::Sections,
 }
 
@@ -155,11 +159,17 @@ impl Kept {
 
 /// What of the frame the views draw.
 struct Lists {
+    /// The views' globals, in the frame's own buffer.
     pub globals: Globals,
+    /// The clear colour the views clear with.
     pub clear: wgpu::Color,
+    /// Whether the sky draws.
     pub sky: bool,
+    /// Whether the frame drew flat.
     pub flat: bool,
+    /// Whether the frame is HDR.
     pub hdr: bool,
+    /// The frame's entity quads.
     pub entity_quads: u32,
 }
 

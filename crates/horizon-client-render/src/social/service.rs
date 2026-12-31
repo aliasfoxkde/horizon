@@ -1,13 +1,10 @@
-use crate::Instant;
 use super::{
     FriendData, Presence, PresenceStatus, ResultCode, lock, model::presence_of, parse_friends,
 };
+use crate::Instant;
 use crate::auth::{self, AuthSession};
 use serde_json::{Value, json};
-use std::{
-    sync::Arc,
-    time::{Duration},
-};
+use std::{sync::Arc, time::Duration};
 
 /// `MinecraftServicesFriendsService`: the HTTP client and its caches.
 #[derive(Default)]

@@ -6,6 +6,7 @@ use std::collections::HashMap;
 #[derive(Debug)]
 pub struct FixFailed;
 
+/// The raw key-value lines.
 pub type Raw = HashMap<String, String>;
 
 /// OptionsKeyLwjgl3Fix.MAP: GLFW 2 key codes to key names.

@@ -38,6 +38,7 @@ struct Slot {
     state: Arc<AtomicU8>,
 }
 
+/// Timestamp queries resolved and read back over frames.
 pub struct GpuTimer {
     queries: wgpu::QuerySet,
     resolve: wgpu::Buffer,
@@ -75,6 +76,7 @@ impl GpuTimer {
         adapter.features()
             & (wgpu::Features::TIMESTAMP_QUERY | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS)
     }
+    /// Builds the timer, or `None` when the device lacks timestamp queries.
     pub fn new(device: &wgpu::Device, queue: &wgpu::Queue) -> Option<Self> {
         if !device.features().contains(wgpu::Features::TIMESTAMP_QUERY) {
             return None;
@@ -138,6 +140,7 @@ impl GpuTimer {
             resolved: Vec::new(),
         })
     }
+    /// Writes this frame's timestamps into a free slot.
     pub fn begin(&mut self, encoder: &mut wgpu::CommandEncoder) {
         if self
             .slots

@@ -1,10 +1,12 @@
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+/// The job kinds timed.
 pub const KINDS: [&str; 7] = [
     "load", "generate", "decorate", "finish", "light", "mesh", "other",
 ];
 static ENABLED: AtomicBool = AtomicBool::new(false);
 static NANOS: [AtomicU64; 7] = [const { AtomicU64::new(0) }; 7];
 static COUNT: [AtomicU64; 7] = [const { AtomicU64::new(0) }; 7];
+/// Turns the timing on or off.
 pub fn enable(on: bool) {
     ENABLED.store(on, Ordering::Relaxed);
 }

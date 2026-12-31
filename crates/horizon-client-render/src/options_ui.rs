@@ -1549,18 +1549,31 @@ pub fn binding_text(key: &str, modifiers: u32) -> Text {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The options screens.
 pub enum Page {
+    /// The main options screen.
     Main,
+    /// Video settings.
     Video,
+    /// Sound settings.
     Sound,
+    /// Controls.
     Controls,
+    /// Key binds.
     KeyBinds,
+    /// Mouse settings.
     Mouse,
+    /// Chat settings.
     Chat,
+    /// Accessibility.
     Accessibility,
+    /// Language.
     Language,
+    /// Font settings.
     Font,
+    /// Resource packs.
     Packs,
+    /// Mods.
     Mods,
     /// Browse mods: the registry's content mods, searched (`mod_browser`).
     ModBrowser,
@@ -1578,18 +1591,23 @@ pub enum Page {
     PackOptions,
     /// Horizon's graphics settings (`graphics_ui`).
     Graphics,
+    /// Advanced graphics.
     GraphicsAdvanced,
+    /// HDR graphics.
     GraphicsHdr,
     /// HDR calibration, full screen (`calibration`).
     HdrCalibration,
     /// Horizon's controller settings and button binds.
     Controller,
+    /// Controller binds.
     PadBinds,
     /// The radial menu's pages (`radial_editor`), on the settings shell, and a page's name.
     ControllerRadial,
+    /// A radial page's name.
     ControllerRadialName,
     /// The list of every action for one of its slots.
     ControllerRadialPick,
+    /// Extras.
     Extras,
     /// PvP & HUD (`pvp`): the extras a PvP player sets, on their own page.
     Pvp,
@@ -1747,7 +1765,9 @@ pub enum Event {
     /// The Pack Options page closed with changes: the player's choices of its entries, the
     /// ones that differ from their defaults (the others went back to theirs).
     PackOptions {
+        /// The entries chosen.
         entries: Vec<String>,
+        /// Their values.
         chosen: std::collections::BTreeMap<String, horizon_polytone::pack::ConfigValue>,
     },
     /// An accepted button press or the release of a slider.
@@ -1774,9 +1794,11 @@ pub enum Event {
     Packs(Vec<String>),
     /// Create World's Data Packs screen closed with a new selection.
     DataPacks(Vec<String>),
+    /// Open the resource pack folder.
     OpenPackFolder,
     /// Data Packs' Open Pack Folder: create the folder if needed and open it.
     OpenDataPackFolder(std::path::PathBuf),
+    /// Open the mods folder.
     OpenModFolder,
     /// A link on the Mods screen (Homepage, Issues, a license): confirm and open it.
     OpenLink(String),
@@ -1795,6 +1817,7 @@ pub enum Event {
     ListShaderPacks,
     /// A shader pack was picked or turned off: save and apply it.
     ShaderPack,
+    /// Open the shader pack folder.
     OpenShaderPackFolder,
     /// The Shader Options page opened: read the picked pack's options into `shader_options`.
     OpenShaderOptions,
@@ -1847,8 +1870,10 @@ pub struct MusicGroup {
     /// The rows, in `sounds.json` order.
     pub tracks: Vec<MusicTrack>,
 }
+/// The options UI: its page stack, input and per-screen state.
 pub struct OptionsUi {
     frame_draw: Option<draw::FrameDraw>,
+    /// The pages open, the last on top.
     pub stack: Vec<Page>,
     scroll: f32,
     pub(crate) dragging: Option<Opt>,
@@ -1876,6 +1901,7 @@ pub struct OptionsUi {
     /// The pad's focus drives the page: its hidden pointer sits mid-widget, so a tooltip goes
     /// under the widget instead of beside the pointer.
     pub pad_driving: bool,
+    /// The languages to choose from.
     pub languages: Vec<LanguageInfo>,
     language_choice: Option<String>,
     language_search: ui::EditBox,
@@ -1892,6 +1918,7 @@ pub struct OptionsUi {
     pub pack_browser: bool,
     /// Packs: the packs found and the selection the screen opens with.
     pub pack_infos: Vec<crate::pack_screen::PackInfo>,
+    /// The chosen packs.
     pub pack_selection: Vec<String>,
     /// The open pack screen, made at its first frame.
     pub pack_screen: Option<crate::pack_screen::PackScreen>,
@@ -1914,6 +1941,7 @@ pub struct OptionsUi {
     /// The selection carried over from a pack screen made again over a changed pack list
     /// (`update_pack_infos`) differs from the settings'.
     pack_reselected: bool,
+    /// Whether it is opened in a world.
     pub in_world: bool,
     /// AccessibilityOptionsScreen: the loaded world's experimental feature.
     pub minecart_improvements: bool,
@@ -1936,13 +1964,17 @@ pub struct OptionsUi {
     /// Pack Options, on the settings shell, and the packs' Polytone config entries by pack id
     /// (the game fills them beside `pack_infos`).
     pack_options: shell::Shell<crate::pack_options_ui::PackOptionsScreen>,
+    /// The packs' Polytone configs.
     pub pack_configs: std::collections::BTreeMap<String, horizon_polytone::pack::Configs>,
+    /// The split-screen profiles.
     pub split_profiles: crate::split_profiles::SplitProfiles,
     /// HDR calibration while its page is open.
     pub calibration: Option<crate::hdr_calibration::Calibration>,
     /// The window as calibration found it before making it fullscreen (the game keeps it).
     pub calibration_window: Option<crate::hdr_calibration::WindowState>,
+    /// The split-screen setup.
     pub split_setup: crate::split_ui::SplitUi,
+    /// The Studio's state.
     pub studio: crate::studio_ui::StudioUi,
     /// The AI Agent page's status lines (set by the game while it shows).
     pub agent_status: Vec<String>,
@@ -2378,6 +2410,7 @@ impl OptionsUi {
                 Page::Video | Page::Controls | Page::KeyBinds | Page::ModBrowser
             )
     }
+    /// The page on top.
     pub fn page(&self) -> Page {
         *self.stack.last().unwrap_or(&Page::Main)
     }
@@ -2409,6 +2442,7 @@ impl OptionsUi {
             self.push(page);
         }
     }
+    /// Opens the screen.
     pub fn open(&mut self, in_world: bool) {
         self.open_at(in_world, Page::Main);
     }
@@ -2554,6 +2588,7 @@ impl OptionsUi {
     pub fn reveal(&mut self, s: &Settings, size: (f32, f32), rect: [f32; 4]) -> Option<f32> {
         self.shell_mut()?.reveal(s, size, rect)
     }
+    /// Sets the graphics benchmark view shown, if any.
     pub fn set_graphics_benchmark(
         &mut self,
         view: Option<std::sync::Arc<crate::graphics_ui::BenchmarkView>>,
@@ -3692,6 +3727,7 @@ impl OptionsUi {
             _ => value,
         }
     }
+    /// A mouse release: the events it emits.
     pub fn release(&mut self) -> Vec<Event> {
         self.scrollbar_drag_y = None;
         if let Some(p) = &mut self.pack_screen {
@@ -3722,6 +3758,7 @@ impl OptionsUi {
             Vec::new()
         }
     }
+    /// A scroll of `amount`.
     pub fn scroll(&mut self, s: &Settings, size: (f32, f32), amount: f32) {
         let layout = self.built_layout(s, size.0, size.1);
         let (_, top, bottom, content) = layout.parts();
@@ -4033,6 +4070,7 @@ impl OptionsUi {
             .filter(|_| self.page() == Page::HdrCalibration)
             .map(|c| c.picture(&atlas.font, size))
     }
+    /// Goes back a page: the events it emits.
     pub fn back(&mut self, s: &mut Settings) -> Vec<Event> {
         self.relayout();
         let mut events = Vec::new();

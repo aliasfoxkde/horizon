@@ -1,6 +1,7 @@
 //! `/compute` (ComputeCommand): context number providers
 //! (`context_int_provider`, `context_float_provider`) evaluated in a loot
 //! context of the source, optionally with a block or a target entity.
+#[cfg(test)]
 use crate::Instant;
 use super::{Arg, Context, Game, R, Target, err};
 use horizon_client::{command::CommandError, text::Text};

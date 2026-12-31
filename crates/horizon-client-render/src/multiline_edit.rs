@@ -73,16 +73,23 @@ pub struct MultiLineEdit {
     line_limit: Option<usize>,
     /// `displayLines`.
     lines: Vec<(usize, usize)>,
+    /// Left edge.
     pub x: f32,
+    /// Top edge.
     pub y: f32,
+    /// Width.
     pub width: f32,
+    /// Height.
     pub height: f32,
+    /// Whether it has focus.
     pub focused: bool,
     focused_at: Instant,
+    /// The scroll amount.
     pub scroll: Scroll,
 }
 
 impl MultiLineEdit {
+    /// An empty box.
     pub fn new(font: &Font, x: f32, y: f32, width: f32, height: f32) -> Self {
         let mut edit = Self {
             chars: Vec::new(),
@@ -108,24 +115,31 @@ impl MultiLineEdit {
     fn text_width(&self) -> f32 {
         self.width - 2.0 * PADDING
     }
+    /// Sets the longest text.
     pub fn set_character_limit(&mut self, limit: usize) {
         self.character_limit = Some(limit);
     }
+    /// Sets the most lines.
     pub fn set_line_limit(&mut self, limit: usize) {
         self.line_limit = Some(limit);
     }
+    /// The text.
     pub fn value(&self) -> String {
         self.chars.iter().collect()
     }
+    /// The cursor position.
     pub fn cursor(&self) -> usize {
         self.cursor
     }
+    /// How many display lines.
     pub fn line_count(&self) -> usize {
         self.lines.len()
     }
+    /// The display lines, as character ranges.
     pub fn lines(&self) -> &[(usize, usize)] {
         &self.lines
     }
+    /// Whether there is a selection.
     pub fn has_selection(&self) -> bool {
         self.select_cursor != self.cursor
     }
@@ -136,6 +150,7 @@ impl MultiLineEdit {
             self.select_cursor.max(self.cursor),
         )
     }
+    /// The selected text.
     pub fn selected_text(&self) -> String {
         let (begin, end) = self.selected();
         self.chars[begin..end].iter().collect()

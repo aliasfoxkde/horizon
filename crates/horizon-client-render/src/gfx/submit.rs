@@ -32,9 +32,13 @@ pub type AfterSubmit = Box<dyn FnOnce() + Send>;
 pub type AfterSubmit = Box<dyn FnOnce()>;
 
 /// A frame for the submit thread: its commands and, in a window, the surface to present.
+/// A frame for the submit thread.
 pub struct Job {
+    /// Its commands.
     pub encoder: wgpu::CommandEncoder,
+    /// The surface to present, in a window.
     pub surface: Option<wgpu::SurfaceTexture>,
+    /// What runs after it is submitted.
     pub after: Option<AfterSubmit>,
 }
 
@@ -79,6 +83,7 @@ pub struct Queue {
 impl Queue {
     /// `threaded`: frames may go to a submit thread (the renderer asks [`wanted`]).
     pub fn new(queue: wgpu::Queue, threaded: bool) -> Self {
+        #[allow(unused_mut)]
         let mut this = Self {
             queue,
             thread: None,
@@ -95,64 +100,66 @@ impl Queue {
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
-        if !threaded {
-            return this;
-        }
-        let (jobs, job_rx) = mpsc::channel::<Sent>();
-        let (done_tx, done) = mpsc::channel();
-        let queue = this.queue.clone();
-        let lost_frame = Arc::clone(&this.lost);
-        let lost_copies = Arc::clone(&this.copies_lost);
-        let spawned = std::thread::Builder::new()
-            .name("Render submit".into())
-            .spawn(move || {
-                for Sent { job, first, device } in job_rx {
-                    let device = device.as_ref();
-                    // What goes ahead of the frame is submitted on its own, so the frame running
-                    // out of video memory does not take it along. Skip the error scope when no
-                    // copies were staged ahead of the frame (steady-state frames).
-                    let ahead = first.and_then(|first| {
-                        out_of_memory(device, || {
-                            queue.submit([first]);
-                        })
-                        .1
-                    });
-                    let (commands, lost) = out_of_memory(device, || job.encoder.finish());
-                    // Given up where finishing it ran out of video memory (#13624), as its
-                    // commands may hold what failed: its readbacks (`after`) still start, as one
-                    // never started would hold its slot for good, its image is presented as wgpu
-                    // clears an image nothing drew to, and the renderer is told (`take_lost`).
-                    let commands = lost.is_none().then_some(commands);
-                    let (submission, failed) = out_of_memory(device, || queue.submit(commands));
-                    if ahead.is_some() {
-                        lost_copies.store(true, Ordering::Release);
-                    }
-                    if let Some(error) = ahead.or(lost).or(failed) {
-                        super::frame_targets::warn_frame_lost(&error);
-                        lost_frame.store(true, Ordering::Release);
-                    }
-                    if let Some(after) = job.after {
-                        after();
-                    }
-                    if let Some(surface) = job.surface {
-                        queue.present(surface);
-                    }
-                    if done_tx.send(submission).is_err() {
-                        break;
-                    }
-                }
-            });
-        match spawned {
-            Ok(handle) => {
-                this.thread = Some(Thread {
-                    jobs: Some(jobs),
-                    handle: Some(handle),
-                });
-                *this.lock() = Some(Landing { done, landed: None });
+            if !threaded {
+                return this;
             }
-            Err(e) => log::warn!("Horizon renderer: no submit thread ({e}); submitting in place"),
-        }
-        this
+            let (jobs, job_rx) = mpsc::channel::<Sent>();
+            let (done_tx, done) = mpsc::channel();
+            let queue = this.queue.clone();
+            let lost_frame = Arc::clone(&this.lost);
+            let lost_copies = Arc::clone(&this.copies_lost);
+            let spawned = std::thread::Builder::new()
+                .name("Render submit".into())
+                .spawn(move || {
+                    for Sent { job, first, device } in job_rx {
+                        let device = device.as_ref();
+                        // What goes ahead of the frame is submitted on its own, so the frame running
+                        // out of video memory does not take it along. Skip the error scope when no
+                        // copies were staged ahead of the frame (steady-state frames).
+                        let ahead = first.and_then(|first| {
+                            out_of_memory(device, || {
+                                queue.submit([first]);
+                            })
+                            .1
+                        });
+                        let (commands, lost) = out_of_memory(device, || job.encoder.finish());
+                        // Given up where finishing it ran out of video memory (#13624), as its
+                        // commands may hold what failed: its readbacks (`after`) still start, as one
+                        // never started would hold its slot for good, its image is presented as wgpu
+                        // clears an image nothing drew to, and the renderer is told (`take_lost`).
+                        let commands = lost.is_none().then_some(commands);
+                        let (submission, failed) = out_of_memory(device, || queue.submit(commands));
+                        if ahead.is_some() {
+                            lost_copies.store(true, Ordering::Release);
+                        }
+                        if let Some(error) = ahead.or(lost).or(failed) {
+                            super::frame_targets::warn_frame_lost(&error);
+                            lost_frame.store(true, Ordering::Release);
+                        }
+                        if let Some(after) = job.after {
+                            after();
+                        }
+                        if let Some(surface) = job.surface {
+                            queue.present(surface);
+                        }
+                        if done_tx.send(submission).is_err() {
+                            break;
+                        }
+                    }
+                });
+            match spawned {
+                Ok(handle) => {
+                    this.thread = Some(Thread {
+                        jobs: Some(jobs),
+                        handle: Some(handle),
+                    });
+                    *this.lock() = Some(Landing { done, landed: None });
+                }
+                Err(e) => {
+                    log::warn!("Horizon renderer: no submit thread ({e}); submitting in place")
+                }
+            }
+            this
         }
     }
     fn lock(&self) -> std::sync::MutexGuard<'_, Option<Landing>> {

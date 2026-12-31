@@ -25,10 +25,15 @@ pub const LIMIT: usize = 20;
 /// One search hit, as much of it as the list draws.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Hit {
+    /// Its project id.
     pub id: String,
+    /// Its title.
     pub title: String,
+    /// Its author.
     pub author: String,
+    /// Its description.
     pub description: String,
+    /// How many downloads it has.
     pub downloads: u64,
     /// Modrinth's icon for the project, empty when it has none.
     pub icon_url: String,
@@ -37,7 +42,11 @@ pub struct Hit {
 /// What the worker sends back.
 #[derive(Debug)]
 pub enum Message {
-    Results(Vec<Hit>),
+    /// Search results.
+    Results(
+        /// The hits.
+        Vec<Hit>,
+    ),
     /// A project's icon, as the PNG bytes Modrinth served.
     Icon(String, Vec<u8>),
     /// A pack landed in the packs folder under this file name.
@@ -234,9 +243,13 @@ pub fn free_path(dir: &Path, name: &str) -> Option<PathBuf> {
 
 /// The browser's state, owned by the pack screen.
 pub struct Browser {
+    /// The search text.
     pub query: String,
+    /// The results.
     pub hits: Vec<Hit>,
+    /// The selected hit.
     pub selected: Option<usize>,
+    /// The scroll offset.
     pub scroll: f64,
     /// Set while a search or a download is in flight.
     pub busy: bool,
@@ -290,6 +303,7 @@ impl Default for Browser {
 }
 
 impl Browser {
+    /// An empty browser.
     pub fn new() -> Self {
         let (sender, receiver) = channel();
         Self {

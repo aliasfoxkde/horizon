@@ -19,52 +19,76 @@ use std::{
     sync::{Arc, RwLock},
 };
 
+/// The sound engine's hook points for native mods.
 pub mod hooks;
 
 /// `SoundSource` indices (vanilla order).
+/// The master source.
 pub const MASTER: usize = 0;
+/// Music.
 pub const MUSIC: usize = 1;
+/// Records (jukeboxes).
 pub const RECORDS: usize = 2;
+/// Weather.
 pub const WEATHER: usize = 3;
+/// Blocks.
 pub const BLOCKS: usize = 4;
+/// Neutral mobs.
 pub const NEUTRAL: usize = 6;
+/// Players.
 pub const PLAYERS: usize = 7;
+/// Ambient.
 pub const AMBIENT: usize = 8;
+/// UI.
 pub const UI: usize = 10;
 /// The pool sizes `Library.init` derives from OpenAL Soft's default 255 mono
 /// sources: `clamp((int) sqrt(255), 2, 8)` streaming, the rest static.
+/// Static source channels.
 pub const STATIC_CHANNELS: usize = 247;
+/// Streaming source channels.
 pub const STREAMING_CHANNELS: usize = 8;
 /// Static channels only sounds played to the listener (no position) may take
 /// while the `uiSoundReserve` extra is on.
 pub const HEARD_RESERVE: usize = 16;
 
+/// How a play request ended.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PlayResult {
+    /// The sound plays.
     Started,
+    /// It plays muted.
     StartedSilently,
+    /// It does not play.
     NotStarted,
 }
 /// `SoundInstance.Attenuation`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Attenuation {
+    /// No distance falloff.
     None,
+    /// Linear falloff.
     Linear,
 }
 /// The object an entity-bound sound follows. Clones retain the same object,
 /// even after the world replaces another entity with the same numeric id.
 #[derive(Clone, Debug)]
 pub struct SoundEntity {
+    /// The entity's id.
     pub id: u32,
     state: Arc<RwLock<SoundEntityState>>,
 }
 #[derive(Clone, Copy, Debug)]
+/// The mutable state of a sound object.
 pub struct SoundEntityState {
+    /// Where it is.
     pub position: [f64; 3],
+    /// Whether it is silent.
     pub silent: bool,
+    /// Whether it is removed.
     pub removed: bool,
 }
 impl SoundEntity {
+    /// A sound object for entity `id` at `position`.
     pub fn new(id: u32, position: [f64; 3], silent: bool) -> Self {
         Self {
             id,
@@ -75,9 +99,11 @@ impl SoundEntity {
             })),
         }
     }
+    /// The current state.
     pub fn state(&self) -> SoundEntityState {
         *self.state.read().unwrap()
     }
+    /// Replaces the state.
     pub fn update(&self, state: SoundEntityState) {
         *self.state.write().unwrap() = state;
     }
@@ -96,46 +122,59 @@ pub enum Ticking {
     EntityBound,
     /// `BiomeAmbientSoundsHandler.LoopSoundInstance`.
     BiomeLoop {
+        /// Fade ticks.
         fade: i32,
+        /// The fade direction.
         direction: i32,
     },
     /// `UnderLiquidAmbientSoundInstance`.
     UnderLiquidLoop {
+        /// Fade ticks.
         fade: i32,
     },
     /// `UnderLiquidSubSound`.
     UnderLiquidSub,
     /// `MinecartSoundInstance` following a minecart.
     Minecart {
+        /// The minecart's entity id.
         cart: u32,
     },
     /// `RidingMinecartSoundInstance` for the player riding a minecart.
     RidingMinecart {
+        /// The minecart's entity id.
         cart: u32,
+        /// Whether the sound is underwater.
         underwater: bool,
     },
     /// `BeeFlyingSoundInstance`, or `BeeAggressiveSoundInstance` when
     /// `aggressive`.
     Bee {
+        /// The bee's entity id.
         bee: u32,
+        /// Whether it is aggressive.
         aggressive: bool,
     },
     /// `GuardianAttackSoundInstance`.
     GuardianAttack {
+        /// The guardian's entity id.
         guardian: u32,
     },
     /// `SnifferSoundInstance`.
     Sniffer {
+        /// The sniffer's entity id.
         sniffer: u32,
     },
     /// `ElytraOnPlayerSoundInstance`: ticks since it started.
     Elytra {
+        /// Ticks since it started.
         time: i32,
     },
     /// `RidingEntitySoundInstance` for the player riding a happy ghast
     /// (`underwater_sound` false) or a nautilus (true).
     RidingEntity {
+        /// The ridden entity's id.
         entity: u32,
+        /// Whether to play the underwater variant.
         underwater_sound: bool,
     },
     /// A native mod's music layer (`MusicLayers`), whose volume its owner
@@ -143,10 +182,14 @@ pub enum Ticking {
     MusicLayer,
     /// A client mod's sound (`play_local_sound`), which its `SoundRef` fades.
     Mod {
+        /// The fade in progress.
         fade: Option<Fade>,
     },
+    /// `DirectionalSoundInstance`: heard from a direction, not a place.
     Directional {
+        /// The x angle.
         x_angle: f32,
+        /// The y angle.
         y_angle: f32,
     },
 }
@@ -154,8 +197,11 @@ pub enum Ticking {
 /// `left` reaches 0 and the volume is `target`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Fade {
+    /// Volume added each tick.
     pub step: f32,
+    /// The volume it ends at.
     pub target: f32,
+    /// Ticks left.
     pub left: u32,
 }
 // The volumes are finite (checked where a mod asks for the fade), so equality is total.
@@ -178,7 +224,9 @@ fn directional_position(camera: [f64; 3], x_angle: f32, y_angle: f32) -> [f64; 3
 /// What a minecart's sound instances read about it.
 #[derive(Clone, Copy, Debug)]
 pub struct CartSound {
+    /// The cart's entity id.
     pub id: u32,
+    /// Where it is.
     pub position: [f64; 3],
     /// `getDeltaMovement().horizontalDistance()`.
     pub speed: f64,
@@ -186,16 +234,19 @@ pub struct CartSound {
 /// What a bee's or a guardian's sound instance reads about it.
 #[derive(Clone, Copy, Debug)]
 pub struct MobSound {
+    /// The mob's entity id.
     pub id: u32,
+    /// Where it is.
     pub position: [f64; 3],
     /// `getDeltaMovement().horizontalDistance()`.
     pub speed: f64,
+    /// Whether it is a baby.
     pub baby: bool,
-    /// `Bee.isAngry`.
+    /// Whether it is angry.
     pub angry: bool,
-    /// `isSilent`.
+    /// Whether it is silent.
     pub silent: bool,
-    /// `Guardian.getAttackAnimationScale(0)`.
+    /// The attack animation scale.
     pub attack_scale: f32,
     /// `getTarget() == null && Sniffer.canPlayDiggingSound()`.
     pub sniffer_digging: bool,
@@ -203,6 +254,7 @@ pub struct MobSound {
 /// What a `RidingEntitySoundInstance` reads about the mob the player rides.
 #[derive(Clone, Copy, Debug)]
 pub struct RiddenSound {
+    /// The ridden entity's id.
     pub id: u32,
     /// `getDeltaMovement().length()`.
     pub speed: f64,
@@ -214,7 +266,9 @@ pub struct RiddenSound {
 /// What tickable instances read about the player and the entities they follow.
 #[derive(Clone, Debug, Default)]
 pub struct TickContext {
+    /// Whether the player is underwater.
     pub player_underwater: bool,
+    /// Whether the player is removed.
     pub player_removed: bool,
     /// The minecart the player rides.
     pub vehicle: Option<u32>,
@@ -237,28 +291,41 @@ pub struct TickContext {
 }
 /// `AbstractSoundInstance` and its subclasses' fields.
 #[derive(Clone, Debug)]
+/// One playing sound.
 pub struct SoundInstance {
     live_settings: std::cell::OnceCell<std::cell::RefCell<hooks::LiveSettings>>,
+    /// The sound event id.
     pub identifier: String,
+    /// The sound source index.
     pub source: usize,
+    /// Volume, 0..1.
     pub volume: f32,
+    /// Pitch.
     pub pitch: f32,
+    /// Where it is heard.
     pub position: [f64; 3],
+    /// Whether it loops.
     pub looping: bool,
+    /// Ticks before it starts.
     pub delay: i32,
+    /// How it falls off with distance.
     pub attenuation: Attenuation,
+    /// Whether it is relative to the listener.
     pub relative: bool,
+    /// Its random.
     pub random: LegacyRandom,
+    /// Whether it may start muted.
     pub can_start_silent: bool,
+    /// What ticks it.
     pub ticking: Ticking,
     /// A stable entity reference, separate from its reusable network id.
+    /// The entity it follows.
     pub bound_entity: Option<SoundEntity>,
-    /// `AbstractTickableSoundInstance.stopped`.
+    /// Whether it stopped.
     pub stopped: bool,
-    /// `sound` after `getOrResolve`, or the sound a caller chose for the
-    /// instance (`chosen`).
+    /// The resolved sound, or the caller's choice.
     pub sound: Option<Sound>,
-    /// `soundEvent != null` after `getOrResolve`, and its subtitle.
+    /// The event and its subtitle after resolution.
     pub event: Option<Option<String>>,
     /// The caller picked `sound` itself (the Music page leaves its off tracks
     /// out), so `resolve` keeps it. Every other instance resolves again at each
@@ -267,6 +334,7 @@ pub struct SoundInstance {
 }
 impl SoundInstance {
     #[allow(clippy::too_many_arguments)]
+    /// A new instance of `identifier` on `source`.
     pub fn new(
         identifier: &str,
         source: usize,
@@ -679,6 +747,7 @@ impl SoundInstance {
         s.ticking = Ticking::Directional { x_angle, y_angle };
         s
     }
+    /// Whether it is tickable.
     pub fn tickable(&self) -> bool {
         self.ticking != Ticking::No
     }
@@ -983,22 +1052,31 @@ pub type InstanceId = u64;
 /// A backend channel (an OpenAL source).
 pub type ChannelId = u64;
 /// The OpenAL side: `Channel` operations, all applied immediately.
+/// The OpenAL side, applied immediately.
 pub trait Backend {
     /// `Channel.create`.
     fn create(&mut self, streaming: bool) -> Option<ChannelId>;
     /// `Channel.destroy`.
     fn destroy(&mut self, channel: ChannelId);
+    /// Sets the pitch.
     fn set_pitch(&mut self, channel: ChannelId, pitch: f32);
+    /// Sets the volume.
     fn set_volume(&mut self, channel: ChannelId, volume: f32);
     /// `Some(max distance)` for `linearAttenuation`, None for `disableAttenuation`.
     fn set_attenuation(&mut self, channel: ChannelId, linear: Option<f32>);
+    /// Sets whether it loops.
     fn set_looping(&mut self, channel: ChannelId, looping: bool);
+    /// Sets where it is.
     fn set_position(&mut self, channel: ChannelId, position: [f64; 3]);
+    /// Sets whether it is relative to the listener.
     fn set_relative(&mut self, channel: ChannelId, relative: bool);
     /// Attach the sound's buffer or stream (when loaded) and play it.
     fn start(&mut self, channel: ChannelId, sound: &Sound, looping: bool);
+    /// Stops it.
     fn stop(&mut self, channel: ChannelId);
+    /// Pauses it.
     fn pause(&mut self, channel: ChannelId);
+    /// Resumes it.
     fn unpause(&mut self, channel: ChannelId);
     /// `Channel.stopped`.
     fn stopped(&mut self, channel: ChannelId) -> bool;
@@ -1070,12 +1148,19 @@ fn source_bit(source: usize) -> u16 {
 }
 /// A `SoundEventListener.onPlaySound` call.
 #[derive(Clone, Debug, PartialEq)]
+/// One sound played, as a listener is told.
 pub struct Notification {
+    /// The sound event id.
     pub identifier: String,
+    /// Its subtitle.
     pub subtitle: Option<String>,
+    /// Where it played.
     pub position: [f64; 3],
+    /// Whether it is relative to the listener.
     pub relative: bool,
+    /// Whether it loops.
     pub looping: bool,
+    /// Its audible range.
     pub range: f32,
 }
 /// `ChannelAccess.ChannelHandle`.
@@ -1096,15 +1181,23 @@ struct Handle {
 pub struct SoundPlayback<'a> {
     /// Engine-local handle; not unique across split-screen engines.
     pub instance: InstanceId,
+    /// The sound event id.
     pub identifier: &'a str,
+    /// The vanilla sound source index.
     pub source: usize,
+    /// Where it plays.
     pub position: [f64; 3],
+    /// Whether it is relative to the listener.
     pub relative: bool,
+    /// Whether it starts rather than updates.
     pub starting: bool,
 }
+/// Called before a sound's volume and pitch are set; may change them and whether it starts.
 pub type PlaybackHook = fn(&SoundPlayback<'_>, &mut f32, &mut f32, &mut bool);
 
+/// The sound engine: registry, channels and playing instances.
 pub struct SoundEngine {
+    /// The sound registry.
     pub registry: SoundRegistry,
     playback_hook: Option<PlaybackHook>,
     /// `loaded`: the library opened.
@@ -1135,6 +1228,7 @@ pub struct SoundEngine {
     delete_time: FxHashMap<InstanceId, i32>,
     queued_tickable: Vec<InstanceId>,
     used: [usize; 2],
+    /// Static and streaming channel limits.
     pub limits: [usize; 2],
     /// `Options.getSoundSourceVolume` per source (index 0 is master).
     pub source_volumes: [f32; 11],
@@ -1143,6 +1237,7 @@ pub struct SoundEngine {
     /// Static channels positional sounds leave free for the ones played to the
     /// listener: 0 as vanilla, `HEARD_RESERVE` with the `uiSoundReserve` extra.
     pub listener_reserve: usize,
+    /// The sounds played, as listeners are told.
     pub notifications: Vec<Notification>,
     /// The client's loop context, rebuilt with each resource generation, for the
     /// sound hooks (`hooks`). Absent on a server, which has no sound.
@@ -1157,6 +1252,7 @@ fn handle_channel(h: &Handle) -> Option<ChannelId> {
     h.channel
 }
 impl SoundEngine {
+    /// An engine over `registry`.
     pub fn new(registry: SoundRegistry) -> Self {
         Self {
             registry,
@@ -1296,12 +1392,15 @@ impl SoundEngine {
             "used": self.used,
         })
     }
+    /// The instance, if it exists.
     pub fn instance(&self, id: InstanceId) -> Option<&SoundInstance> {
         self.instances.get(&id)
     }
+    /// The instance, to change, if it exists.
     pub fn instance_mut(&mut self, id: InstanceId) -> Option<&mut SoundInstance> {
         self.instances.get_mut(&id)
     }
+    /// The engine's tick counter.
     pub fn tick_count(&self) -> i32 {
         self.tick_count
     }
@@ -1366,6 +1465,7 @@ impl SoundEngine {
         self.gain_by_source[source] = gain.clamp(0.0, 1.0);
         self.refresh_category_volume(source, backend);
     }
+    /// The gain of a sound source.
     pub fn category_gain(&self, source: usize) -> f32 {
         self.gain_by_source[source]
     }
@@ -2009,6 +2109,7 @@ impl SoundEngine {
 }
 /// The `SoundManager` calls game code makes.
 pub trait Sounds {
+    /// The engine.
     fn engine(&mut self) -> &mut SoundEngine;
     /// `SoundManager.play` of a new instance (`retain`: the caller keeps it).
     fn play_instance(&mut self, instance: SoundInstance, retain: bool) -> (InstanceId, PlayResult);
@@ -2029,7 +2130,9 @@ pub trait Sounds {
 }
 /// An engine with its backend.
 pub struct Bound<'a, B: Backend> {
+    /// The engine.
     pub engine: &'a mut SoundEngine,
+    /// The backend it plays on.
     pub backend: &'a mut B,
 }
 impl<B: Backend> Sounds for Bound<'_, B> {
@@ -2051,6 +2154,7 @@ impl<B: Backend> Sounds for Bound<'_, B> {
     }
 }
 #[cfg(any(test, feature = "test-support"))]
+/// A backend that records what was asked of it, for tests.
 pub mod test_backend {
     use super::{Backend, ChannelId};
     use crate::sound_events::Sound;
@@ -2059,9 +2163,13 @@ pub mod test_backend {
     #[derive(Default)]
     pub struct Null {
         next: ChannelId,
+        /// Whether each channel was stopped.
         pub stopped: HashMap<ChannelId, bool>,
+        /// Each channel's volume.
         pub volume: HashMap<ChannelId, f32>,
+        /// Each channel's pitch.
         pub pitch: HashMap<ChannelId, f32>,
+        /// Each channel's position.
         pub position: HashMap<ChannelId, [f64; 3]>,
     }
     impl Backend for Null {

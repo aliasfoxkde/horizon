@@ -8,13 +8,19 @@
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Strategy {
     #[default]
+    /// Picked from the sprite.
     Auto,
+    /// Averaged.
     Mean,
+    /// Cutout-aware.
     Cutout,
+    /// Strictly cutout.
     StrictCutout,
+    /// Cutout, darkened.
     DarkCutout,
 }
 impl Strategy {
+    /// The strategy of a saved name.
     pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
             "auto" => Self::Auto,
@@ -34,11 +40,15 @@ pub struct Settings {
     /// Original square frame edge, before fitting the sprite into the array.
     /// Zero means the supplied image is already at its native size.
     pub native_size: u32,
+    /// How mips are made.
     pub strategy: Strategy,
+    /// The alpha cutoff's bias.
     pub alpha_cutoff_bias: f32,
+    /// Whether it has a fully transparent pixel.
     pub has_transparent: bool,
+    /// Whether it is an item sprite.
     pub item: bool,
-    /// Whether a high-resolution cutout's small levels are dithered ([`dither_cutout_levels`]).
+    /// Whether a high-resolution cutout's small levels are dithered (`dither_cutout_levels`).
     pub dither_cutouts: bool,
 }
 
@@ -58,8 +68,11 @@ pub fn dither_cutouts() -> bool {
 /// A square or rectangular RGBA8 image, rows top to bottom.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Image {
+    /// Its width.
     pub width: u32,
+    /// Its height.
     pub height: u32,
+    /// Its RGBA pixels, row by row.
     pub pixels: Vec<[u8; 4]>,
 }
 impl Image {

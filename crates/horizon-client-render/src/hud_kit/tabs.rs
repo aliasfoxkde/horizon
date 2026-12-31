@@ -49,6 +49,7 @@ fn overlay() -> &'static OverlayColours {
 
 /// A pip under the strip: its size and the step from one to the next, in GUI px.
 pub const PIP: [f32; 2] = [3.0, 2.0];
+/// The step between pips.
 pub const PIP_STEP: f32 = 5.0;
 /// How far, in GUI px, the arrows sit from the name.
 pub const ARROW_GAP: f32 = 4.0;
@@ -56,11 +57,13 @@ pub const ARROW_GAP: f32 = 4.0;
 pub fn arrow_colour() -> u32 {
     colour(overlay().backdrop_muted, 255)
 }
+/// The colour of an arrow with no page that way.
 pub fn arrow_off_colour() -> u32 {
     colour(overlay().backdrop_muted, 77)
 }
 /// The pips (the selected one is white).
 pub const PIP_OFF: u32 = colour(0xFFFFFF, 89);
+/// The selected pip.
 pub const PIP_ON: u32 = colour(0xFFFFFF, 255);
 /// The name's colour.
 pub const NAME: u32 = colour(0xFFFFFF, 255);
@@ -68,6 +71,7 @@ pub const NAME: u32 = colour(0xFFFFFF, 255);
 pub const PAD: f32 = 10.0;
 /// A tab's width at least and at most, in GUI px.
 pub const MIN: f32 = 34.0;
+/// The widest tab.
 pub const MAX: f32 = 64.0;
 /// The gap between two tabs, in GUI px.
 pub const GAP: f32 = 2.0;
@@ -77,12 +81,15 @@ pub const EDGE_FADE: f32 = 12.0;
 pub const FADE: [f32; 5] = [1.0, 0.7, 0.35, 0.15, 0.1];
 /// The selected tab's fill and text, and the others'.
 pub const SELECTED_FILL: u32 = colour(0xFFFFFF, 242);
+/// The selected tab's text.
 pub fn selected_text() -> u32 {
     colour(overlay().page, 255)
 }
+/// The other tabs' fill.
 pub fn tab_fill() -> u32 {
     colour(overlay().page, 191)
 }
+/// Their text.
 pub fn tab_text() -> u32 {
     colour(overlay().backdrop_muted, 255)
 }
@@ -96,6 +103,7 @@ pub struct Strip {
     pub area: [f32; 4],
     /// The selected page's index in the names, and its name, cut to fit.
     pub selected: usize,
+    /// Its name, cut to fit.
     pub label: String,
     /// Where the name is drawn, `[x, y, w, h]`.
     pub label_area: [f32; 4],
@@ -104,6 +112,7 @@ pub struct Strip {
     /// Whether there is a page before and after the selected one: an arrow without is dimmed.
     /// A screen may change these (a search skipping pages without matches).
     pub has_prev: bool,
+    /// Whether there is a page after the selected one.
     pub has_next: bool,
     /// The pips `[x, y, w, h]` under the area, and whether each is the selected page's. At most
     /// as many as fit across the area.
@@ -187,13 +196,16 @@ pub struct Tab {
     pub label: String,
     /// Its opacity, 0 to 1, from its distance to the selected tab.
     pub alpha: f32,
+    /// Whether it is the selected tab.
     pub selected: bool,
 }
 
 /// A laid-out row of tabs, or the collapsed strip it fell back to.
 #[derive(Clone, Debug, PartialEq)]
 pub enum TabStrip {
+    /// A row of tabs.
     Tabs(Row),
+    /// The collapsed strip.
     Collapsed(Strip),
 }
 

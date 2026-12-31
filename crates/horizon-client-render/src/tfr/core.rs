@@ -15,15 +15,20 @@ pub struct CameraSample {
     pub pitch_deg: f32,
     /// Camera-relative transforms in Horizon's renderer convention (column-major in storage).
     pub view: [[f32; 4]; 4],
+    /// The projection.
     pub proj: [[f32; 4]; 4],
+    /// The view-projection.
     pub view_proj: [[f32; 4]; 4],
+    /// Its inverse.
     pub inv_view_proj: [[f32; 4]; 4],
 }
 
 /// Stable identity of a loaded world instance.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct WorldKey {
+    /// The dimension's index.
     pub dimension: i32,
+    /// The world's generation.
     pub generation: u64,
 }
 
@@ -38,6 +43,7 @@ impl WorldKey {
     }
 
     #[must_use]
+    /// Whether a world has been announced.
     pub const fn is_known(self) -> bool {
         self.dimension >= 0 && self.generation > 0
     }
@@ -79,6 +85,7 @@ pub struct WorldEpoch {
 
 impl WorldEpoch {
     #[must_use]
+    /// No world observed yet.
     pub const fn unknown() -> Self {
         Self {
             dimension: -1,
@@ -86,6 +93,7 @@ impl WorldEpoch {
         }
     }
 
+    /// Whether a world has been observed.
     #[must_use]
     pub const fn is_known(self) -> bool {
         self.dimension >= 0 && self.generation > 0
@@ -111,6 +119,7 @@ impl WorldEpoch {
     }
 
     #[must_use]
+    /// Its key.
     pub const fn key(self) -> WorldKey {
         WorldKey {
             dimension: self.dimension,
@@ -120,13 +129,17 @@ impl WorldEpoch {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
+/// A frame's size in pixels.
 pub struct FrameSize {
+    /// The width.
     pub width: u32,
+    /// The height.
     pub height: u32,
 }
 
 impl FrameSize {
     #[must_use]
+    /// Whether both sides are non-zero.
     pub const fn valid(self) -> bool {
         self.width > 0 && self.height > 0
     }
@@ -182,7 +195,9 @@ pub fn motion_field_size(scene: FrameSize) -> FrameSize {
 /// Which history source the current mode requires.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HistorySourceMode {
+    /// The scene itself is the history.
     DirectScene,
+    /// Prepared history is required.
     PreparedRequired,
 }
 
@@ -197,6 +212,7 @@ pub struct FrameContext {
     pub scene_size: FrameSize,
     /// Presentation/output size.
     pub present_size: FrameSize,
+    /// The camera.
     pub camera: CameraSample,
     /// Valid history exists for the same world/sizes/mode/format.
     pub history_ready: bool,
@@ -211,45 +227,75 @@ pub struct FrameContext {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What kind of frame it is.
 pub enum FrameKind {
+    /// A real frame.
     Real,
+    /// A synthetic frame.
     Synthetic,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why a frame is real.
 pub enum RealReason {
+    /// TFR is off.
     Disabled,
+    /// No world is active.
     NoActiveWorld,
     /// The frame's `WorldKey` is not known (`WorldKey::unknown()`).
     UnknownWorld,
+    /// The size is invalid.
     InvalidSize,
+    /// The pack's state is unsupported.
     UnsupportedPack,
+    /// No history exists.
     NoHistory,
+    /// The history is another world's.
     WorldMismatch,
+    /// The history is another size's.
     SizeMismatch,
+    /// The history is another source mode's.
     SourceModeMismatch,
+    /// Prepared history is missing.
     PreparedHistoryMissing,
+    /// Dependencies are missing.
     MissingDeps,
+    /// The synthetic limit was reached.
     LimitReached,
+    /// The camera moved too far.
     CutDistance,
+    /// The camera turned too far.
     CutAngle,
+    /// The history was invalidated.
     Invalidated,
+    /// An error fell back to the real frame.
     ErrorFallback,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What a frame is.
 pub enum Decision {
-    Real { reason: RealReason },
+    /// A real frame, and why.
+    Real {
+        /// Why it is real.
+        reason: RealReason,
+    },
+    /// A synthetic frame.
     Synthetic,
 }
 
 /// Metadata committed after a fully successful real frame.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RealFrameMeta {
+    /// The world.
     pub world: WorldKey,
+    /// The scene size.
     pub scene_size: FrameSize,
+    /// The presentation size.
     pub present_size: FrameSize,
+    /// The camera.
     pub camera: CameraSample,
+    /// The history source mode.
     pub history_source_mode: HistorySourceMode,
     /// Whether prepared history was produced and is valid for this snapshot.
     pub prepared_history_ready: bool,
@@ -260,10 +306,13 @@ pub struct RealFrameMeta {
 
 /// Meaningful-motion thresholds (fixed, below cut ranges). Recompute-only, never block synthetic.
 pub const MOTION_POS_EPS: f64 = 0.001;
+/// Its square.
 pub const MOTION_POS_EPS2: f64 = MOTION_POS_EPS * MOTION_POS_EPS;
+/// The angle threshold in degrees.
 pub const MOTION_ANGLE_EPS_DEG: f32 = 0.01;
 
 #[must_use]
+/// Wraps an angle delta to -180..=180.
 pub fn wrap_degrees(delta: f32) -> f32 {
     let mut d = delta % 360.0;
     if d > 180.0 {
@@ -275,11 +324,13 @@ pub fn wrap_degrees(delta: f32) -> f32 {
 }
 
 #[must_use]
+/// Clamps a pitch to the camera's range.
 pub fn clamp_pitch_deg(pitch: f32) -> f32 {
     pitch.clamp(-90.0, 90.0)
 }
 
 #[must_use]
+/// The angle between two camera samples, in degrees.
 pub fn angle_metric_deg(a: &CameraSample, b: &CameraSample) -> f32 {
     let dyaw = wrap_degrees(a.yaw_deg - b.yaw_deg);
     let dpitch = clamp_pitch_deg(a.pitch_deg) - clamp_pitch_deg(b.pitch_deg);
@@ -287,6 +338,7 @@ pub fn angle_metric_deg(a: &CameraSample, b: &CameraSample) -> f32 {
 }
 
 #[must_use]
+/// The squared distance between two camera positions.
 pub fn distance_sq(a: &CameraSample, b: &CameraSample) -> f64 {
     let dx = a.world_pos[0] - b.world_pos[0];
     let dy = a.world_pos[1] - b.world_pos[1];
@@ -295,6 +347,7 @@ pub fn distance_sq(a: &CameraSample, b: &CameraSample) -> f64 {
 }
 
 #[must_use]
+/// Whether the camera moved or turned enough to matter.
 pub fn meaningful_motion(a: &CameraSample, b: &CameraSample) -> bool {
     distance_sq(a, b) > MOTION_POS_EPS2 || angle_metric_deg(a, b) > MOTION_ANGLE_EPS_DEG
 }
@@ -324,6 +377,7 @@ pub struct TfrState {
 
 impl TfrState {
     #[must_use]
+    /// Empty state.
     pub fn new() -> Self {
         Self::default()
     }
@@ -513,11 +567,13 @@ impl TfrState {
     }
 
     #[must_use]
+    /// Synthetic frames since the last real one.
     pub fn synthetics_since_real(&self) -> u8 {
         self.synthetics_since_real
     }
 
     #[must_use]
+    /// Whether usable history exists.
     pub fn has_valid_history(&self) -> bool {
         self.history.is_some() && !self.invalidated
     }

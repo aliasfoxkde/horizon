@@ -62,6 +62,7 @@ const WORLD_COLOR: FragmentGlue = FragmentGlue {
 };
 
 #[derive(Default)]
+/// The pack's core-stage programs for the model paths.
 pub struct ModelShaders {
     pub(crate) item: Option<CoreProgram>,
     entity: Option<CoreProgram>,

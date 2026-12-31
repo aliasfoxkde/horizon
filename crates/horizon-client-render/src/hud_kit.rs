@@ -16,13 +16,21 @@
 //!
 //! Vanilla's own display lists (`hud_layout`, `screen_draw`) never use the kit: they stay
 //! exactly vanilla's.
+/// Text cut, wrapped or fitted in a circle to the room it has.
 pub mod fit;
+/// A controller's glyphs and what they do, "(A) Jump".
 pub mod hint;
+/// A sprite, an item, a glyph or the player's face as a small picture.
 pub mod icon;
+/// Quiet tweens as pure functions of the frame's clock.
 pub mod motion;
+/// The box behind a notice's text.
 pub mod plate;
+/// What of a view an overlay may use, clear of the boss bars.
 pub mod room;
+/// Triangles, fans, arcs and discs for HudBatch, and fades and moves.
 pub mod shapes;
+/// A page strip of named tabs, and the collapsed strip it falls back to.
 pub mod tabs;
 
 /// `0xRRGGBB` and an alpha as the batch's colour (`hud::rgba`), for named colour constants.

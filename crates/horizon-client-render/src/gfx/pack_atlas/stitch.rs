@@ -5,10 +5,13 @@
 /// The atlas a set of sprites stitches into.
 #[derive(Debug, PartialEq)]
 pub(super) struct Stitched {
+    /// The atlas's width in pixels.
     pub width: u32,
+    /// The atlas's height in pixels.
     pub height: u32,
     /// Each sprite's padded holder: its top left corner. The sprite itself starts `padding` in.
     pub holders: Vec<[u32; 2]>,
+    /// The pixels between holders.
     pub padding: u32,
 }
 

@@ -276,8 +276,11 @@ impl Sides {
 /// Metal's two solid passes (terrain.wgsl's `opaque_quad`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Part {
+    /// All quads.
     All,
+    /// The opaque pass's.
     Opaque,
+    /// The cutout pass's.
     Cutout,
 }
 

@@ -9,8 +9,11 @@ const PNG_LIMIT: u64 = 32 * 1024 * 1024;
 
 #[derive(Clone, Copy)]
 pub(crate) struct Side {
+    /// The side's texture layer.
     pub tile: TileLayer,
+    /// The side's grass/foliage tint, as vanilla computes it.
     pub tint: i32,
+    /// The side's overlay layer, when the rule has one.
     pub overlay: Option<TileLayer>,
 }
 

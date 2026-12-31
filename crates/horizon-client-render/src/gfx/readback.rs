@@ -20,8 +20,11 @@ pub struct Readback {
 /// A swapchain image (or the offscreen target) a frame is drawn for: its size, format and usage.
 #[derive(Clone, Copy)]
 pub struct Image {
+    /// The image's size.
     pub size: wgpu::Extent3d,
+    /// Its format.
     pub format: wgpu::TextureFormat,
+    /// Its usage.
     pub usage: wgpu::TextureUsages,
 }
 

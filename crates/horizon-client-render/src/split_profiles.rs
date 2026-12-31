@@ -22,7 +22,9 @@ fn tr(key: &str, english: &str) -> String {
 
 /// Leave room for navigation, creation and cancellation in a 240-pixel menu.
 const SHOWN: usize = 4;
+/// Saving and loading the profiles.
 pub mod store;
+/// The longest profile name.
 pub const NAME_MAX: usize = 16;
 
 /// A player name a server takes, and so a profile's folder name: 3 to 16 letters, digits or
@@ -39,6 +41,7 @@ pub struct FirstPlayer(Option<(crate::Instant, String)>);
 impl FirstPlayer {
     const READ_AGAIN: std::time::Duration = std::time::Duration::from_secs(1);
 
+    /// The first player's name, read at most once a second.
     pub fn get(&mut self, now: crate::Instant, read: impl FnOnce() -> String) -> String {
         match &self.0 {
             Some((at, name)) if now.saturating_duration_since(*at) < Self::READ_AGAIN => {
@@ -50,15 +53,20 @@ impl FirstPlayer {
 }
 
 #[derive(Default)]
+/// The split-screen profile page.
 pub struct SplitProfiles {
     /// The game filled the page since it opened.
     pub filled: bool,
     /// The profiles; those playing now (none can be picked twice); the signed-in Microsoft
     /// accounts among them; and the one this player plays as (switching; none while joining).
     pub names: Vec<String>,
+    /// The profiles playing now.
     pub taken: Vec<String>,
+    /// The signed-in Microsoft accounts.
     pub accounts: Vec<String>,
+    /// The offline accounts.
     pub offline_accounts: Vec<String>,
+    /// The profile this player plays as.
     pub current: Option<String>,
     /// Why the last pick can't play (an online server, an expired sign-in), until the next.
     pub refused: Option<String>,
@@ -77,7 +85,9 @@ pub struct SplitProfiles {
 
 /// What a press did, for the options screen.
 pub enum Click {
+    /// Nothing.
     Nothing,
+    /// A press began.
     Pressed,
     /// Cancel: the page closes.
     Done,
@@ -121,6 +131,7 @@ impl SplitProfiles {
         self.choice.take()
     }
 
+    /// Takes the profile forgotten since, if any.
     pub fn take_forgotten(&mut self) -> Option<String> {
         self.forgotten.take()
     }
@@ -485,6 +496,7 @@ impl SplitProfiles {
         }
     }
 
+    /// Types into the new-profile field.
     pub fn type_text(&mut self, text: &str) {
         if let Some(field) = self.new.as_mut().filter(|f| f.focused) {
             field.insert_text(text);

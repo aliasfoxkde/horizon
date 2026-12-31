@@ -18,9 +18,12 @@ use std::collections::HashMap;
 /// A tile as the mesher draws it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TileLayer {
+    /// A layer of the sprite.
     Layer {
+        /// Its texture layer.
         layer: u16,
         /// The sprite has fractional alpha (drawn in the translucent pass).
+        /// Whether it is translucent.
         translucent: bool,
         /// Every texel is opaque (drawn without an alpha test).
         opaque: bool,
@@ -36,6 +39,7 @@ pub enum TileLayer {
 pub enum Pick {
     /// Its own sprite.
     Keep,
+    /// A tile from the rules.
     Tile(TileLayer),
     /// `ctm_compact`: a tile per quarter of the sprite (top-left, top-right, bottom-left,
     /// bottom-right).
@@ -47,6 +51,7 @@ pub enum Pick {
 /// A tile drawn over a face, after its own (`overlay*` methods).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Overlay {
+    /// Its texture layer.
     pub layer: u16,
     /// `layer=translucent`: drawn in the translucent pass, else with an alpha cutout.
     pub translucent: bool,
@@ -98,6 +103,7 @@ struct StateInfo {
 const ARMS: [&str; 4] = ["north", "east", "south", "west"];
 
 #[derive(Default)]
+/// The loaded connected-texture rules.
 pub struct ConnectedTextures {
     rules: Vec<LoadedRule>,
     /// By block state, then by sprite layer: ranges of `lists` (rule indices, in rule order).
@@ -421,6 +427,7 @@ impl ConnectedTextures {
         out
     }
 
+    /// Whether there are none.
     pub fn is_empty(&self) -> bool {
         self.rules.is_empty()
     }

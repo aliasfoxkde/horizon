@@ -6,13 +6,18 @@ use horizon_core::nbt::Tag;
 /// `TestBlockMode`, in id order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TestBlockMode {
+    /// Starts the test.
     Start,
+    /// Logs a message.
     Log,
+    /// Fails it.
     Fail,
+    /// Accepts it.
     Accept,
 }
 
 impl TestBlockMode {
+    /// Every mode.
     pub const ALL: [Self; 4] = [Self::Start, Self::Log, Self::Fail, Self::Accept];
     /// `getSerializedName`: the block state's `mode` value.
     pub fn serialized_name(self) -> &'static str {
@@ -23,9 +28,11 @@ impl TestBlockMode {
             Self::Accept => "accept",
         }
     }
+    /// The mode with a saved name.
     pub fn of_serialized_name(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|m| m.serialized_name() == name)
     }
+    /// Its ordinal.
     pub fn id(self) -> i32 {
         self as i32
     }
@@ -47,9 +54,13 @@ impl TestBlockMode {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A test block's saved state.
 pub struct TestBlock {
+    /// Its mode.
     pub mode: TestBlockMode,
+    /// Its message.
     pub message: String,
+    /// Whether it is powered.
     pub powered: bool,
     /// `triggered`: not saved; the game test reads and clears it.
     pub triggered: bool,

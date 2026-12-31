@@ -144,8 +144,11 @@ pub fn celestial_inputs() -> horizon_shaders::GbuffersInputs {
 
 /// One draw of the sky: its render stage, whether `gbuffers_skytextured` draws it, its vertices.
 pub(super) struct Part {
+    /// The render stage that draws it.
     pub stage: &'static str,
+    /// Whether `gbuffers_skytextured` draws it.
     pub textured: bool,
+    /// Its vertices in the sky buffer.
     pub range: Range<u32>,
 }
 
@@ -227,6 +230,7 @@ pub(super) struct PackSky {
     vertices: wgpu::Buffer,
     celestial: wgpu::Buffer,
     uniform: wgpu::Buffer,
+    /// The sky stage's bind group layout.
     pub layout: wgpu::BindGroupLayout,
     group: wgpu::BindGroup,
     celestial_scratch: Mutex<Vec<Celestial>>,
@@ -235,6 +239,7 @@ pub(super) struct PackSky {
 }
 
 impl PackSky {
+    /// Builds the sky, sunset, stars, void and End fan geometry and its buffers.
     pub fn new(device: &wgpu::Device) -> Self {
         let mut v = Vec::new();
         horizon(&mut v);
@@ -314,6 +319,7 @@ impl PackSky {
         }
     }
 
+    /// The sky geometry's vertex buffer layout.
     pub fn buffers() -> [Option<wgpu::VertexBufferLayout<'static>>; 1] {
         [Some(wgpu::VertexBufferLayout {
             array_stride: std::mem::size_of::<Vertex>() as u64,
@@ -322,6 +328,7 @@ impl PackSky {
         })]
     }
 
+    /// The celestial (sun, moon, stars) vertex buffer layout.
     pub fn celestial_buffers() -> [Option<wgpu::VertexBufferLayout<'static>>; 1] {
         [Some(wgpu::VertexBufferLayout {
             array_stride: std::mem::size_of::<Celestial>() as u64,

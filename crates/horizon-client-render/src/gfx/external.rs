@@ -28,7 +28,9 @@ use super::{Cull, EffectiveOutput, Frame, Frustum, Sides, facing_runs, frustum};
 /// the display's from the renderer's one output snapshot (`EffectiveOutput`: whether HDR is on,
 /// paper white, peak), never worked out again, so each split-screen window keeps its own.
 pub struct FrameState<'a> {
+    /// The frame.
     pub frame: &'a Frame<'a>,
+    /// The display's output.
     pub output: &'a EffectiveOutput,
 }
 
@@ -37,14 +39,17 @@ pub struct FrameState<'a> {
 /// and reset. Every method has a default that leaves vanilla's way in place.
 /// `Send` off wasm; the browser is one thread and wgpu's web handles are `!Send`.
 #[cfg(not(target_arch = "wasm32"))]
+/// `Send` on native, where the browser is one thread and wgpu's web handles are `!Send`.
 pub trait MaybeSend: Send {}
 #[cfg(not(target_arch = "wasm32"))]
 impl<T: Send + ?Sized> MaybeSend for T {}
 #[cfg(target_arch = "wasm32")]
+/// `Send` everywhere; on wasm the browser is one thread and wgpu's web handles are `!Send`.
 pub trait MaybeSend {}
 #[cfg(target_arch = "wasm32")]
 impl<T: ?Sized> MaybeSend for T {}
 
+/// An external shader pipeline, called at fixed points of a world frame.
 pub trait ExternalPipeline: MaybeSend + std::any::Any {
     /// What it does in the engine's place, asked once, when it is installed. None: it draws
     /// nothing of the world, and the renderer runs as without a shader pack. Some: it also
@@ -92,6 +97,7 @@ pub trait ExternalPipeline: MaybeSend + std::any::Any {
     fn timer(&mut self) -> Option<&mut Option<PassTiming>> {
         None
     }
+    /// The timer of its passes.
     fn timing(&self) -> Option<&PassTiming> {
         None
     }
@@ -200,8 +206,11 @@ pub struct Capabilities {
     pub replaces_sky: bool,
     /// Its sky leaves out vanilla's clouds, sun, moon or stars.
     pub hides_clouds: bool,
+    /// Its sky leaves out the sun.
     pub hides_sun: bool,
+    /// Its sky leaves out the moon.
     pub hides_moon: bool,
+    /// Its sky leaves out the stars.
     pub hides_stars: bool,
     /// Its post ends in a tone curve of its own, in place of the engine's.
     pub tone_curve: bool,
@@ -231,10 +240,13 @@ pub struct Capabilities {
 
 /// What the renderer hands the pack's post stage (`ExternalPipeline::run_post`).
 pub struct WorldPost<'a> {
+    /// The device.
     pub device: &'a wgpu::Device,
+    /// The command encoder.
     pub encoder: &'a mut wgpu::CommandEncoder,
     /// The world's scaled target (colour, depth), of `size`.
     pub world: (&'a wgpu::TextureView, &'a wgpu::TextureView),
+    /// The world's size.
     pub size: [u32; 2],
     /// The size of the world the renderer resolves (`WorldOutput::resolved`): larger than
     /// `size` where TAA upscales it (`Capabilities::engine_upscale`).
@@ -247,7 +259,9 @@ pub struct WorldPost<'a> {
 
 /// What the renderer hands the pack's output (`ExternalPipeline::run_output`).
 pub struct WorldOutput<'a> {
+    /// The device.
     pub device: &'a wgpu::Device,
+    /// The command encoder.
     pub encoder: &'a mut wgpu::CommandEncoder,
     /// The window's frame, which the output draws.
     pub screen: &'a wgpu::TextureView,
@@ -260,18 +274,25 @@ pub struct WorldOutput<'a> {
 
 /// The renderer's pass timing settings (`ExternalPipeline::set_up_timing`).
 pub struct TimingSetup<'a> {
+    /// The device.
     pub device: &'a wgpu::Device,
+    /// The queue.
     pub queue: &'a wgpu::Queue,
     /// `set_pass_timing`, `set_pass_timing_gap` and `set_keep_timed_frames`.
     pub on: bool,
+    /// The time kept between timed passes.
     pub gap: std::time::Duration,
+    /// Whether timed frames are kept.
     pub keep_frames: bool,
 }
 
 /// What the renderer hands the pack before its world passes (`ExternalPipeline::start_frame`).
 pub struct FrameStart<'a> {
+    /// The device.
     pub device: &'a wgpu::Device,
+    /// The queue.
     pub queue: &'a wgpu::Queue,
+    /// The frame.
     pub frame: &'a Frame<'a>,
     /// The world's size this frame: the scaled target's, else the window's.
     pub size: [u32; 2],
@@ -283,6 +304,7 @@ pub struct FrameStart<'a> {
     pub output: &'a EffectiveOutput,
     /// The light sources the section meshes list, and their revision (`BlockLight::update`).
     pub lights: &'a super::block_light::SectionLights,
+    /// The revision of `lights`.
     pub light_revision: u64,
     /// The lowest block of the level's columns, which the sections' keys count from.
     pub min_y: i32,
@@ -299,20 +321,26 @@ pub struct FrameStart<'a> {
 
 /// What the renderer hands the pack after the water mirror (`ExternalPipeline::prepare_world_targets`).
 pub struct WorldTargets<'a> {
+    /// The device.
     pub device: &'a wgpu::Device,
+    /// The command encoder.
     pub encoder: &'a mut wgpu::CommandEncoder,
     /// The water mirror's colour, when one was drawn this frame.
     pub reflection: Option<wgpu::TextureView>,
+    /// Whether this is a title frame's world.
     pub title: bool,
     /// The world's depth, and its colour where it can be copied (the scaled target, not the
     /// window's own).
     pub depth: &'a wgpu::Texture,
+    /// The world's colour, where it can be copied.
     pub color: Option<&'a wgpu::Texture>,
 }
 
 /// What the renderer hands the shadow passes each frame.
 pub struct ShadowDraws<'a> {
+    /// The command encoder.
     pub encoder: &'a mut wgpu::CommandEncoder,
+    /// The timer of the shadow passes.
     pub timing: Option<&'a mut PassTiming>,
     /// What the light sees, when the frame asked for a shadow view.
     pub lists: Option<ShadowLists<'a>>,
@@ -322,28 +350,38 @@ pub struct ShadowDraws<'a> {
 pub struct ShadowLists<'a> {
     /// The world's group 0.
     pub group: &'a wgpu::BindGroup,
+    /// The sections to draw.
     pub sections: SectionLists<'a>,
     /// The frame draws its terrain flat (`sections.flat`'s shadow calls).
     pub flat_frame: bool,
+    /// The section instance buffer.
     pub instances: &'a wgpu::Buffer,
+    /// The indirect draws.
     pub indirect: &'a wgpu::Buffer,
     /// The light's first draw, its solid draws and its translucent draws after them.
     pub draws: [u32; 3],
     /// The entities' group 0 and vertices: `entity_quads` from the start, then
     /// `shadow_only_quads` before the GPU-posed outlines at `outline_base`.
     pub entity_group: &'a wgpu::BindGroup,
+    /// The entity vertices.
     pub entity_vertices: &'a wgpu::Buffer,
+    /// How many entity quads.
     pub entity_quads: u32,
+    /// How many shadow-only quads.
     pub shadow_only_quads: u32,
+    /// Where the GPU-posed outlines start.
     pub outline_base: u32,
 }
 
 /// What the renderer hands the pack for its sky's pass of its own (`ExternalPipeline::draw_sky_pass`).
 pub struct SkyPass<'a> {
+    /// The device.
     pub device: &'a wgpu::Device,
+    /// The command encoder.
     pub encoder: &'a mut wgpu::CommandEncoder,
     /// The world's colour and depth, and the colour's format.
     pub target: super::timing::Target<'a>,
+    /// The world's depth view.
     pub depth: &'a wgpu::TextureView,
     /// The world's clear colour.
     pub clear: wgpu::Color,
@@ -357,6 +395,7 @@ pub struct SkyPass<'a> {
 pub struct TerrainLayers<'a> {
     /// The solid layer (with the cutout test) and the translucent one, for the instanced draws.
     pub solid: &'a wgpu::RenderPipeline,
+    /// The translucent layer.
     pub translucent: &'a wgpu::RenderPipeline,
     /// The solid and translucent layers for the flat draws, where those run.
     pub flat: Option<&'a (wgpu::RenderPipeline, wgpu::RenderPipeline)>,
@@ -381,8 +420,11 @@ pub struct TerrainLayers<'a> {
 /// `TerrainLayers::depth`.
 #[derive(Clone, Copy)]
 pub struct SolidDepth<'a> {
+    /// The solid layer.
     pub solid: &'a wgpu::RenderPipeline,
+    /// The flat layer.
     pub flat: Option<&'a wgpu::RenderPipeline>,
+    /// The MSAA layers.
     pub msaa: Option<&'a (wgpu::RenderPipeline, Option<wgpu::RenderPipeline>)>,
 }
 
@@ -396,22 +438,29 @@ impl TerrainLayers<'_> {
 /// What the renderer hands the pack where its world pass stops before translucent terrain
 /// (`ExternalPipeline::copy_opaque`).
 pub struct OpaqueCopy<'a> {
+    /// The device.
     pub device: &'a wgpu::Device,
+    /// The command encoder.
     pub encoder: &'a mut wgpu::CommandEncoder,
     /// The world's depth, and its colour where it can be copied (the scaled target, not the
     /// window's own).
     pub depth: &'a wgpu::Texture,
+    /// The world's colour view.
     pub color: Option<&'a wgpu::TextureView>,
 }
 
 /// What the renderer hands `[displacement]` once a frame, after the visibility walk
 /// (`ExternalPipeline::prepare_displacement`).
 pub struct DisplacementPrepare<'a, I> {
+    /// The device.
     pub device: &'a wgpu::Device,
+    /// The queue.
     pub queue: &'a wgpu::Queue,
+    /// The command encoder.
     pub encoder: &'a mut wgpu::CommandEncoder,
     /// The visible sections with solid quads, nearest first.
     pub sections: I,
+    /// The camera's view-projection.
     pub view_proj: glam::Mat4,
 }
 
@@ -420,7 +469,9 @@ pub struct DisplacementPrepare<'a, I> {
 /// (`ExternalPipeline::entity_layers`).
 #[derive(Clone, Copy)]
 pub struct EntityLayers<'a> {
+    /// The layer for ordinary entity quads.
     pub entities: &'a wgpu::RenderPipeline,
+    /// The layer for retained block entities.
     pub retained: &'a wgpu::RenderPipeline,
     /// `entities` writing the colour alone (the same pipeline without `[entity] surface`).
     pub colour: &'a wgpu::RenderPipeline,
@@ -452,10 +503,15 @@ impl EntityLayers<'_> {
 /// and its camera-relative origin, and its page's quad looks while a pack reads them
 /// (`Arena::looks`).
 pub struct Near<'a> {
+    /// The arena page's buffer.
     pub buffer: &'a wgpu::Buffer,
+    /// Its quad looks, while a pack reads them.
     pub looks: Option<&'a wgpu::Buffer>,
+    /// The base vertex of its solid draws.
     pub base: u32,
+    /// Its solid quads.
     pub quads: u32,
+    /// Its camera-relative origin.
     pub origin: [f32; 3],
 }
 
@@ -489,8 +545,11 @@ pub(super) fn set_entity_pipeline(
 /// projection in wgpu's clip space, the direction toward the light, and how far from the camera
 /// terrain is drawn (`shadowDistanceRenderMul`).
 pub struct ShadowView {
+    /// The view-projection in wgpu's clip space.
     pub cull: glam::Mat4,
+    /// The direction toward the light.
     pub light: glam::Vec3,
+    /// How far terrain is drawn.
     pub distance: Option<f32>,
     /// Draw everything, every face, within this many blocks (`shadow.culling=false|reversed`):
     /// packs that voxelize the world in their shadow pass need all of it.
@@ -515,7 +574,9 @@ pub struct ShadowView {
 /// (`shadow_casters`): a box must meet all of them.
 #[derive(Clone, Copy, Debug)]
 pub struct ShadowCull {
+    /// The shadow camera's frustum.
     pub light: Frustum,
+    /// What can shade the camera's view.
     pub casters: Option<[Frustum; 2]>,
     /// `shadowDistance × shadowDistanceRenderMul`: only what lies within this many blocks of the
     /// camera along each axis, a cube around it. Our probe's Iris 1.11.7 maps keep the sections

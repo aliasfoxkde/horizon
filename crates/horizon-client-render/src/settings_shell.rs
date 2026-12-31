@@ -2,10 +2,10 @@
 //! groups and rows, and how the keyboard moves through them. Which settings a screen has, and what
 //! they do, stay in that screen; the look comes from `graphics_style`.
 //!
-//! A new screen implements [`Screen`], describing its rows from the settings, and [`Shell`] does
+//! A new screen implements `Screen`, describing its rows from the settings, and `Shell` does
 //! everything else: drawing, clicks, one scroll path, a controller's focus and its declared
 //! buttons, keys and each row's description (`extras_ui` is the smallest; `graphics_ui` has
-//! pages, sliders, costs and Undo; `controller_ui` has bindings, [`Value::Binding`], whose wait
+//! pages, sliders, costs and Undo; `controller_ui` has bindings, `Value::Binding`, whose wait
 //! for a button or a key the shell runs; `shader_ui` has pages read from a shader pack, rows that
 //! link to pages out of the page list, and Apply). A page list with more pages than the column
 //! has room for collapses into one `‹ Name ›` row (`hud_kit::tabs`), leaving none out.
@@ -1139,7 +1139,7 @@ pub(crate) enum Shown {
     Pad { glyph: Option<Glyph>, cancel: Glyph },
 }
 
-/// A binding row's value ([`Value::Binding`]). The screen says what it binds and what it is bound
+/// A binding row's value (`Value::Binding`). The screen says what it binds and what it is bound
 /// to; the shell starts the wait, shows it ("> A <"), draws the button, says in the strip that
 /// it isn't bound or what else its button does, and draws the row's reset.
 #[derive(Clone, Debug, PartialEq)]
@@ -1377,7 +1377,7 @@ const APPLY: &str = "Apply";
 const DONE: &str = "Done";
 const DRAGGED: Output = Output::Event(crate::options_ui::Event::SliderDrag);
 
-/// What a settings screen says. To add one: describe its pages here, keep a [`Shell`] of it on
+/// What a settings screen says. To add one: describe its pages here, keep a `Shell` of it on
 /// `OptionsUi`, and name it in `OptionsUi::shell` and `shell_mut`, which every input path goes
 /// through: it can't take the wheel and miss the stick.
 pub(crate) trait Screen {
@@ -1491,7 +1491,7 @@ pub(crate) fn stamp_of(parts: &impl std::fmt::Debug) -> u64 {
     hashing.0.finish()
 }
 
-/// A [`Shell`] of any screen, as `OptionsUi` drives it.
+/// A `Shell` of any screen, as `OptionsUi` drives it.
 pub(crate) trait Hosted {
     /// The screen opens, afresh.
     fn open(&mut self);

@@ -10,6 +10,7 @@ use horizon_items::items::ItemStack;
 /// without comparing the whole entity, and no write can skip that. Its type
 /// identity is fixed at construction and is not part of the mutable fields.
 // exhaustive: its fields are private, so mods cannot build or destructure it
+/// A mod's block entity, read and changed through its fields.
 pub struct ModBlockEntity {
     pub(crate) id: String,
     /// `id`'s numeric wire ID (`block_entity_types::numeric_id`), looked up once when the entity is
@@ -27,9 +28,13 @@ pub struct ModBlockEntity {
 /// which the mod sets and nothing saves.
 #[derive(Clone, Debug, Default, PartialEq)]
 // exhaustive: the game builds it with a literal; mods only read it
+/// What a ModBlockEntity can change: its saved compound, item and data slots.
 pub struct ModBlockEntityFields {
+    /// Its saved NBT.
     pub nbt: Compound,
+    /// Its item slots.
     pub items: Vec<Option<ItemStack>>,
+    /// Its menu data slots.
     pub data: Vec<i32>,
 }
 /// Which contents a `ModBlockEntity` has had: one per entity made (a clone
@@ -37,6 +42,7 @@ pub struct ModBlockEntityFields {
 /// Neither saved nor compared.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 // exhaustive: its fields are private, so mods cannot build or destructure it
+/// Which contents a ModBlockEntity has had, counted on by each change.
 pub struct ModRevision {
     pub(crate) born: u64,
     pub(crate) changes: u64,
@@ -60,6 +66,7 @@ impl ModBlockEntity {
         self.revision.changes = changes;
     }
 
+    /// A block entity of a type id.
     pub fn new(id: String, fields: ModBlockEntityFields) -> Self {
         let numeric_id = horizon_client_core::block_entity_types::numeric_id(&id);
         Self::with_numeric_id(id, numeric_id, fields)
@@ -94,6 +101,7 @@ impl ModBlockEntity {
     pub fn numeric_id(&self) -> Option<u32> {
         self.numeric_id
     }
+    /// Its contents revision.
     pub fn revision(&self) -> ModRevision {
         self.revision
     }

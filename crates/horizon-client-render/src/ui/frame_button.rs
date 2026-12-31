@@ -6,7 +6,9 @@ use crate::{
 };
 use std::borrow::Cow;
 
+/// The frame's width.
 pub const WIDTH: f32 = 60.0;
+/// Its height.
 pub const HEIGHT: f32 = 69.0;
 
 /// `image` is the preview's HUD atlas key. The label sits above the 60 × 69 control.

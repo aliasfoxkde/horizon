@@ -11,10 +11,15 @@ use std::sync::LazyLock;
 /// A stored option value.
 #[derive(Clone, Debug, PartialEq)]
 pub enum V {
+    /// A bool.
     Bool(bool),
+    /// An int.
     Int(i32),
+    /// A double.
     Double(f64),
+    /// A string.
     Str(String),
+    /// A list of strings.
     List(Vec<String>),
 }
 
@@ -508,30 +513,36 @@ impl OptionsFile {
     fn index(key: &str) -> Option<usize> {
         TABLE.iter().position(|d| d.key == key)
     }
+    /// An option's value.
     pub fn get(&self, key: &str) -> Option<&V> {
         Self::index(key).map(|i| &self.values[i])
     }
+    /// It as a bool, false when absent.
     pub fn bool(&self, key: &str) -> bool {
         matches!(self.get(key), Some(V::Bool(true)))
     }
+    /// It as an int, 0 when absent.
     pub fn int(&self, key: &str) -> i32 {
         match self.get(key) {
             Some(V::Int(i)) => *i,
             _ => 0,
         }
     }
+    /// It as a double, 0 when absent.
     pub fn double(&self, key: &str) -> f64 {
         match self.get(key) {
             Some(V::Double(d)) => *d,
             _ => 0.0,
         }
     }
+    /// It as a string, empty when absent.
     pub fn string(&self, key: &str) -> String {
         match self.get(key) {
             Some(V::Str(s)) => s.clone(),
             _ => String::new(),
         }
     }
+    /// It as a list, empty when absent.
     pub fn list(&self, key: &str) -> Vec<String> {
         match self.get(key) {
             Some(V::List(l)) => l.clone(),

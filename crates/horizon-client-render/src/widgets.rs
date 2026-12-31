@@ -10,11 +10,14 @@ use std::cell::{Cell, RefCell};
 /// aren't asked for yet).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Cursor {
+    /// The arrow.
     #[default]
     Arrow,
+    /// The pointing hand over a clickable thing.
     PointingHand,
     /// `CursorTypes.IBEAM`: over a text field that takes input.
     Ibeam,
+    /// The forbidden sign.
     NotAllowed,
     /// `CursorTypes.RESIZE_NS`: a scroller held vertically (`MerchantScreen`).
     ResizeNs,
@@ -80,11 +83,17 @@ pub fn take_cursor() -> Cursor {
 pub struct Widget {
     /// The screen's registered control id, independent of the drawn label.
     pub id: Option<&'static str>,
+    /// The drawn label.
     pub label: String,
+    /// Left edge.
     pub x: f32,
+    /// Top edge.
     pub y: f32,
+    /// Width.
     pub w: f32,
+    /// Height.
     pub h: f32,
+    /// Whether it takes input.
     pub enabled: bool,
     /// Buttons for [`record`]; sliders and tabs carry their labels too.
     pub kind: Kind,
@@ -99,7 +108,12 @@ pub enum Kind {
     /// Left and right move the value instead of focus; A does nothing (a
     /// click would jump the handle to the middle). `value` is 0..1 as drawn;
     /// `track` is where a click sets 0 and the width a click spans to 1.
-    Slider { value: f32, track: [f32; 2] },
+    Slider {
+        /// The value, 0..1.
+        value: f32,
+        /// Where a click sets 0, and the width a click spans to 1.
+        track: [f32; 2],
+    },
     /// A text field: A focuses it and opens an on-screen keyboard.
     Field,
     /// A list row (worlds, servers, packs, languages): A selects it.
@@ -113,10 +127,13 @@ pub enum Kind {
 /// A focus target: a rectangle in GUI pixels and what it is.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Target {
+    /// The rectangle: x, y, width, height.
     pub rect: [f32; 4],
+    /// What it is.
     pub kind: Kind,
 }
 impl Target {
+    /// Its middle.
     pub fn center(&self) -> (f32, f32) {
         let [x, y, w, h] = self.rect;
         (x + w / 2.0, y + h / 2.0)
@@ -207,8 +224,11 @@ pub enum Action {
 /// A button that declared its job, as last drawn.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DeclaredAction {
+    /// Its job.
     pub action: Action,
+    /// Where it was drawn.
     pub rect: [f32; 4],
+    /// Whether it takes input.
     pub enabled: bool,
 }
 
@@ -365,8 +385,11 @@ pub fn over_scroll_area(at: (f32, f32)) -> (f32, f32) {
 /// a focus whose middle is in `from`, to the target at `to`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FocusLink {
+    /// Where the drag started.
     pub from: [f32; 4],
+    /// Whether it is held down.
     pub down: bool,
+    /// Where it is now.
     pub to: [f32; 4],
 }
 
@@ -581,6 +604,7 @@ pub struct ScreenInfo {
 }
 
 impl ScreenInfo {
+    /// A screen with its id and title.
     pub fn new(id: impl Into<String>, title: impl Into<String>) -> Self {
         Self {
             id: id.into(),
@@ -601,18 +625,22 @@ impl ScreenInfo {
         self.extra.push((kind, depth, lines));
         self
     }
+    /// Stops narrating its widgets.
     pub fn without_widgets(mut self) -> Self {
         self.widgets = false;
         self
     }
+    /// Stops the navigation hint.
     pub fn without_navigation(mut self) -> Self {
         self.navigation = false;
         self
     }
+    /// Sets its usage narration.
     pub fn usage(mut self, usage: impl Into<String>) -> Self {
         self.usage = Some(usage.into());
         self
     }
+    /// Repeats its narration every `ms`.
     pub fn repeat_every(mut self, ms: u32) -> Self {
         self.repeat_ms = Some(ms);
         self
@@ -625,7 +653,7 @@ pub enum ListKind {
     /// `ObjectSelectionList`: "Selected list row i out of n", the row's
     /// narration, and the selection's usage when focused.
     Object,
-    /// `TabNavigationBar`: "Selected tab i out of n", "<title> tab", and
+    /// `TabNavigationBar`: "Selected tab i out of n", "&lt;title&gt; tab", and
     /// the tab navigation's usage when focused.
     Tabs,
 }
@@ -634,12 +662,16 @@ pub enum ListKind {
 /// title and `getTabExtraNarration`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Row {
+    /// Its place in the list.
     pub index: usize,
+    /// What it narrates.
     pub narration: String,
+    /// Its hint, if any.
     pub hint: Option<String>,
 }
 
 impl Row {
+    /// A row at `index` narrating `narration`.
     pub fn new(index: usize, narration: impl Into<String>) -> Self {
         Self {
             index,
@@ -652,65 +684,109 @@ impl Row {
 /// A narratable widget's kind and what its narration reads.
 #[derive(Clone, Debug, PartialEq)]
 pub enum What {
-    /// `Button`: "<message> button".
-    Button { message: String, active: bool },
+    /// `Button`: "&lt;message&gt; button".
+    Button {
+        /// The button's message.
+        message: String,
+        /// Whether it is active.
+        active: bool,
+    },
     /// A button whose `createNarrationMessage` is its own (TITLE as is), with
     /// a button's usage.
-    Named { title: String, active: bool },
-    /// `AbstractSliderButton`: "<message> slider".
-    Slider { message: String, active: bool },
-    /// `CycleButton`: "<message> button" and the value a click moves to.
-    Cycle {
+    Named {
+        /// The button's own narration.
+        title: String,
+        /// Whether it is active.
+        active: bool,
+    },
+    /// `AbstractSliderButton`: "&lt;message&gt; slider".
+    Slider {
+        /// The slider's message.
         message: String,
+        /// Whether it is active.
+        active: bool,
+    },
+    /// `CycleButton`: "&lt;message&gt; button" and the value a click moves to.
+    Cycle {
+        /// The button's message.
+        message: String,
+        /// The value a click moves to.
         next: String,
+        /// Whether it is active.
         active: bool,
     },
     /// A `CycleButton` with its own narration (`withCustomNarration`):
     /// `title` as is, and the value a click moves to.
     NamedCycle {
+        /// The button's own narration.
         title: String,
+        /// The value a click moves to.
         next: String,
+        /// Whether it is active.
         active: bool,
     },
-    /// `Checkbox`: "<message> button" and whether a click checks it.
+    /// `Checkbox`: "&lt;message&gt; button" and whether a click checks it.
     Checkbox {
+        /// The checkbox's message.
         message: String,
+        /// Whether it is checked.
         selected: bool,
+        /// Whether it is active.
         active: bool,
     },
-    /// `EditBox`: "<message> edit box: <value>"; an inactive one (a box
+    /// `EditBox`: "&lt;message&gt; edit box: &lt;value&gt;"; an inactive one (a box
     /// that can't be edited now) isn't narrated.
     EditBox {
+        /// The field's message.
         message: String,
+        /// The text in it.
         value: String,
+        /// Whether it can be edited.
         active: bool,
     },
     /// A text widget that narrates its message and nothing else
     /// (`FittingMultiLineTextWidget`, a list's `FocusableTextWidget` header).
-    Text { message: String },
+    Text {
+        /// The text.
+        message: String,
+    },
     /// An `ObjectSelectionList` or a `TabNavigationBar`: `total` rows, the one
     /// under the mouse and the selected one.
     List {
+        /// What kind of list.
         kind: ListKind,
+        /// How many rows.
         total: usize,
+        /// The row under the mouse.
         hovered: Option<Row>,
+        /// The selected row.
         selected: Option<Row>,
     },
     /// A `ContainerObjectSelectionList` of `rows` rows (options, key binds):
     /// its rows' widgets are the narratables recorded with it as their
     /// parent. `hovered_row` is the row under the mouse.
     ContainerList {
+        /// How many rows.
         rows: usize,
+        /// The row under the mouse.
         hovered_row: Option<usize>,
     },
-    /// `RecipeButton`: "Recipe for <item>".
-    Recipe { item: String, more: bool },
+    /// `RecipeButton`: "Recipe for &lt;item&gt;".
+    Recipe {
+        /// The recipe's result.
+        item: String,
+        /// Whether it has more recipes.
+        more: bool,
+    },
     /// `RecipeBookComponent`: one narratable, HOVERED whenever `visible`
     /// (whatever the mouse and the focus), that narrates the widget
     /// `findNarratableWidget` picks among its own one level in, with no
     /// position of its own. Its widgets are the narratables recorded with it
     /// as their parent (row 0).
-    Group { visible: bool },
+    Group {
+        /// Whether it is narrated.
+        visible: bool,
+    },
 }
 
 /// A `NarratableEntry` as drawn this frame.
@@ -726,6 +802,7 @@ pub struct Narratable {
     pub hovered: Option<bool>,
     /// `isFocused` (a text field with the caret, a focused list).
     pub focused: bool,
+    /// What it is.
     pub what: What,
     /// Its tooltip's narration (HINT); empty for none. Without one, the
     /// tooltip drawn this frame is the hovered widget's.
@@ -738,6 +815,7 @@ pub struct Narratable {
 }
 
 impl Narratable {
+    /// An entry narrating `what` at `rect`.
     pub fn new(what: What, rect: [f32; 4]) -> Self {
         Self {
             key: 0,
@@ -750,6 +828,7 @@ impl Narratable {
             order: 0,
         }
     }
+    /// A button showing `message`.
     pub fn button(message: impl Into<String>, rect: [f32; 4], active: bool) -> Self {
         Self::new(
             What::Button {
@@ -759,6 +838,7 @@ impl Narratable {
             rect,
         )
     }
+    /// A slider showing `message`.
     pub fn slider(message: impl Into<String>, rect: [f32; 4], active: bool) -> Self {
         Self::new(
             What::Slider {
@@ -768,6 +848,7 @@ impl Narratable {
             rect,
         )
     }
+    /// A text field showing `message` with `value`.
     pub fn edit_box(message: impl Into<String>, value: impl Into<String>, rect: [f32; 4]) -> Self {
         Self::new(
             What::EditBox {
@@ -804,6 +885,7 @@ impl Narratable {
             rect,
         )
     }
+    /// A checkbox showing `message`.
     pub fn checkbox(
         message: impl Into<String>,
         selected: bool,
@@ -819,6 +901,7 @@ impl Narratable {
             rect,
         )
     }
+    /// A text widget narrating `message`.
     pub fn text(message: impl Into<String>, rect: [f32; 4]) -> Self {
         Self::new(
             What::Text {
@@ -865,18 +948,22 @@ impl Narratable {
             rect,
         )
     }
+    /// Sets its identity key.
     pub fn key(mut self, key: u64) -> Self {
         self.key = key;
         self
     }
+    /// Sets whether it is hovered.
     pub fn hovered(mut self, hovered: bool) -> Self {
         self.hovered = Some(hovered);
         self
     }
+    /// Sets whether it is focused.
     pub fn focused(mut self, focused: bool) -> Self {
         self.focused = focused;
         self
     }
+    /// Sets its hint narration.
     pub fn hint(mut self, hint: impl Into<String>) -> Self {
         self.hint = Some(hint.into());
         self
@@ -895,6 +982,7 @@ impl Narratable {
     pub fn in_group(self, group: u64) -> Self {
         self.child_of(group, 0)
     }
+    /// Sets its narration order.
     pub fn order(mut self, order: i32) -> Self {
         self.order = order;
         self
@@ -944,7 +1032,9 @@ pub fn join_for_narration(parts: &[&str]) -> String {
 /// A frame's narration records.
 #[derive(Debug, Default)]
 pub struct Narration {
+    /// The screen info.
     pub screen: Option<ScreenInfo>,
+    /// The widgets, in draw order.
     pub items: Vec<Narratable>,
     /// The tooltip drawn this frame, its lines joined.
     pub tooltip: Option<String>,
@@ -992,6 +1082,7 @@ pub fn set_narrating(on: bool) {
     }
 }
 
+/// Whether narration is on.
 pub fn narrating() -> bool {
     NARRATING.get()
 }
@@ -1278,9 +1369,13 @@ pub struct Node {
     /// The registered control id, or the label as a slug up to its `:`
     /// with `-2`, `-3` for repeats; `<kind>-<n>` for unlabelled targets.
     pub id: String,
+    /// What it is.
     pub kind: Kind,
+    /// Its label.
     pub label: Option<String>,
+    /// Where it is.
     pub rect: [f32; 4],
+    /// Whether it takes input.
     pub enabled: bool,
 }
 

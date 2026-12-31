@@ -9,8 +9,11 @@
 pub struct SectionMask([u64; 4]);
 
 impl SectionMask {
+    /// The most indexes it holds.
     pub const CAPACITY: usize = 256;
+    /// No indexes.
     pub const EMPTY: Self = Self([0; 4]);
+    /// Every index.
     pub const ALL: Self = Self([u64::MAX; 4]);
 
     /// The indexes `0..n`.
@@ -28,26 +31,32 @@ impl SectionMask {
         }
         Self(words)
     }
+    /// Only `i`.
     pub fn single(i: usize) -> Self {
         let mut mask = Self::EMPTY;
         mask.insert(i);
         mask
     }
     #[inline]
+    /// Whether it holds `i`.
     pub fn contains(&self, i: usize) -> bool {
         i < Self::CAPACITY && self.0[i >> 6] >> (i & 63) & 1 != 0
     }
     #[inline]
+    /// Adds `i`.
     pub fn insert(&mut self, i: usize) {
         self.0[i >> 6] |= 1 << (i & 63);
     }
     #[inline]
+    /// Removes `i`.
     pub fn remove(&mut self, i: usize) {
         self.0[i >> 6] &= !(1 << (i & 63));
     }
+    /// Whether it holds none.
     pub fn is_empty(&self) -> bool {
         self.0 == [0; 4]
     }
+    /// How many it holds.
     pub fn len(&self) -> usize {
         self.0.iter().map(|w| w.count_ones() as usize).sum()
     }

@@ -16,6 +16,7 @@ use crate::Instant;
 #[cfg(test)]
 mod hdr_tests;
 mod interpolation;
+/// Motion vectors for what moves on its own, made on the first frame.
 pub(in crate::gfx) mod motion;
 mod optical_flow;
 
@@ -30,7 +31,7 @@ use std::{
         mpsc,
     },
     thread,
-    time::{Duration},
+    time::Duration,
 };
 
 /// Frames to draw into: a pair being drawn, a pair waiting and a pair being shown.
@@ -62,8 +63,11 @@ pub(super) fn native_pack_allowed() -> bool {
         .get_or_init(|| std::env::var("HORIZON_FRAMEGEN_NATIVE_PACK").map_or(true, |v| v != "0"))
 }
 
+/// Frame generation's state: whether it is on, supported and running.
 pub struct FrameGen {
+    /// Whether frame generation is on.
     pub on: bool,
+    /// Whether the device supports it.
     pub supported: bool,
     /// The refusal reason last logged, so a standing one logs once, not per frame.
     pub logged_refusal: Option<String>,
@@ -98,6 +102,8 @@ pub struct FrameGen {
     real: u32,
     made: u32,
     shown_since: Instant,
+    /// The share of real frames that had a made frame over the last half second (the F3
+    /// screen's), `None` while off.
     pub made_share: Option<f32>,
 }
 
@@ -124,21 +130,29 @@ struct Gpu {
 pub struct Camera {
     /// The world's projection this frame (with TAA's jitter) and without the jitter.
     pub jittered: Mat4,
+    /// The unjittered view-projection.
     pub view_proj: Mat4,
+    /// The frame's depth.
     pub depth: wgpu::TextureView,
+    /// The frame's size in pixels.
     pub render_size: [u32; 2],
+    /// TAA's jitter offset.
     pub jitter: [f32; 2],
     /// This frame's unjittered clip space to the previous frame's, `None` without one, and the
     /// same through a world warp when either frame is bent (`camera_motion`).
     pub reproject: Option<(Mat4, WarpedMotion)>,
+    /// The near plane.
     pub near: f32,
+    /// The far plane.
     pub far: f32,
+    /// The vertical field of view in radians.
     pub fov_y: f32,
     /// `WorldWarp::uniform` of the frame's warp, which moving things are drawn with.
     pub world_warp: super::world_warp::WarpUniform,
 }
 
 impl FrameGen {
+    /// Whether the adapter and device support frame generation's compute and storage needs.
     pub fn supported(adapter: &wgpu::Adapter, device: &wgpu::Device) -> bool {
         let info = adapter.get_info();
         if info.backend == wgpu::Backend::Gl {
@@ -163,6 +177,7 @@ impl FrameGen {
         has_storage(wgpu::TextureFormat::Rgba16Float) && has_storage(wgpu::TextureFormat::R32Float)
     }
 
+    /// A frame generator that is off, supporting `supported`.
     pub fn new(supported: bool) -> Self {
         Self {
             on: false,

@@ -8,6 +8,7 @@ use horizon_mod_runtime::attachments::Attachments;
 
 /// A block entity out of the world while a piston moves its block.
 pub struct Carried {
+    /// The block entity.
     pub entity: BlockEntity,
     /// Position-owned saved fields and adapter state, owned by the carried instance.
     pub position_data: horizon_core::nbt::Compound,

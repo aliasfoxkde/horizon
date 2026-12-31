@@ -89,6 +89,7 @@ pub struct Lookup<'a> {
 }
 
 impl<'a> Lookup<'a> {
+    /// Looks up the block sprites.
     pub fn new(
         context: &'a WorkerContext,
         split: u32,

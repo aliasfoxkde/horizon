@@ -27,6 +27,7 @@ impl<T: Copy> FluidTable<T> {
         );
         Self { fluids, answers }
     }
+    /// Whether there are no answers.
     pub fn is_empty(&self) -> bool {
         self.answers.is_empty()
     }

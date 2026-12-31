@@ -632,7 +632,9 @@ pub(super) struct World<'a> {
     /// Of a stitched block atlas, each sprite layer's place (`PackAtlas::rects_table`); empty
     /// for a grid.
     pub sprite_rects: &'a [u32],
+    /// The surface identity maps the programs read, where the pack uses them.
     pub material_maps: Option<[wgpu::TextureView; 2]>,
+    /// The lightmap the programs read.
     pub lightmap: wgpu::TextureView,
     /// Terrain's geometry, when the pack draws it.
     pub terrain: Option<Geometry<'a>>,
@@ -640,6 +642,7 @@ pub(super) struct World<'a> {
     pub block_ids: &'a [i32],
     /// The atlas of the sun and moon's sprites.
     pub celestial: Option<wgpu::TextureView>,
+    /// The GUI's size in pixels.
     pub gui_size: [u32; 2],
     /// Set 1 of the clouds' draw: their offset and palette.
     pub clouds: Option<&'a wgpu::BindGroupLayout>,
@@ -652,26 +655,37 @@ pub(super) struct World<'a> {
 /// This frame's block outline, when the pack draws it: the outline buffer (one instance per
 /// edge, pack_lines.rs) and the edges in it.
 pub(super) struct Lines {
+    /// One instance per edge.
     pub edges: wgpu::Buffer,
+    /// The edges in it.
     pub count: u32,
 }
 
 /// This frame's clouds, when the pack draws them: their vertices, uniform, quad indices and
 /// quad count.
 pub(super) struct Clouds {
+    /// The clouds' vertices.
     pub vertices: wgpu::Buffer,
+    /// Set 1 of their draw: offset and palette.
     pub group: wgpu::BindGroup,
+    /// Their quad indices.
     pub indices: wgpu::Buffer,
+    /// Their quad count.
     pub quads: u32,
 }
 
 /// This frame's rain and snow, when the pack draws them: their vertices, the quad indices, the
 /// quads of each kind (rain, snow), each kind's sprite, and a number that changes with them.
 pub(super) struct Weather {
+    /// The rain and snow vertices.
     pub vertices: wgpu::Buffer,
+    /// Their quad indices.
     pub indices: wgpu::Buffer,
+    /// The quads of each kind (rain, snow).
     pub quads: [std::ops::Range<u32>; 2],
+    /// Each kind's sprite.
     pub sprites: [Option<wgpu::TextureView>; 2],
+    /// A number that changes with the sprites.
     pub generation: u64,
 }
 
@@ -697,8 +711,10 @@ struct ShadowCacheKey {
     shadow_uniforms_hash: u64,
 }
 
+/// A shader pack's post chain: its passes, run in order over the frame.
 pub struct PackPost {
     setup_pending: bool,
+    /// The notes of loading the pack until it runs (why programs were skipped).
     pub notes: Vec<String>,
     passes: Vec<Pass>,
     /// Shadow cache for temporal reprojection.
@@ -1397,7 +1413,9 @@ pub(super) fn block_ids(
 /// (flat.rs), the layout of their bind group 1.
 #[derive(Clone)]
 pub(super) struct Geometry<'a> {
+    /// The geometry's vertex buffers.
     pub buffers: &'a [Option<wgpu::VertexBufferLayout<'a>>],
+    /// The layout of their bind group 1, for flat draws.
     pub table: Option<&'a wgpu::BindGroupLayout>,
     /// Writes depth (the sky does not).
     pub depth_write: bool,
@@ -1598,6 +1616,7 @@ fn compile(
         .map_or(1, |n| n.get())
         .clamp(1, 8)
         .min(jobs.len().max(1));
+    #[allow(unused_variables)]
     let next = AtomicUsize::new(0);
     let refused = std::sync::Mutex::new(None);
     #[cfg(target_arch = "wasm32")]
@@ -2561,7 +2580,9 @@ fn build_compute(
 /// Why a pack can't run, and the notes of loading it until then (why programs were skipped).
 #[derive(Debug)]
 pub struct Refused {
+    /// Why the pack can't run.
     pub reason: String,
+    /// The notes of loading it until then (why programs were skipped).
     pub notes: Vec<String>,
 }
 
@@ -2588,6 +2609,8 @@ impl Refused {
             notes: Vec::new(),
         }
     }
+    /// Whether the build ran out of video memory: not the pack's fault, and the same files may
+    /// load the next time.
     pub fn is_no_room(&self) -> bool {
         self.reason == Self::NO_ROOM
     }
@@ -4631,6 +4654,7 @@ impl PackPost {
             .is_some_and(|e| e.passes[..3].iter().all(Option::is_some))
     }
 
+    /// The buffer entity skinning writes posed vertices into, where entities run.
     pub fn skin_target(&self) -> Option<&wgpu::Buffer> {
         self.entities.as_ref().map(|e| e.geometry.skin_target())
     }

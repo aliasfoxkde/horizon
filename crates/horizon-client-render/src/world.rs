@@ -24,6 +24,7 @@ pub struct DirtySections {
     columns: crate::fast_hash::FxHashMap<(i32, i32), SectionMask>,
 }
 impl DirtySections {
+    /// Marks the section dirty.
     pub fn insert(&mut self, (x, sy, z): (i32, i32, i32)) {
         debug_assert!((0..SectionMask::CAPACITY as i32).contains(&sy));
         self.columns.entry((x, z)).or_default().insert(sy as usize);
@@ -32,6 +33,7 @@ impl DirtySections {
     pub fn insert_column_mask(&mut self, (x, z): (i32, i32), mask: SectionMask) {
         *self.columns.entry((x, z)).or_default() |= mask;
     }
+    /// Whether the section is dirty.
     pub fn contains(&self, &(x, sy, z): &(i32, i32, i32)) -> bool {
         (0..SectionMask::CAPACITY as i32).contains(&sy)
             && self
@@ -70,9 +72,11 @@ impl DirtySections {
     pub fn columns(&self) -> impl Iterator<Item = ((i32, i32), SectionMask)> + '_ {
         self.columns.iter().map(|(&c, &m)| (c, m))
     }
+    /// Forgets every section.
     pub fn clear(&mut self) {
         self.columns.clear();
     }
+    /// Whether none is dirty.
     pub fn is_empty(&self) -> bool {
         self.columns.is_empty()
     }
@@ -88,11 +92,12 @@ pub const RECORDER_WRITES_KEPT: usize = 1 << 16;
 /// two lists ([`World::recorder_writes`], `ChunkMap::recorder_loads`) and must read as one.
 static RECORDER_ORDER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
-/// The next place in [`RECORDER_ORDER`].
+/// The next place in `RECORDER_ORDER`.
 pub fn recorder_order() -> u64 {
     RECORDER_ORDER.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
+/// A level: its chunks, time, weather and rules.
 pub struct World {
     // Initialized only for a logical server level, then borrowed by every AI worker.
     path_type_cache: OnceLock<path_type_cache::PathTypeCache>,
@@ -114,11 +119,17 @@ pub struct World {
     /// The level's build range and skylight (its dimension type); its
     /// chunks hold `shape.column()`.
     pub shape: LevelShape,
+    /// Whether lava spreads fast.
     pub fast_lava: bool,
+    /// The columns.
     pub chunks: crate::chunk_map::ChunkMap,
+    /// The level's random source.
     pub random: LevelRandom,
+    /// A revision bumped when the level changes.
     pub revision: u64,
+    /// The health rules.
     pub health_rules: HealthRules,
+    /// The air state.
     pub air: BlockStateId,
     /// Sections whose geometry changed and need remeshing.
     pub dirty_sections: DirtySections,
@@ -174,11 +185,14 @@ pub struct World {
     /// `ChunkAccess.inhabitedTime` of resident chunks: ticks a player spent
     /// within spawning range (local difficulty).
     pub inhabited: FxHashMap<(i32, i32), i64>,
+    /// The game time, in ticks.
     pub game_time: i64,
+    /// The time of day, in ticks.
     pub day_time: i64,
     /// The End's world clock (`WorldClocks.THE_END`, the End sky flash's), saved apart from
     /// the game time and, like every clock, still while `advance_time` is off.
     pub end_clock: i64,
+    /// The weather.
     pub weather: Weather,
     /// Every block position written since the log was last drained, kept
     /// only while the world is open to the network (see `lan`).
@@ -234,13 +248,21 @@ impl RegionStamp {
     }
 }
 #[derive(Clone, Copy, Debug, Default)]
+/// The level's weather.
 pub struct Weather {
+    /// Ticks of clear weather left.
     pub clear_time: i32,
+    /// Ticks of rain left.
     pub rain_time: i32,
+    /// Ticks of thunder left.
     pub thunder_time: i32,
+    /// Whether it rains.
     pub raining: bool,
+    /// Whether it thunders.
     pub thundering: bool,
+    /// The rain's strength now and toward.
     pub rain_level: (f32, f32),
+    /// The thunder's strength now and toward.
     pub thunder_level: (f32, f32),
 }
 impl Weather {
@@ -365,6 +387,7 @@ impl World {
             .push((key, tags.into_iter().map(PendingEntity::from).collect()));
     }
 
+    /// An empty level of `air` with the seed's random.
     pub fn new(air: BlockStateId, seed: i64) -> Self {
         Self {
             path_type_cache: OnceLock::new(),
@@ -729,6 +752,7 @@ impl World {
             })
     }
     #[inline(always)]
+    /// The block at the position, or air where unloaded.
     pub fn block(&self, x: i32, y: i32, z: i32) -> BlockStateId {
         match self.chunks.get_chunk(x >> 4, z >> 4) {
             Some(chunk) => chunk.block(x & 15, y, z & 15),
@@ -821,6 +845,7 @@ impl World {
         })
     }
     #[inline(always)]
+    /// The packed light at the position, or full sky where unloaded.
     pub fn light(&self, x: i32, y: i32, z: i32) -> u8 {
         match self.chunks.get_chunk(x >> 4, z >> 4) {
             Some(chunk) => chunk.light(x & 15, y, z & 15),
@@ -828,10 +853,12 @@ impl World {
         }
     }
     #[inline(always)]
+    /// Whether the state is this level's air.
     pub fn is_air(&self, state: BlockStateId) -> bool {
         state == self.air
     }
     #[inline(always)]
+    /// Whether the column is loaded.
     pub fn loaded(&self, x: i32, z: i32) -> bool {
         self.chunks.contains_key(&(x >> 4, z >> 4))
     }
@@ -994,6 +1021,7 @@ impl World {
             pending_loot: saved.and_then(|s| s.pending_loot.get(&key).cloned()),
         }
     }
+    /// The stack id of the block at `key`.
     pub fn block_stack_id(&self, key: (i32, i32, i32)) -> horizon_core::provenance::StackId {
         self.chunks
             .get_chunk(key.0 >> 4, key.2 >> 4)
@@ -1002,6 +1030,7 @@ impl World {
             .map_or(horizon_core::provenance::StackId::NONE, |(_, id)| *id)
     }
 
+    /// Sets (or, untracked, clears) it.
     pub fn set_block_stack_id(
         &mut self,
         key: (i32, i32, i32),
@@ -1015,6 +1044,7 @@ impl World {
         });
     }
 
+    /// Clears it.
     pub fn clear_block_stack_id(&mut self, key: (i32, i32, i32)) {
         if self.block_stack_id(key).is_tracked() {
             self.set_block_stack_id(key, horizon_core::provenance::StackId::NONE);
@@ -1040,6 +1070,7 @@ impl World {
         self.take_block_entity_source_stack_id(key);
     }
 
+    /// Takes the block entity's stack id, leaving none.
     pub fn take_block_entity_source_stack_id(
         &mut self,
         key: (i32, i32, i32),
@@ -1107,13 +1138,18 @@ impl World {
 /// natural regeneration), kept with the world they belong to.
 #[derive(Clone, Copy, Debug)]
 pub struct HealthRules {
+    /// The difficulty.
     pub difficulty: horizon_world::food::Difficulty,
+    /// Whether health regenerates.
     pub natural_regeneration: bool,
     /// The `drowning_damage`, `fall_damage`, `fire_damage` and
     /// `freeze_damage` rules `Player.isInvulnerableTo` reads.
     pub drowning_damage: bool,
+    /// Whether falling hurts.
     pub fall_damage: bool,
+    /// Whether fire hurts.
     pub fire_damage: bool,
+    /// Whether freezing hurts.
     pub freeze_damage: bool,
 }
 impl Default for HealthRules {
@@ -1312,7 +1348,9 @@ mod tests {
 /// A block entity's fields kept beside its model ([`World::block_entity_extras`]).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct BlockEntityExtras {
+    /// The NBT it was loaded with.
     pub source: Option<horizon_core::nbt::Tag>,
+    /// Its unopened loot table.
     pub pending_loot: Option<crate::chunk::PendingContainerLoot>,
 }
 

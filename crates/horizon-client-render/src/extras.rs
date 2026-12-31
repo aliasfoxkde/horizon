@@ -5,6 +5,7 @@
 //! (No AI, Agent Control) are kept here too.
 use std::{collections::VecDeque, fs, path::Path};
 
+/// The file its settings live in.
 pub const FILE: &str = "horizon-extras.txt";
 /// The name the options screen uses while the sort key waits for a key.
 pub const SORT_KEY: &str = "horizon.sort";
@@ -18,6 +19,7 @@ const OLD_EMOTE_LINE: &str = "key_key.emote";
 
 /// The minimap's sizes in GUI pixels, and its zooms in blocks per pixel.
 pub const MINIMAP_SIZES: [(u8, &str); 3] = [(64, "Small"), (96, "Medium"), (128, "Large")];
+/// The minimap's zooms, in blocks per pixel.
 pub const MINIMAP_ZOOMS: [f32; 4] = [0.5, 1.0, 2.0, 4.0];
 
 /// A screen corner for an overlay.
@@ -57,14 +59,17 @@ pub const MOVED_KEYS: &[(&str, &[&str])] = &[
 ];
 
 #[derive(Clone, Debug, PartialEq)]
+/// Horizon's optional extras and their settings.
 pub struct Extras {
     /// The Select Resource Packs screen's Add button, which browses
     /// Modrinth. Off by default: it is Horizon's own and the screen is
     /// otherwise vanilla's (tools/test_pack_screen_parity.py).
     pub pack_browser: bool,
+    /// Whether fullbright is on.
     pub fullbright: bool,
     /// Held, dropped and burning light sources light their surroundings (`dynamic_light`).
     pub dynamic_lights: bool,
+    /// Whether the zoom key is on.
     pub zoom: bool,
     /// A vanilla key name (`key.keyboard.z`).
     pub zoom_key: String,
@@ -89,20 +94,26 @@ pub struct Extras {
     /// The FPS counter and keystrokes extras are official mods now: their
     /// old settings stay here, kept as they were.
     pub fps: bool,
+    /// Where the FPS counter sits.
     pub fps_corner: Corner,
     /// Also show the minimum and 1% low.
     pub fps_lows: bool,
+    /// Whether keystrokes show.
     pub keystrokes: bool,
+    /// Where they sit.
     pub keystrokes_corner: Corner,
     /// Clicks per second under the mouse buttons.
     pub keystrokes_cps: bool,
     /// The official mods once installed for the extras they replace, by mod
     /// id (`movedToMods`).
     pub moved: Vec<String>,
+    /// Whether the minimap shows.
     pub minimap: bool,
+    /// Where it sits.
     pub minimap_corner: Corner,
     /// Side in GUI pixels (`MINIMAP_SIZES`).
     pub minimap_size: u8,
+    /// Whether it is round.
     pub minimap_round: bool,
     /// Blocks per pixel (`MINIMAP_ZOOMS`).
     pub minimap_zoom: f32,
@@ -291,11 +302,13 @@ impl Extras {
         }
         read(&dir.join(FILE)).map_or_else(Vec::new, |text| Self::moved_settings(&text, mod_id))
     }
+    /// Reads them from `dir`.
     pub fn load(dir: &Path) -> Self {
         fs::read_to_string(dir.join(FILE))
             .map(|t| Self::parse(&t))
             .unwrap_or_default()
     }
+    /// Reads them from the file text.
     pub fn parse(text: &str) -> Self {
         let mut e = Self::default();
         for line in text.lines() {
@@ -397,6 +410,7 @@ impl Extras {
         }
         e
     }
+    /// The file text.
     pub fn serialize(&self) -> String {
         let mut text = format!(
             "packBrowser:{}\nfullbright:{}\ndynamicLights:{}\nzoom:{}\nzoomKey:{}\nzoomLevel:{}\nzoomSmooth:{}\nzoomSensitivity:{}\nlodZoomDetail:{}\nfps:{}\nfpsCorner:{}\nfpsLows:{}\nkeystrokes:{}\nkeystrokesCorner:{}\nkeystrokesCps:{}\nmovedToMods:{}\nminimap:{}\nminimapCorner:{}\nminimapSize:{}\nminimapShape:{}\nminimapZoom:{}\nminimapRotate:{}\nautoReconnect:{}\nuiSoundReserve:{}\nskipModdedSplashesIfVanillaModified:{}\nhideBlockParticles:{}\nmouseTweaks:{}\nmouseTweaksWheel:{}\nsort:{}\nsortKey:{}\nchatAnimation:{}\nchatIndicator:{}\n{}:{}\nagentControl:{}\nreproKeys:{}\nsplitscreen:{}\nsplitscreenTwo:{}\nsplitscreenThree:{}\nsplitscreenNames:{}\nwheelCyclesListSettings:{}\nmusicOff:{}\nmusicPage:{}\n{}:{}\nspyglassPolarLook:{}\n",
@@ -523,9 +537,13 @@ pub struct FpsCounter {
     computed_at: f64,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+/// The FPS counter's reading.
 pub struct FpsReading {
+    /// Frames per second.
     pub fps: u32,
+    /// The lowest frame rate.
     pub min: u32,
+    /// The 1% low.
     pub low: u32,
 }
 /// Seconds the minimum and 1% low look back.
@@ -571,9 +589,11 @@ impl FpsCounter {
             low: to_fps(low),
         }
     }
+    /// The last reading.
     pub fn reading(&self) -> FpsReading {
         self.shown
     }
+    /// Forgets every frame.
     pub fn clear(&mut self) {
         *self = Self::default();
     }
@@ -585,6 +605,7 @@ pub struct Cps {
     clicks: VecDeque<f64>,
 }
 impl Cps {
+    /// Records a click.
     pub fn click(&mut self, now: f64) {
         self.clicks.push_back(now);
         self.forget(now);
@@ -594,6 +615,7 @@ impl Cps {
             self.clicks.pop_front();
         }
     }
+    /// Clicks in the last second.
     pub fn per_second(&mut self, now: f64) -> usize {
         self.forget(now);
         self.clicks.len()
@@ -610,28 +632,40 @@ pub enum Item {
     /// A spyglass look keeps its sideways screen speed near the poles
     /// (`spyglass_polar_look::yaw_scale`).
     SpyglassPolarLook,
+    /// Whether fullbright is on.
     Fullbright,
+    /// Whether dynamic lights are on.
     DynamicLights,
+    /// Whether block particles are hidden.
     HideBlockParticles,
+    /// Whether the game reconnects after a disconnect.
     AutoReconnect,
+    /// Whether UI sounds keep a reserve.
     UiSoundReserve,
     /// The Music... page on Music & Sounds (`Music page`).
     MusicPage,
+    /// Whether the middle click picks a block.
     MouseTweaks,
+    /// Whether the wheel scrolls an item stack.
     MouseTweaksWheel,
+    /// Whether the inventory sorts.
     Sort,
+    /// The key that sorts.
     SortKey,
     /// A new chat line slides in and fades in (`Chat::layout`).
     ChatAnimation,
     /// The coloured bar at the left of a chat line.
     ChatIndicator,
     /// Not on the Extras page: Horizon Settings shows No AI, its AI Agent page Agent Control.
+    /// Whether AI features are off.
     NoAi,
+    /// Whether the agent's control socket is on.
     AgentControl,
     /// On the AI Agent page, next to Agent Control: the F3 recording shortcuts.
     ReproKeys,
     /// On the Splitscreen settings page.
     Splitscreen,
+    /// Whether the wheel cycles settings pages.
     WheelCyclesSettings,
     /// The Select Resource Packs screen's Add button (Modrinth).
     PackBrowser,

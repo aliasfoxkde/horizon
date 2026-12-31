@@ -223,6 +223,7 @@ pub fn entity_color(overlay: u32) -> [f32; 4] {
 pub(super) struct Draw {
     /// The first vertex.
     pub base: u32,
+    /// How many quads it holds.
     pub quads: u32,
     /// The kind of program that draws it (`ENTITY`, `BLOCK`, `TRANSLUCENT`, `PARTICLE`).
     pub program: usize,
@@ -230,6 +231,7 @@ pub(super) struct Draw {
     pub pack: bool,
     /// The pack's shadow program draws it into the shadow map too.
     pub shadow: bool,
+    /// Its slot of `HzDraw`.
     pub slot: u32,
     /// End portal or gateway faces: drawn with `end_portal.png` bound as the atlas.
     pub portal: bool,
@@ -280,8 +282,10 @@ pub(super) struct PackEntities {
     index_scratch: Vec<u32>,
     /// Set 1: the vertices again, for the quads' corners; last frame's and the indices into them.
     pub table: wgpu::BindGroupLayout,
+    /// Set 1: the vertices again, for the quads' corners.
     pub table_group: wgpu::BindGroup,
     slots: wgpu::Buffer,
+    /// Set 2: the per-draw `HzDraw` slots.
     pub group: wgpu::BindGroup,
     stride: u64,
     /// Two triangles per quad, for `quads` quads.
@@ -289,10 +293,12 @@ pub(super) struct PackEntities {
     quads: u32,
     scratch: Vec<Vertex>,
     uniforms: Vec<u8>,
+    /// This frame's draws, in order.
     pub draws: Vec<Draw>,
 }
 
 impl PackEntities {
+    /// Makes the buffers and bind groups for the pack's entity layout.
     pub fn new(device: &wgpu::Device, layout: &wgpu::BindGroupLayout) -> Self {
         let stride = SLOT.max(u64::from(
             device.limits().min_uniform_buffer_offset_alignment,
@@ -410,10 +416,12 @@ impl PackEntities {
         (buffer, group)
     }
 
+    /// The buffer entity skinning writes posed vertices into.
     pub fn skin_target(&self) -> &wgpu::Buffer {
         &self.vertices
     }
 
+    /// This frame's vertex buffer.
     pub fn vertices(&self) -> wgpu::BufferSlice<'_> {
         self.vertices.slice(..)
     }
@@ -844,14 +852,21 @@ fn as_portal_texture(run: &mut [Vertex]) {
 
 /// The programs of entity runs, in the order they draw.
 pub const ENTITY: usize = 0;
+/// Ordinary blocks (`gbuffers_block`).
 pub const BLOCK: usize = 1;
+/// Translucent entity parts (`gbuffers_entities_translucent`).
 pub const TRANSLUCENT: usize = 2;
+/// Particles (`gbuffers_particles`).
 pub const PARTICLE: usize = 3;
+/// Destroy-stage quads (`gbuffers_destroy`).
 pub const DESTROY: usize = 4;
 /// Beacon and End gateway beams (`gbuffers_beaconbeam`).
 pub const BEAM: usize = 5;
+/// Translucent blocks (`gbuffers_block_translucent`).
 pub const BLOCK_TRANSLUCENT: usize = 6;
+/// Translucent particles (`gbuffers_particles_translucent`).
 pub const PARTICLE_TRANSLUCENT: usize = 7;
+/// How many programs there are.
 pub const PROGRAMS: usize = 8;
 
 /// Translucent blocks retain the ordinary block shadow program and blockEntityId.
@@ -1011,6 +1026,7 @@ impl Motion {
     }
 }
 
+/// The program index `span`'s run draws with, from its stage and translucency.
 pub fn program_of(span: &EntitySpan) -> Option<usize> {
     Some(if span.stage == render_stage("ENTITIES") {
         if span.translucent {

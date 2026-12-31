@@ -134,8 +134,11 @@ pub fn clip_z_to_depth(clip_z: f32) -> f32 {
 /// `geometry` maps reference clip to current clip with camera translation applied.
 /// `sky` maps reference clip to current clip without translation parallax.
 #[derive(Clone, Copy, Debug, PartialEq)]
+/// The reprojection matrices for a synthetic frame.
 pub struct ReprojectionMatrices {
+    /// For geometry, with translation parallax.
     pub geometry: Mat4,
+    /// For the sky.
     pub sky: Mat4,
 }
 

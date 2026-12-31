@@ -28,6 +28,7 @@ struct Uniform {
     radius: [f32; 4],
 }
 
+/// The menu background blur.
 pub struct MenuBlur {
     layout: wgpu::BindGroupLayout,
     pipeline: wgpu::RenderPipeline,

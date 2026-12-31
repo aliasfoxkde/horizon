@@ -11,12 +11,17 @@ const OFFSET: f64 = 0.01;
 /// `WorldBorderRenderState`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct BorderRenderState {
+    /// The west bound.
     pub min_x: f64,
+    /// The east bound.
     pub max_x: f64,
+    /// The north bound.
     pub min_z: f64,
+    /// The south bound.
     pub max_z: f64,
     /// `BorderStatus.getColor`, set only when the wall is visible.
     pub tint: u32,
+    /// Its alpha.
     pub alpha: f64,
 }
 impl BorderRenderState {
@@ -94,8 +99,11 @@ pub type BorderVertex = [f32; 5];
 /// the texture matrix translation (both u and v).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BorderTransforms {
+    /// The colour modulator.
     pub color: [f32; 4],
+    /// The buffer origin's offset from the camera.
     pub model_offset: [f32; 3],
+    /// The texture matrix's translation.
     pub texture_offset: f32,
 }
 

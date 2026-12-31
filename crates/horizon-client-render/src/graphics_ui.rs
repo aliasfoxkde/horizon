@@ -55,17 +55,23 @@ fn os_limit() -> Option<&'static str> {
 /// The screen's pages, in its order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
+    /// General settings.
     General,
+    /// Quality settings.
     Quality,
+    /// Performance settings.
     Performance,
     /// Shader packs, either kind (`shader_pack_list`), and what they cost.
     Shaders,
+    /// Advanced settings.
     Advanced,
     /// HDR output's own settings.
     Hdr,
+    /// Benchmark results.
     Benchmark,
 }
 impl Page {
+    /// Every page.
     pub const ALL: [Page; 7] = [
         Page::General,
         Page::Quality,
@@ -75,6 +81,7 @@ impl Page {
         Page::Hdr,
         Page::Benchmark,
     ];
+    /// Its id.
     pub fn name(self) -> &'static str {
         match self {
             Page::General => "General",
@@ -103,75 +110,131 @@ impl Page {
 /// Horizon's own settings (`graphics::Graphics`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum H {
+    /// The simple-level preset.
     Preset,
+    /// Far terrain distance, in chunks.
     LodDistance,
+    /// How finely far terrain is drawn.
     FarDetail,
+    /// Skip sections hidden behind closed ones.
     CaveCulling,
+    /// GPU culling of near terrain.
     GpuCulling,
+    /// Entity occlusion culling.
     EntityCulling,
+    /// The entity count below which coarse culling is skipped.
     EntityCullingPrecheck,
+    /// Particle culling.
     ParticleCulling,
+    /// Leaf face culling.
     LeafCulling,
+    /// Draw ice opaque in the solid pass.
     OpaqueIce,
+    /// Cache settled shulker-box models.
     CacheShulkerBoxes,
+    /// Cache sign text geometry.
     CacheSigns,
+    /// Cache decorated pots outside their wobble.
     CacheDecoratedPots,
+    /// Cache bells while they are not ringing.
     CacheBells,
+    /// Cache closed chests.
     CacheChests,
+    /// Cache banner poles, leaving flags animated.
     CacheBanners,
+    /// Cache copper-golem statue models.
     CacheCopperGolemStatues,
+    /// Meshed sections uploaded per frame.
     ChunkUpdates,
+    /// Section mesh bytes uploaded per frame.
     UploadBudget,
+    /// Draw the sky.
     Sky,
+    /// Draw fog.
     Fog,
+    /// Draw rain and snow.
     Weather,
+    /// Animate textures.
     AnimatedTextures,
+    /// Dither cutout mipmaps.
     DitherCutoutMips,
+    /// How frames are presented.
     PresentMode,
+    /// How the frame limiter waits.
     Pacing,
+    /// Worker threads.
     Workers,
+    /// Parallel tick.
     ParallelTick,
+    /// The performance overlay.
     Overlay,
+    /// Resolution scale.
     ResolutionScale,
+    /// Dynamic resolution.
     DynamicResolution,
+    /// The frame rate target.
     TargetFps,
+    /// Antialiasing.
     Antialiasing,
+    /// Upscaling.
     Upscaling,
+    /// Upscaling sharpness.
     UpscalingSharpness,
+    /// Screenshot quality.
     ScreenshotQuality,
+    /// Frame generation.
     FrameGeneration,
+    /// HDR output.
     Hdr,
+    /// HDR black level.
     HdrBlackLevel,
     /// Starts HDR calibration (`crate::hdr_calibration`).
     HdrCalibrate,
+    /// HDR peak brightness.
     HdrPeak,
+    /// HDR paper white.
     HdrPaperWhite,
+    /// HDR UI brightness.
     HdrUiBrightness,
+    /// HDR colour boost.
     HdrColorBoost,
+    /// HDR look.
     HdrLook,
+    /// Battery mode.
     BatteryMode,
+    /// Shadow cache.
     ShadowCache,
     /// Hardware ray tracing for packs that declare it (`Graphics::ray_tracing`): Auto, On or Off.
     RayTracing,
     /// Opens the shader pack list (`options_ui::Page::ShaderPacks`).
     ShaderPacks,
+    /// The graphics API.
     GraphicsApi,
+    /// Batch translucent quads.
     TranslucentBatching,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What a row sets.
 pub enum Item {
+    /// A vanilla option.
     Vanilla(Opt),
+    /// A Horizon option.
     Horizon(H),
     /// A Horizon extra that changes the picture (`extras::Item`, kept in `horizon-extras.txt`).
     Extra(crate::extras::Item),
+    /// A benchmark row.
     Benchmark(BenchmarkRow),
 }
 
 #[derive(Clone, Copy)]
+/// One row of a page.
 pub struct Setting {
+    /// What it sets.
     pub item: Item,
+    /// What it costs.
     pub cost: Cost,
+    /// How it is described.
     pub text: &'static str,
 }
 fn v(opt: Opt, cost: Cost, text: &'static str) -> Setting {
@@ -879,6 +942,7 @@ impl H {
             _ => None,
         }
     }
+    /// How many steps the slider has.
     pub fn slider_steps(self) -> Option<u32> {
         match self {
             H::ChunkUpdates => Some(64),
@@ -1500,6 +1564,7 @@ impl Item {
             _ => return None,
         })
     }
+    /// The slider's value in `s`, when it is a slider.
     pub fn slider(self, s: &Settings) -> Option<f32> {
         match self {
             Item::Vanilla(o) => o.slider_position(s),
@@ -1507,6 +1572,7 @@ impl Item {
             Item::Extra(_) | Item::Benchmark(_) => None,
         }
     }
+    /// The row's label.
     pub fn label(self, s: &Settings, out: &EffectiveOutput) -> Text {
         match self {
             // Far terrain renames the row; its value stays vanilla's `options.chunks`.
@@ -1525,6 +1591,7 @@ impl Item {
             Item::Benchmark(_) => Text::literal(lang::get(benchmark::NAME)),
         }
     }
+    /// Sets the slider's value.
     pub fn set_slider(self, s: &mut Settings, v: f32, out: &EffectiveOutput) {
         if !self.available() || self.blocked(s, out).is_some() {
             return;
@@ -1537,6 +1604,7 @@ impl Item {
         }
         self.touched(s);
     }
+    /// Moves a cycle option one value.
     pub fn cycle(self, s: &mut Settings, back: bool, framebuffer: [i32; 2], out: &EffectiveOutput) {
         if !self.available() || self.blocked(s, out).is_some() {
             return;
@@ -1591,6 +1659,7 @@ impl Item {
             s.horizon.preset = Preset::Custom;
         }
     }
+    /// How many steps the slider has.
     pub fn slider_steps(self) -> Option<u32> {
         match self {
             Item::Vanilla(o) => o.slider_steps(),
@@ -1598,6 +1667,7 @@ impl Item {
             Item::Extra(_) | Item::Benchmark(_) => None,
         }
     }
+    /// Steps a slider by one.
     pub fn step_slider(self, s: &mut Settings, forward: bool, width: f32, out: &EffectiveOutput) {
         if !self.available() || self.blocked(s, out).is_some() {
             return;

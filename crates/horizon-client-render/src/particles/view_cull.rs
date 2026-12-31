@@ -104,7 +104,7 @@ fn world_section(position: [f64; 3]) -> Option<[i32; 3]> {
 }
 
 /// Whether `QuadParticleGroup`'s test keeps `particle`: its position this tick (camera-relative, not
-/// interpolated) is on or inside `view`, the camera's frustum pulled back [`PARTICLE_FRUSTUM_OFFSET`] blocks.
+/// interpolated) is on or inside `view`, the camera's frustum pulled back `PARTICLE_FRUSTUM_OFFSET` blocks.
 pub(super) fn in_view(view: &crate::gfx::JoinedFrusta, particle: &Particle, camera: DVec3) -> bool {
     let at = DVec3::from_array(particle.position) - camera;
     view.contains_point(at.as_vec3())
@@ -112,7 +112,7 @@ pub(super) fn in_view(view: &crate::gfx::JoinedFrusta, particle: &Particle, came
 
 impl ParticleEngine {
     /// [`Self::render`], keeping only the particles inside `view`, the camera's frustum pulled
-    /// back [`PARTICLE_FRUSTUM_OFFSET`] blocks (vanilla's `ParticleEngine.extract` and
+    /// back `PARTICLE_FRUSTUM_OFFSET` blocks (vanilla's `ParticleEngine.extract` and
     /// `QuadParticleGroup`): the test runs whatever the Particle Culling setting says. With
     /// `None`, every particle is drawn.
     pub fn render_in_view(

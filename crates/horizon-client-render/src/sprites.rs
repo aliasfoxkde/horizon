@@ -93,7 +93,9 @@ impl AnimationFrames {
 }
 
 #[derive(Clone)]
+/// An animated sprite's frames.
 pub struct SpriteAnimation {
+    /// Its layer in the array.
     pub layer: u32,
     frames: AnimationFrames,
     clip: Arc<AnimationClip>,
@@ -106,8 +108,11 @@ pub struct SpriteAnimation {
 /// way towards `next` (0 for a single frame).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FrameBlend {
+    /// The frame shown.
     pub frame: usize,
+    /// The frame it moves to.
     pub next: usize,
+    /// How far, in thousandths.
     pub millis: u32,
 }
 impl SpriteAnimation {
@@ -127,6 +132,7 @@ impl SpriteAnimation {
     pub fn mode(&self) -> Option<&horizon_assets::animation::ClipMode> {
         self.clip.mode()
     }
+    /// The frame shown at `tick`.
     pub fn frame(&self, tick: u64) -> usize {
         self.clip.sample(tick).frame as usize
     }
@@ -202,6 +208,7 @@ impl SpriteAnimation {
         }
         out
     }
+    /// A frame's pixels.
     pub fn pixels(&self, frame: usize) -> &[u8] {
         self.frames.pixels(frame)
     }
@@ -214,6 +221,7 @@ impl SpriteAnimation {
             .unwrap_or_else(|| [(source.len() / 4).isqrt() as u32; 2]);
         region_layer(source, w, [0, 0, w, h], side)
     }
+    /// How many frames.
     pub fn frame_count(&self) -> usize {
         self.frames.len()
     }
@@ -250,6 +258,7 @@ struct StillKey {
 }
 
 #[derive(Default)]
+/// The sprite atlas being built: its layers, frames and pixels.
 pub struct Sprites {
     source: ResourceSource,
     /// Edge length of every array layer and the layers' current frames, set
@@ -257,10 +266,15 @@ pub struct Sprites {
     pub size: u32,
     /// Smallest native layer before array-size resampling.
     pub minimum_size: u32,
+    /// The layers' pixels.
     pub pixels: Vec<u8>,
+    /// The layer of each sprite.
     pub layers: BTreeMap<String, u32>,
+    /// The animated sprites.
     pub animations: Vec<SpriteAnimation>,
+    /// Which layers are fully opaque.
     pub opaque: Vec<bool>,
+    /// Which have translucent texels.
     pub translucent: Vec<bool>,
     /// Each layer's `MipmapGenerator` settings.
     pub mips: Vec<crate::mipmap::Settings>,
@@ -276,7 +290,9 @@ pub struct Sprites {
     /// The layers' normal and specular maps at `pbr_size`, layer after layer, set by
     /// [`Sprites::finish`]: empty when no texture has either.
     pub normals: Vec<u8>,
+    /// The specular maps.
     pub specular: Vec<u8>,
+    /// Their size.
     pub pbr_size: u32,
     /// Still textures by their pixels, their LabPBR maps and mip settings: mods copy vanilla's
     /// textures under their own names, and one layer serves them all (the GPU's array may
@@ -2355,8 +2371,8 @@ mod tests {
         let root = std::env::temp_dir().join(format!(
             "horizon-sprite-detail-{}-{}",
             std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
+            web_time::SystemTime::now()
+                .duration_since(web_time::UNIX_EPOCH)
                 .unwrap()
                 .as_nanos()
         ));

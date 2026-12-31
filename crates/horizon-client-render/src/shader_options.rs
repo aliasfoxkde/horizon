@@ -9,11 +9,15 @@ use crate::lang;
 use crate::text::Text;
 
 #[derive(Clone, Debug)]
+/// A shader pack's options, screens and language.
 pub struct ShaderOptions {
     /// The pack's file name in `shaderpacks/`.
     pub pack: String,
+    /// Its options by name.
     pub options: BTreeMap<String, PackOption>,
+    /// Its screens.
     pub screens: Screens,
+    /// Its language.
     pub lang: Lang,
     /// The values that differ from the defaults.
     pub chosen: BTreeMap<String, String>,
@@ -27,6 +31,7 @@ pub struct ShaderOptions {
 }
 
 impl ShaderOptions {
+    /// Reads a pack's options.
     pub fn new(
         pack: String,
         options: BTreeMap<String, PackOption>,
@@ -69,12 +74,14 @@ impl ShaderOptions {
         self.path.last().map_or("", String::as_str)
     }
 
+    /// The current screen's items.
     pub fn items(&self) -> &[ScreenItem] {
         self.screens
             .screen(self.screen())
             .map_or(&[], |(items, _)| items)
     }
 
+    /// An option's value: the player's or its default.
     pub fn value(&self, name: &str) -> Option<&str> {
         self.chosen
             .get(name)
@@ -160,11 +167,13 @@ impl ShaderOptions {
         }
     }
 
+    /// The profile the current values match, if any.
     pub fn current_profile(&self) -> Option<&str> {
         self.screens
             .current_profile(|n| self.value(n).map(str::to_owned))
     }
 
+    /// Goes back to the defaults.
     pub fn reset(&mut self) {
         self.chosen.clear();
         self.changed = self.chosen != self.saved;
@@ -182,11 +191,13 @@ impl ShaderOptions {
         }
     }
 
+    /// A screen's label.
     pub fn screen_label(&self, screen: &str) -> Text {
         self.named(&format!("screen.{screen}"), screen)
             .append("...")
     }
 
+    /// The current profile's label.
     pub fn profile_label(&self) -> Text {
         let value = match self.current_profile() {
             Some(name) => self.named(&format!("profile.{name}"), name),

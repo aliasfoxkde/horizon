@@ -677,6 +677,7 @@ struct DepthGroup {
     group: wgpu::BindGroup,
 }
 
+/// The occlusion cull: the depth test and its readback of what it hid.
 pub struct Cull {
     pipeline: Option<wgpu::RenderPipeline>,
     compute_pipeline: Option<wgpu::ComputePipeline>,

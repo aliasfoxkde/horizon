@@ -71,6 +71,7 @@ pub struct DynamicResolution {
 }
 
 impl DynamicResolution {
+    /// Default state.
     pub fn new() -> Self {
         Self::default()
     }

@@ -11,11 +11,17 @@ use horizon_core::random::{LegacyRandom, RandomSource};
 /// `WeatherEffectRenderer.ColumnInstance`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Column {
+    /// The column's x.
     pub x: i32,
+    /// Its z.
     pub z: i32,
+    /// Its bottom.
     pub bottom_y: i32,
+    /// Its top.
     pub top_y: i32,
+    /// Its texture u offset.
     pub u_offset: f32,
+    /// Its v offset.
     pub v_offset: f32,
     /// Vanilla packed light (`LightCoordsUtil.pack`: block << 4 | sky << 20).
     pub light_coords: i32,
@@ -30,6 +36,7 @@ pub struct ColumnVertex {
     pub uv: [f32; 2],
     /// ARGB (`ARGB.white(alpha)`).
     pub color: u32,
+    /// The packed light.
     pub light_coords: i32,
 }
 
@@ -52,12 +59,17 @@ pub fn column_random(x: i32, z: i32) -> LegacyRandom {
 /// before adding the float drift changes vanilla's UVs at rounding boundaries.
 #[derive(Clone, Copy, Debug)]
 pub struct Parameters {
+    /// How fast the rain falls.
     pub rain_speed: f32,
+    /// Its tick offset.
     pub rain_tick_offset: f32,
+    /// The snow's base coordinates.
     pub snow_base: [f64; 2],
+    /// Its drift.
     pub snow_drift: [f32; 2],
 }
 impl Parameters {
+    /// The parameters at a column.
     pub fn new(x: i32, z: i32) -> Self {
         let rain_speed = 3.0 + column_random(x, z).next_float();
         let mut random = column_random(x, z);
@@ -136,6 +148,7 @@ impl Default for ParameterCache {
     }
 }
 impl ParameterCache {
+    /// The parameters at a column, cached.
     pub fn get(&mut self, x: i32, z: i32) -> Parameters {
         let index = ((z as u32 & 31) * 32 + (x as u32 & 31)) as usize;
         let entry = &mut self.entries[index];
@@ -155,13 +168,21 @@ impl ParameterCache {
 #[repr(C)]
 #[derive(Clone, Copy, Debug, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct Vertex {
+    /// Its position.
     pub pos: [f32; 3],
+    /// Its texture coordinate.
     pub uv: [f32; 2],
+    /// The sprite rect.
     pub rect: [f32; 4],
+    /// The animation frame.
     pub animation: [f32; 4],
+    /// The bases.
     pub bases: [u32; 4],
+    /// Its colour.
     pub color: u32,
+    /// Its packed light.
     pub light: u32,
+    /// The snow amount.
     pub snow: u32,
 }
 
@@ -170,9 +191,11 @@ pub struct Vertex {
 #[repr(C)]
 #[derive(Clone, Copy, Debug, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct Time {
+    /// Masked ticks, partial tick and padding.
     pub values: [f32; 4],
 }
 impl Time {
+    /// The time at `ticks` and `partial`.
     pub fn new(ticks: i64, partial: f32) -> Self {
         Self {
             values: [(ticks & 131_071) as f32, (ticks & 511) as f32, partial, 0.0],

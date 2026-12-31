@@ -38,6 +38,7 @@ const HIGHLIGHT_OUT: f32 = 4.0;
 /// The tab row on vanilla's surfaces: vanilla's tab bar (`MenuTabBar.HEIGHT`). A small view
 /// keeps the same sprites a little shorter: the label still centres in the unselected art.
 pub const TAB_H_VANILLA: f32 = 24.0;
+/// The tab row's height on a small view.
 pub const TAB_H_VANILLA_SMALL: f32 = 18.0;
 /// Every tab: the widest label plus this, between these widths (kept even).
 const TAB_PAD: f32 = 16.0;
@@ -79,6 +80,7 @@ pub fn header_h(roomy: bool) -> f32 {
     }
 }
 
+/// Draws the radial menu over the HUD batch.
 pub fn draw(
     batch: &mut HudBatch,
     atlas: &HudAtlas,

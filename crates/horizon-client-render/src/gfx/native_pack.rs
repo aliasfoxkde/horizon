@@ -44,20 +44,29 @@ use super::native_sky::NativeSky;
 use super::pack_timing::PassTiming;
 use super::rt::scene::{RayScene, Traced};
 
+/// The pack's stages the renderer runs each frame.
 pub struct NativePack {
+    /// The `frame` every stage reads, written once a frame.
     pub frame: NativeFrame,
+    /// The pack's `[sky]` stage, when it has one.
     pub sky: Option<NativeSky>,
+    /// The pack's terrain material stage.
     pub material: Option<NativeMaterial>,
+    /// The pack's entity stage.
     pub entity: Option<NativeEntity>,
     /// The post chain (none without `[[post]]`), the decode before it and the tonemap after.
     pub post: NativePost,
     /// With a sky stage, what of Minecraft's sky still draws over it (`[sky]`).
     pub vanilla_clouds: bool,
+    /// Minecraft's sun still draws over the pack's sky.
     pub vanilla_sun: bool,
+    /// Minecraft's moon still draws over the pack's sky.
     pub vanilla_moon: bool,
+    /// Minecraft's stars still draw over the pack's sky.
     pub vanilla_stars: bool,
     /// `[sky] sun_path_rotation`, degrees: also turns the sun, moon and stars Minecraft draws.
     pub sun_path_rotation: f32,
+    /// The weather's pipeline, when the pack draws weather itself.
     pub weather: Option<wgpu::RenderPipeline>,
     /// The draw of the shadow map the stages read, if the pack asks for one.
     pub shadow: Option<NativeShadow>,
@@ -89,6 +98,7 @@ pub struct Metadata {
 }
 
 impl Metadata {
+    /// Reads the game's values from the checked manifest report.
     pub fn of(report: &Report) -> Self {
         Self {
             name: report.manifest.name.clone(),

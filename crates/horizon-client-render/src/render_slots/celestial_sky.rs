@@ -23,9 +23,13 @@ pub struct CelestialVertex {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum CelestialDrawError {
+    /// The vertices are not whole triangles.
     IncompleteTriangle,
+    /// The batch is full.
     Capacity,
+    /// The atlas region is invalid.
     InvalidAtlasRegion,
+    /// A vertex is invalid.
     InvalidVertex,
 }
 

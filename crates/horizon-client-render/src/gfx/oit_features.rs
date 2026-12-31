@@ -9,6 +9,7 @@ use super::oit::{Stage, stage_targets};
 /// One pipeline per stage.
 type Set = [wgpu::RenderPipeline; 3];
 
+/// The OIT pipelines the features run with.
 pub struct Features {
     /// `OIT_ENTITY`/`OIT_ITEM`: translucent items and particles.
     pub entity: Set,

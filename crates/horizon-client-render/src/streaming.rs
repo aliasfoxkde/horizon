@@ -37,20 +37,28 @@ pub type Proto = Box<dyn std::any::Any + Send>;
 
 /// A proto checked out for saving, before its worker takes ownership.
 pub struct ProtoSave {
+    /// The column.
     pub pos: (i32, i32),
+    /// The chunk.
     pub proto: Proto,
 }
 
 /// Borrowed, read-only generation state, before serialization on the save worker.
 /// Fields synthesized only by the encoder are not available through this view.
 pub struct ProtoSnapshot<'a> {
+    /// The dimension's id.
     pub dimension: &'a str,
+    /// The column.
     pub pos: [i32; 2],
+    /// The chunk.
     pub proto: &'a Proto,
+    /// Read access to it.
     pub access: &'a dyn ProtoAccess,
+    /// Its generation status.
     pub status: horizon_world::chunk_status::ChunkStatus,
 }
 impl ProtoSnapshot<'_> {
+    /// The block at `pos`, if generated.
     pub fn block(&self, pos: [i32; 3]) -> Option<u32> {
         self.access.block(self.proto, pos)
     }
@@ -62,7 +70,9 @@ impl ProtoSnapshot<'_> {
 /// must be thread-safe; each worker of the shared pool
 /// (`horizon_threads::jobs`) keeps one `Worker` per streamer.
 pub trait ChunkGenerator: Send + Sync + 'static {
+    /// The type that generates chunks for this generator.
     type Worker: Send + 'static;
+    /// The worker.
     fn worker(&self) -> Self::Worker;
     /// The persistent wrapper supplies starts from their owning chunk, in every dimension.
     fn set_saved_starts(
@@ -70,6 +80,7 @@ pub trait ChunkGenerator: Send + Sync + 'static {
         _source: Arc<horizon_world::worldgen::generator::SavedStructureStarts>,
     ) {
     }
+    /// A far-terrain sampler, or none.
     fn lod_sampler(self: Arc<Self>) -> Box<dyn LodSampler>
     where
         Self: Sized,
@@ -107,7 +118,9 @@ pub trait ChunkGenerator: Send + Sync + 'static {
     /// kept for them, which later chunks next to them would otherwise read again. Their own
     /// chunks saved them, and a start is read back from there when it is needed.
     fn forget_kept_starts(&self) {}
+    /// The proto chunk at the column.
     fn proto(&self, worker: &mut Self::Worker, x: i32, z: i32) -> Proto;
+    /// Whether this generator decorates.
     fn decorates(&self) -> bool {
         false
     }
@@ -139,6 +152,7 @@ pub trait ChunkGenerator: Send + Sync + 'static {
     ) -> Vec<((i32, i32, i32), crate::chunk::block_entity::BlockEntity)> {
         Vec::new()
     }
+    /// Turns a generated proto into a chunk.
     fn finish(&self, proto: Proto) -> Chunk;
     /// Whether `proto` has been decorated (a saved one can come back decorated).
     fn is_decorated(&self, _proto: &Proto) -> bool {
@@ -182,6 +196,7 @@ pub trait ChunkGenerator: Send + Sync + 'static {
     fn proto_heap_bytes(&self, _proto: &Proto) -> ([usize; 6], [usize; 16]) {
         ([0; 6], [0; 16])
     }
+    /// The saved form of a proto, if it has one.
     fn saved_proto(&self, _proto: &Proto) -> Option<crate::chunk::SavedProto> {
         None
     }
@@ -194,6 +209,7 @@ pub trait ChunkGenerator: Send + Sync + 'static {
     /// neighbours' decoration is done, so it can't be generated again.
     fn save_finished(&self, _chunk: Chunk) {}
 }
+/// A column's far detail: its position and 256 columns.
 pub type LodDetail = ((i32, i32), Arc<[crate::lod::Column; 256]>);
 
 /// Independent, thread-owned far-terrain sampling state.
@@ -202,7 +218,9 @@ pub trait LodSampler: Send {
     fn fork(&self) -> Option<Box<dyn LodSampler>> {
         None
     }
+    /// Requests far detail for `chunks` around `center`.
     fn request_detail(&mut self, _chunks: &[(i32, i32)], _center: [i32; 2]) {}
+    /// Takes the far detail ready now.
     fn drain_details(&mut self) -> Vec<LodDetail> {
         Vec::new()
     }
@@ -211,10 +229,13 @@ pub trait LodSampler: Send {
     /// Reduced far detail (`graphics::FarDetail::Reduced`): `grid` may then
     /// approximate wide cells.
     fn set_approximate(&mut self, _approximate: bool) {}
+    /// The surface at (`x`, `z`), if any.
     fn sample(&mut self, x: i32, z: i32) -> Option<crate::lod::Surface>;
+    /// The column at (`x`, `z`).
     fn column(&mut self, x: i32, z: i32) -> crate::lod::Column {
         crate::lod::Column::from_surface(self.sample(x, z))
     }
+    /// The column at `width` blocks' granularity.
     fn reduced_column(&mut self, x: i32, z: i32, _width: i32) -> crate::lod::Column {
         self.column(x, z)
     }
@@ -234,7 +255,9 @@ pub trait LodSampler: Send {
         columns
     }
 }
+/// A source of far-terrain samples.
 pub trait LodSource: Send + Sync {
+    /// A sampler for this source.
     fn sampler(self: Arc<Self>) -> Box<dyn LodSampler>;
     /// Whether its samplers' `observed` chunks become its own (a server's
     /// kept terrain): tiles sampled without one are sampled again.
@@ -267,7 +290,9 @@ impl<G: ChunkGenerator> LodSource for G {
 /// The generator's saving, for the streamer (which doesn't know its type).
 /// Read-only access to checked-out generation state.
 pub trait ProtoAccess: Send + Sync {
+    /// Its generation status.
     fn status(&self, proto: &Proto) -> Option<horizon_world::chunk_status::ChunkStatus>;
+    /// The block at `pos`.
     fn block(&self, proto: &Proto, pos: [i32; 3]) -> Option<u32>;
 }
 impl<G: ChunkGenerator> ProtoAccess for G {
@@ -332,15 +357,20 @@ pub struct FinalWrites {
     blocks: Vec<([i32; 3], u32)>,
     block_entities: Vec<((i32, i32, i32), crate::chunk::block_entity::BlockEntity)>,
 }
+/// A finished generation job.
 pub enum Done {
+    /// A finished chunk.
     Generated(Chunk),
     /// A proto chunk, and whether it was decorated (loaded so from the save).
     Proto(i32, i32, Proto, bool),
     /// A decorated region, the region indices of its final chunks and what
     /// decoration wrote into them.
     Decorated(i32, i32, Box<[Proto; 9]>, Vec<usize>, FinalWrites),
+    /// A light job's result.
     Lit(i32, i32, Vec<crate::chunk::Light>, u64),
+    /// A mesh job's result.
     Meshed(i32, i32, i32, SectionMesh, u64),
+    /// Saved protos.
     Saved(Vec<((i32, i32), Proto)>),
     /// A proto chunk back from `Job::LightView`, with its view.
     LightView(i32, i32, Proto, Option<Chunk>),
@@ -826,12 +856,16 @@ impl Mailbox {
 /// [`Streaming::proto_census`].
 #[derive(Debug, Default)]
 pub struct ProtoCensus {
+    /// How many protos are held.
     pub protos: usize,
     /// Packed blocks, section palettes and lists, heightmaps, other terrain
     /// data, biomes, the box and its structure lists.
     pub bytes: [usize; 6],
+    /// Sections per palette bit width.
     pub sections_by_bits: [usize; 16],
+    /// Light views.
     pub light_views: usize,
+    /// Their bytes.
     pub light_view_bytes: usize,
     /// `ChunkGenerator::cache_census`.
     pub caches: Vec<(&'static str, usize, Option<usize>)>,
@@ -861,14 +895,24 @@ pub struct StreamingUpdate {
 
 /// Result of processing generation results, pausing before a late full save.
 pub enum PlanStep {
+    /// A finished update.
     Ready(StreamingUpdate),
-    Save { chunk: Chunk, resume: PlanResume },
+    /// Save a chunk and resume.
+    Save {
+        /// The chunk to save.
+        chunk: Chunk,
+        /// How to resume afterwards.
+        resume: PlanResume,
+    },
 }
 
 /// A save step is pending, ready for proto submission, or paused at a late full chunk.
 pub enum SaveStep {
+    /// Nothing yet.
     Pending,
+    /// A whole chunk.
     Full(Chunk),
+    /// Protos to save.
     Protos(Vec<ProtoSave>),
 }
 
@@ -888,6 +932,7 @@ pub struct StreamingCommit {
     paused: bool,
 }
 
+/// Chunk streaming: loading, generating, meshing and uploading.
 pub struct Streaming {
     shared: Arc<Shared>,
     /// Columns generated and saved as they were left behind: new when they
@@ -979,6 +1024,7 @@ pub struct Streaming {
     /// The mesh jobs an update makes, queued together (`submit_mesh_candidates`).
     mesh_jobs_scratch: Vec<Queued>,
     sequence: u64,
+    /// The centre column.
     pub center: (i32, i32),
     /// The view distance around `center`; below 0, no area there (a dedicated
     /// server nobody is on).
@@ -997,6 +1043,7 @@ pub struct Streaming {
     pub upload_backlog: usize,
     /// Dimension flags: sky light, Nether face shading.
     pub sky_light: bool,
+    /// Whether the Nether face shading applies.
     pub nether_shading: bool,
     /// A shader pack lights the faces: sections mesh without face shading
     /// (`Mesher::shader_pack_lighting`).
@@ -1015,9 +1062,11 @@ pub struct Streaming {
     pub ray_looks: bool,
     /// `BiomeManager`'s zoom seed (the hashed world seed) and `biomeBlendRadius`.
     pub biome_zoom: BiomeZoom,
+    /// How many blocks biome colours blend over.
     pub biome_blend: i32,
     /// The `ao` and `cutoutLeaves` options.
     pub smooth_lighting: bool,
+    /// Whether leaves draw with alpha cutout.
     pub cutout_leaves: bool,
     /// Optional resource-pack smoothing of exposed terrain block sides.
     pub better_grass_mode: horizon_optifine::better_grass::Mode,
@@ -1037,7 +1086,9 @@ pub struct Streaming {
     light_edit_sequence: u64,
     /// Edit sequence at each in-flight light job's snapshot.
     light_snapshots: FxHashMap<(i32, i32), u64>,
+    /// Columns generated in total.
     pub generated_total: u64,
+    /// Sections meshed in total.
     pub meshed_total: u64,
     /// Chunks come from a server (`insert_remote`/`forget`): nothing is
     /// generated and columns are only unloaded when the server says so.
@@ -1534,11 +1585,17 @@ impl<G: ChunkGenerator> Jobs<G> {
         Some(done)
     }
 }
+/// What a mesh worker needs.
 pub struct WorkerContext {
+    /// The game assets.
     pub assets: Arc<crate::assets::Assets>,
+    /// The render assets.
     pub render: Arc<crate::assets::RenderAssets>,
+    /// The mesh tables.
     pub tables: Arc<MeshTables>,
+    /// The biomes.
     pub biomes: Arc<crate::biome::Biomes>,
+    /// The light tables.
     pub light: Arc<LightTables>,
     /// The block states a mod hides from the mesher, by state id (`Mesher::hidden_states`); empty
     /// for none.
@@ -1552,6 +1609,7 @@ mod queue_census;
 pub use queue_census::QueueCensus;
 mod forced_cover;
 mod forced_ring;
+/// Meshing on the caller's thread.
 pub mod immediate_mesh;
 mod mesh_job;
 mod regenerate;
@@ -1586,6 +1644,7 @@ fn proto_sections(
 }
 
 impl Streaming {
+    /// Starts streaming for a world.
     pub fn new<G: ChunkGenerator>(
         generator: Arc<G>,
         context: Arc<WorkerContext>,
@@ -2130,6 +2189,7 @@ impl Streaming {
         }
         Some(Arc::new(region))
     }
+    /// Whether the column is lit.
     pub fn is_lit(&self, x: i32, z: i32) -> bool {
         self.lit.contains(&(x, z))
     }
@@ -2174,9 +2234,11 @@ impl Streaming {
     pub fn compile_start(&self, section: (i32, i32, i32)) -> Option<u64> {
         self.compile_started.get(&section).copied()
     }
+    /// Whether the section is being meshed.
     pub fn is_meshing(&self, section: (i32, i32, i32)) -> bool {
         self.meshing.contains_key(&section)
     }
+    /// How many jobs are pending.
     pub fn pending(&self) -> usize {
         self.shared.queue.lock().unwrap().len()
     }
@@ -3285,11 +3347,7 @@ impl Streaming {
     /// loop. No new generation is scheduled while the save screen is shown.
     /// Poll generation and yield for each late full save before proto submission.
     /// The caller keeps the same deadline across every yield in this tick.
-    pub fn prepare_poll_save(
-        &mut self,
-        world: &mut World,
-        deadline: crate::Instant,
-    ) -> SaveStep {
+    pub fn prepare_poll_save(&mut self, world: &mut World, deadline: crate::Instant) -> SaveStep {
         self.prepare_poll_save_with_clock(world, deadline, crate::Instant::now)
     }
 
@@ -3354,6 +3412,7 @@ impl Streaming {
         self.extra.pop();
         loaded
     }
+    /// The far-terrain band this column belongs to.
     pub fn band(&self) -> Option<Band> {
         self.band
     }
@@ -3537,7 +3596,7 @@ impl Streaming {
         }
         changed
     }
-    /// Hold or release a runtime-only mod ticket ([`TransientTicket`]), as
+    /// Hold or release a runtime-only mod ticket (`TransientTicket`), as
     /// [`Self::set_mod_forced`] does a saved one: true when it changed.
     pub fn set_transient_forced(
         &mut self,
@@ -3762,10 +3821,15 @@ struct Ranges<'a> {
 /// loaded.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Band {
+    /// The west edge.
     pub x0: i32,
+    /// The east edge.
     pub x1: i32,
+    /// The north edge.
     pub z0: i32,
+    /// The south edge.
     pub z1: i32,
+    /// The circular limit: centre and radius.
     pub circle: Option<((i32, i32), i32)>,
 }
 impl Band {
@@ -6518,7 +6582,7 @@ mod tests {
     #[test]
     #[ignore = "reproducible actual generation scheduler benchmark; run with --ignored --nocapture"]
     fn generation_scan_benchmark() {
-        use std::{hint::black_box};
+        use std::hint::black_box;
         let mut f = GenerationFixture::new(32, true);
         f.fill_steady();
         let mut gate = GenerationScan::default();

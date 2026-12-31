@@ -133,9 +133,13 @@ fn rows(n: usize, slot: u32, w: u32, h: u32) -> [u32; 4] {
 /// physical pixels), and its scale.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Monitor {
+    /// Its name.
     pub name: String,
+    /// Its desktop position.
     pub at: [i32; 2],
+    /// Its size.
     pub size: [u32; 2],
+    /// Its scale.
     pub scale: f64,
 }
 
@@ -180,7 +184,9 @@ pub fn cascade(number: u8) -> f64 {
 /// A window: its number (1 is the game's own) and where it is.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Window {
+    /// The window's number.
     pub number: u8,
+    /// Where it is.
     pub placement: Placement,
 }
 
@@ -188,8 +194,11 @@ pub struct Window {
 /// monitor (by name).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Spot {
+    /// A window there is.
     Window(u8),
+    /// A new free one.
     New,
+    /// A new one filling a monitor.
     Fill(String),
 }
 
@@ -208,9 +217,13 @@ pub enum Warning {
 /// first) and the shapes two or three players sharing a window take (`place`'s `two`, `three`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Draft {
+    /// The windows.
     pub windows: Vec<Window>,
+    /// Each player's window number.
     pub players: Vec<u8>,
+    /// The shape two players share.
     pub two: u8,
+    /// The shape three players share.
     pub three: u8,
     /// The players (indices) in the order their views fill a window shared with others: first
     /// left or on top. Empty, or missing some: P1, P2... (`ordered`).

@@ -6,17 +6,22 @@ use std::path::{Path, PathBuf};
 
 use horizon_shader_api::{OptionKind, OptionPage, PackOption};
 
+/// The shader packs folder.
 pub const DIR: &str = "shaderpacks";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The kind of shader pack.
 pub enum Kind {
     /// A folder with `horizon-shaders.toml`, or a `.hshader`.
+    /// A Horizon shader pack.
     Horizon,
     /// A folder with a `shaders` folder, or a `.zip`.
+    /// A classic shader pack.
     Classic,
 }
 
 #[derive(Clone, Debug, PartialEq)]
+/// A listed shader pack.
 pub struct Entry {
     /// The folder or file name in `shaderpacks`.
     pub file: String,
@@ -24,9 +29,11 @@ pub struct Entry {
     pub key: String,
     /// The pack's own name for Horizon's packs, else `file`.
     pub title: String,
+    /// Its kind.
     pub kind: Kind,
     /// A Horizon pack's `[[options]]`, and the value of each the player set (`values_path`).
     pub options: Vec<PackOption>,
+    /// The value of each option the player set.
     pub values: Vec<f64>,
     /// Its options page's `[[pages]]`; empty for one page of every option.
     pub pages: Vec<OptionPage>,

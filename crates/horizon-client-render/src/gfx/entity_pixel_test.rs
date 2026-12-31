@@ -502,18 +502,27 @@ void main() {
 
 /// Inputs for one offscreen prepared instance. Fields stay named so the draw is not a long argument list.
 pub struct PreparedInstanceDraw<'a> {
+    /// The prepared vertices.
     pub vertices: &'a [super::prepared_model::PreparedModelVertex],
+    /// Each instance's vertex range, `None` for none.
     pub ranges: Vec<Option<(u32, u32)>>,
+    /// The bytes uploaded so far.
     pub uploaded: u64,
+    /// The bytes the draw asks for.
     pub requested: u64,
+    /// The instance's slot.
     pub slot: u32,
+    /// The prepared instances.
     pub instances: &'a [super::prepared_model::PreparedModelInstance],
     /// When set, each copy is its own draw. Otherwise they are one run.
     pub per_copy: bool,
     /// Ignored: the HDR mark pass no longer exists, so every draw is the colour pass only.
     pub hdr: bool,
+    /// The atlas's size in pixels.
     pub atlas_size: [u32; 2],
+    /// The atlas's RGBA8 pixels.
     pub atlas: &'a [u8],
+    /// The draw's view-projection.
     pub view_proj: Mat4,
 }
 

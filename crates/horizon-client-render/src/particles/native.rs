@@ -9,6 +9,7 @@ use std::{collections::BTreeMap, fmt::Debug, sync::Arc, sync::OnceLock};
 pub struct ParticleUpdate {
     /// An index in this particle's declared sprite set. Out-of-range is clamped.
     pub frame: Option<usize>,
+    /// The particles spawned this tick.
     pub spawned: Vec<(ParticleOptions, [f64; 3], [f64; 3])>,
 }
 

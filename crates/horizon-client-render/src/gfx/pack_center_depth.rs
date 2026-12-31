@@ -38,6 +38,7 @@ struct Slot {
     state: Arc<AtomicU8>,
 }
 
+/// The world depth's centre texel, read back for shader packs.
 pub struct CenterDepth {
     slots: Vec<Slot>,
     pipeline: wgpu::RenderPipeline,
@@ -52,6 +53,7 @@ pub struct CenterDepth {
 }
 
 impl CenterDepth {
+    /// Builds the readback slots and the centre-load pipeline.
     pub fn new(device: &wgpu::Device) -> Self {
         let slots = (0..SLOTS)
             .map(|_| Slot {
@@ -199,7 +201,9 @@ impl CenterDepth {
 
     /// The readback of what the frame copied, to start by calling it right after the frame's
     /// submission: on the submit thread when the frame goes there, as culling's readback.
-    pub fn submitted(&mut self) -> Option<impl FnOnce() + super::external::MaybeSend + 'static + use<>> {
+    pub fn submitted(
+        &mut self,
+    ) -> Option<impl FnOnce() + super::external::MaybeSend + 'static + use<>> {
         let copied: Vec<_> = self
             .slots
             .iter()

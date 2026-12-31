@@ -30,8 +30,10 @@ pub type SectionLights = FxHashMap<SectionKey, std::sync::Arc<[([i32; 3], u32)]>
 /// The light a block state gives off: its `[[lights]]` colour and its level, 1 to 15.
 pub type LightTable = FxHashMap<u32, ([f32; 3], u8)>;
 
+/// The block light colour texture.
 pub struct BlockLight {
     texture: wgpu::Texture,
+    /// Its view.
     pub view: wgpu::TextureView,
     /// `block_light_grid`: the grid's corner, camera-relative, and the side of a cell.
     pub grid: wgpu::Buffer,
@@ -41,6 +43,7 @@ pub struct BlockLight {
 }
 
 impl BlockLight {
+    /// A light texture with the states' light colours.
     pub fn new(device: &wgpu::Device, table: LightTable) -> Self {
         let texture = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("Native shader pack block light colours"),

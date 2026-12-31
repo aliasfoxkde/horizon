@@ -46,6 +46,7 @@ const FLUID: u8 = 3;
 const AIR: u8 = 4;
 const STURDY_TOP: u8 = 8;
 impl Palette {
+    /// A palette from the block facts.
     pub fn new(facts: &BlockFacts) -> Self {
         let mut color = Vec::with_capacity(facts.states.len());
         let mut flags = Vec::with_capacity(facts.states.len());
@@ -180,13 +181,17 @@ fn scan_tile(chunk: &Chunk, palette: &Palette, air: u32, layer: Layer, revision:
 /// Where the map looks from and how.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct View {
+    /// The map's centre.
     pub x: f64,
+    /// The map's centre z.
     pub z: f64,
     /// The player's yaw in degrees (0 faces south).
     pub yaw: f32,
     /// The map turns with the player (forward is up), or north is up.
     pub rotate: bool,
+    /// How many blocks a pixel covers.
     pub blocks_per_pixel: f32,
+    /// Whether it is drawn round.
     pub round: bool,
 }
 impl View {
@@ -259,6 +264,7 @@ const UNKNOWN: [u8; 4] = [20, 20, 20, 200];
 const BORDER: [u8; 4] = [10, 10, 10, 230];
 
 #[derive(Default)]
+/// The composed map's tiles.
 pub struct Minimap {
     tiles: FxHashMap<(i32, i32), Tile>,
     palette: Option<Palette>,
@@ -389,6 +395,7 @@ impl Minimap {
         }
         true
     }
+    /// How many tiles it holds.
     pub fn tile_count(&self) -> usize {
         self.tiles.len()
     }

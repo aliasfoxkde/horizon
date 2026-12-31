@@ -8,7 +8,9 @@ use {
     horizon_world::worldgen::structure::{Mirror, Rotation},
 };
 
+/// The largest offset on each axis.
 pub const MAX_OFFSET_PER_AXIS: i32 = 48;
+/// The largest size on each axis.
 pub const MAX_SIZE_PER_AXIS: i32 = 48;
 /// `SCAN_CORNER_BLOCKS_RANGE`.
 pub const SCAN_CORNER_BLOCKS_RANGE: i32 = 80;
@@ -16,13 +18,18 @@ pub const SCAN_CORNER_BLOCKS_RANGE: i32 = 80;
 /// `StructureMode`, in declaration order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StructureMode {
+    /// Saving an area.
     Save,
+    /// Loading one.
     Load,
+    /// Scanning corners.
     Corner,
+    /// Editing metadata.
     Data,
 }
 
 impl StructureMode {
+    /// Every mode.
     pub const ALL: [Self; 4] = [Self::Save, Self::Load, Self::Corner, Self::Data];
     /// `StructureMode.getSerializedName`: the block state's `mode` value.
     pub fn serialized_name(self) -> &'static str {
@@ -33,6 +40,7 @@ impl StructureMode {
             Self::Data => "data",
         }
     }
+    /// The mode with a serialized name.
     pub fn of_serialized_name(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|m| m.serialized_name() == name)
     }
@@ -45,12 +53,15 @@ impl StructureMode {
             Self::Data => "DATA",
         }
     }
+    /// The mode with a legacy name.
     pub fn from_legacy_name(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|m| m.legacy_name() == name)
     }
+    /// Its ordinal.
     pub fn ordinal(self) -> i32 {
         self as i32
     }
+    /// The mode with an ordinal.
     pub fn from_ordinal(ordinal: i32) -> Option<Self> {
         usize::try_from(ordinal)
             .ok()
@@ -69,16 +80,22 @@ impl StructureMode {
 /// `StructureBlockEntity.UpdateType`, in declaration order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UpdateType {
+    /// Metadata changed.
     UpdateData,
+    /// Save the area.
     SaveArea,
+    /// Load it.
     LoadArea,
+    /// Scan its corners.
     ScanArea,
 }
 
 impl UpdateType {
+    /// Its ordinal.
     pub fn ordinal(self) -> i32 {
         self as i32
     }
+    /// The update with an ordinal.
     pub fn from_ordinal(ordinal: i32) -> Option<Self> {
         Some(match ordinal {
             0 => Self::UpdateData,
@@ -90,17 +107,21 @@ impl UpdateType {
     }
 }
 
+/// The rotation with an ordinal.
 pub fn rotation_from_ordinal(ordinal: i32) -> Option<Rotation> {
     usize::try_from(ordinal)
         .ok()
         .and_then(|i| Rotation::ALL.get(i).copied())
 }
+/// The rotation's ordinal.
 pub fn rotation_ordinal(rotation: Rotation) -> i32 {
     rotation as i32
 }
+/// The rotation with a legacy name.
 pub fn rotation_from_legacy_name(name: &str) -> Option<Rotation> {
     Rotation::ALL.into_iter().find(|r| r.saved_name() == name)
 }
+/// The mirror with an ordinal.
 pub fn mirror_from_ordinal(ordinal: i32) -> Option<Mirror> {
     Some(match ordinal {
         0 => Mirror::None,
@@ -109,9 +130,11 @@ pub fn mirror_from_ordinal(ordinal: i32) -> Option<Mirror> {
         _ => return None,
     })
 }
+/// The mirror's ordinal.
 pub fn mirror_ordinal(mirror: Mirror) -> i32 {
     mirror as i32
 }
+/// The mirror with a legacy name.
 pub fn mirror_from_legacy_name(name: &str) -> Option<Mirror> {
     [Mirror::None, Mirror::LeftRight, Mirror::FrontBack]
         .into_iter()
@@ -121,8 +144,11 @@ pub fn mirror_from_legacy_name(name: &str) -> Option<Mirror> {
 /// `BoundingBoxRenderable.Mode`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RenderMode {
+    /// Draw nothing.
     None,
+    /// Draw the box.
     Box,
+    /// Draw the box and invisible blocks.
     BoxAndInvisibleBlocks,
 }
 
@@ -130,7 +156,9 @@ pub enum RenderMode {
 /// size, in blocks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RenderableBox {
+    /// Its offset from the block.
     pub offset: [i32; 3],
+    /// Its size.
     pub size: [i32; 3],
 }
 
@@ -146,22 +174,37 @@ impl RenderableBox {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+/// A structure block's state.
 pub struct StructureBlock {
     /// The structure's id; an unparsable or empty name is none.
     pub name: Option<String>,
+    /// The author.
     pub author: String,
+    /// Its metadata.
     pub metadata: String,
+    /// Its position.
     pub pos: [i32; 3],
+    /// Its size.
     pub size: [i32; 3],
+    /// Its mirror.
     pub mirror: Mirror,
+    /// Its rotation.
     pub rotation: Rotation,
+    /// Its mode.
     pub mode: StructureMode,
+    /// Whether entities are left out.
     pub ignore_entities: bool,
+    /// Whether loading is strict.
     pub strict: bool,
+    /// Whether it is powered.
     pub powered: bool,
+    /// Whether air is shown.
     pub show_air: bool,
+    /// Whether the box is drawn.
     pub show_bounding_box: bool,
+    /// The integrity, 0 to 1.
     pub integrity: f32,
+    /// The integrity seed.
     pub seed: i64,
 }
 

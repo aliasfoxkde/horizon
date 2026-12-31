@@ -12,11 +12,17 @@ use crate::world::{RECORDER_WRITES_KEPT, World, recorder_order};
 /// `state` where filter `only` (if any) passes the block there.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Run {
+    /// The column x.
     pub x: i32,
+    /// The column z.
     pub z: i32,
+    /// The first block Y.
     pub y0: i32,
+    /// The last.
     pub y1: i32,
+    /// The state to set.
     pub state: u32,
+    /// A filter the previous block must pass.
     pub only: Option<u16>,
 }
 

@@ -73,7 +73,9 @@ fn material_of(layers: impl IntoIterator<Item = u32>, materials: &[(u32, u32)]) 
     layers.into_iter().find_map(id).unwrap_or(0)
 }
 
+/// The dynamic lights the rays read.
 pub struct RayLights {
+    /// Their buffer.
     pub buffer: wgpu::Buffer,
     /// The world corner and the sources' revision of the last rebuild sent, and when.
     built: Option<([i32; 3], u64, Instant)>,

@@ -1,11 +1,7 @@
 //! `LevelChunk.markUnsaved` and `ChunkMap`'s insertion-ordered eager queue.
 use crate::Instant;
 use crate::fast_hash::{FxHashMap, FxHashSet};
-use std::{
-    collections::BTreeMap,
-    ops::Deref,
-    time::{Duration},
-};
+use std::{collections::BTreeMap, ops::Deref, time::Duration};
 
 type Key = (i32, i32);
 const COOLDOWN: Duration = Duration::from_millis(10_000);
@@ -19,6 +15,7 @@ pub struct ChunkMark {
 }
 
 #[derive(Default)]
+/// The chunks changed since they were saved, in save order.
 pub struct ModifiedChunks {
     dirty: FxHashSet<Key>,
     // Ordered independently of the dirty set: an autosave leaves queue entries
@@ -42,6 +39,7 @@ impl IntoIterator for ModifiedChunks {
     }
 }
 impl ModifiedChunks {
+    /// Marks a chunk modified; true if it was not.
     pub fn insert(&mut self, key: Key) -> bool {
         let changed = self.dirty.insert(key);
         if changed && !self.queued.contains_key(&key) {
@@ -51,6 +49,7 @@ impl ModifiedChunks {
         }
         changed
     }
+    /// Marks several.
     pub fn extend(&mut self, keys: impl IntoIterator<Item = Key>) {
         for key in keys {
             self.insert(key);
@@ -76,9 +75,11 @@ impl ModifiedChunks {
             self.order.remove(&sequence);
         }
     }
+    /// Unmarks a chunk; true if it was.
     pub fn remove(&mut self, key: &Key) -> bool {
         self.dirty.remove(key)
     }
+    /// Takes them.
     pub fn drain(&mut self) -> impl Iterator<Item = Key> + '_ {
         self.dirty.drain()
     }

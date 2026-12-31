@@ -25,6 +25,7 @@ pub enum Mode {
 }
 
 impl Mode {
+    /// Every mode.
     pub const ALL: [Self; 3] = [Self::Crosshair, Self::Tap, Self::Dpad];
     /// The four schemes a settings screen offers: mode, `split_controls`, label.
     pub const SCHEMES: [(Self, bool, &'static str); 4] = [
@@ -44,19 +45,33 @@ impl Mode {
 /// `button_visibility`, so new controls go at the end.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Control {
+    /// The movement stick.
     Move,
+    /// Sprint.
     Sprint,
+    /// Jump.
     Jump,
+    /// Sneak.
     Sneak,
+    /// Attack.
     Attack,
+    /// Use.
     Use,
+    /// Open chat.
     Chat,
+    /// Pause.
     Pause,
+    /// Open settings.
     Settings,
+    /// Open the inventory.
     Inventory,
+    /// Toggle the debug screen.
     Debug,
+    /// Cycle the camera view.
     Perspective,
+    /// Swap hands.
     Offhand,
+    /// Raise the shield.
     Shield,
 }
 
@@ -64,6 +79,7 @@ pub enum Control {
 pub const CONTROLS: usize = Control::ALL.len();
 
 impl Control {
+    /// Every control, in row order.
     pub const ALL: [Self; 14] = [
         Self::Move,
         Self::Sprint,
@@ -106,12 +122,16 @@ impl Control {
 /// fraction of the surface height) and its opacity.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Placement {
+    /// Its centre, 0..1 of the surface.
     pub center: [f32; 2],
+    /// Its size, a fraction of the surface height.
     pub size: f32,
+    /// Its opacity.
     pub opacity: f32,
 }
 
 impl Placement {
+    /// A placement.
     pub const fn new(x: f32, y: f32, size: f32) -> Self {
         Self {
             center: [x, y],
@@ -133,6 +153,7 @@ impl Placement {
     }
 
     /// Brings a value read from disk back on screen and into range.
+    /// Resets what the mode does not allow.
     pub fn sanitize(&mut self) {
         self.size = finite_or(self.size, 0.15).clamp(0.045, 0.45);
         self.opacity = finite_or(self.opacity, 0.65).clamp(0.0, 1.0);
@@ -144,14 +165,18 @@ impl Placement {
 
 /// `button_visibility` values: follow the scheme, always shown, always hidden.
 pub const FOLLOW_SCHEME: u8 = 0;
+/// Always shown.
 pub const SHOWN: u8 = 1;
+/// Always hidden.
 pub const HIDDEN: u8 = 2;
 
 /// The player's touch layout, saved as JSON. Missing fields take their
 /// defaults, so later options can be added without resetting a saved file.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
+/// The player's touch layout, saved as JSON.
 pub struct Settings {
+    /// The control mode.
     pub mode: Mode,
     /// With [`Mode::Dpad`]: attack and use act on the crosshair.
     pub split_controls: bool,
@@ -159,10 +184,13 @@ pub struct Settings {
     pub left_handed: bool,
     /// With [`Mode::Dpad`]: the jump and sneak buttons trade places.
     pub swap_jump_sneak: bool,
+    /// Whether a sprint button shows.
     pub sprint_button: bool,
     /// Sprint by pushing the joystick past its rim instead of with a button.
     pub sprint_with_joystick: bool,
+    /// Whether an offhand button shows.
     pub offhand_button: bool,
+    /// Whether a shield button shows.
     pub shield_button: bool,
     /// Per control: [`FOLLOW_SCHEME`], [`SHOWN`] or [`HIDDEN`].
     pub button_visibility: [u8; CONTROLS],
@@ -267,6 +295,7 @@ impl Settings {
         std::fs::rename(temp, path)
     }
 
+    /// Resets what the mode does not allow.
     pub fn sanitize(&mut self) {
         // Only the D-pad has a split variant (see `Mode::SCHEMES`).
         if self.mode != Mode::Dpad {
@@ -304,6 +333,7 @@ impl Settings {
         self.mode == Mode::Crosshair || self.split_controls
     }
 
+    /// Whether a control shows.
     pub fn visible(&self, c: Control) -> bool {
         match self.button_visibility[c as usize] {
             SHOWN => return true,

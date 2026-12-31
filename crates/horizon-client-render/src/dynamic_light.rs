@@ -72,6 +72,7 @@ impl Luminance {
         Self(map)
     }
 
+    /// The light an item gives off.
     pub fn of(&self, item: &str) -> u8 {
         self.0.get(item).copied().unwrap_or(0)
     }
@@ -91,7 +92,9 @@ impl Luminance {
 /// One light this frame: where it is (world space) and its level, 1 to 15.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Source {
+    /// Where it is.
     pub at: DVec3,
+    /// Its level.
     pub level: u8,
 }
 

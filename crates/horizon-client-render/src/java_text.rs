@@ -26,12 +26,17 @@ pub fn gson_string(value: &str) -> String {
 /// A parsed JSON element as Gson models it.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Json {
+    /// Null.
     Null,
+    /// A bool.
     Bool(bool),
     /// The number's source text (`LazilyParsedNumber`).
     Number(String),
+    /// A string.
     String(String),
+    /// An array.
     Array(Vec<Json>),
+    /// An object, its members read on demand.
     Object,
 }
 

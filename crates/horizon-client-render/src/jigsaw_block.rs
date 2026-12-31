@@ -11,18 +11,23 @@ pub const EMPTY_ID: &str = "minecraft:empty";
 /// `JigsawBlockEntity.JointType`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum JointType {
+    /// It rolls with the structure.
     Rollable,
+    /// It stays aligned.
     Aligned,
 }
 
 impl JointType {
+    /// Every joint type.
     pub const ALL: [Self; 2] = [Self::Rollable, Self::Aligned];
+    /// Its saved name.
     pub fn serialized_name(self) -> &'static str {
         match self {
             Self::Rollable => "rollable",
             Self::Aligned => "aligned",
         }
     }
+    /// The joint type with a saved name.
     pub fn of_serialized_name(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|j| j.serialized_name() == name)
     }
@@ -47,18 +52,27 @@ pub fn front_of_orientation(orientation: &str) -> &str {
     orientation.split('_').next().unwrap_or(orientation)
 }
 
+/// Whether the front faces up or down.
 pub fn is_vertical_front(front: &str) -> bool {
     matches!(front, "up" | "down")
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+/// A jigsaw block's saved state.
 pub struct JigsawBlock {
+    /// Its name.
     pub name: String,
+    /// Its target.
     pub target: String,
+    /// Its structure pool.
     pub pool: String,
+    /// Its joint type.
     pub joint: JointType,
+    /// Its final state.
     pub final_state: String,
+    /// Its placement priority.
     pub placement_priority: i32,
+    /// Its selection priority.
     pub selection_priority: i32,
 }
 

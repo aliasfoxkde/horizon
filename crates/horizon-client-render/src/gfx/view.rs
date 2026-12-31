@@ -71,6 +71,7 @@ impl ViewSet {
         &self.views[0]
     }
 
+    /// The views drawn.
     pub fn views(&self) -> &[View] {
         &self.views[..self.len]
     }

@@ -11,9 +11,9 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 
 use super::block_light::LightTable;
+use super::external::MaybeSend;
 use super::native_material::TerrainShape;
 use super::native_pack::{Metadata, NativePack};
-use super::external::MaybeSend;
 use super::ray_lights::Sources;
 
 /// Boxed data that crosses from the build to the installer: `Send` off wasm only.
@@ -33,21 +33,34 @@ pub type NativePackData = (
 
 /// Owned clones of the `wgpu` handles `TerrainShape` borrows, sent to the background worker.
 pub(in crate::gfx) struct OwnedTerrainShape {
+    /// The globals bind group layout.
     pub globals: wgpu::BindGroupLayout,
+    /// The flat layout, where a shader pack draws flat terrain.
     pub flat: Option<wgpu::BindGroupLayout>,
+    /// The sprite atlas size.
     pub sprites: [f64; 2],
+    /// The sprite atlas views.
     pub sprite_views: Vec<wgpu::TextureView>,
+    /// The frame's texture format.
     pub format: wgpu::TextureFormat,
+    /// Whether light is encoded linearly.
     pub linear: bool,
+    /// Whether the frame is multisampled.
     pub msaa: bool,
+    /// The entities bind group layout.
     pub entities: wgpu::BindGroupLayout,
+    /// The retained entities bind group layout.
     pub retained_entities: wgpu::BindGroupLayout,
+    /// The weather bind group layouts.
     pub weather_groups: [wgpu::BindGroupLayout; 2],
+    /// The PBR textures, where enabled.
     pub pbr: Option<[wgpu::Texture; 2]>,
+    /// The looks bind group layout, where a shader pack sets them.
     pub looks_layout: Option<wgpu::BindGroupLayout>,
 }
 
 impl OwnedTerrainShape {
+    /// Borrows these handles back into a `TerrainShape` for the worker's build.
     pub fn as_shape<'a>(
         &'a self,
         sprite_tags: &'a [(u32, u32)],
@@ -79,17 +92,25 @@ impl OwnedTerrainShape {
 /// current renderer state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::gfx) struct BuildSnapshot {
+    /// The frame's texture format at build start.
     pub format: wgpu::TextureFormat,
+    /// The linear-light encoding at build start.
     pub linear: bool,
+    /// The sprite views' generation at build start.
     pub sprite_views_generation: u64,
 }
 
 /// A built `NativePack` ready to install on the main thread.
 pub(in crate::gfx) struct BuiltNativePack {
+    /// The built pack.
     pub pack: NativePack,
+    /// The labels of what was built.
     pub labels: Vec<String>,
+    /// The pack's metadata.
     pub metadata: Metadata,
+    /// The looks bind group layout the build made, where any.
     pub looks_layout: Option<wgpu::BindGroupLayout>,
+    /// The renderer state the build was compiled against.
     pub snapshot: BuildSnapshot,
 }
 
@@ -108,13 +129,21 @@ pub(in crate::gfx) enum WorkerOutcome {
 pub enum NativePackOutcome<C, M> {
     /// Built and installed into the renderer.
     Installed {
+        /// What the caller passed in.
         context: C,
+        /// The labels of what was installed.
         labels: Vec<String>,
+        /// The pack's metadata.
         meta: M,
     },
     /// Rejected during checking, pipeline creation, or executor install; the previous pack (if any)
     /// stays running unless `replace_executor` could not keep it.
-    Refused { context: C, problems: Vec<String> },
+    Refused {
+        /// What the caller passed in.
+        context: C,
+        /// Why it was refused.
+        problems: Vec<String>,
+    },
     /// Superseded or cancelled before completion (not a pack failure).
     Cancelled,
     /// Completed, but renderer state (frame format, linear encoding, or sprite-view mipmaps)
@@ -135,7 +164,9 @@ struct PendingJob {
 }
 
 pub(in crate::gfx) struct CompletedJob {
+    /// What the caller passed in, returned with the outcome.
     pub context: AnyBox,
+    /// The worker's outcome, or why it failed.
     pub outcome: Result<WorkerOutcome, String>,
 }
 
@@ -229,25 +260,25 @@ impl NativePackLoader {
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
-        let shared = match self.ensure_worker() {
-            Ok(shared) => shared.clone(),
-            Err(e) => return Err((context, e)),
-        };
-        let mut state = shared.state.lock().unwrap_or_else(|e| e.into_inner());
-        let generation = shared.generation.fetch_add(1, Ordering::AcqRel) + 1;
-        if let Some(cancel) = state.running_cancel.as_ref() {
-            cancel.store(true, Ordering::Release);
-        }
-        state.completed = None;
-        state.pending = Some(PendingJob {
-            generation,
-            cancel: Arc::new(AtomicBool::new(false)),
-            context: Box::new(context),
-            run: Box::new(run),
-        });
-        self.in_flight = true;
-        shared.wake.notify_all();
-        Ok(())
+            let shared = match self.ensure_worker() {
+                Ok(shared) => shared.clone(),
+                Err(e) => return Err((context, e)),
+            };
+            let mut state = shared.state.lock().unwrap_or_else(|e| e.into_inner());
+            let generation = shared.generation.fetch_add(1, Ordering::AcqRel) + 1;
+            if let Some(cancel) = state.running_cancel.as_ref() {
+                cancel.store(true, Ordering::Release);
+            }
+            state.completed = None;
+            state.pending = Some(PendingJob {
+                generation,
+                cancel: Arc::new(AtomicBool::new(false)),
+                context: Box::new(context),
+                run: Box::new(run),
+            });
+            self.in_flight = true;
+            shared.wake.notify_all();
+            Ok(())
         }
     }
 

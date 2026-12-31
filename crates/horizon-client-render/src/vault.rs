@@ -99,9 +99,13 @@ impl VaultConfig {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum VaultState {
     #[default]
+    /// No player is inside.
     Inactive,
+    /// A player is inside.
     Active,
+    /// It is unlocking.
     Unlocking,
+    /// It is ejecting.
     Ejecting,
 }
 
@@ -112,6 +116,7 @@ impl VaultState {
         Self::Unlocking,
         Self::Ejecting,
     ];
+    /// Its saved name.
     pub fn name(self) -> &'static str {
         match self {
             Self::Inactive => "inactive",
@@ -120,6 +125,7 @@ impl VaultState {
             Self::Ejecting => "ejecting",
         }
     }
+    /// The state with a saved name.
     pub fn from_name(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|s| s.name() == name)
     }
@@ -128,8 +134,11 @@ impl VaultState {
 /// A player the vault can detect (`PlayerDetector.INCLUDING_CREATIVE_PLAYERS`).
 #[derive(Clone, Copy, Debug)]
 pub struct VaultPlayer {
+    /// The player's UUID.
     pub uuid: Uuid,
+    /// The block they are at.
     pub block: [i32; 3],
+    /// Whether they are a spectator.
     pub spectator: bool,
 }
 
@@ -151,6 +160,7 @@ pub enum VaultEvent {
 
 /// What a vault reads from the level.
 pub trait VaultLevel {
+    /// The game time, in ticks.
     fn game_time(&self) -> i64;
     /// `level.getPlayers()`, in the server's order.
     fn players(&self) -> Vec<VaultPlayer>;

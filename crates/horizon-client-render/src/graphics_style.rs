@@ -19,6 +19,7 @@ fn b() -> &'static SettingsColours {
 }
 /// The pages drawn on vanilla's own surfaces (`menu_style::Surfaces::Vanilla`).
 mod vanilla;
+/// Whether the pages are drawn on vanilla's own surfaces.
 pub fn vanilla_surfaces() -> bool {
     menu_style::surfaces() == menu_style::Surfaces::Vanilla
 }
@@ -31,14 +32,19 @@ thread_local! {
 /// What a setting costs in frame time, shown with its description.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cost {
+    /// No cost.
     None,
+    /// A low cost.
     Low,
+    /// A medium cost.
     Medium,
+    /// A high cost.
     High,
     /// Turning it on makes frames faster (culling, caching, batching).
     Saves,
 }
 impl Cost {
+    /// Its name.
     pub fn label(self) -> &'static str {
         match self {
             Cost::None => "No cost",
@@ -84,6 +90,7 @@ pub fn open() -> u32 {
 pub fn head_rule() -> u32 {
     hex(b().ink, 31)
 }
+/// The rule between two rows.
 pub fn row_rule() -> u32 {
     hex(b().ink, 15)
 }
@@ -118,6 +125,7 @@ fn box_edge() -> u32 {
 fn outline() -> u32 {
     hex(b().outline, 255)
 }
+/// The accent colour.
 pub fn accent() -> u32 {
     hex(b().accent, 255)
 }
@@ -127,6 +135,7 @@ pub fn warn() -> u32 {
 }
 /// Vanilla's white text, and its grey for what can't be used now.
 pub const WHITE: u32 = u32::MAX;
+/// The muted text colour.
 pub fn muted() -> u32 {
     hex(b().muted, 255)
 }
@@ -144,26 +153,33 @@ pub fn veil() -> u32 {
 /// Sizes in GUI pixels.
 /// Shorter screens than this (a 720p window at scale 3) keep a narrower margin on top.
 pub const TITLED: f32 = 300.0;
+/// A row's height.
 pub const ROW: f32 = 20.0;
 /// A group's name over its panel, and a page's over its groups while searching.
 pub const GROUP_ROW: f32 = 14.0;
+/// A page's name row.
 pub const PAGE_ROW: f32 = 16.0;
 /// Space under a group's panel, and more before the next page's name.
 pub const GROUP_GAP: f32 = 10.0;
+/// The space before the next page's name.
 pub const PAGE_GAP: f32 = 6.0;
 /// The control on the right of a row (a button, a box or a slider), and the
 /// left column: the search field, the page list and the buttons.
 pub const CONTROL_W: f32 = 112.0;
+/// A control's height.
 pub const CONTROL_H: f32 = 16.0;
+/// The search field's height.
 pub const SEARCH_H: f32 = 16.0;
 /// Vanilla's scroller: the column `ui::Scroll::press` takes.
 pub const SCROLLER_W: f32 = 6.0;
 /// The strip under the plate that describes a setting.
 pub const DOCK_H: f32 = 50.0;
+/// A button's height.
 pub const BUTTON_H: f32 = 20.0;
 /// A row's name and control, from its group panel's edges.
 pub const INSET: f32 = 10.0;
 
+/// Fills a rectangle of the batch.
 pub fn fill(batch: &mut HudBatch, atlas: &HudAtlas, [x, y, w, h]: [f32; 4], color: u32) {
     batch.fill(atlas, x, y, w, h, color);
 }

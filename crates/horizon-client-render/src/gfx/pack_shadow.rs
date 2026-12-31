@@ -30,6 +30,7 @@ fn clear(c: [f32; 4]) -> Ops<Color> {
 
 /// What the shadow pass writes and the programs read.
 pub(super) struct ShadowTargets {
+    /// The shadow map's edge in texels.
     pub size: u32,
     /// `shadowtex0`, written by the shadow pass.
     pub depth: (wgpu::Texture, wgpu::TextureView),
@@ -103,6 +104,7 @@ pub(super) fn stand_in(device: &wgpu::Device) -> wgpu::TextureView {
 }
 
 impl ShadowTargets {
+    /// Rebuilds the color buffers for the shadow program's new needs.
     pub fn reset_history(&mut self, device: &wgpu::Device, shadow: &horizon_shaders::Shadow) {
         let mut colors = 0;
         let mut doubled = 0;

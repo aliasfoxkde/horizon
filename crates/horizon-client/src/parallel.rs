@@ -11,6 +11,7 @@
 //! A window's frames share the same helpers for their long loops ([`hand_to_frames`]) while the
 //! server tick doesn't, and only then do the helpers run at the render thread's priority;
 //! `HORIZON_SERIAL_FRAME=1` keeps those loops on the render thread and the helpers as they were.
+#[cfg(test)]
 use crate::Instant;
 use crate::graphics::ParallelTickMode;
 use std::cell::Cell;

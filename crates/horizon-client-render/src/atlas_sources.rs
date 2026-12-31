@@ -18,36 +18,61 @@ use std::{
 /// One region of an `unstitch` source, in units of the divisors.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Region {
+    /// The sprite's id.
     pub sprite: String,
+    /// The left, in divisor units.
     pub x: f64,
+    /// The top.
     pub y: f64,
+    /// The width.
     pub width: f64,
+    /// The height.
     pub height: f64,
 }
 #[derive(Clone, Debug)]
+/// A source of sprites in an atlas definition.
 pub enum SpriteSource {
+    /// Every texture in a directory.
     Directory {
+        /// The directory, under `assets/<namespace>/textures`.
         source: String,
+        /// Prepended to each sprite's id.
         prefix: String,
     },
+    /// One texture.
     Single {
+        /// The texture.
         resource: String,
+        /// The sprite's id, by default the texture's path.
         sprite: Option<String>,
     },
+    /// Textures matching patterns.
     Filter {
+        /// The namespaces to keep, all when none.
         namespace: Option<Pattern>,
+        /// The paths to keep.
         path: Option<Pattern>,
     },
+    /// Parts of one texture.
     Unstitch {
+        /// The texture.
         resource: String,
+        /// The regions to cut.
         regions: Vec<Region>,
+        /// The x divisor.
         divisor_x: f64,
+        /// The y divisor.
         divisor_y: f64,
     },
+    /// Textures with their colours remapped.
     PalettedPermutations {
+        /// The textures to remap.
         textures: Vec<String>,
+        /// The palette's key.
         palette_key: String,
+        /// The palettes by name.
         permutations: BTreeMap<String, String>,
+        /// The separator in generated ids.
         separator: String,
     },
     /// An entry of a type a mod registered: its source answers it when the atlas is listed.
@@ -65,15 +90,22 @@ pub enum SpriteOrigin {
     File(String),
     /// `Unstitcher.RegionInstance`: part of a texture.
     Region {
+        /// The texture.
         texture: String,
+        /// The region.
         region: Region,
+        /// The x divisor.
         divisor_x: f64,
+        /// The y divisor.
         divisor_y: f64,
     },
     /// `PalettedSpriteSupplier`: a texture with its colours remapped.
     Paletted {
+        /// The texture.
         texture: String,
+        /// The palette's key.
         palette_key: String,
+        /// The palette.
         palette: String,
     },
     /// Pixels a mod's sprite source made.
@@ -106,9 +138,17 @@ pub enum DefinitionError {
     /// It has no `sources` list.
     NoSources,
     /// The entry at `index` doesn't decode as its type.
-    Malformed { index: usize },
+    Malformed {
+        /// The entry's index.
+        index: usize,
+    },
     /// The entry at `index` is of a type neither built in nor registered by a mod.
-    UnknownType { index: usize, kind: String },
+    UnknownType {
+        /// The entry's index.
+        index: usize,
+        /// Its type id.
+        kind: String,
+    },
 }
 impl std::fmt::Display for DefinitionError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

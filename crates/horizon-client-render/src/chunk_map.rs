@@ -35,8 +35,11 @@ const MAX_RECENT_DELTAS: usize = 256;
 /// brought the map to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChunkMembershipDelta {
+    /// A chunk was added.
     Added(Key),
+    /// A chunk was removed.
     Removed(Key),
+    /// The map was reset.
     Reset,
 }
 
@@ -359,6 +362,7 @@ impl ChunkMap {
     }
 
     #[inline]
+    /// A revision that changes when the set of columns changes.
     pub fn membership_revision(&self) -> u64 {
         self.revision
     }
@@ -435,6 +439,7 @@ impl ChunkMap {
         }
         Some(slice.copied())
     }
+    /// Inserts a column, returning the one it replaced.
     pub fn insert(&mut self, key: Key, mut chunk: Arc<Chunk>) -> Option<Arc<Chunk>> {
         self.touch(key);
         let limits = chunk
@@ -506,6 +511,7 @@ impl ChunkMap {
         }
         previous
     }
+    /// Removes a column, returning it.
     pub fn remove(&mut self, key: &Key) -> Option<Arc<Chunk>> {
         let removed_from_grid = if self.grid_mask != 0 {
             let idx = self.grid_idx(key.0, key.1);
@@ -545,6 +551,7 @@ impl ChunkMap {
         }
         previous
     }
+    /// Removes every column.
     pub fn clear(&mut self) {
         self.touch_all();
         if !self.columns.is_empty() {
@@ -573,6 +580,7 @@ impl ChunkMap {
         self.near.get(&key) == Some(&9)
     }
     #[inline]
+    /// Whether any column is fresh.
     pub fn has_fresh(&self) -> bool {
         !self.fresh.is_empty()
     }
@@ -591,9 +599,11 @@ impl ChunkMap {
                 .collect()
         }
     }
+    /// Marks the column as no longer fresh.
     pub fn remove_fresh(&mut self, key: &Key) {
         self.fresh.remove(key);
     }
+    /// A column to change.
     pub fn get_mut(&mut self, key: &Key) -> Option<&mut Arc<Chunk>> {
         let chunk = self.columns.get_mut(key)?;
         touch_fields(&mut self.touched, &mut self.touched_base, *key);
@@ -606,6 +616,7 @@ impl ChunkMap {
         );
         Some(chunk)
     }
+    /// Every column to change.
     pub fn values_mut(&mut self) -> ValuesMut<'_, Key, Arc<Chunk>> {
         self.touch_all();
         self.invalidate_grid();

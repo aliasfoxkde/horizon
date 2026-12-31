@@ -7,12 +7,15 @@ use horizon_world::registry::BlockStateId;
 use std::sync::atomic::{AtomicI16, AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
+/// The chunk's block entity data.
 pub mod block_entity;
 
 /// The vanilla Overworld's column, which every dimension's chunks hold for
 /// now (`LevelShape::column`).
 pub const MIN_Y: i32 = -64;
+/// The vanilla Overworld's height in blocks.
 pub const HEIGHT: i32 = 384;
+/// Its sections.
 pub const SECTIONS: usize = (HEIGHT / 16) as usize;
 
 /// A level's build range, skylight and ceiling, from its dimension type
@@ -20,15 +23,19 @@ pub const SECTIONS: usize = (HEIGHT / 16) as usize;
 /// `LevelHeightAccessor` and `SerializableChunkData.write` read them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LevelShape {
+    /// Whether the level has sky light.
     pub sky_light: bool,
     /// `DimensionType.hasCeiling`: weather, spawning and maps read it.
     pub has_ceiling: bool,
+    /// The lowest block Y.
     pub min_y: i32,
+    /// The height in blocks.
     pub height: i32,
     /// `DimensionType.logicalHeight`: how high portals and chorus fruit reach.
     pub logical_height: i32,
 }
 impl LevelShape {
+    /// The vanilla Overworld.
     pub const OVERWORLD: Self = Self {
         sky_light: true,
         has_ceiling: false,
@@ -36,6 +43,7 @@ impl LevelShape {
         height: HEIGHT,
         logical_height: HEIGHT,
     };
+    /// The vanilla Nether.
     pub const NETHER: Self = Self {
         sky_light: false,
         has_ceiling: true,
@@ -43,6 +51,7 @@ impl LevelShape {
         height: 256,
         logical_height: 128,
     };
+    /// The vanilla End.
     pub const END: Self = Self {
         sky_light: true,
         has_ceiling: false,
@@ -72,6 +81,7 @@ impl LevelShape {
             logical_height,
         })
     }
+    /// Sets whether the level has a ceiling.
     pub fn with_ceiling(mut self, has_ceiling: bool) -> Self {
         self.has_ceiling = has_ceiling;
         self
@@ -84,9 +94,11 @@ impl LevelShape {
     pub fn contains_y(self, y: i32) -> bool {
         (self.min_y..self.max_y()).contains(&y)
     }
+    /// The lowest section coordinate.
     pub fn min_section(self) -> i32 {
         self.min_y >> 4
     }
+    /// The number of sections.
     pub fn section_count(self) -> usize {
         (self.height >> 4) as usize
     }
@@ -105,8 +117,11 @@ impl LevelShape {
 /// The shapes of a world's levels, from its dimension types.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LevelShapes {
+    /// The Overworld's shape.
     pub overworld: LevelShape,
+    /// The Nether's.
     pub nether: LevelShape,
+    /// The End's.
     pub end: LevelShape,
     /// The levels past vanilla's three that the world's data packs give, by id.
     /// Leaked once per world opened, so the shapes stay `Copy`.
@@ -115,12 +130,15 @@ pub struct LevelShapes {
 /// A level past vanilla's three.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ExtraLevel {
+    /// The level's id.
     pub id: &'static str,
     /// The dimension type its level stem names.
     pub dimension_type: &'static str,
+    /// The level's shape.
     pub shape: LevelShape,
 }
 impl LevelShapes {
+    /// Vanilla's three levels.
     pub const VANILLA: Self = Self {
         overworld: LevelShape::OVERWORLD,
         nether: LevelShape::NETHER,
@@ -155,6 +173,7 @@ impl LevelShapes {
             .find(|level| level.id == id)
             .map_or(id, |level| level.dimension_type)
     }
+    /// The shape to change for `id`.
     pub fn get_mut(&mut self, id: &str) -> &mut LevelShape {
         match id {
             "minecraft:the_nether" => &mut self.nether,
@@ -177,6 +196,7 @@ pub struct ColumnLayout {
     sections: usize,
 }
 impl ColumnLayout {
+    /// The vanilla Overworld column.
     pub const VANILLA: Self = Self {
         min_y: MIN_Y,
         sections: SECTIONS,
@@ -193,6 +213,7 @@ impl ColumnLayout {
     }
     /// `DimensionType.MIN_Y`, `MAX_Y`: 12 bits of `BlockPos` Y, less 32.
     pub const LOWEST_Y: i32 = -2032;
+    /// The highest block Y a dimension type may have.
     pub const HIGHEST_Y: i32 = 2031;
     /// A dimension type's `min_y` and `height`, as its codec accepts them:
     /// multiples of 16, at least 16 high, within `LOWEST_Y..=HIGHEST_Y`.
@@ -220,6 +241,7 @@ impl ColumnLayout {
         })
     }
     #[inline(always)]
+    /// The lowest block Y.
     pub fn min_y(self) -> i32 {
         self.min_y
     }
@@ -229,10 +251,12 @@ impl ColumnLayout {
         self.min_y + self.height()
     }
     #[inline(always)]
+    /// The height in blocks.
     pub fn height(self) -> i32 {
         self.sections as i32 * 16
     }
     #[inline(always)]
+    /// The number of sections.
     pub fn sections(self) -> usize {
         self.sections
     }
@@ -470,13 +494,21 @@ pub fn share_uniform(sections: &mut [Arc<Section>]) {
 /// that changes, or the reverse below ground.
 #[derive(Clone)]
 pub enum Light {
-    Uniform(u8),
+    /// One light value for every block.
+    Uniform(
+        /// The light value in both nibbles.
+        u8,
+    ),
     /// Sky light per block, as nibbles (block `i` in byte `i / 2`, the even
     /// one in the low nibble, as a vanilla DataLayer), and one block light.
     Sky(Box<[u8; 2048]>, u8),
     /// Block light per block, as nibbles, and one sky light.
     Block(Box<[u8; 2048]>, u8),
-    Full(Box<[u8; 4096]>),
+    /// Light per block.
+    Full(
+        /// The packed light of every block.
+        Box<[u8; 4096]>,
+    ),
 }
 #[inline(always)]
 fn nibble(layer: &[u8; 2048], i: usize) -> u8 {
@@ -484,6 +516,7 @@ fn nibble(layer: &[u8; 2048], i: usize) -> u8 {
 }
 impl Light {
     #[inline(always)]
+    /// The packed light at `i`.
     pub fn get(&self, i: usize) -> u8 {
         match self {
             Self::Uniform(v) => *v,
@@ -748,14 +781,18 @@ fn column(x: i32, z: i32) -> usize {
     ((z & 15) << 4 | (x & 15)) as usize
 }
 #[inline(always)]
+/// The index of a block in its section.
 pub fn index(x: i32, y: i32, z: i32) -> usize {
     ((y & 15) << 8 | (z & 15) << 4 | (x & 15)) as usize
 }
 #[derive(Clone)]
+/// One 16x16x16 section.
 pub struct Section {
+    /// The block states.
     pub blocks: PalettedContainer,
     /// Biome table index per 4x4x4 cell, `(y << 2 | z) << 2 | x`.
     pub biomes: PalettedContainer,
+    /// The light.
     pub light: Light,
 }
 impl Default for Section {
@@ -769,10 +806,12 @@ impl Default for Section {
 }
 impl Section {
     #[inline(always)]
+    /// The block state at `i`.
     pub fn get(&self, i: usize) -> u32 {
         self.blocks.get(i)
     }
     #[inline]
+    /// Sets the block at `i`, returning the old one.
     pub fn set(&mut self, i: usize, v: u32) -> u32 {
         self.blocks.set(i, v)
     }
@@ -786,10 +825,12 @@ impl Section {
         PalettedContainer::from_values(block_strategy(), values)
     }
     #[inline(always)]
+    /// The packed light at `i`.
     pub fn light(&self, i: usize) -> u8 {
         self.light.get(i)
     }
     #[inline]
+    /// Whether every block is `v`.
     pub fn is_uniform(&self, v: u32) -> bool {
         self.blocks.is_uniform(v)
     }
@@ -826,6 +867,7 @@ impl Section {
 /// `horizon-ctl memory`).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ColumnCensus {
+    /// How many columns.
     pub columns: usize,
     /// Section slots of every column, shared ones included.
     pub sections: usize,
@@ -835,9 +877,13 @@ pub struct ColumnCensus {
     pub uniform_block_sections: usize,
     /// Distinct sections with light per block (not one value).
     pub light_arrays: usize,
+    /// Block storage bytes.
     pub block_bytes: usize,
+    /// Biome storage bytes.
     pub biome_bytes: usize,
+    /// Light storage bytes.
     pub light_bytes: usize,
+    /// Heightmap bytes.
     pub heightmap_bytes: usize,
     /// The section records themselves (`Arc<Section>`).
     pub section_record_bytes: usize,
@@ -845,6 +891,7 @@ pub struct ColumnCensus {
     pub column_bytes: usize,
 }
 impl ColumnCensus {
+    /// The total bytes.
     pub fn total_bytes(&self) -> usize {
         self.block_bytes
             + self.biome_bytes
@@ -855,11 +902,15 @@ impl ColumnCensus {
     }
 }
 #[derive(Clone)]
+/// A loaded column.
 pub struct Chunk {
+    /// The column x.
     pub x: i32,
+    /// The column z.
     pub z: i32,
     /// The minimum block Y of `sections[0]` (the layout's when it was made).
     min_y: i32,
+    /// The sections, bottom up.
     pub sections: Vec<Arc<Section>>,
     /// `Heightmap.Types.WORLD_SURFACE` per column (`z << 4 | x`): one above
     /// the highest non-air block, or the column's minimum Y. Built on the first read; a
@@ -867,6 +918,7 @@ pub struct Chunk {
     surface: Heights,
     /// `Heightmap.Types.MOTION_BLOCKING` per column, kept like `surface`.
     motion_blocking: Heights,
+    /// Whether every section is lit.
     pub lit: bool,
     /// Light read from a save with `isLightOn`: no light job is needed.
     pub light_loaded: bool,
@@ -940,6 +992,7 @@ impl Chunk {
     pub fn empty(x: i32, z: i32) -> Self {
         Self::with_layout(x, z, ColumnLayout::VANILLA)
     }
+    /// A chunk of the given layout.
     pub fn with_layout(x: i32, z: i32, layout: ColumnLayout) -> Self {
         let empty = shared_empty_section();
         Self::new_with_sections(x, z, layout, vec![empty; layout.sections()])
@@ -1069,6 +1122,7 @@ impl Chunk {
         (s < self.sections.len()).then_some(s)
     }
     #[inline(always)]
+    /// The block state at the position, or air outside.
     pub fn get(&self, x: i32, y: i32, z: i32) -> u32 {
         let s = (y.wrapping_sub(self.min_y) as u32 >> 4) as usize;
         match self.sections.get(s) {
@@ -1077,6 +1131,7 @@ impl Chunk {
         }
     }
     #[inline(always)]
+    /// The block id at the position.
     pub fn block(&self, x: i32, y: i32, z: i32) -> BlockStateId {
         BlockStateId(self.get(x, y, z))
     }
@@ -1130,6 +1185,7 @@ impl Chunk {
                 (base..base + 16).rev().find(|&y| matches(y))
             })
     }
+    /// Sets the block, returning the old state.
     pub fn set(&mut self, x: i32, y: i32, z: i32, v: u32) -> u32 {
         let Some(s) = self.section_index(y) else {
             return v;
@@ -1260,6 +1316,7 @@ impl Chunk {
         Box::new(surface.map(AtomicI16::new))
     }
     #[inline(always)]
+    /// The packed light at the position.
     pub fn light(&self, x: i32, y: i32, z: i32) -> u8 {
         match self.section_at(y) {
             Ok(section) => section.light(index(x, y, z)),
@@ -1369,7 +1426,9 @@ pub struct SavedProto {
 /// Original metadata for a container whose loot has not been accessed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PendingContainerLoot {
+    /// The loot table.
     pub table: Tag,
+    /// The loot seed.
     pub seed: Option<Tag>,
 }
 impl PendingContainerLoot {
@@ -1383,6 +1442,7 @@ impl PendingContainerLoot {
             seed: tag.get("LootTableSeed").cloned(),
         })
     }
+    /// The loot table's id.
     pub fn table_id(&self) -> String {
         let Tag::String(id) = &self.table else {
             unreachable!("validated loot table")
@@ -1432,6 +1492,7 @@ pub struct ChunkExtras {
     /// The NBT of the modelled block entities as loaded, to restore the fields and
     /// detail Horizon does not model when it saves them (`block_entity_nbt::overlay`).
     pub block_entity_sources: Vec<((i32, i32, i32), Tag)>,
+    /// The block stack ids.
     pub block_stack_ids: Vec<((i32, i32, i32), horizon_core::provenance::StackId)>,
     /// Every saved block entity's position in the order of the save's list,
     /// the order `SerializableChunkData` puts them in the chunk's maps.
@@ -1440,6 +1501,7 @@ pub struct ChunkExtras {
     /// save time. Registered with the level's tick scheduler on arrival and
     /// replaced with the scheduler's pending ticks when saving.
     pub block_ticks: Vec<horizon_core::ticks::SavedTick>,
+    /// Scheduled fluid ticks.
     pub fluid_ticks: Vec<horizon_core::ticks::SavedTick>,
     /// Game time written as `LastUpdate`.
     pub last_update: i64,

@@ -22,7 +22,9 @@ impl PageKind {
 
 #[derive(Clone, Copy)]
 pub(crate) struct Baked {
+    /// The glyph it was baked from.
     pub glyph: Glyph,
+    /// The page it was stitched into.
     pub page: u32,
 }
 
@@ -307,7 +309,9 @@ pub(super) struct PageSet {
     providers: Vec<Provider>,
     glyphs: crate::fast_hash::FxHashMap<char, Baked>,
     non_fishy: crate::fast_hash::FxHashMap<char, Baked>,
+    /// The missing-glyph glyph, baked first.
     pub missing: Baked,
+    /// The white glyph, baked after it.
     pub white: Baked,
 }
 

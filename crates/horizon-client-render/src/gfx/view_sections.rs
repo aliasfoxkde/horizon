@@ -63,6 +63,7 @@ impl Sections {
     pub fn take_views(&mut self) -> WorldViews {
         std::mem::take(&mut self.views)
     }
+    /// Returns the views `take_views` took.
     pub fn put_back(&mut self, views: WorldViews) {
         self.views = views;
     }
@@ -70,6 +71,7 @@ impl Sections {
     pub fn sections(&self) -> impl Iterator<Item = &resident::Visible> {
         self.visible.iter().flatten()
     }
+    /// Every view's sections, mutably, the first view's first.
     pub fn sections_mut(&mut self) -> impl Iterator<Item = &mut resident::Visible> {
         self.visible.iter_mut().flatten()
     }

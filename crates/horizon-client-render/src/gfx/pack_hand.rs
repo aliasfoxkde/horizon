@@ -49,22 +49,27 @@ pub fn projection(hud_fov: f32, aspect: f32, far: f32) -> Mat4 {
 /// The hand's vertices (also read at set 1 for normals and tangents), its uniform and quad
 /// indices.
 pub struct PackHand {
+    /// The hand's vertex layout.
     pub layout: wgpu::BindGroupLayout,
     vertices: wgpu::Buffer,
     uniform: wgpu::Buffer,
+    /// Set 0: the vertices and uniform.
     pub group: wgpu::BindGroup,
+    /// The quads' indices.
     pub indices: wgpu::Buffer,
     capacity: u32,
     /// Quads uploaded this frame.
     pub quads: u32,
     /// `HzDraw` (set 2) of each run: the arm or one held item, and its `currentRenderedItemId`.
     slots: wgpu::Buffer,
+    /// Set 2: each run's `HzDraw` slot.
     pub slot_group: wgpu::BindGroup,
     stride: u64,
     /// This frame's runs: first quad, quads, and the dynamic offset of their slot. The opaque
     /// quads come first in the buffer, then the translucent ones (`translucent_runs`), which a
     /// pack's `gbuffers_hand_water` draws after deferred.
     pub runs: Vec<(u32, u32, u32)>,
+    /// The translucent runs, drawn after deferred.
     pub translucent_runs: Vec<(u32, u32, u32)>,
     order: Vec<Vertex>,
 }
@@ -211,6 +216,7 @@ impl PackHand {
         queue.write_buffer(&self.uniform, 0, bytemuck::cast_slice(&matrices));
     }
 
+    /// This frame's vertex buffer.
     pub fn vertices(&self) -> wgpu::BufferSlice<'_> {
         self.vertices.slice(..)
     }

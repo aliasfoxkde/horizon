@@ -13,49 +13,79 @@ use std::borrow::Cow;
 /// One `GuiGraphicsExtractor` call.
 #[derive(Clone, Debug, PartialEq)]
 // exhaustive: a closed set the game matches without a wildcard
+/// One GuiGraphicsExtractor call the HUD makes.
 pub enum GuiDraw {
     /// `blitSprite(pipeline, sprite, x, y, w, h, color)`; `region` =
     /// (spriteW, spriteH, u, v) for the partial overload.
     Sprite {
+        /// The sprite's name.
         sprite: Cow<'static, str>,
+        /// Left edge.
         x: i32,
+        /// Top edge.
         y: i32,
+        /// Width.
         w: i32,
+        /// Height.
         h: i32,
+        /// The partial region, if any.
         region: Option<[i32; 4]>,
+        /// The tint, ARGB.
         color: u32,
+        /// How it blends.
         blend: Blend,
     },
     /// `blitSprite(pipeline, TextureAtlasSprite, ...)` with a block atlas
     /// sprite (the nether portal overlay).
     AtlasSprite {
+        /// The sprite's name.
         sprite: Cow<'static, str>,
+        /// Left edge.
         x: i32,
+        /// Top edge.
         y: i32,
+        /// Width.
         w: i32,
+        /// Height.
         h: i32,
+        /// The tint, ARGB.
         color: u32,
     },
     /// `blit(pipeline, texture, x, y, u, v, w, h, srcW, srcH, texW, texH,
     /// color)`; `texture` is the path under `textures/` without `.png`.
     Blit {
+        /// The texture path.
         texture: Cow<'static, str>,
+        /// How it blends.
         blend: Blend,
+        /// Left edge.
         x: i32,
+        /// Top edge.
         y: i32,
+        /// Width.
         w: i32,
+        /// Height.
         h: i32,
+        /// The texture coordinate.
         uv: [f32; 2],
+        /// The source size.
         src: [i32; 2],
+        /// The texture size.
         tex: [i32; 2],
+        /// The tint, ARGB.
         color: u32,
     },
     /// `fill(x0, y0, x1, y1, color)` with the corners sorted.
     Fill {
+        /// Left edge.
         x0: i32,
+        /// Top edge.
         y0: i32,
+        /// Right edge.
         x1: i32,
+        /// Bottom edge.
         y1: i32,
+        /// The colour, ARGB.
         color: u32,
     },
     /// `fillGradient(x0, y0, x1, y1, top, bottom)`: ARGB `top` along the `y0` edge
@@ -63,29 +93,46 @@ pub enum GuiDraw {
     /// Zero area or inversion on exactly one axis draws nothing. With both axes inverted,
     /// bounds are sorted and colours flipped: `top` stays on `y0`, now the lower edge.
     FillGradient {
+        /// Left edge.
         x0: i32,
+        /// Top edge.
         y0: i32,
+        /// Right edge.
         x1: i32,
+        /// Bottom edge.
         y1: i32,
+        /// The colour at `y0`.
         top: u32,
+        /// The colour at `y1`.
         bottom: u32,
     },
     /// `text(font, text, x, y, argb, dropShadow)`.
     Text {
+        /// The text.
         text: Text,
+        /// Left edge.
         x: i32,
+        /// Top edge.
         y: i32,
+        /// The colour, ARGB.
         color: u32,
+        /// Whether it has a shadow.
         shadow: bool,
     },
     /// `item(owner, stack, x, y, seed)` for a hotbar slot (0-8, 40 = off hand)
     /// under the pose's x/y scale about (cx, cy) (the pop squeeze).
     Item {
+        /// The hotbar slot.
         slot: u32,
+        /// Left edge.
         x: i32,
+        /// Top edge.
         y: i32,
+        /// The item's seed.
         seed: i32,
+        /// The pose's scale.
         scale: [f32; 2],
+        /// Its pivot.
         pivot: [f32; 2],
     },
     /// `pose().pushMatrix()` followed by `ops`.
@@ -96,6 +143,7 @@ pub enum GuiDraw {
 
 /// A JOML `Matrix3x2f` as `[m00, m01, m10, m11, m20, m21]`.
 pub type Pose = [f32; 6];
+/// The identity pose.
 pub const IDENTITY: Pose = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
 
 /// Applies `op` like JOML's `translate` / `scale` / `rotate` (same float order).
@@ -122,6 +170,7 @@ pub fn pose_apply(m: &mut Pose, op: PoseOp) {
     }
 }
 
+/// Opaque white.
 pub const WHITE: u32 = 0xFFFF_FFFF;
 
 /// The highest top, in GUI px, of the draws that sit on the view (`None` for none): where a row
@@ -255,13 +304,16 @@ pub fn width(font: &Font, t: &Text) -> i32 {
 
 /// `Hud.extractItemHotbar` inputs.
 pub struct HotbarInputs {
+    /// The selected slot.
     pub selected: i32,
     /// The main arm is the right one (the off hand sits left of the hotbar).
     pub right_handed: bool,
+    /// Whether the off hand holds an item.
     pub offhand: bool,
     /// Pop time minus partial tick (`ItemStack.getPopTime`) per hotbar slot
     /// that holds an item, then the off hand.
     pub slots: [Option<f32>; 9],
+    /// The off hand's pop time.
     pub offhand_pop: f32,
     /// Attack indicator progress in HOTBAR mode, usually `getAttackStrengthScale(0)`.
     pub attack: Option<f32>,
@@ -533,10 +585,13 @@ pub fn experience_colored_into(
 /// State kept between frames (`Hud.lastHealth`, `displayHealth`, ...).
 #[derive(Clone, Debug, Default)]
 pub struct HealthHud {
+    /// The health last frame.
     pub last_health: i32,
+    /// The health shown.
     pub display_health: i32,
     /// `Util.getMillis()` of the last health change.
     pub last_health_time: i64,
+    /// When the health blink ends.
     pub health_blink_time: i64,
     /// `Hud.lastBubblePopSoundPlayed`.
     pub last_bubble_pop_sound: i32,

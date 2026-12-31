@@ -10,10 +10,13 @@ pub use mod_api::client::mesher::TintSource;
 mod fluid;
 mod leaf_culling;
 mod lighting;
+/// Meshlet conversion of section meshes for mesh-shader drawing.
 pub mod meshlet;
 mod mod_geometry;
 mod mod_tint;
+/// The compact layout section meshes pack into.
 pub mod packed;
+/// Per-part tables the mesher reads.
 pub mod part_tables;
 #[cfg(test)]
 mod part_tables_tests;
@@ -115,6 +118,7 @@ pub(crate) fn baked_uv(uv: [[f32; 2]; 4]) -> [[u16; 2]; 4] {
 /// which span `[0, 2048)`: merged faces repeat their sprite once per block.
 pub const TILED_UV_STEPS: f32 = 32.0;
 impl TerrainVertex {
+    /// A vertex from its parts.
     pub fn new(pos: [f32; 3], uv: [f32; 2], layer: u16, color: u32, light: u16) -> Self {
         Self {
             pos,
@@ -576,7 +580,9 @@ impl QuadLook {
     }
 }
 
+/// A section's mesh.
 pub struct SectionMesh {
+    /// The solid vertices.
     pub solid: Vec<TerrainVertex>,
     /// One source per quad when a shader pack meshes terrain; independent of its sprite
     /// and geometry. Empty on native/default meshes and on distant terrain.
@@ -585,11 +591,14 @@ pub struct SectionMesh {
     /// until `sort_solid`, which the meshing workers call; `solid` is in
     /// model order before.
     pub sides: Sides,
+    /// The translucent vertices.
     pub translucent: Vec<TerrainVertex>,
+    /// One source per translucent quad when a pack meshes terrain.
     pub translucent_sources: Vec<TerrainSource>,
     /// One look a quad (`QuadLook`) while the mesher writes them (`Mesher::looks`); empty
     /// otherwise.
     pub solid_looks: Vec<QuadLook>,
+    /// One look per translucent quad while the mesher writes them.
     pub translucent_looks: Vec<QuadLook>,
     /// Whether `packed` holds far tile records (`lod::packed`) rather than
     /// section records (`mesher::packed`): the two are read apart, by the base
@@ -807,6 +816,7 @@ impl SectionMesh {
         Some([min - pad, max + pad])
     }
 }
+/// Every face visible.
 pub const ALL_VISIBLE: u64 = (1 << 36) - 1;
 /// VisGraph.resolve: flood fill non-opaque cells and connect the faces each region touches.
 #[cfg(test)]
@@ -1084,17 +1094,28 @@ impl StateFlags {
 }
 /// Derived per-state facts, exposed for the section-mesh parity gate.
 #[derive(Clone, Copy, Debug)]
+/// Derived per-state facts.
 pub struct MeshFacts {
+    /// How much it darkens.
     pub shade: f32,
+    /// Whether it emits light.
     pub emissive: bool,
+    /// Whether it renders solid the legacy way.
     pub legacy_solid: bool,
+    /// Whether light passes through.
     pub light_permeable: bool,
+    /// Whether it renders in the solid pass.
     pub solid_render: bool,
+    /// Whether it collides fully.
     pub full_collision: bool,
+    /// Its light emission.
     pub emission: u8,
+    /// Whether it draws as an overlay.
     pub overlay: bool,
+    /// Its tint sources.
     pub tint_sources: u8,
 }
+/// The per-state mesh tables.
 pub struct MeshTables {
     info: Vec<Info>,
     /// `Info::solid` by state, packed apart: the opacity mask of a section
@@ -1111,6 +1132,7 @@ pub struct MeshTables {
     /// Per-state flags packed into one byte each (`StateFlags`) so hidden-block
     /// checks, leaf culling, and neighbour face culling stay in L1D cache.
     state_flags: Vec<StateFlags>,
+    /// Face visibility.
     pub visibility: FaceVisibility,
     water_still: u16,
     water_flow: u16,
@@ -1254,6 +1276,7 @@ fn world_tint(tint: Tint, tints: &mut Tints, [x, y, z]: [i32; 3]) -> Option<u32>
     })
 }
 impl MeshTables {
+    /// Builds the tables from the assets and block facts.
     pub fn new(
         assets: &Assets,
         render: &RenderAssets,
@@ -1509,6 +1532,7 @@ impl MeshTables {
     pub fn hdr_tier(&self, state: BlockStateId) -> u8 {
         self.info.get(state.0 as usize).map_or(0, |i| i.tier)
     }
+    /// The facts of a state.
     pub fn facts(&self, state: BlockStateId) -> Option<MeshFacts> {
         let i = self.info.get(state.0 as usize)?;
         Some(MeshFacts {
@@ -1994,12 +2018,16 @@ pub const OPAQUE_LAYER: u16 = 1 << 15;
 /// (`MaterialInput.emission`). The shaders take the vertex alpha for none of its colour, so
 /// all three travel to the HDR marks and the material stage untouched.
 pub const TIER_BITS: u32 = 0x0700_0000;
+/// The bit marking a fluid.
 pub const FLUID_BIT: u32 = 0x0800_0000;
+/// The bits holding the fluid level.
 pub const LEVEL_BITS: u32 = 0xF000_0000;
 /// HDR tiers, by the kind of light rather than its level: a candle's flame is as bright as
 /// a torch's, it only lights less around it. 0 stays as in SDR.
 pub const LOW: u8 = 1;
+/// A bright light source.
 pub const INCANDESCENT: u8 = 2;
+/// A brighter one.
 pub const BRIGHT: u8 = 3;
 /// The sun and lightning.
 pub const VERY_BRIGHT: u8 = 4;
@@ -2556,6 +2584,7 @@ fn pack_rgb([r, g, b]: [u32; 3]) -> u32 {
 fn pack_coords(coords: u32) -> u16 {
     ((coords >> 16 & 0xFF) | (coords & 0xFF) << 8) as u16
 }
+/// The section mesher.
 pub struct Mesher<'a> {
     /// CardinalLighting.NETHER: brighter up/down faces.
     pub nether_shading: bool,
@@ -2571,10 +2600,15 @@ pub struct Mesher<'a> {
     /// A shader API 0.2 pack reads the terrain's own inputs (`tint`, `shade`, `ao`, `face`,
     /// `emission`): each quad gets its `QuadLook`.
     pub looks: bool,
+    /// The game assets.
     pub assets: &'a Assets,
+    /// The render assets.
     pub render: &'a RenderAssets,
+    /// The mesh tables.
     pub tables: &'a MeshTables,
+    /// The biomes.
     pub biomes: &'a Biomes,
+    /// Face visibility.
     pub visibility: FaceVisibility,
     /// The client's biome zoom (the hashed world seed `BiomeManager` holds).
     pub zoom: BiomeZoom,
@@ -3574,6 +3608,7 @@ pub(crate) fn cardinal_shade(nether: bool, face: ModelDirection) -> f32 {
 }
 /// Snapshot of the 3x3 chunk neighbourhood used by a worker job.
 pub type Region = [[Option<Arc<Chunk>>; 3]; 3];
+/// The region's columns, borrowed.
 pub fn borrow(region: &Region) -> [[Option<&Chunk>; 3]; 3] {
     std::array::from_fn(|z| std::array::from_fn(|x| region[z][x].as_deref()))
 }

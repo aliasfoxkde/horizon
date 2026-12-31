@@ -431,6 +431,7 @@ pub struct Picks {
     pub draw_group: wgpu::BindGroup,
 }
 
+/// `[displacement]`: the near terrain's displaced grid and its picks.
 pub struct Displacement {
     /// `[displacement] distance`, in blocks.
     pub distance: f32,
@@ -441,6 +442,7 @@ pub struct Displacement {
     unpack: Option<wgpu::ComputePipeline>,
     /// The quads the eye sees, and the ones the shadow map draws (when the pack has one).
     pub view: Picks,
+    /// The quads the shadow map draws, when the pack has one.
     pub shadow: Option<Picks>,
     /// Group 1's layout for the grid's pipelines.
     pub draw_layout: wgpu::BindGroupLayout,

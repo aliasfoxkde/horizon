@@ -22,6 +22,7 @@ fn load_dir(dir: &Path, namespace: &str, out: &mut HashMap<String, Value>) {
     }
 }
 impl Providers {
+    /// Loads the providers from `root`.
     pub fn load(root: &Path) -> Self {
         let mut ints = HashMap::new();
         let mut floats = HashMap::new();
@@ -141,16 +142,19 @@ impl Providers {
         }
     }
     #[cfg(test)]
+    /// A provider set with no values.
     pub fn empty() -> Self {
         Self {
             ints: HashMap::new(),
             floats: HashMap::new(),
         }
     }
+    /// The stack's burn time, in ticks.
     pub fn burn_time(&self, items: &Items, stack: &ItemStack, fast: bool) -> i32 {
         cooking_fuel(items, stack)
             .map_or(0, |(time, _)| Self::eval(&time, fast, &self.ints, 0) as i32)
     }
+    /// Its speed multiplier.
     pub fn speed(&self, items: &Items, stack: &ItemStack, fast: bool) -> f32 {
         cooking_fuel(items, stack).map_or(1.0, |(_, speed)| match speed {
             FuelSpeed::Literal(f) => f,
@@ -164,7 +168,9 @@ impl Providers {
 /// cannot hold), or a provider value still to resolve.
 #[derive(Clone, Debug, PartialEq)]
 pub enum FuelSpeed {
+    /// A literal float.
     Literal(f32),
+    /// A provider value to resolve.
     Provider(Value),
 }
 
@@ -240,8 +246,8 @@ mod tests {
         let root = std::env::temp_dir().join(format!(
             "horizon-provider-entries-{}-{}",
             std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
+            web_time::SystemTime::now()
+                .duration_since(web_time::UNIX_EPOCH)
                 .unwrap()
                 .as_nanos(),
         ));

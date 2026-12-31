@@ -1,6 +1,6 @@
 //! Taps and holds on the world, and the dynamic joystick.
-use crate::Instant;
 use super::*;
+use crate::Instant;
 
 /// Backdates a look finger, as if it had been held `ms` milliseconds.
 fn age(t: &mut TouchControls, id: u64, ms: u64) {

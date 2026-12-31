@@ -8,12 +8,16 @@ use wgpu::util::DeviceExt;
 /// A bolt's render state. Simulation lifetime and flashes stay in the game.
 #[derive(Clone, Copy)]
 pub struct Bolt {
+    /// Where it strikes.
     pub at: [f64; 3],
+    /// Its shape seed.
     pub seed: i64,
 }
 
 #[derive(Default)]
+/// What a lightning frame draws.
 pub struct Input<'a> {
+    /// The bolts.
     pub bolts: &'a [Bolt],
     /// Current atlas white texel ([`white_uv`]); a changed rect invalidates
     /// retained vertices.

@@ -81,6 +81,7 @@ impl Default for GpuCullingAuto {
 }
 
 impl GpuCullingAuto {
+    /// Adaptive GPU culling from the defaults.
     pub fn new() -> Self {
         Self::with_integrated(false)
     }

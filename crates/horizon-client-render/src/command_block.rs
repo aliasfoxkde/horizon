@@ -13,8 +13,11 @@ use horizon_core::nbt::Tag;
 /// button cycles through it).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
+    /// Runs its commands in sequence.
     Sequence,
+    /// Runs them every tick.
     Auto,
+    /// Runs them on redstone.
     Redstone,
 }
 

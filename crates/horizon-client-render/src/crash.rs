@@ -138,18 +138,23 @@ const NETWORK_PROTOCOL_ERROR: ReportType = ReportType {
 
 /// One crash, ready to be written.
 pub struct Report {
+    /// When it happened.
     pub time: DateTime<Local>,
     /// The lines mods put under the title (`Registrar::crash_header`), `<mod id>: <text>`.
     pub headers: Vec<String>,
+    /// What it was doing.
     pub description: String,
     /// The error's message, first line of the stack section.
     pub error: String,
     /// Where it happened and how it got there: one frame a line (`function (file:line:col)`).
     pub stack: String,
+    /// The thread it happened on.
     pub thread: String,
     /// `client` or `server`, the end of the file name.
     pub side: &'static str,
+    /// Its details, by name.
     pub details: Vec<(String, String)>,
+    /// The log's lines.
     pub log: Vec<String>,
 }
 
@@ -944,8 +949,10 @@ pub struct DebugCrash {
 }
 
 impl DebugCrash {
+    /// The debug crash's message.
     pub const MESSAGE: &str = "Manually triggered debug crash";
     #[allow(clippy::new_without_default)]
+    /// Captures the current stack.
     pub fn new() -> Self {
         Self {
             stack: stack_lines(

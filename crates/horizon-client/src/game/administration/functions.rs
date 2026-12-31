@@ -1,5 +1,6 @@
 //! Data packs in the game: functions (`/function`, `/return`, tick and load
 //! tags, `/schedule`), predicates, `/reload` and `/datapack`.
+#[cfg(test)]
 use crate::Instant;
 #[path = "functions/loading.rs"]
 mod loading;

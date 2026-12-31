@@ -3,7 +3,8 @@ use std::collections::HashMap;
 use std::hint::black_box;
 use std::sync::mpsc;
 use std::thread;
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
+use web_time::SystemTime;
 
 use horizon_perf_format::v1::{
     Kind as CaptureKind, Options, SampleProfile, Side, Start, Stop, StringEntry, Unit,

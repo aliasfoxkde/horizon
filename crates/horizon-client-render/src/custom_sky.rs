@@ -12,30 +12,45 @@ use glam::Mat4;
 /// A layer's texture, RGBA8: the skybox's six faces in a 3x2 grid, bottom, top and south in the
 /// top row, west, north and east below (`gfx::custom_sky`'s faces).
 pub struct Image {
+    /// Its width.
     pub width: u32,
+    /// Its height.
     pub height: u32,
+    /// Its RGBA pixels.
     pub rgba: Vec<u8>,
 }
 
 /// How a layer mixes with what is drawn below it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Blend {
+    /// Adds.
     Add,
+    /// Subtracts.
     Subtract,
+    /// Multiplies.
     Multiply,
+    /// Colour dodge.
     Dodge,
+    /// Colour burn.
     Burn,
+    /// Screen.
     Screen,
+    /// Replaces.
     Replace,
+    /// Overlays.
     Overlay,
+    /// Alpha blends.
     Alpha,
 }
 
 /// One layer of a frame: which texture, with which blend, how bright and turned how.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Draw {
+    /// The texture's index.
     pub image: u16,
+    /// How it blends.
     pub blend: Blend,
+    /// How bright.
     pub brightness: f32,
     /// Camera-relative world from the skybox's space.
     pub rotation: Mat4,
@@ -44,8 +59,11 @@ pub struct Draw {
 /// The weather of a frame: thunder is a storm's rain, so it is only `Thunder`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Weather {
+    /// Clear.
     Clear,
+    /// Rain.
     Rain,
+    /// Thunder.
     Thunder,
 }
 
@@ -54,6 +72,7 @@ pub enum Weather {
 pub struct Conditions<'a> {
     /// Ticks of the day, counting the days.
     pub day_time: i64,
+    /// The weather.
     pub weather: Weather,
     /// The biome at the camera, namespaced.
     pub biome: &'a str,

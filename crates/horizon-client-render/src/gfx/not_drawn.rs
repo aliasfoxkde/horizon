@@ -32,6 +32,7 @@ pub enum NotDrawn {
 }
 
 impl NotDrawn {
+    /// Its name.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Suspended => "suspended",

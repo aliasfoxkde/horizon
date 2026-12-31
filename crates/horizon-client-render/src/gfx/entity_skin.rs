@@ -10,7 +10,7 @@
 //!
 //! The game decides which draws come here (`SkinFrame`): models whose
 //! polygons all face an axis, drawn as ordinary opaque or cutout entities.
-//! The rest stays on the CPU path. Item models come too ([`SkinJob::item`]):
+//! The rest stays on the CPU path. Item models come too (`SkinJob::item`):
 //! their quads all face an axis, and their shading is baked into the colour.
 
 use super::native_entity::EntityRuns;
@@ -22,9 +22,13 @@ use crate::mesher::Vertex;
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct SkinVertex {
+    /// Its position.
     pub pos: [f32; 3],
+    /// Its texture coordinate.
     pub uv: [f32; 2],
+    /// The face's normal axis.
     pub axis: u32,
+    /// The part's index.
     pub part: u32,
 }
 
@@ -33,7 +37,9 @@ pub struct SkinVertex {
 #[repr(C)]
 #[derive(Clone, Copy, Debug, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct SkinPart {
+    /// The geometry matrix.
     pub matrix: [f32; 16],
+    /// The normal matrix.
     pub normal: [f32; 9],
 }
 
@@ -56,14 +62,23 @@ impl SkinPart {
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct SkinJob {
+    /// The first source vertex.
     pub first: u32,
+    /// How many.
     pub count: u32,
+    /// The part's index.
     pub part: u32,
+    /// The first destination vertex.
     pub dst: u32,
+    /// The texture rect.
     pub rect: [f32; 4],
+    /// The texture scroll.
     pub scroll: f32,
+    /// The colour.
     pub color: u32,
+    /// The packed light.
     pub light: u32,
+    /// The overlay colour.
     pub overlay: u32,
     /// 1 when the overlay is the armour glint: the model UV rides in `glint_uv`.
     pub glint: u32,
@@ -108,7 +123,9 @@ pub struct SkinFrame {
     pub base: u32,
     /// Model vertices registered since the last frame, at the store's end.
     pub new_model: Vec<SkinVertex>,
+    /// The drawn parts.
     pub parts: Vec<SkinPart>,
+    /// The draw runs.
     pub jobs: Vec<SkinJob>,
     /// Shader identities in the GPU output vertex space; empty without a pack.
     pub spans: Vec<super::pack_draw::EntitySpan>,

@@ -57,6 +57,7 @@ fn features_for(
     }
 }
 
+/// Whether the device can blend on 32-bit float targets, which OIT needs.
 pub fn supported(device: &wgpu::Device) -> bool {
     device
         .features()
@@ -256,6 +257,7 @@ struct Views {
     accumulated: wgpu::TextureView,
 }
 
+/// Weighted blended OIT: depth bounds, transmittance and accumulation over the frame.
 pub struct Oit {
     uniform: wgpu::Buffer,
     /// Layouts of the groups at `GROUP`: the uniform; with the bounds; with the
@@ -663,6 +665,7 @@ impl Oit {
         self.flat.as_ref().map(|f| &f[stage as usize])
     }
 
+    /// The feature pipelines' sets.
     pub fn features(&self) -> &Features {
         &self.features
     }

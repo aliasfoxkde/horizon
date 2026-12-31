@@ -19,7 +19,7 @@ pub const UNASSIGNED: &str = "key.keyboard.unknown";
 /// A button the player added.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CustomButton {
-    /// `key.keyboard.*`, `action:` and a key mapping name, or [`UNASSIGNED`].
+    /// `key.keyboard.*`, `action:` and a key mapping name, or `UNASSIGNED`.
     pub key: String,
     /// Where it sits in each [`Mode`](super::Mode).
     pub layouts: [Placement; 3],

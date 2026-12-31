@@ -50,6 +50,7 @@ pub struct Inputs<'a> {
     /// This frame's depth: `Depth32Float` at `render_size`, reversed (1 at the near
     /// plane, 0 at the far one), finite, jittered by `jitter`.
     pub depth: &'a wgpu::TextureView,
+    /// The frame's size in pixels.
     pub render_size: [u32; 2],
     /// The projection's sub-pixel jitter this frame, in render pixels (FSR's
     /// `jitterOffset`); zero without TAA.
@@ -63,7 +64,9 @@ pub struct Inputs<'a> {
     /// What moved on its own: `motion::FORMAT` at `render_size`, xy its motion vector
     /// (FSR's convention, in UV) where z is 1, used over the camera's.
     pub object_motion: &'a wgpu::TextureView,
+    /// The near plane.
     pub near: f32,
+    /// The far plane.
     pub far: f32,
     /// Vertical field of view, radians.
     pub fov_y: f32,
@@ -72,6 +75,7 @@ pub struct Inputs<'a> {
     /// The optical flow from the previous frame's `color` to this one's
     /// (`OpticalFlow::vectors`, `scene_change`).
     pub flow_vectors: &'a wgpu::TextureView,
+    /// Whether the scene changed too much to interpolate.
     pub scene_change: &'a wgpu::Buffer,
 }
 
@@ -136,6 +140,8 @@ struct RenderTargets {
     game_pyramid: Pyramid,
 }
 
+/// FSR-style temporal upscaling: blends the previous frame into this one by the camera's
+/// motion vectors and the optical flow, and shows the result.
 pub struct Interpolation {
     display: [u32; 2],
     pipelines: Pipelines,

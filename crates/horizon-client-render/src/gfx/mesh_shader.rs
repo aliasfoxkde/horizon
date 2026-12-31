@@ -147,6 +147,7 @@ pub struct MeshDrawParams {
 }
 
 impl MeshDrawParams {
+    /// Packs the pass kind, page bits and viewport size into the draw's uniform words.
     pub fn new(pass_kind: u32, page_bits: u32, viewport_w: f32, viewport_h: f32) -> Self {
         Self {
             pass_kind,
@@ -558,6 +559,7 @@ pub(in crate::gfx) struct MeshletTable {
 
 #[allow(dead_code)]
 impl MeshletTable {
+    /// An empty table.
     pub fn new() -> Self {
         Self::default()
     }
@@ -567,10 +569,12 @@ impl MeshletTable {
         self.next_revision
     }
 
+    /// Inserts a section's meshlets at the page's Morton origin.
     pub fn insert_section(&mut self, page: u32, solid_base: u32, meshlets: &[MeshletDesc]) {
         self.insert_section_at(page, solid_base, [0, 0, 0], meshlets);
     }
 
+    /// Inserts a section's meshlets, rebased to `solid_base`, ordered by its Morton position.
     pub fn insert_section_at(
         &mut self,
         page: u32,
@@ -601,6 +605,7 @@ impl MeshletTable {
         entry.revision = rev;
     }
 
+    /// Drops a section's meshlets from the page, retiring the page once empty.
     pub fn remove_section(&mut self, page: u32, solid_base: u32) {
         let removed = if let Some(entry) = self.pages.get_mut(&page)
             && let Some(old) = entry.sections.remove(&solid_base)
@@ -625,6 +630,7 @@ impl MeshletTable {
         }
     }
 
+    /// Moves a section's meshlets to another page and base, rebasing their vertex bases.
     pub fn relocate_section(
         &mut self,
         from_page: u32,
@@ -670,10 +676,12 @@ impl MeshletTable {
         to_entry.revision = to_rev;
     }
 
+    /// Drops every trace of the page.
     pub fn retire_page(&mut self, page: u32) {
         self.pages.remove(&page);
     }
 
+    /// The page's last change revision, where it still holds sections.
     pub fn page_revision(&self, page: u32) -> Option<u64> {
         self.pages
             .get(&page)
@@ -681,10 +689,13 @@ impl MeshletTable {
             .map(|entry| entry.revision)
     }
 
+    /// Empties the whole table.
     pub fn clear(&mut self) {
         self.pages.clear();
     }
 
+    /// Rebuilds the page's staging buffer in Morton order when dirty; returns whether it
+    /// rebuilt and the staged meshlets.
     pub fn stage_page(&mut self, page: u32) -> (bool, &[GpuMeshlet]) {
         let Some(entry) = self.pages.get_mut(&page) else {
             return (false, &[]);
@@ -707,12 +718,14 @@ impl MeshletTable {
         (rebuilt, &entry.staging)
     }
 
+    /// The page's already-staged meshlets.
     pub fn staged_page(&self, page: u32) -> &[GpuMeshlet] {
         self.pages
             .get(&page)
             .map_or(&[], |entry| entry.staging.as_slice())
     }
 
+    /// The page's resident meshlet count.
     pub fn page_count(&self, page: u32) -> u32 {
         self.pages
             .get(&page)
@@ -745,9 +758,13 @@ struct PageGpu {
 /// Prepared immutable GPU draw handle for a `(page, pass_kind)` direct mesh dispatch.
 #[derive(Clone, Copy)]
 pub(in crate::gfx) struct MeshPageDraw<'a> {
+    /// The page's draw bind group.
     pub bind_group: &'a wgpu::BindGroup,
+    /// Byte offset of the pass's draw uniform slot within it.
     pub uniform_offset: u32,
+    /// The page's indirect buffer for the pass.
     pub indirect_buffer: &'a wgpu::Buffer,
+    /// Byte offset of the pass's indirect args within it.
     pub indirect_offset: u64,
 }
 
@@ -785,11 +802,13 @@ impl MeshSectionStore {
         }
     }
 
+    /// Inserts a section's meshlets and invalidates the page's prepared draws.
     pub fn insert_section(&mut self, page: u32, solid_base: u32, meshlets: &[MeshletDesc]) {
         self.table.insert_section(page, solid_base, meshlets);
         self.invalidate_page(page);
     }
 
+    /// Inserts a section's meshlets at its Morton position and invalidates the page.
     pub fn insert_section_at(
         &mut self,
         page: u32,
@@ -802,11 +821,13 @@ impl MeshSectionStore {
         self.invalidate_page(page);
     }
 
+    /// Removes a section's meshlets and invalidates the page.
     pub fn remove_section(&mut self, page: u32, solid_base: u32) {
         self.table.remove_section(page, solid_base);
         self.invalidate_page(page);
     }
 
+    /// Moves a section between pages and invalidates both.
     pub fn relocate_section(
         &mut self,
         from_page: u32,
@@ -820,11 +841,13 @@ impl MeshSectionStore {
         self.invalidate_page(to_page);
     }
 
+    /// Drops the page's table and GPU state.
     pub fn retire_page(&mut self, page: u32) {
         self.table.retire_page(page);
         self.gpu_pages.remove(&page);
     }
 
+    /// Retires every page `live` rejects.
     pub fn trim(&mut self, live: impl Fn(u32) -> bool) {
         let dead: Vec<u32> = self
             .gpu_pages
@@ -838,10 +861,12 @@ impl MeshSectionStore {
         }
     }
 
+    /// Whether the page has GPU buffers.
     pub fn has_gpu_page(&self, page: u32) -> bool {
         self.gpu_pages.contains_key(&page)
     }
 
+    /// Drops all table and GPU state.
     pub fn clear(&mut self) {
         self.table.clear();
         self.gpu_pages.clear();
@@ -849,6 +874,7 @@ impl MeshSectionStore {
         self.last_camera = None;
     }
 
+    /// Marks every page's uploads stale, as after a device change.
     pub fn forget_uploads(&mut self) {
         for pg in self.gpu_pages.values_mut() {
             pg.resident_uploaded_revision = 0;
@@ -859,14 +885,17 @@ impl MeshSectionStore {
         self.last_camera = None;
     }
 
+    /// Whether the device supports the Hi-Z occlusion test pipeline.
     pub fn uses_hiz(&self) -> bool {
         self.hiz_test_pipeline.is_some()
     }
 
+    /// The draw bind group layout pages share.
     pub fn bind_group_layout(&self) -> &wgpu::BindGroupLayout {
         &self.bind_group_layout
     }
 
+    /// The tuning config the store was built with.
     pub fn config(&self) -> MeshShaderConfig {
         self.config
     }
@@ -1327,10 +1356,12 @@ impl MeshSectionStore {
         }
     }
 
+    /// The pages whose draws are prepared this frame.
     pub fn active_pages(&self) -> &[u32] {
         &self.active_pages
     }
 
+    /// The page's prepared draw handle for the pass, where its uploads are current.
     pub fn page_draw(&self, page: u32, pass_kind: u32) -> Option<MeshPageDraw<'_>> {
         let current_rev = self.table.page_revision(page)?;
         let pg = self.gpu_pages.get(&page)?;
@@ -1350,10 +1381,12 @@ impl MeshSectionStore {
         })
     }
 
+    /// The page's resident meshlet count.
     pub fn page_count(&self, page: u32) -> u32 {
         self.table.page_count(page)
     }
 
+    /// The page's staged meshlets.
     pub fn staged_page(&self, page: u32) -> &[GpuMeshlet] {
         self.table.staged_page(page)
     }
@@ -1867,6 +1900,7 @@ impl MeshTerrain {
         })
     }
 
+    /// Whether the device supports the Hi-Z occlusion test pipeline.
     pub fn uses_hiz(&self) -> bool {
         self.store.uses_hiz()
     }
@@ -1908,6 +1942,8 @@ impl MeshTerrain {
         }
     }
 
+    /// Inserts a section's meshlets, building them from `sides` and `mesh` when the packed
+    /// flag disagrees with the mesh.
     pub fn insert_section_mesh(
         &mut self,
         page: u32,
@@ -1931,6 +1967,8 @@ impl MeshTerrain {
         }
     }
 
+    /// Uploads the frame's pages, runs the cull and Hi-Z phases, and returns the drawn page
+    /// count.
     #[allow(clippy::too_many_arguments)]
     pub fn prepare_gpu_cull_frame(
         &mut self,
@@ -1963,6 +2001,7 @@ impl MeshTerrain {
         )
     }
 
+    /// Runs the second Hi-Z phase over the active pages against the read group.
     pub fn run_phase2_hiz(
         &self,
         encoder: &mut wgpu::CommandEncoder,
@@ -1974,14 +2013,17 @@ impl MeshTerrain {
             .run_phase2_hiz(encoder, |p| flat.page_group(p), hiz_read_group, timing);
     }
 
+    /// Marks every page's uploads stale, as after a device change.
     pub fn forget_uploads(&mut self) {
         self.store.forget_uploads();
     }
 
+    /// The pages whose draws are prepared this frame.
     pub fn active_pages(&self) -> &[u32] {
         self.store.active_pages()
     }
 
+    /// Draws the opaque and cutout pages of the pass with the solid pipelines.
     pub fn draw_solid<'a>(
         &'a self,
         pass: &mut wgpu::RenderPass<'a>,
@@ -2001,6 +2043,7 @@ impl MeshTerrain {
         self.draw_passes(pass, |p| flat.page_group(p), opaque_pipe, cutout_pipe);
     }
 
+    /// Draws the pages of the pass writing visibility IDs.
     pub fn draw_vis_ids<'a>(
         &'a self,
         pass: &mut wgpu::RenderPass<'a>,

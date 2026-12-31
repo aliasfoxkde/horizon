@@ -19,9 +19,13 @@ pub struct SpriteModifiers {
 
 /// One sprite to draw in place of a modified one: where, which atlas rect and its colour (ABGR).
 pub(crate) struct SpriteDraw {
+    /// The sprite's atlas key.
     pub key: String,
+    /// Which atlas rect to draw.
     pub rect: SpriteRect,
+    /// Where to draw it: x, y, width, height.
     pub at: [f32; 4],
+    /// Its colour (ABGR).
     pub color: u32,
 }
 
@@ -96,6 +100,7 @@ impl SpriteModifiers {
         Self { by_sprite }
     }
 
+    /// Whether no sprite is modified.
     pub fn is_empty(&self) -> bool {
         self.by_sprite.is_empty()
     }

@@ -14,15 +14,20 @@ const HEADER: u32 = 2;
 /// One paged map, RGBA8.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PagedMap {
+    /// Its width.
     pub width: u32,
+    /// Its height.
     pub height: u32,
+    /// Its RGBA pixels.
     pub pixels: Vec<u8>,
 }
 
 /// A texture's maps: its place in the atlas (x, y, width, height, in texels) and its normal and
 /// specular images at that size (RGBA8), each where it has one.
 pub struct SpriteMaps {
+    /// Its place in the atlas.
     pub rect: [u32; 4],
+    /// Its normal and specular images.
     pub maps: [Option<Vec<u8>>; 2],
 }
 

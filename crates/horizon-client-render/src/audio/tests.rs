@@ -1,5 +1,5 @@
-use crate::Instant;
 use super::*;
+use crate::Instant;
 
 /// A run of backend errors close together is a dead stream; one or two, or errors far apart,
 /// are hiccups.
@@ -148,8 +148,8 @@ fn archive_sound_decodes_like_the_original_without_unpacking() {
     let folder = std::env::temp_dir().join(format!(
         "horizon-archive-sound-{}-{}",
         std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
+        web_time::SystemTime::now()
+            .duration_since(web_time::UNIX_EPOCH)
             .unwrap()
             .as_nanos()
     ));

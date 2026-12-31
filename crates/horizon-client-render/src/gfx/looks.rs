@@ -137,6 +137,7 @@ fn horizon_look(slot: u32) -> vec2<u32> {
 }
 ";
 
+/// The bind group layout of a page's looks storage buffer.
 pub fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("Terrain quad looks"),
@@ -165,6 +166,7 @@ pub struct LookGroups {
 }
 
 impl LookGroups {
+    /// The groups for the layout, starting with every page empty.
     pub fn new(device: &wgpu::Device, layout: wgpu::BindGroupLayout) -> Self {
         let empty = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("No terrain quad looks"),
@@ -247,7 +249,9 @@ impl LookGroups {
 #[cfg(any(test, feature = "test-support"))]
 #[derive(Debug)]
 pub struct PartLooks {
+    /// As the arena's page holds them, `None` where it keeps none.
     pub held: Option<Vec<QuadLook>>,
+    /// As the mesh was handed over.
     pub handed: Vec<QuadLook>,
 }
 

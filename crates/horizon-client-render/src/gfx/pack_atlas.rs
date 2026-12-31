@@ -16,6 +16,7 @@ pub(super) use atlases::{Atlases, Sprites};
 
 pub(super) struct PackAtlas {
     texture: wgpu::Texture,
+    /// The atlas texture's view.
     pub view: wgpu::TextureView,
     /// Sprites per row.
     pub columns: u32,

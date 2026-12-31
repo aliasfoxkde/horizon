@@ -8,6 +8,7 @@
 //! copy: the local player and the entities the server told it of, in the level
 //! it shows. The entities are those of the level in place (the one a hook runs
 //! in) and the server's players, whatever their level.
+#[cfg(test)]
 use crate::Instant;
 #[cfg(test)]
 #[path = "native_entity_refs/display_query_tests.rs"]

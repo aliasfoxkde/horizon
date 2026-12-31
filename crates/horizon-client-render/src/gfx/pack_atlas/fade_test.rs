@@ -1,12 +1,9 @@
 //! Original pack-to-pixel controls of terrain's visibility input, with no external fixture.
-use crate::Instant;
 use super::PackAtlas;
+use crate::Instant;
 use crate::gfx::{section_instance, section_visibility};
 use crate::mesher::TerrainVertex;
-use std::{
-    path::PathBuf,
-    time::{Duration},
-};
+use std::{path::PathBuf, time::Duration};
 use wgpu::util::DeviceExt;
 
 struct ProbePack(PathBuf);

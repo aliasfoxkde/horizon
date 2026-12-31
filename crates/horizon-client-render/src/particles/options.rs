@@ -4,7 +4,9 @@ use mod_api::client::particles::PositionSource;
 /// `ParticleOptions` with the parameters of the option classes used here.
 #[derive(Clone, Debug, PartialEq)]
 // exhaustive: the game builds it with a literal; mods use the constructors
+/// Particle options: the type and its parameters.
 pub struct ParticleOptions {
+    /// The particle type.
     pub ty: ParticleType,
     /// `BlockParticleOption`: the block's particle sprite and terrain tint.
     pub block: Option<(String, u32)>,
@@ -40,10 +42,13 @@ pub struct ParticleOptions {
     /// `nextInt(40) + 10` after constructing the particle. Set by the client for an older
     /// server only, never read from the wire.
     pub legacy_trail_lifetime: bool,
+    /// Where it came from, for diagnostics.
     pub source: Option<std::sync::Arc<str>>,
+    /// The Polytone seed, when one set it.
     pub polytone_seed: Option<std::sync::Arc<super::polytone::Seed>>,
 }
 impl ParticleOptions {
+    /// The options of a bare type.
     pub fn simple(ty: ParticleType) -> Self {
         Self {
             ty,
@@ -147,6 +152,7 @@ impl ParticleOptions {
             ..Self::simple(ParticleType::Trail)
         }
     }
+    /// Block particles of a sprite and tint.
     pub fn block(ty: ParticleType, sprite: String, tint: u32) -> Self {
         Self {
             block: Some((sprite, tint)),
@@ -161,6 +167,7 @@ impl ParticleOptions {
             ..Self::simple(ParticleType::Dust)
         }
     }
+    /// A type with a colour.
     pub fn colored(ty: ParticleType, rgba: [f32; 4]) -> Self {
         Self {
             color: rgba,

@@ -3,8 +3,11 @@ use crate::split_layout::{Draft, Monitor};
 
 /// Map area: below the title and above the move row and footer.
 pub const TOP: f32 = 30.0;
+/// The map area's bottom.
 pub const BOTTOM: f32 = 80.0;
+/// A rectangle: x, y, width, height.
 pub type Rect = [f32; 4];
+/// The monitors, the windows and the players, in drawing order.
 pub type Map = (Vec<Rect>, Vec<(u8, Rect)>, Vec<(u8, Rect)>);
 
 /// Monitor, window and player rectangles in UI coordinates, in their drawing order.

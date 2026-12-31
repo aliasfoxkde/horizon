@@ -59,6 +59,7 @@ pub fn clip_text<'a>(atlas: &HudAtlas, text: &'a str, width: f32) -> Cow<'a, str
     Cow::Owned(format!("{}{ELLIPSIS}", &text[..end]))
 }
 
+/// Cuts `text` to `width` with an ellipsis.
 pub fn ellipsize<'a>(atlas: &HudAtlas, text: &'a str, width: f32) -> Cow<'a, str> {
     let font = &atlas.font;
     if font.width(text) <= width {

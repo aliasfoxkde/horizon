@@ -68,7 +68,9 @@ pub(super) struct UpscaleFrame<'a> {
     pub color: &'a wgpu::TextureView,
     /// The world's depth, at `render_size`.
     pub depth: &'a wgpu::TextureView,
+    /// The world's rendered size.
     pub render_size: [u32; 2],
+    /// The size the frame is rebuilt at.
     pub output_size: [u32; 2],
     /// The jitter in clip space, as added to the projection.
     pub jitter_clip: [f32; 2],
@@ -153,6 +155,7 @@ impl UpscalerBackend for TaaResources {
     }
 }
 
+/// The world's post: FXAA, TAA and sharpening of the world picture.
 pub struct Post {
     layout: wgpu::BindGroupLayout,
     sampler: wgpu::Sampler,
@@ -168,7 +171,9 @@ pub struct Post {
     format: wgpu::TextureFormat,
     /// World resolution relative to the window (0.5..=2.0).
     pub scale: f32,
+    /// FXAA is on.
     pub antialias: bool,
+    /// TAA is on.
     pub taa: bool,
     /// Output pixels per rendered pixel while TAA is on (1: native): the world renders
     /// this much smaller and TAA rebuilds it at the resolution scale's size.
@@ -216,6 +221,7 @@ fn shader() -> String {
 }
 
 impl Post {
+    /// Builds the post pipelines for the world target's format.
     pub fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("Horizon post"),

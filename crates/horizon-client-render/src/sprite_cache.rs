@@ -23,13 +23,19 @@ pub(crate) struct Decoded {
     /// Each frame's width and height; `frames` are this size, not squared to `side`, until
     /// `Sprites::finish` knows the layers' size.
     pub frame_size: [u32; 2],
+    /// Each frame's RGBA8 pixels.
     pub frames: Vec<Vec<u8>>,
     /// The `.mcmeta` `animation` value, as text.
     pub animation: Option<String>,
+    /// How the texture is sampled.
     pub strategy: Strategy,
+    /// The `.mcmeta` alpha cutoff bias.
     pub alpha_cutoff_bias: f32,
+    /// Whether any pixel is transparent.
     pub has_transparent: bool,
+    /// Whether every pixel is opaque.
     pub opaque: bool,
+    /// Whether it blends.
     pub translucent: bool,
 }
 
@@ -58,9 +64,11 @@ impl SpriteCache {
             dirty: false,
         })
     }
+    /// The decoded texture stored under `name`.
     pub fn get(&self, name: &str) -> Option<&Decoded> {
         self.entries.get(name)
     }
+    /// Stores `decoded` under `name`, marking the cache dirty.
     pub fn insert(&mut self, name: &str, decoded: Decoded) {
         self.entries.insert(name.to_owned(), decoded);
         self.dirty = true;
@@ -423,7 +431,7 @@ mod tests {
         );
         assert_eq!(fs::read(base.join(name)).unwrap(), b"base");
         let times = fs::FileTimes::new()
-            .set_modified(std::time::SystemTime::now() + std::time::Duration::from_secs(60));
+            .set_modified(web_time::SystemTime::now() + std::time::Duration::from_secs(60));
         fs::OpenOptions::new()
             .write(true)
             .open(&jar)

@@ -92,6 +92,10 @@ pub(crate) fn backend_order(
     wgpu_backend: bool,
 ) -> Vec<wgpu::Backends> {
     use wgpu::Backends;
+    // The browser exposes WebGPU (and nothing else) through wgpu.
+    if cfg!(target_arch = "wasm32") {
+        return vec![Backends::BROWSER_WEBGPU];
+    }
     if os == "macos" || wgpu_backend {
         return vec![Backends::default()];
     }
@@ -112,6 +116,7 @@ fn backends_name(backends: wgpu::Backends) -> &'static str {
         wgpu::Backends::VULKAN => "Vulkan",
         wgpu::Backends::DX12 => "DirectX 12",
         wgpu::Backends::GL => "OpenGL",
+        wgpu::Backends::BROWSER_WEBGPU => "WebGPU",
         _ => "graphics",
     }
 }
@@ -134,11 +139,15 @@ pub(crate) struct Opened {
 /// Logs the adapter and records it for crash reports.
 #[derive(Clone, Debug, Default)]
 pub struct Adapter {
+    /// Its name.
     pub name: String,
+    /// Its vendor.
     pub vendor: String,
     /// `integrated`, `discrete`, `virtual`, `cpu` or `other`.
     pub kind: String,
+    /// Its driver.
     pub driver: String,
+    /// Its backend.
     pub backend: String,
 }
 

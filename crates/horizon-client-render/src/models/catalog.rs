@@ -38,10 +38,13 @@ pub struct QuadShape {
     /// The quad's bounds by face index (`mesher::lighting`'s `SizeInfo`
     /// order: down, up, north, south, west, east), and `1.0 - the bound`.
     pub bounds: [f32; 12],
+    /// Whether the quad is a partial block.
     pub partial: bool,
+    /// Whether it is a full cube.
     pub cubic: bool,
 }
 impl QuadShape {
+    /// The shape of a face's quad.
     pub fn new(positions: &[[f32; 3]; 4], face: Direction, full: bool) -> Self {
         // `SizeInfo` indices into the face shape.
         const DOWN: usize = 0;
@@ -87,8 +90,11 @@ impl QuadShape {
         }
     }
 }
+/// A baked face.
 pub struct BakedFace {
+    /// Its quad.
     pub quad: ModelQuad,
+    /// Its texture layer.
     pub layer: u32,
     /// The texels under the quad's UVs are all opaque (`SpriteContents.computeTransparency`):
     /// drawn in the solid layer without an alpha test.
@@ -106,6 +112,7 @@ pub struct BakedFace {
     pub uv_fixed: [[u16; 2]; 4],
 }
 impl BakedFace {
+    /// A baked face from its parts.
     pub fn new(
         quad: ModelQuad,
         layer: u32,
@@ -126,11 +133,15 @@ impl BakedFace {
         }
     }
 }
+/// A baked model.
 pub struct BakedModel {
+    /// Whether it has ambient occlusion.
     pub ambient_occlusion: bool,
     /// The model's particle slot also exists for models without block faces.
     pub particle: Option<u32>,
+    /// Its faces.
     pub faces: Vec<BakedFace>,
+    /// Its cube styles, when it is a cube.
     pub cube: Option<[super::cube::CubeStyle; 6]>,
 }
 /// Compact 1-byte summary of a [`BakedModel`]'s face cull directions.
@@ -349,6 +360,7 @@ fn topmost(layers: Vec<Vec<Option<SelectedModels>>>) -> Vec<Option<(usize, Selec
     picked
 }
 impl StateModels {
+    /// Loads the models for `blocks` from the resource root.
     pub fn load(
         root: &crate::resource_source::ResourceRoot,
         registry: &BlockRegistry,
@@ -673,7 +685,7 @@ impl StateModels {
             })
             .as_slice()
     }
-    /// A model baked by [`Self::bake_standalone`], by id (`mymod:block/shaft_half`).
+    /// A model baked by `Self::bake_standalone`, by id (`mymod:block/shaft_half`).
     pub fn standalone(&self, name: &str) -> Option<&BakedModel> {
         self.model_by_slot(self.standalone_slot(name)?)
     }
@@ -689,6 +701,7 @@ impl StateModels {
     pub fn model_by_slot(&self, slot: u32) -> Option<&BakedModel> {
         self.baked.get(slot as usize).map(|(_, model)| model)
     }
+    /// The variants and models of a state at a position.
     pub fn collect(
         &self,
         state: BlockStateId,
@@ -735,6 +748,7 @@ impl StateModels {
         bounds.get(*definition).copied().flatten()
     }
 
+    /// The same with an explicit random seed.
     pub fn collect_seeded(
         &self,
         state: BlockStateId,
@@ -803,6 +817,7 @@ impl StateModels {
     }
 }
 
+/// A block state descriptor for tests.
 pub fn descriptor(name: &str, overrides: &[(&str, &str)]) -> BlockState {
     BlockState {
         name: format!("minecraft:{name}"),

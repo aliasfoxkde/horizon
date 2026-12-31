@@ -7,6 +7,7 @@ use horizon_client_core::potions;
 use horizon_protocol::entity_data::Value;
 
 #[derive(Clone, Debug, PartialEq)]
+/// An active effect on an entity.
 pub struct EffectInstance {
     /// Effect id: vanilla's without namespace (`speed`, `poison`, ...), a
     /// content mod's `<ns>:<path>`.
@@ -15,17 +16,22 @@ pub struct EffectInstance {
     pub registry_index: Option<usize>,
     /// Remaining ticks; -1 is infinite.
     pub duration: i32,
+    /// Its level, 0 for level I.
     pub amplifier: i32,
+    /// Whether it is ambient (beacon or conduit).
     pub ambient: bool,
+    /// Whether it shows particles.
     pub visible: bool,
     /// `MobEffectInstance.showIcon`: whether the HUD and inventory list it.
     pub show_icon: bool,
+    /// The instance it hides, brought back when it ends.
     pub hidden: Option<Box<EffectInstance>>,
     /// Previous and current client blend factors for effects with no blend
     /// duration. Darkness and nausea use their existing longer fades instead.
     pub client_blend: (bool, bool),
 }
 impl EffectInstance {
+    /// An effect by id.
     pub fn new(id: &'static str, duration: i32, amplifier: i32) -> Self {
         Self::resolved(
             id,
@@ -166,11 +172,13 @@ impl EffectInstance {
 /// What an effect tick asks the game to do to the player.
 #[derive(Clone, Debug, PartialEq)]
 pub enum EffectAction {
+    /// Heal by this much.
     Heal(f32),
     /// Damage with a damage type id (`minecraft:magic`, `minecraft:wither`).
     Hurt(&'static str, f32),
     /// PoisonMobEffect: one magic damage while above one health.
     Poison,
+    /// Add this much exhaustion.
     Exhaust(f32),
     /// FoodData.eat(nutrition, saturation modifier).
     Eat(i32, f32),
@@ -252,9 +260,13 @@ pub fn effect_particle(effect: &str, ambient: bool) -> Option<ParticleOptions> {
 /// (`onEffectAdded`, `onEffectUpdated`, `onEffectsRemoved`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ShownEffect {
+    /// The effect's id.
     pub effect: &'static str,
+    /// Its level.
     pub amplifier: i32,
+    /// Whether it shows particles.
     pub visible: bool,
+    /// Whether it is ambient.
     pub ambient: bool,
 }
 /// `LivingEntity.updateSynchronizedMobEffectParticles` for an entity with
@@ -295,6 +307,7 @@ pub struct ModifiedEffectParticles {
     pub meta: Vec<(u8, i32, Value)>,
 }
 impl ModifiedEffectParticles {
+    /// Records the entries sent for these effects.
     pub fn new(
         effects: impl IntoIterator<Item = ShownEffect>,
         meta: Vec<(u8, i32, Value)>,
@@ -322,9 +335,13 @@ pub enum OmenTick {
 /// A saved player's effect: `MobEffectInstance.Details` under its `id`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SavedEffect {
+    /// The effect's id.
     pub id: String,
+    /// Remaining ticks.
     pub duration: i32,
+    /// Its level.
     pub amplifier: i32,
+    /// Whether it is ambient.
     pub ambient: bool,
     /// `show_particles`.
     pub particles: bool,
@@ -370,15 +387,19 @@ impl SavedEffect {
         e
     }
 }
+/// A player's active effects.
 #[derive(Clone, Debug, Default)]
 pub struct PlayerEffects {
+    /// The effects.
     pub list: Vec<EffectInstance>,
+    /// Ticks since the effects began ticking.
     pub tick_count: i32,
     /// How many times `add` added or updated an effect: each is one
     /// `onEffectAdded` or `onEffectUpdated` (`EffectsChangedTrigger`).
     pub changes: u32,
 }
 impl PlayerEffects {
+    /// The instance of `id`.
     pub fn get(&self, id: &str) -> Option<&EffectInstance> {
         self.list.iter().find(|e| e.id == id)
     }
@@ -389,6 +410,7 @@ impl PlayerEffects {
             .find(|effect| effect.registry_index == Some(index))
     }
 
+    /// Its level, if present.
     pub fn amplifier(&self, id: &str) -> Option<i32> {
         self.get(id).map(|e| e.amplifier)
     }
@@ -406,6 +428,7 @@ impl PlayerEffects {
         }
         changed
     }
+    /// Removes every effect.
     pub fn clear(&mut self) {
         self.list.clear();
     }
@@ -623,22 +646,31 @@ impl PlayerEffects {
 /// Effect and equipment facts the movement and damage kernels query.
 #[derive(Clone, Debug, Default)]
 pub struct StatusFlags {
+    /// Jump Boost's level.
     pub jump_boost: Option<i32>,
+    /// Whether Slow Falling is on.
     pub slow_falling: bool,
+    /// Levitation's level.
     pub levitation: Option<i32>,
+    /// Resistance's level.
     pub resistance: Option<i32>,
+    /// Whether Fire Resistance is on.
     pub fire_resistance: bool,
+    /// Whether Dolphin's Grace is on.
     pub dolphins_grace: bool,
     /// Weaving: cobwebs hold half as much (`WebBlock.entityInside`).
     pub weaving: bool,
     /// Infested: a hit that is not blocked rolls `InfestedMobEffect.onMobHurt`.
     pub infested: bool,
+    /// Whether Water Breathing is on.
     pub water_breathing: bool,
+    /// Whether Breath of the Nautilus is on.
     pub breath_of_the_nautilus: bool,
     /// Armor enchantment protection per damage type id (`EnchantmentHelper.getDamageProtection`).
     pub protection: Vec<(String, f32)>,
 }
 impl StatusFlags {
+    /// The protection against a damage type.
     pub fn protection(&self, damage_type: &str) -> f32 {
         self.protection
             .iter()

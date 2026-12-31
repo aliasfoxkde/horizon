@@ -5,8 +5,8 @@
 //! the snapshot says so. One that fails is never published as active, and is not tried again
 //! until the request, the capabilities or the surface change. Auto keeps HDR on through a
 //! moment's loss of the display's report ([`auto_grace`]).
-use crate::Instant;
 use super::{DisplayReading, DisplayWatch, Renderer, hdr, output};
+use crate::Instant;
 use crate::graphics::HdrMode;
 use output::{EffectiveOutput, FrameRequest, OutputCapabilities};
 use std::sync::{Arc, Mutex, PoisonError, mpsc};

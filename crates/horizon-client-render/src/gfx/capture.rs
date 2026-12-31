@@ -90,7 +90,9 @@ fn copy(mesh: &SectionMesh) -> SectionMesh {
 
 /// A capture asked for: where to write it, and the game's settings the renderer does not hold.
 pub struct Request {
+    /// Where to write the capture.
     pub dir: PathBuf,
+    /// The game settings.
     pub settings: Settings,
 }
 
@@ -99,18 +101,25 @@ pub struct Request {
 pub struct Settings {
     /// `GraphicsApi`'s variant name.
     pub graphics_api: String,
+    /// Whether translucent quads are batched.
     pub translucent_batching: bool,
     /// `textureFiltering` and `maxAnisotropyBit` (`Renderer::set_texture_filtering`).
     pub texture_filtering: i32,
+    /// The anisotropy bit, as a power of two.
     pub anisotropy_bit: i32,
+    /// Mipmap levels.
     pub mipmap_levels: u32,
     /// `Renderer::set_world_post`'s arguments.
     pub resolution_scale: f32,
+    /// Whether FXAA is on.
     pub fxaa: bool,
+    /// Whether TAA is on.
     pub taa: bool,
+    /// The upscale ratio.
     pub upscale: f32,
     /// Chunks.
     pub render_distance: i32,
+    /// Far terrain distance, in chunks.
     pub lod_distance: u32,
     /// The game's prepared resources, where the replay loads the block sprites from.
     pub resources: PathBuf,
@@ -119,6 +128,7 @@ pub struct Settings {
 }
 
 impl Settings {
+    /// The graphics API the name stands for.
     pub fn graphics_api(&self) -> GraphicsApi {
         GraphicsApi::ALL
             .into_iter()
@@ -130,13 +140,16 @@ impl Settings {
 /// Which block sprite layers the meshes' vertices name: the replay's must be the same.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AtlasCheck {
+    /// The sprite size in pixels.
     pub sprite_size: u32,
+    /// The number of texture layers.
     pub texture_layers: u32,
     /// FNV-1a of every sprite's name and layer.
     pub layers: u64,
 }
 
 impl AtlasCheck {
+    /// The check of the assets in use.
     pub fn of(render: &crate::assets::RenderAssets) -> Self {
         let mut hash = 0xcbf2_9ce4_8422_2325u64;
         for (name, layer) in &render.sprite_layers {
@@ -155,20 +168,31 @@ impl AtlasCheck {
 /// The renderer's own state that changes GPU work.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RendererState {
+    /// The adapter's name.
     pub adapter: String,
+    /// The backend's name.
     pub backend: String,
     /// The frame's size in pixels.
     pub size: [u32; 2],
     /// The column layout: lowest block y and sections.
     pub min_y: i32,
+    /// The number of sections.
     pub sections: usize,
+    /// Whether draws are flat.
     pub flat_draws: bool,
+    /// Whether section culling is on.
     pub section_cull: bool,
+    /// Whether section sides are culled.
     pub section_sides: bool,
+    /// Whether GPU culling is on.
     pub gpu_culling: bool,
+    /// The brightness.
     pub gamma: f32,
+    /// Whether fullbright is on.
     pub fullbright: bool,
+    /// Whether improved transparency is on.
     pub improved_transparency: bool,
+    /// Whether textures animate.
     pub animated_textures: bool,
     /// A shader pack was running; the replay draws without it.
     pub shader_pack: bool,
@@ -177,69 +201,122 @@ pub struct RendererState {
 /// The cloud inputs of the frame (`clouds::Input`), with the clouds texture.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Clouds {
+    /// The cloud texture: width, height and cells.
     pub texture: (u32, u32, Vec<bool>),
+    /// The uv offset.
     pub uv: [f32; 2],
+    /// The camera position.
     pub camera: [f64; 3],
+    /// The world time.
     pub time: i64,
+    /// The partial tick.
     pub partial_tick: f64,
+    /// The cloud distance.
     pub range: i32,
+    /// Whether fast clouds.
     pub fast: bool,
+    /// The cloud colour.
     pub color: [f32; 4],
 }
 
 /// The frame's camera and the inputs of its globals, sky, fog and lightmap.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct FrameInputs {
+    /// The camera position.
     pub camera: [f64; 3],
+    /// The yaw.
     pub yaw: f32,
+    /// The pitch.
     pub pitch: f32,
+    /// The field of view.
     pub fov_degrees: f32,
+    /// The eye position.
     pub eye: [f64; 3],
+    /// The eye's yaw and pitch.
     pub eye_rotation: [f32; 2],
+    /// Whether the camera is in first person.
     pub first_person: bool,
+    /// The view bobbing matrix.
     pub bob: [f32; 16],
+    /// The spin matrix.
     pub spin: [f32; 16],
+    /// The sky.
     pub sky: Sky,
+    /// The render distance.
     pub distance: f32,
+    /// The full-detail distance.
     pub detail_distance: f32,
+    /// The far depth.
     pub depth_far: f32,
+    /// Whether the camera is underwater.
     pub underwater: bool,
+    /// The water surface height, when underwater.
     pub water_plane: Option<f32>,
+    /// Whether cave culling is on.
     pub cave_culling: bool,
+    /// Whether the sky is blocked.
     pub sky_blocked: bool,
+    /// Whether the skybox draws.
     pub skybox: bool,
+    /// Whether the End sky draws.
     pub end_sky: bool,
+    /// The End sky sprite's uv rect.
     pub end_sky_sprite: Option<[f32; 4]>,
     #[serde(default)]
+    /// Whether a boss fight's fog covers the world.
     pub boss_world_fog: bool,
+    /// The environment fog's start and end.
     pub environment_fog: Option<(f32, f32)>,
+    /// The water fog colour.
     pub water_fog: [f32; 3],
+    /// The fog data.
     pub fog: Option<FogData>,
+    /// Whether the dark disc draws.
     pub dark_disc: bool,
+    /// Whether the Nether lighting applies.
     pub nether_lighting: bool,
+    /// The glint's alpha.
     pub glint_alpha: f32,
+    /// The glint's ticks.
     pub glint_ticks: f32,
+    /// The hand's field of view.
     pub hand_fov_degrees: f32,
+    /// The stars' matrix and brightness.
     pub stars: Option<([f32; 16], f32)>,
+    /// The clouds, when drawn.
     pub clouds: Option<Clouds>,
+    /// The world time.
     pub game_time: f32,
+    /// The time the shader pack sees.
     pub shader_game_time: f32,
+    /// The End portal's two sprites.
     pub end_portal_sprites: [[f32; 4]; 2],
+    /// The block-breaking sprite.
     pub crumbling_sprite: [f32; 4],
+    /// The game ticks.
     pub ticks: u64,
+    /// The darkness level and its target.
     pub darkness: (f32, f32),
+    /// The night vision strength.
     pub night_vision: f32,
+    /// The block flicker.
     pub block_flicker: f32,
+    /// How much a boss darkens the screen.
     pub boss_darken: f32,
 }
 
 /// `scene.json`.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Scene {
+    /// The game settings.
     pub settings: Settings,
+    /// The renderer state.
     pub renderer: RendererState,
+    /// The frame inputs.
     pub frame: FrameInputs,
+    /// The number of sections.
     pub sections: usize,
+    /// The number of far tiles.
     pub tiles: usize,
     /// The chunk columns far tiles leave out for full-detail sections.
     pub lod_cutout: Vec<(i32, i32)>,
@@ -350,6 +427,7 @@ impl Renderer {
             self.capture_copies = on.then(Copies::default);
         }
     }
+    /// Whether the renderer keeps the capture's copies.
     pub fn keeps_capture_copies(&self) -> bool {
         self.capture_copies.is_some()
     }

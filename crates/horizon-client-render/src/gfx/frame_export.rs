@@ -1,8 +1,8 @@
 //! An offscreen capture queues copies in submission order. The GPU and writer
 //! can each hold a few frames while the render thread prepares the next one.
 
-use crate::Instant;
 use super::{GpuChecks, Renderer, Result, copy_frame_into, drawable_size, padded_row};
+use crate::Instant;
 use std::{
     io,
     sync::{
@@ -11,7 +11,7 @@ use std::{
         mpsc::{Receiver, SyncSender, TryRecvError, TrySendError, sync_channel},
     },
     thread::{self, JoinHandle},
-    time::{Duration},
+    time::Duration,
 };
 use wgpu::TextureFormat;
 
@@ -19,11 +19,16 @@ const SLOTS: usize = 3;
 const CAPTURING: u8 = 0;
 const DRAINING: u8 = 1;
 const ABORTED: u8 = 2;
+/// How long a frame export may stall.
 pub const FRAME_EXPORT_STALL_TIMEOUT: Duration = Duration::from_secs(60);
 
+/// A captured frame: its index, size and RGB pixels.
 pub struct ExportFrame {
+    /// Its index.
     pub index: u32,
+    /// Its size.
     pub size: [u32; 2],
+    /// Its RGB pixels.
     pub rgb: Vec<u8>,
 }
 
@@ -314,10 +319,12 @@ fn unpack_rgb(mapped: &[u8], [width, height]: [u32; 2], bgra: bool, rgb: &mut Ve
 }
 
 impl Renderer {
+    /// The adapter's name.
     pub fn export_adapter_name(&self) -> String {
         self.adapter.get_info().name
     }
 
+    /// Whether this renderer can export frames.
     pub fn supports_frame_export(&self) -> bool {
         self.surface.is_none()
             && self.offscreen.is_some()
@@ -325,6 +332,7 @@ impl Renderer {
             && !self.device_lost()
     }
 
+    /// Starts exporting frames of `size` to `out`.
     pub fn begin_frame_export(
         &mut self,
         size: [u32; 2],
@@ -408,6 +416,7 @@ impl Renderer {
         }
     }
 
+    /// Whether the export worker failed.
     pub fn frame_export_failed(&self) -> bool {
         self.frame_export
             .as_ref()
@@ -415,6 +424,7 @@ impl Renderer {
             .is_some_and(|w| w.is_finished())
     }
 
+    /// The channel that recycles pixel buffers.
     pub fn frame_export_recycler(&self) -> Option<SyncSender<Vec<u8>>> {
         self.frame_export
             .as_ref()

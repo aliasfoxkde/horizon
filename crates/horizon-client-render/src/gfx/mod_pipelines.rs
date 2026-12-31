@@ -15,7 +15,9 @@ use mod_api::{PipelineBlend, WorldDepth};
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct PipelineVertex {
+    /// Its position.
     pub pos: [f32; 3],
+    /// Its texture coordinate.
     pub uv: [f32; 2],
     /// Red in the low byte, then green, blue and alpha, as vanilla encodes them.
     pub color: u32,
@@ -28,6 +30,7 @@ pub struct PipelineRun {
     pub slot: u32,
     /// The stage it draws at (`RenderLevelStage::ALL`'s index).
     pub stage: u32,
+    /// How many quads.
     pub quads: u32,
 }
 
@@ -36,7 +39,9 @@ pub struct PipelineRun {
 pub struct Batch<'a> {
     /// The pipelines of the resources the frame draws with; `None` draws nothing.
     pub set: Option<&'a Pipelines>,
+    /// The vertices.
     pub vertices: &'a [PipelineVertex],
+    /// The runs.
     pub runs: &'a [PipelineRun],
     /// `PipelineFrame.time`.
     pub time: f32,

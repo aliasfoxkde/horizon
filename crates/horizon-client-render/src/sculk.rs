@@ -77,7 +77,9 @@ pub const RESONANCE: [&str; 15] = [
     "minecraft:resonate_14",
     "minecraft:resonate_15",
 ];
+/// The shriek event.
 pub const SHRIEK: &str = "minecraft:shriek";
+/// The tendrils-clicking event.
 pub const TENDRILS_CLICKING: &str = "minecraft:sculk_sensor_tendrils_clicking";
 
 /// `VibrationSystem.getGameEventFrequency`.
@@ -152,12 +154,14 @@ pub fn resonance_pitch(frequency: i32) -> f32 {
 /// posted (`GameEvent.Context` plus the entity facts listeners ask for).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Context {
+    /// The event's source.
     pub source: Option<EventSource>,
     /// The projectile's owner, when the source is a projectile.
     pub owner: Option<Who>,
     /// The saved UUIDs of `source` and `owner` (`VibrationInfo`'s `uuid` and
     /// `projectileOwnerUuid`), when the game knows them for that entity.
     pub source_uuid: Option<[i32; 4]>,
+    /// The owner's saved UUID.
     pub owner_uuid: Option<[i32; 4]>,
     /// `GameEvent.Context.affectedState`, the block state the event touched.
     pub affected_state: Option<horizon_world::registry::BlockStateId>,
@@ -197,6 +201,7 @@ pub fn valid_vibration(listens: bool, event: &str, ctx: &Context) -> bool {
 }
 
 impl Selector {
+    /// Offers a candidate for this tick.
     pub fn add_candidate(&mut self, new: Info, tick: i64) {
         if self.should_replace(&new, tick) {
             self.current = Some((new, tick));
@@ -217,11 +222,13 @@ impl Selector {
             frequency(new.event) > frequency(previous.event)
         }
     }
+    /// The candidate chosen by `time`.
     pub fn chosen_candidate(&self, time: i64) -> Option<Info> {
         self.current
             .filter(|(_, tick)| *tick < time)
             .map(|(info, _)| info)
     }
+    /// Forgets the candidate.
     pub fn start_over(&mut self) {
         self.current = None;
     }
@@ -286,6 +293,7 @@ impl Data {
         out
     }
     /// The `listener` compound (`VibrationSystem.Data.CODEC`).
+    /// Its saved form.
     pub fn to_nbt(&self) -> Tag {
         let mut entries: Vec<(&str, Tag)> = Vec::new();
         if let Some(info) = &self.current {
@@ -301,6 +309,8 @@ impl Data {
         entries.push(("event_delay", Tag::Int(self.travel)));
         Tag::compound(entries)
     }
+    /// Reads the vibration data from NBT.
+    /// Reads it back.
     pub fn from_nbt(tag: &Tag) -> Self {
         let current = tag.get("event").and_then(info_from_nbt);
         let reload_particle = current.is_some();
@@ -403,6 +413,7 @@ pub fn is_occluded(
 }
 
 impl SculkEntity {
+    /// A sculk block entity of a kind.
     pub fn new(kind: SculkKind) -> Self {
         Self {
             kind,
@@ -419,6 +430,7 @@ impl SculkEntity {
             && self.vibration.selector.current().is_none()
             && self.spreader.cursors.is_empty()
     }
+    /// Its kind for a block, if it is one.
     pub fn for_block(name: &str) -> Option<Self> {
         Some(Self::new(match name {
             "minecraft:sculk_sensor" => SculkKind::Sensor,
@@ -428,6 +440,7 @@ impl SculkEntity {
             _ => return None,
         }))
     }
+    /// Its block id.
     pub fn id(&self) -> &'static str {
         match self.kind {
             SculkKind::Sensor => "minecraft:sculk_sensor",
@@ -457,6 +470,7 @@ impl SculkEntity {
             SculkKind::Catalyst => vec![("cursors", cursors_to_nbt(&self.spreader))],
         }
     }
+    /// Reads its saved fields.
     pub fn load(&mut self, tag: &Tag) {
         match self.kind {
             SculkKind::Sensor | SculkKind::Calibrated => {
@@ -566,14 +580,19 @@ fn direction_from_name(s: &str) -> Option<Direction> {
 /// `WardenSpawnTracker`: a player's warning level toward summoning a warden.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct WardenSpawnTracker {
+    /// Ticks since the last warning.
     pub ticks_since_last_warning: i32,
+    /// The warning level.
     pub warning_level: i32,
+    /// Ticks until it can rise again.
     pub cooldown_ticks: i32,
 }
 impl WardenSpawnTracker {
+    /// The highest warning level.
     pub const MAX_WARNING_LEVEL: i32 = 4;
     const DECREASE_EVERY: i32 = 12000;
     const INCREASE_COOLDOWN: i32 = 200;
+    /// Advances a tick.
     pub fn tick(&mut self) {
         if self.ticks_since_last_warning >= Self::DECREASE_EVERY {
             self.set_warning_level(self.warning_level - 1);
@@ -585,9 +604,11 @@ impl WardenSpawnTracker {
             self.cooldown_ticks -= 1;
         }
     }
+    /// Forgets everything.
     pub fn reset(&mut self) {
         *self = Self::default();
     }
+    /// Whether it is cooling down.
     pub fn on_cooldown(&self) -> bool {
         self.cooldown_ticks > 0
     }
@@ -599,6 +620,7 @@ impl WardenSpawnTracker {
             self.set_warning_level(self.warning_level + 1);
         }
     }
+    /// Clamps and sets the level.
     pub fn set_warning_level(&mut self, level: i32) {
         self.warning_level = level.clamp(0, Self::MAX_WARNING_LEVEL);
     }
@@ -623,6 +645,7 @@ impl WardenSpawnTracker {
         }
         Some(copy.warning_level)
     }
+    /// Its saved form.
     pub fn to_nbt(&self) -> Tag {
         Tag::compound(vec![
             (
@@ -633,6 +656,7 @@ impl WardenSpawnTracker {
             ("cooldown_ticks", Tag::Int(self.cooldown_ticks)),
         ])
     }
+    /// Reads it back.
     pub fn from_nbt(tag: &Tag) -> Self {
         let int = |k: &str| match tag.get(k) {
             Some(Tag::Int(v)) => (*v).max(0),

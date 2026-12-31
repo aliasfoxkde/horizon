@@ -35,9 +35,13 @@ pub(crate) const SEE_THROUGH_GLUE: Glue = Glue {
 };
 
 #[derive(Default)]
+/// The text programs a pack's core shaders compiled to.
 pub struct TextShaders {
+    /// The GUI text program.
     pub gui: Option<Arc<CoreProgram>>,
+    /// The world text program.
     pub world: Option<Arc<CoreProgram>>,
+    /// The see-through text program.
     pub see_through: Option<Arc<CoreProgram>>,
     pub(crate) gui_grayscale: Option<Arc<CoreProgram>>,
     pub(crate) world_grayscale: Option<Arc<CoreProgram>>,
@@ -81,6 +85,7 @@ pub(super) struct PackBlocks {
 }
 
 impl super::Renderer {
+    /// Rebuilds the text pipeline for the shaders.
     pub fn set_world_text_shaders(&mut self, shaders: &TextShaders) {
         self.core_text = CoreText::new(&self.device, self.output.frame.format, shaders);
     }

@@ -7,6 +7,7 @@ use crate::text::Text;
 /// The icon at a line's left: an item the game draws, or an atlas sprite.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Icon {
+    /// No icon.
     None,
     /// The armour slot (`Game::armor`: 0 head to 3 feet).
     Armour(u8),
@@ -16,6 +17,7 @@ pub enum Icon {
     Sprite(String),
 }
 impl Icon {
+    /// Its width in GUI pixels.
     pub fn size(&self) -> f32 {
         match self {
             Icon::None => 0.0,
@@ -26,13 +28,17 @@ impl Icon {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+/// A line of a widget: an icon, text and an optional detail.
 pub struct Line {
+    /// The icon at its left.
     pub icon: Icon,
+    /// The text.
     pub text: Text,
     /// A second, grey text under the first (an effect's time left).
     pub detail: Option<Text>,
     /// The widest of its texts, in GUI pixels.
     pub text_width: f32,
+    /// The text's colour, ARGB.
     pub colour: u32,
 }
 /// Padding inside a widget's box.
@@ -41,6 +47,7 @@ const TEXT_HEIGHT: f32 = 8.0;
 /// Space between an icon and its text.
 const ICON_GAP: f32 = 2.0;
 impl Line {
+    /// A line whose width `width` measures.
     pub fn new(icon: Icon, text: String, width: &dyn Fn(&str) -> f32) -> Self {
         Self {
             icon,
@@ -50,11 +57,13 @@ impl Line {
             colour: 0xFFFF_FFFF,
         }
     }
+    /// The line with a grey detail under it.
     pub fn with_detail(mut self, detail: String, width: &dyn Fn(&str) -> f32) -> Self {
         self.text_width = self.text_width.max(width(&detail));
         self.detail = Some(Text::literal(detail));
         self
     }
+    /// Its height in GUI pixels.
     pub fn height(&self) -> f32 {
         let text = if self.detail.is_some() {
             2.0 * TEXT_HEIGHT + 2.0
@@ -80,6 +89,7 @@ pub struct Widget<K> {
     shown: Option<K>,
     /// What the widget shows this frame, filled by the caller.
     pub next: K,
+    /// Its lines.
     pub lines: Vec<Line>,
     /// The box's size, padding included.
     pub size: (f32, f32),
@@ -180,7 +190,9 @@ pub struct Combo {
 impl Combo {
     /// How long after an attack the server's hurt report still counts it.
     pub const CONFIRM: f64 = 1.0;
+    /// How long a combo lasts after its last hit.
     pub const EXPIRE: f64 = 3.0;
+    /// Records an attack on entity `id` at `now`.
     pub fn attacked(&mut self, id: i32, now: f64) {
         self.target = Some((id, now));
     }
@@ -206,6 +218,7 @@ impl Combo {
         self.count = 0;
         self.target = None;
     }
+    /// The combo count, expiring after `EXPIRE`.
     pub fn count(&mut self, now: f64) -> u32 {
         if now - self.last_hit > Self::EXPIRE {
             self.count = 0;
@@ -223,6 +236,7 @@ pub struct Clicks {
 impl Clicks {
     /// More than any hand clicks in a second: the ring never grows past it.
     const KEEP: usize = 64;
+    /// Records a click at `now`.
     pub fn press(&mut self, now: f64) {
         if self.times.len() == Self::KEEP {
             self.times.pop_front();
@@ -247,7 +261,9 @@ pub struct Speed {
     tenths: u32,
 }
 impl Speed {
+    /// The shortest interval between samples.
     pub const SAMPLE: f64 = 0.25;
+    /// Samples the position, returning tenths of a block per second.
     pub fn sample(&mut self, x: f64, z: f64, now: f64) -> u32 {
         match self.last {
             Some((_, at)) if now - at < Self::SAMPLE => {}
@@ -278,6 +294,7 @@ pub struct Reach {
 impl Reach {
     /// How long the last hit's distance stays shown.
     pub const SHOWN: f64 = 3.0;
+    /// Records a hit at `distance`.
     pub fn hit(&mut self, distance: f64, now: f64) {
         self.last = Some((distance, now));
     }
@@ -303,15 +320,23 @@ pub fn clock(hour: u8, minute: u8) -> String {
 /// The keystrokes widget's keys, in drawing order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Key {
+    /// Walking forward.
     Forward,
+    /// Strafing left.
     Left,
+    /// Walking back.
     Back,
+    /// Strafing right.
     Right,
+    /// Attacking.
     Attack,
+    /// Using.
     Use,
+    /// Jumping.
     Jump,
 }
 impl Key {
+    /// Every key, in drawing order.
     pub const ALL: [Key; 7] = [
         Key::Forward,
         Key::Left,
@@ -336,6 +361,7 @@ impl Key {
 }
 /// The keystrokes' key size and the gap between keys, in GUI pixels.
 pub const KEY: f32 = 22.0;
+/// The gap between keys.
 pub const KEY_GAP: f32 = 2.0;
 /// The space bar's height.
 pub const SPACE: f32 = 12.0;
@@ -364,21 +390,35 @@ pub fn keys_size() -> (f32, f32) {
 /// The HUD widgets, for their places on screen ([`Layout`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WidgetId {
+    /// The armour display.
     Armour,
+    /// The effect list.
     Effects,
+    /// The held item.
     Held,
+    /// The ping.
     Ping,
+    /// The coordinates.
     Coords,
+    /// The server's address.
     Server,
+    /// The combo count.
     Combo,
+    /// Frames per second.
     Fps,
+    /// Clicks per second.
     Cps,
+    /// The keystrokes.
     Keys,
+    /// The clock.
     Clock,
+    /// The reach.
     Reach,
+    /// The speed.
     Speed,
 }
 impl WidgetId {
+    /// Every widget.
     pub const ALL: [WidgetId; 13] = [
         WidgetId::Armour,
         WidgetId::Effects,
@@ -394,6 +434,7 @@ impl WidgetId {
         WidgetId::Reach,
         WidgetId::Speed,
     ];
+    /// Its id.
     pub fn name(self) -> &'static str {
         match self {
             WidgetId::Armour => "armour",
@@ -411,6 +452,7 @@ impl WidgetId {
             WidgetId::Speed => "speed",
         }
     }
+    /// Its index.
     pub fn index(self) -> usize {
         self as usize
     }
@@ -421,6 +463,7 @@ impl WidgetId {
 /// (0 at the left or top edge, 1 at the right or bottom), so it stays on screen at any size.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Place {
+    /// Where the widget sits, if placed.
     pub at: Option<(f32, f32)>,
     /// Its size in percent.
     pub scale: u8,
@@ -433,14 +476,17 @@ impl Default for Place {
         }
     }
 }
+/// The smallest and largest widget scale, in percent.
 pub const SCALES: (u8, u8) = (50, 200);
 /// Every widget's place.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Layout(pub [Place; 13]);
 impl Layout {
+    /// The widget's place.
     pub fn get(&self, id: WidgetId) -> Place {
         self.0[id.index()]
     }
+    /// The widget's place, to change.
     pub fn get_mut(&mut self, id: WidgetId) -> &mut Place {
         &mut self.0[id.index()]
     }

@@ -7,19 +7,29 @@
 /// One project of the registry, as the list and its page show it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Listing {
+    /// Its id.
     pub id: String,
+    /// Its name.
     pub name: String,
+    /// Its one-line summary.
     pub summary: String,
     /// Markdown, shown as plain text.
     pub description: String,
+    /// Its authors.
     pub authors: Vec<String>,
+    /// Its license.
     pub license: String,
+    /// Its categories.
     pub categories: Vec<String>,
+    /// Its tags.
     pub tags: Vec<String>,
     /// The version this game would install, its date and changelog.
     pub version: String,
+    /// When that version was published.
     pub published: String,
+    /// Its changelog.
     pub changelog: String,
+    /// How many downloads it has.
     pub downloads: u64,
     /// The project's page on the website.
     pub page: String,
@@ -64,8 +74,11 @@ pub enum Status {
 }
 
 #[derive(Clone, Debug, Default)]
+/// The mod browser's registry listings and state.
 pub struct ModBrowser {
+    /// How the listing went.
     pub status: Status,
+    /// The projects.
     pub listings: Vec<Listing>,
     /// The project an install runs for.
     pub installing: Option<String>,
@@ -82,6 +95,7 @@ impl ModBrowser {
             .collect()
     }
 
+    /// The project with `id`.
     pub fn listing(&self, id: &str) -> Option<&Listing> {
         self.listings.iter().find(|l| l.id == id)
     }

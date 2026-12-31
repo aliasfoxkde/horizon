@@ -435,6 +435,7 @@ pub struct Heard {
     pub at: Option<[f64; 3]>,
     /// `SoundEngine.getRange`: infinite for relative and non-attenuated sounds.
     pub range: f32,
+    /// Whether it loops.
     pub looping: bool,
 }
 /// A mod's muffle (`Audio::muffle`): its full strength, and the ticks it fades over and has left.
@@ -454,7 +455,7 @@ impl MuffleFade {
 }
 impl MixerBackend {
     /// Queues a mod's audio for the output callback (`Host::push_voice`). False when nothing
-    /// was queued: no output device, or what [`Mixer::push_mod_audio`] refuses.
+    /// was queued: no output device, or what `Mixer::push_mod_audio` refuses.
     pub fn push_voice(
         &self,
         mod_id: &str,
@@ -612,12 +613,19 @@ type Stream = std::convert::Infallible;
 /// A level sound retained for the network broadcaster, in playback order.
 #[derive(Clone, Debug)]
 pub struct CapturedSound {
+    /// The sound event.
     pub event: String,
+    /// Its position.
     pub position: [f64; 3],
+    /// Its volume.
     pub volume: f32,
+    /// Its pitch.
     pub pitch: f32,
+    /// The sound source.
     pub source: usize,
+    /// The entity it came from.
     pub entity: Option<u32>,
+    /// The entity it was not played to.
     pub except_entity: Option<u32>,
 }
 
@@ -636,16 +644,22 @@ impl Audio {
     }
 }
 
+/// The client's sound engine and its audio output.
 pub struct Audio {
     _stream: Option<Stream>,
     device_name: String,
+    /// The sound engine.
     pub engine: SoundEngine,
     backend: MixerBackend,
     /// Record `Heard` sounds (the subtitle overlay is listening).
     pub record_heard: bool,
+    /// The listener's position.
     pub listener: [f64; 3],
+    /// Its yaw.
     pub listener_yaw: f32,
+    /// Its pitch.
     pub listener_pitch: f32,
+    /// The master volume.
     pub master: f32,
     /// Seeds of positional plays (the client level random's `nextLong`).
     random: LegacyRandom,
@@ -1990,6 +2004,7 @@ fn build_stream<T: cpal::SizedSample + cpal::FromSample<f32>>(
 }
 /// Available audio output device names.
 #[cfg(feature = "audio")]
+/// The output devices, none without audio support.
 pub fn output_devices() -> Vec<String> {
     if output_disabled(|name| std::env::var_os(name)).is_some() {
         return Vec::new();
@@ -2009,14 +2024,17 @@ pub fn output_devices() -> Vec<String> {
 }
 
 #[cfg(not(feature = "audio"))]
+/// The output devices, none without audio support.
 pub fn output_devices() -> Vec<String> {
     Vec::new()
 }
 
 impl Audio {
+    /// Audio on the default device.
     pub fn new(root: &ResourceSource) -> Self {
         Self::with_device(root, "")
     }
+    /// Audio on a named device.
     pub fn with_device(root: &ResourceSource, device_name: &str) -> Self {
         Self::with_output(root, true, device_name)
     }
@@ -2168,6 +2186,7 @@ impl Audio {
     /// Opens the output on the device `name` (empty: the system's). Another local player's
     /// listener ([`Self::share`]) opens none: the output is the first player's.
     #[cfg(feature = "audio")]
+    /// Changes the output device.
     pub fn set_device(&mut self, name: &str) -> Result<()> {
         if self.backend.owner != 0 {
             return Ok(());
@@ -2183,6 +2202,7 @@ impl Audio {
         self.engine.notify_loaded();
         Ok(())
     }
+    /// Changes the device, without audio support doing nothing.
     #[cfg(not(feature = "audio"))]
     pub fn set_device(&mut self, name: &str) -> Result<()> {
         if self.backend.owner != 0 {
@@ -3030,6 +3050,7 @@ impl Audio {
         }
         census
     }
+    /// Every sound event's name, sorted.
     pub fn event_names(&self) -> Vec<String> {
         let mut v: Vec<String> = self.engine.registry.names().cloned().collect();
         v.sort();
@@ -3071,6 +3092,7 @@ impl Audio {
         }
     }
     #[doc(hidden)]
+    /// Inserts decoded samples into the cache.
     pub fn insert_cached_sound(
         &mut self,
         key: &str,
@@ -3085,6 +3107,7 @@ impl Audio {
         }
     }
     #[doc(hidden)]
+    /// Marks the backend live for benchmarks.
     pub fn backend_live_for_bench(&mut self) {
         self.backend.live = true;
     }

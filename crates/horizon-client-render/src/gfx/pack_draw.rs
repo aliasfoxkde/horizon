@@ -10,12 +10,14 @@ use horizon_shaders::{RENDER_STAGES, render_stage};
 const SIZE: u32 = 32;
 
 pub(super) struct DrawUniforms {
+    /// The layout of the `HzDraw` slots.
     pub layout: wgpu::BindGroupLayout,
     group: wgpu::BindGroup,
     stride: u32,
 }
 
 impl DrawUniforms {
+    /// The slots for the device, one per render stage.
     pub fn new(device: &wgpu::Device) -> Self {
         let stride = SIZE.max(device.limits().min_uniform_buffer_offset_alignment);
         let mut contents = vec![0u8; stride as usize * RENDER_STAGES.len()];

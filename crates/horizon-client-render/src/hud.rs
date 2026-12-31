@@ -37,12 +37,19 @@ pub(crate) mod sprite_modifiers;
 /// divides by the texture size it is given, sprites by their `gui.scaling`
 /// size). Textures the default resources lack keep their own size.
 #[derive(Clone, Copy, Debug)]
+/// A sprite's atlas region: UV bounds and texel size.
 pub struct Rect {
+    /// The left UV edge.
     pub u0: f32,
+    /// The top UV edge.
     pub v0: f32,
+    /// The right UV edge.
     pub u1: f32,
+    /// The bottom UV edge.
     pub v1: f32,
+    /// The region's width in texels.
     pub w: u32,
+    /// The region's height in texels.
     pub h: u32,
 }
 impl Rect {
@@ -59,7 +66,9 @@ impl Rect {
 /// nearest filtering, clamp-to-edge rather than repeat addressing).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct TextureFlags {
+    /// Linear rather than nearest filtering.
     pub blur: bool,
+    /// Clamp-to-edge rather than repeat addressing.
     pub clamp: bool,
 }
 impl TextureFlags {
@@ -75,6 +84,7 @@ impl TextureFlags {
         (flags != Self::default()).then_some(flags)
     }
 }
+    /// The HUD atlas: every sprite, font glyph and shader the HUD draws from.
 pub struct HudAtlas {
     pictures: std::sync::Mutex<pictures::Cache>,
     /// Identity of this packed atlas, used to invalidate cached model UV data
@@ -91,11 +101,15 @@ pub struct HudAtlas {
     /// The width each Standard Galactic letter uses in `font/ascii_sga`'s
     /// cell, by ASCII code (the enchanting table's text), read when built.
     pub galactic_widths: [u16; 128],
+    /// The atlas width in texels.
     pub width: u32,
+    /// The atlas height in texels.
     pub height: u32,
+    /// Every sprite by name, with its atlas region.
     pub sprites: HashMap<String, Rect>,
     /// Resolved player-profile names and UUIDs for inline head components.
     pub object_skins: HashMap<String, String>,
+    /// Bumped whenever `object_skins` changes.
     pub object_skins_revision: u64,
     /// Sprites with a 0 < alpha < 255 texel (`SpriteContents.transparency().hasTranslucent`),
     /// which puts their particles on vanilla's translucent layer.
@@ -114,13 +128,15 @@ pub struct HudAtlas {
     pub glint: (Vec<u8>, u32, u32),
     /// `misc/enchanted_glint_armor`, the armour layers' `GlintSampler`.
     pub glint_armor: (Vec<u8>, u32, u32),
+    /// The packs' `core/text` shaders, translated.
     pub text_shaders: crate::gfx::core_text::TextShaders,
     pub(crate) model_shaders: crate::gfx::core_models::ModelShaders,
     /// A resource pack's own `core/rendertype_lines` shader for the block outline, translated;
     /// none draws the outline natively.
     pub lines_shader: Option<std::sync::Arc<crate::core_shader::CoreProgram>>,
-    /// The packs' `core/sky` and `core/stars`, when a pack replaces them.
+    /// The packs' `core/sky`, when a pack replaces it.
     pub sky_shader: Option<std::sync::Arc<crate::core_shader::CoreProgram>>,
+    /// The packs' `core/stars`, when a pack replaces them.
     pub stars_shader: Option<std::sync::Arc<crate::core_shader::CoreProgram>>,
     /// The packs' `core/position_color` (`RenderPipelines.SUNRISE_SUNSET`).
     pub sunrise_shader: Option<Arc<crate::core_shader::CoreProgram>>,
@@ -169,6 +185,7 @@ pub const MINIMAP_SPRITE: &str = "horizon/minimap";
 /// A mod's own image (`mod_image`), drawn with `native_sprite`; big
 /// enough for a world map's 1024 blocks at a block a pixel.
 pub const MOD_IMAGE_SPRITE: &str = "horizon/modimage";
+/// The mod image sprite's side in texels.
 pub const MOD_IMAGE_SIZE: u32 = 1024;
 /// Atlas slots for downloaded player skins (`skins/<sha1>`), 64x64 each.
 /// Vanilla registers a texture per skin. Here the slots are shared
@@ -186,6 +203,7 @@ pub const PACK_ICON_SIZE: u32 = 128;
 /// Atlas slots for armour trim textures made at run time (`trims`), each the
 /// size of the largest trim texture.
 pub const TRIM_SLOTS: usize = 32;
+    /// Decode an image file into (width, height, RGBA8 pixels).
 pub fn decode(path: &Path) -> Result<(u32, u32, Vec<u8>)> {
     decode_bytes(&horizon_core::prepared_files::read(path)?)
 }
@@ -1060,6 +1078,7 @@ impl HudAtlas {
             .or_else(|| self.sprites.get(MISSING_SPRITE))
             .copied()
     }
+    /// Drop every resolved profile skin.
     pub fn clear_object_skins(&mut self) {
         self.object_skins.clear();
         self.object_skins_revision = Self::next_revision();
@@ -1096,6 +1115,7 @@ impl HudAtlas {
     pub fn glyph_cell(&self, ch: char) -> crate::font::Glyph {
         self.font.glyph(ch)
     }
+    /// Build the atlas from one resource root.
     pub fn build(root: &ResourceSource) -> Result<Self> {
         Self::build_over(root, root)
     }
@@ -1964,10 +1984,15 @@ impl HudAtlas {
 }
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
+    /// One HUD vertex: position, UV, colour, depth and glint.
 pub struct HudVertex {
+    /// The GUI-pixel position.
     pub pos: [f32; 2],
+    /// The atlas UV.
     pub uv: [f32; 2],
+    /// The packed RGBA colour.
     pub color: u32,
+    /// The depth value.
     pub depth: f32,
     /// The `GLINT_TEXTURING` UV into the repeating glint texture, unused
     /// unless `uv.x >= 2`.
@@ -2050,7 +2075,9 @@ fn clip_polygon(poly: &[HudVertex], axis: usize, limit: f32, keep_below: bool) -
 /// Scale inputs for one view, copied from its owner's settings.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GuiScale {
+    /// The GUI scale the user asked for.
     pub requested: u32,
+    /// Whether the font is the Unicode one.
     pub unicode: bool,
 }
 
@@ -2104,10 +2131,15 @@ impl HudGlyphScratch {
 
 /// One frame of overlay geometry in GUI pixels.
 pub struct HudBatch {
+    /// The pictures drawn this frame, by id.
     pub pictures: Vec<Arc<pictures::Picture>>,
+    /// The frame's vertices.
     pub vertices: Vec<HudVertex>,
+    /// The GUI scale in effect.
     pub scale: f32,
+    /// The screen width in GUI pixels.
     pub width: f32,
+    /// The screen height in GUI pixels.
     pub height: f32,
     /// Glyph pixels to upload into the atlas before drawing.
     pub patches: Vec<crate::font::Patch>,
@@ -2143,6 +2175,7 @@ pub enum OverlayDepth {
 /// How a run of HUD vertices blends and tests depth.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Blend {
+    /// A picture drawn as a `Blend::Picture` run.
     Picture(u64),
     /// `BlendFunction.TRANSLUCENT`.
     Alpha,
@@ -2163,8 +2196,11 @@ pub enum Blend {
     /// One run in a scene's isolated depth pass. `overlay` is `None` for its
     /// depth-writing base geometry, or the depth test for a read-only overlay.
     DepthScene {
+    /// The scissor rectangle.
         clip: [u32; 4],
+    /// The scene pass index.
         pass: u32,
+    /// The overlay depth test, if any.
         overlay: Option<OverlayDepth>,
     },
     /// `RenderPipelines.VIGNETTE`: the destination darkened by the texture
@@ -2182,6 +2218,7 @@ pub enum Blend {
     /// with the blit's own UVs, which the pack's `position_tex_color` draws with picture `id`
     /// as `Sampler0` ([`HudBatch::pack_blit`]).
     PackBlit(u64),
+    /// The same blit, clipped to a scissor.
     PackBlitClipped(u64, [u32; 4]),
     /// The same blit as the atlas tiles it draws natively, translucent: drawn unless the pack's
     /// shader draws the `PackBlit` of picture `id` after it.
@@ -2194,8 +2231,11 @@ pub enum Blend {
 /// The blend selected by `GuiGraphicsExtractor.fill` and `textHighlight`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum GuiFill {
+    /// `BlendFunction.TRANSLUCENT`.
     Alpha,
+    /// `BlendFunction.INVERT`.
     Invert,
+    /// `BlendFunction.ADDITIVE`.
     Additive,
 }
 
@@ -2255,7 +2295,9 @@ impl Blend {
 /// height) of `end_sky.png` and `end_portal.png`, and the `GameTime` uniform.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct EndPortalFill {
+    /// The two portal sprites' UVs.
     pub sprites: [[f32; 4]; 2],
+    /// The `GameTime` uniform.
     pub game_time: f32,
 }
 
@@ -2271,6 +2313,7 @@ fn intersects_scissor(q: &[HudVertex; 6], [x0, y0, x1, y1]: [f32; 4]) -> bool {
     }
     lo[0].max(x0) < hi[0].min(x1) && lo[1].max(y0) < hi[1].min(y1)
 }
+    /// Pack an RGBA colour into a `u32`.
 pub const fn rgba(r: u8, g: u8, b: u8, a: u8) -> u32 {
     (a as u32) << 24 | (b as u32) << 16 | (g as u32) << 8 | r as u32
 }
@@ -2505,6 +2548,7 @@ impl HudBatch {
             ((self.height - height) / 2.0).trunc(),
         )
     }
+    /// Append a textured quad.
     pub fn quad(&mut self, p: [[f32; 2]; 4], uv: [[f32; 2]; 4], color: u32) {
         for i in [0, 1, 2, 0, 2, 3] {
             self.vertices.push(HudVertex {
@@ -2537,6 +2581,7 @@ impl HudBatch {
             });
         }
     }
+    /// Append a quad whose corners are 3D positions.
     pub fn quad_3d(&mut self, p: [[f32; 3]; 4], uv: [[f32; 2]; 4], color: u32) {
         for i in [0, 1, 2, 0, 2, 3] {
             self.vertices.push(HudVertex {
@@ -2715,6 +2760,7 @@ impl HudBatch {
         let [x0, y0, x1, y1] = clip.map(|v| (v * self.scale).max(0.0) as u32);
         Some([x0, y0, x1.saturating_sub(x0), y1.saturating_sub(y0)])
     }
+    /// Append a sprite region as a quad.
     pub fn rect_uv(&mut self, x: f32, y: f32, w: f32, h: f32, r: Rect, color: u32) {
         self.quad(
             [[x, y], [x + w, y], [x + w, y + h], [x, y + h]],
@@ -2722,11 +2768,13 @@ impl HudBatch {
             color,
         );
     }
+    /// Draw a sprite by name at its native size.
     pub fn sprite(&mut self, atlas: &HudAtlas, name: &str, x: f32, y: f32) {
         if let Some(r) = atlas.sprites.get(name).copied() {
             self.rect_uv(x, y, r.w as f32, r.h as f32, r, u32::MAX);
         }
     }
+    /// Draw a sprite by name, scaled about its centre.
     pub fn sprite_scaled(
         &mut self,
         atlas: &HudAtlas,
@@ -2760,6 +2808,7 @@ impl HudBatch {
             v.pos[1] = cy + (v.pos[1] - cy) * sy;
         }
     }
+    /// Clip the vertices appended since `start` to a rectangle.
     pub fn clip_since(&mut self, start: usize, x0: f32, y0: f32, x1: f32, y1: f32) {
         let start_vertex = start as u32;
         let first = self
@@ -2971,6 +3020,7 @@ impl HudBatch {
             });
         }
     }
+    /// The width `text` occupies in the atlas font.
     pub fn text_width(atlas: &HudAtlas, text: &str) -> f32 {
         atlas.font.width(text)
     }
@@ -3756,8 +3806,10 @@ const GUI_ADDITIVE: wgpu::BlendState = wgpu::BlendState {
     alpha: GUI_ADD,
 };
 
+    /// Draws HUD batches: pictures, sprites, text and fills.
 pub struct HudRenderer {
     pictures: HashMap<u64, (Arc<pictures::Picture>, wgpu::BindGroup)>,
+    /// Sprite animations registered for this renderer.
     pub sprite_animations: Vec<(Rect, crate::sprites::SpriteAnimation, (usize, usize, u32))>,
     /// The shared atlas texture, for run-time glyph uploads.
     pub atlas_texture: Option<wgpu::Texture>,
@@ -3803,6 +3855,7 @@ pub struct HudRenderer {
     pub zoom: f32,
 }
 impl HudRenderer {
+    /// Build the renderer for one swapchain format.
     pub fn new(
         device: &wgpu::Device,
         format: wgpu::TextureFormat,

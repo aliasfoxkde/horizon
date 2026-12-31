@@ -2,6 +2,7 @@
 //! variant/baby model and texture selection, setupRotations, per-species
 //! scale, and extra layers (sheep wool, spider eyes, drowned/stray outer
 //! layers, villager overlays, collars...).
+#[cfg(test)]
 use crate::Instant;
 use super::{
     Mob, MobData, ModelNormals, Part, Species,

@@ -34,6 +34,7 @@ pub struct SeedReplay {
     next: std::sync::atomic::AtomicUsize,
 }
 impl SeedReplay {
+    /// Whether every seed was replayed.
     pub fn complete(&self) -> bool {
         self.next.load(std::sync::atomic::Ordering::Relaxed) == self.seeds.len()
     }
@@ -140,6 +141,7 @@ pub fn in_seed_order<R>(
 static UNIQUIFIER: std::sync::atomic::AtomicI64 =
     std::sync::atomic::AtomicI64::new(UNIQUIFIER_START);
 
+/// A seed no other draw uses.
 pub fn unique_seed() -> i64 {
     use std::sync::atomic::Ordering;
     SEED_ORDER.with(|scope| {
@@ -193,8 +195,8 @@ fn allocate_seed() -> i64 {
     if still() {
         return next;
     }
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    let nanos = web_time::SystemTime::now()
+        .duration_since(web_time::UNIX_EPOCH)
         .map_or(0, |d| d.as_nanos() as i64);
     next ^ nanos
 }

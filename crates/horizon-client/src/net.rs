@@ -6,6 +6,7 @@
 //! Online-mode servers need the Microsoft account the launcher signed in
 //! (crate::auth): the login joins the server through the session service and
 //! encrypts the connection (ClientHandshakePacketListenerImpl.handleHello).
+#[cfg(test)]
 use crate::Instant;
 use crate::auth::AuthSession;
 pub mod ingress;
@@ -35,7 +36,6 @@ use std::{
         Arc, Mutex,
         atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, Ordering},
     },
-    thread::JoinHandle,
     time::Duration,
 };
 use {

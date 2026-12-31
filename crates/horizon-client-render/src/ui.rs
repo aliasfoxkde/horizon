@@ -2,6 +2,7 @@
 //! metadata), buttons, sliders, tiled menu backgrounds, separators and the
 //! EditBox text field with vanilla cursor, selection and scrolling.
 use crate::Instant;
+/// A button drawn as a frame.
 pub mod frame_button;
 
 use crate::{
@@ -425,6 +426,7 @@ pub fn text_scaled(
         v.pos = [x + v.pos[0] * scale, y + v.pos[1] * scale];
     }
 }
+/// Whether the cursor is inside the box.
 pub fn hovered(cursor: (f32, f32), x: f32, y: f32, w: f32, h: f32) -> bool {
     cursor.0 >= x && cursor.0 < x + w && cursor.1 >= y && cursor.1 < y + h
 }
@@ -1004,6 +1006,7 @@ pub(crate) fn scrollbar_thumb(
 /// pixels: the amount, the mouse wheel and the held scrollbar.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Scroll {
+    /// How far it is scrolled.
     pub amount: f32,
     /// The pointer's last y while the scrollbar is held (`scrolling`).
     held: Option<f32>,
@@ -1035,6 +1038,7 @@ impl Scroll {
         self.held = (over && Self::max(top, bottom, content) > 0.0).then_some(y);
         self.held.is_some()
     }
+    /// Whether the scrollbar is held.
     pub fn held(&self) -> bool {
         self.held.is_some()
     }
@@ -1341,15 +1345,22 @@ pub struct EditBox {
     /// read and write through the box (`edit_box.value`).
     pub edit: mod_api::client::widgets::TextEdit,
     display: usize,
+    /// Whether it draws a border.
     pub bordered: bool,
+    /// Left edge.
     pub x: f32,
+    /// Top edge.
     pub y: f32,
+    /// Width.
     pub width: f32,
+    /// Height.
     pub height: f32,
+    /// Whether it has focus.
     pub focused: bool,
     focused_at: Instant,
     /// Grey completion shown after the text (EditBox.setSuggestion).
     pub suggestion: Option<String>,
+    /// The text colour.
     pub text_color: u32,
     /// `EditBox.setCentered`: the text starts in the middle of the box's
     /// width, not at its left edge (`BookSignScreen`'s title).
@@ -1361,8 +1372,8 @@ pub struct EditBox {
     /// and copy, but takes no typed text, Backspace/Delete or paste (`AnvilScreen`
     /// sets it by its input slot).
     pub editable: bool,
-    /// `getMessage`: what the narrator calls the box ("<message> edit box:
-    /// <value>").
+    /// `getMessage`: what the narrator calls the box ("&lt;message&gt; edit box:
+    /// &lt;value&gt;").
     pub message: String,
     /// `EditBox.setInvertHighlightedTextColor`: a selection draws its text
     /// inverted (the default) or in the box's own colour (`AnvilScreen`).
@@ -1593,6 +1604,7 @@ impl std::ops::DerefMut for EditBox {
     }
 }
 impl EditBox {
+    /// An empty box.
     pub fn new(x: f32, y: f32, width: f32, height: f32) -> Self {
         Self {
             edit: mod_api::client::widgets::TextEdit::default(),
@@ -1614,6 +1626,7 @@ impl EditBox {
             frame: None,
         }
     }
+    /// The width text may use.
     pub fn inner_width(&self) -> f32 {
         if self.bordered {
             self.width - 8.0
@@ -1621,9 +1634,11 @@ impl EditBox {
             self.width
         }
     }
+    /// Where the text starts.
     pub fn text_x(&self) -> f32 {
         if self.bordered { self.x + 4.0 } else { self.x }
     }
+    /// Where its first line sits.
     pub fn text_y(&self) -> f32 {
         if self.bordered {
             self.y + ((self.height - 8.0) / 2.0).floor()
@@ -1641,6 +1656,7 @@ impl EditBox {
             self.text_x()
         }
     }
+    /// Restarts the caret's blink.
     pub fn reset_blink(&mut self) {
         self.focused_at = Instant::now();
     }
@@ -1654,6 +1670,7 @@ impl EditBox {
         self.scroll_to(self.edit.cursor);
         self.reset_blink();
     }
+    /// Replaces the text.
     pub fn set_value(&mut self, value: &str) {
         self.edit.set_value(value);
         self.moved();
@@ -1677,10 +1694,12 @@ impl EditBox {
         self.edit.delete_chars(n);
         self.moved();
     }
+    /// Moves the cursor, selecting or not.
     pub fn set_cursor(&mut self, pos: usize, select: bool) {
         self.edit.set_cursor(pos, select);
         self.moved();
     }
+    /// Moves the cursor to the end.
     pub fn move_cursor_to_end(&mut self, select: bool) {
         self.edit.move_cursor_to_end(select);
         self.moved();

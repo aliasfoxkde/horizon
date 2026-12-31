@@ -1,11 +1,14 @@
 //! Weather's unsplit quads, using the entity atlas/lightmap resources.
 use crate::weather::{Time, Vertex};
 
+/// The weather's draw state.
 pub struct Weather {
     pipeline: wgpu::RenderPipeline,
     /// The layouts of groups 0 (the entities') and 1 (the fall clock), for a native pack's
     /// weather pipeline.
+    /// Group 0's layout, for a native pack's weather pipeline.
     pub entity_layout: wgpu::BindGroupLayout,
+    /// Group 1's, for the fall clock.
     pub time_layout: wgpu::BindGroupLayout,
     group: wgpu::BindGroup,
     uniform: wgpu::Buffer,
@@ -109,6 +112,7 @@ impl Weather {
             mapped_at_creation: false,
         })
     }
+    /// Records the weather's draws.
     pub fn prepare(
         &mut self,
         device: &wgpu::Device,

@@ -30,7 +30,9 @@ pub struct Slot {
 /// The enchantment rules' textures, resized to one size.
 #[derive(Debug, Default)]
 pub struct GlintTextures {
+    /// The texture width.
     pub width: u32,
+    /// The texture height.
     pub height: u32,
     /// One `width` x `height` RGBA image per slot, slot after slot. Kept after the upload: every
     /// split-screen player's renderer builds its own array from it.
@@ -38,6 +40,7 @@ pub struct GlintTextures {
     /// Per rule (an index into `CitRules::rules`): its slot; `None` for other kinds of rules,
     /// textures that did not load and rules past `MAX_SLOTS`.
     pub slot_of: Vec<Option<u8>>,
+    /// The slots.
     pub slots: Vec<Slot>,
     /// The blends the slots use, once each: the HUD makes a pipeline per entry.
     pub blends: Vec<Option<Blend>>,
@@ -109,6 +112,7 @@ impl GlintTextures {
         out
     }
 
+    /// Whether there are no slots.
     pub fn is_empty(&self) -> bool {
         self.slots.is_empty()
     }

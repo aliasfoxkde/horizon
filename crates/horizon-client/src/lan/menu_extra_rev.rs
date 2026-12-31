@@ -4,6 +4,7 @@
 //! that does not answer before it acknowledges `FinishConfiguration`, or answers another
 //! revision, is sent the legacy layout (a menu of a block, never one without).
 //! An answer the server did not ask for, or a second one, closes the connection.
+#[cfg(test)]
 use crate::Instant;
 use horizon_protocol::{menu_extra, packets::configuration as cfg};
 

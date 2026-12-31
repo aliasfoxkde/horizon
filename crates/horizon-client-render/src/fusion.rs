@@ -38,6 +38,7 @@ struct Rule {
 }
 
 #[derive(Default)]
+/// The fused textures.
 pub struct FusionTextures {
     sheets: Vec<Sheet>,
     /// By [`crate::models::BakedFace::fusion`].

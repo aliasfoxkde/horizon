@@ -13,8 +13,11 @@ use std::sync::OnceLock;
 /// Colours as `0xRRGGBB`, sizes in dp (the launcher's logical pixels).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MenuStyle {
+    /// The settings pages' colours.
     pub settings: SettingsColours,
+    /// The overlays' colours.
     pub overlay: OverlayColours,
+    /// The type scale and shapes.
     pub sizes: Sizes,
     /// The overlays' TrueType faces; none: they draw their text in the resource pack's font.
     pub fonts: Option<Fonts>,
@@ -50,9 +53,13 @@ pub struct SettingsColours {
     pub accent: u32,
     /// The one main button, and while hovered.
     pub face: u32,
+    /// The main button while hovered.
     pub face_hover: u32,
+    /// Success.
     pub success: u32,
+    /// A warning.
     pub warn: u32,
+    /// Danger.
     pub danger: u32,
 }
 
@@ -71,35 +78,49 @@ pub struct OverlayColours {
     pub rule: u32,
     /// The main action, and its text.
     pub accent: u32,
+    /// Text on the accent.
     pub on_accent: u32,
     /// A lit choice and its bright edge (the controller dial's sector).
     pub lit: u32,
+    /// The bright edge of a lit choice.
     pub lit_edge: u32,
 }
 
 /// `ui_theme`'s type scale and shapes, in dp.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Sizes {
+    /// The caption size.
     pub caption: f32,
+    /// The label size.
     pub label: f32,
+    /// The UI size.
     pub ui: f32,
+    /// The body size.
     pub body: f32,
+    /// The title size.
     pub title: f32,
     /// The boot screen's wordmark at its smallest, and its console lines.
     pub display: f32,
+    /// The micro size.
     pub micro: f32,
     /// Fields; plates (hover rows, selection); a large control's height.
     pub radius: f32,
+    /// The plate radius.
     pub radius_plate: f32,
+    /// A large control's height.
     pub control_large: f32,
 }
 
 /// TrueType faces (`ui_theme::Face`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Fonts {
+    /// The regular face.
     pub regular: &'static [u8],
+    /// The medium face.
     pub medium: &'static [u8],
+    /// The semibold face.
     pub semibold: &'static [u8],
+    /// The monospaced face.
     pub mono: &'static [u8],
 }
 
@@ -154,7 +175,7 @@ pub fn install(style: MenuStyle) -> bool {
 }
 
 /// The surfaces the settings pages draw on: the style's, or in this crate's tests the ones
-/// [`with_surfaces`] pinned, so a test doesn't depend on what [`NEUTRAL`] uses.
+/// `with_surfaces` pinned, so a test doesn't depend on what [`NEUTRAL`] uses.
 pub fn surfaces() -> Surfaces {
     #[cfg(test)]
     if let Some(pinned) = PINNED.get() {

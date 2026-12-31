@@ -157,18 +157,21 @@ fn inverse(m: [[f64; 3]; 3]) -> [[f64; 3]; 3] {
 }
 
 impl Output {
+    /// Its name.
     pub fn name(self) -> &'static str {
         match self {
             Self::Pq => "HDR10 (PQ)",
             Self::ScRgb => "scRGB",
         }
     }
+    /// Its texture format.
     pub fn format(self) -> wgpu::TextureFormat {
         match self {
             Self::Pq => wgpu::TextureFormat::Rgb10a2Unorm,
             Self::ScRgb => wgpu::TextureFormat::Rgba16Float,
         }
     }
+    /// Its surface colour space.
     pub fn color_space(self) -> wgpu::SurfaceColorSpace {
         match self {
             Self::Pq => wgpu::SurfaceColorSpace::Bt2100Pq,
@@ -263,6 +266,7 @@ struct Layered {
 #[cfg(test)]
 pub const SCENE_PEAK: f32 = 1000.0 / 203.0;
 #[cfg(test)]
+/// The sun's cap in multiples of paper white.
 pub const SUN_CAP: f32 = 2000.0 / 203.0;
 
 /// Which pixels of a light source's sprite may shine (`hdr_stats.wgsl`), as a fraction of
@@ -271,9 +275,12 @@ pub const SUN_CAP: f32 = 2000.0 / 203.0;
 /// (`mesher::WHOLE`). The tier windows still decide how much.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Masks {
+    /// For a sprite whose bright parts shine.
     pub parts: f32,
+    /// For a sprite that shines all over.
     pub whole: f32,
 }
+/// The masks the shaders use.
 pub const MASKS: Masks = Masks {
     parts: 0.32,
     whole: 0.0,
@@ -290,6 +297,7 @@ pub struct Calibration {
     pub band: f32,
 }
 
+/// Expands the frame's linear light to the display's output format.
 pub struct Hdr {
     layout: wgpu::BindGroupLayout,
     /// Horizon's logo as a 1-bit mask, for calibration's test pictures.
@@ -301,6 +309,7 @@ pub struct Hdr {
     /// a screenshot keeps the exact codes.
     capture_pipeline: wgpu::RenderPipeline,
     capture_params: wgpu::Buffer,
+    /// The swapchain HDR output presents to.
     pub output: Output,
     /// The frame's format: what every other pipeline draws in.
     format: wgpu::TextureFormat,
@@ -310,6 +319,7 @@ pub struct Hdr {
     layered: Option<Layered>,
     /// Paper white and peak brightness, in nits.
     pub paper_white: f32,
+    /// The display's peak brightness, in nits.
     pub peak: f32,
     /// The display's black level, in nits: shadows are lifted onto it (`hdr.wgsl`).
     pub black: f32,
@@ -357,6 +367,7 @@ pub(super) fn shader() -> String {
 }
 
 impl Hdr {
+    /// Makes the pass for the frame's format and output.
     pub fn new(
         device: &wgpu::Device,
         queue: &wgpu::Queue,
@@ -868,6 +879,7 @@ impl Hdr {
         }
     }
 
+    /// The light coverage target's view, where coverage was asked for.
     pub fn coverage_view(&self) -> Option<wgpu::TextureView> {
         Some(
             self.targets

@@ -190,6 +190,7 @@ pub struct Bobby {
 }
 
 impl Bobby {
+    /// Bobby's cache of a folder.
     pub fn new(dir: PathBuf, decode: DecodeChunk, facts: &BlockFacts) -> Self {
         Self {
             dir,
@@ -209,10 +210,12 @@ pub struct ServerTerrain {
 }
 
 impl ServerTerrain {
+    /// The terrain of a folder.
     pub fn new(dir: PathBuf) -> Arc<Self> {
         Self::with_bobby(dir, None)
     }
 
+    /// The same, with Bobby's cache.
     pub fn with_bobby(dir: PathBuf, bobby: Option<Bobby>) -> Arc<Self> {
         Arc::new(Self {
             dir,
@@ -452,8 +455,8 @@ fn remember(state: &mut State, key: (i32, i32), columns: Option<Columns>) {
 }
 
 fn now() -> u32 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    web_time::SystemTime::now()
+        .duration_since(web_time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as u32)
 }
 

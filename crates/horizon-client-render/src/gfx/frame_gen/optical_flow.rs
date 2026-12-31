@@ -76,6 +76,8 @@ struct Frame {
     scale: [wgpu::BindGroup; LEVELS - 1],
 }
 
+/// FSR 3-style optical flow: motion vectors between two frames, for the interpolation to
+/// blend with.
 pub struct OpticalFlow {
     display: [u32; 2],
     pipelines: Pipelines,
@@ -539,6 +541,7 @@ pub(super) mod tests {
         pixels
     }
 
+    /// A texture of `pixels` at `size`, for the tests to bind.
     pub fn upload(
         device: &wgpu::Device,
         queue: &wgpu::Queue,

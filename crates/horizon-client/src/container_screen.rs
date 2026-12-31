@@ -7,6 +7,7 @@
 //! keyboard's hotbar and off-hand keys are the same screen's
 //! (`checkHotbarKeyPressed`).
 
+#[cfg(test)]
 use crate::Instant;
 use crate::menu::Input;
 

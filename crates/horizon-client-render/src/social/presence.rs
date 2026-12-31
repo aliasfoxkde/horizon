@@ -1,17 +1,20 @@
-use crate::Instant;
 use super::service::post_presence;
 use super::{Presence, PresenceStatus, lock};
+use crate::Instant;
 use std::{
     sync::atomic::{AtomicBool, Ordering},
     thread,
-    time::{Duration},
+    time::Duration,
 };
 
 /// `Options.sharePresence` (`PresenceSharing`): how much of the player the service sees.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SharePresence {
+    /// Nothing is shared.
     None,
+    /// Only that the player is online.
     Limited,
+    /// What the player plays.
     All,
 }
 

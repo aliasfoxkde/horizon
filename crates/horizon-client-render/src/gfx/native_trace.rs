@@ -34,6 +34,7 @@ pub(in crate::gfx) struct TraceShape<'a> {
     /// The pack's tags and material id of each sprite layer that has any, as `(layer, value)`:
     /// the lists the material stage's `input.tags` and `input.material` come from.
     pub tags: &'a [(u32, u32)],
+    /// The pack's material id of each sprite layer that has one.
     pub materials: &'a [(u32, u32)],
     /// Whether the stages read the entity layer (`CheckedStage::traces_entities`).
     pub entities: bool,

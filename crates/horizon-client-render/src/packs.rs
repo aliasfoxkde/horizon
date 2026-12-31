@@ -21,9 +21,13 @@ use std::{
 pub const RESOURCE_FORMAT: (i64, i64) = horizon_core::version::RESOURCE_PACK_FORMAT;
 
 #[derive(Clone, Debug)]
+/// Where a pack's files come from.
 pub enum Source {
+    /// A directory.
     Dir(PathBuf),
+    /// A zip archive.
     Zip(PathBuf),
+    /// An already opened source.
     Opened(crate::resource_source::ResourceSource),
 }
 impl Source {
@@ -52,16 +56,23 @@ impl Source {
     }
 }
 #[derive(Clone, Debug)]
+/// A resource pack, as the pack screen lists it.
 pub struct Pack {
     /// `file/<name>` for user packs, the bare name for built-in ones.
     pub id: String,
+    /// Its files.
     pub source: Source,
+    /// Its title.
     pub title: Text,
+    /// Its description.
     pub description: Text,
     /// The description with its legacy codes, and its root style (the pack screen's).
     pub raw_description: Text,
+    /// Its root style.
     pub description_style: Style,
+    /// Whether it fits this game version.
     pub compatible: bool,
+    /// Why not, when it doesn't.
     pub compatibility: crate::pack_screen::Compat,
     /// Overlay directories active for this game version, in `pack.mcmeta` order: also those a
     /// Polytone `polytone_condition` turns on.
@@ -75,6 +86,7 @@ pub struct Pack {
     pub selection: Option<crate::pack_screen::PackInfo>,
 }
 #[derive(Clone, Debug, Default)]
+/// A pack's resource filter.
 pub struct Filter {
     namespace: Option<Pattern>,
     path: Option<Pattern>,
@@ -698,6 +710,7 @@ pub use horizon_polytone::pack::{ConfigValue, Configs};
 static POLYTONE_CHOICES: std::sync::RwLock<BTreeMap<String, horizon_polytone::pack::ConfigValue>> =
     std::sync::RwLock::new(BTreeMap::new());
 
+/// The player's Polytone config choices.
 pub fn polytone_choices() -> BTreeMap<String, horizon_polytone::pack::ConfigValue> {
     POLYTONE_CHOICES
         .read()
@@ -1768,17 +1781,25 @@ pub fn resource_root(vanilla: &Path, packs: &[Pack], cache: &Path) -> io::Result
 /// `Pack.Position`: where a pack goes when it is added to a list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Position {
+    /// At the top.
     Top,
+    /// At the bottom.
     Bottom,
 }
 /// A pack as the selection sees it (`PackSelectionConfig` and its
 /// compatibility).
 #[derive(Clone, Debug, PartialEq)]
+/// A pack as the selection sees it.
 pub struct Selectable {
+    /// Its id.
     pub id: String,
+    /// Whether it is required.
     pub required: bool,
+    /// Where it sits.
     pub position: Position,
+    /// Whether it can't move.
     pub fixed: bool,
+    /// Whether it is compatible.
     pub compatible: bool,
 }
 impl Selectable {
@@ -1852,7 +1873,9 @@ fn insert(list: &mut Vec<Selectable>, pack: Selectable, reverse: bool) {
 #[derive(Clone, Debug, Default)]
 pub struct SelectionModel {
     available: Vec<Selectable>,
+    /// The packs not selected.
     pub unselected: Vec<Selectable>,
+    /// The selected ones, top first.
     pub selected: Vec<Selectable>,
 }
 impl SelectionModel {
@@ -1900,15 +1923,19 @@ impl SelectionModel {
             &self.unselected
         }
     }
+    /// Whether it can be selected.
     pub fn can_select(&self, selected: bool, _: usize) -> bool {
         !selected
     }
+    /// Whether it can be deselected.
     pub fn can_unselect(&self, selected: bool, i: usize) -> bool {
         selected && !self.selected[i].required
     }
+    /// Whether it can move up.
     pub fn can_move_up(&self, selected: bool, i: usize) -> bool {
         i > 0 && !self.list(selected)[i - 1].fixed
     }
+    /// Whether it can move down.
     pub fn can_move_down(&self, selected: bool, i: usize) -> bool {
         let list = self.list(selected);
         i + 1 < list.len() && !list[i + 1].fixed

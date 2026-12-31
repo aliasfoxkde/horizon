@@ -6,7 +6,7 @@
 //! An item's fluid layer (`neoforge:fluid_container`) reads the same data: [`item_appearance`]
 //! gives a fluid's still sprite and item tint, and [`held_fluid`] the fluid a vanilla bucket holds.
 //! Items are drawn every frame, so their answers are resolved once per load, by the same two
-//! calls that store the looks and models ([`FluidData`]).
+//! calls that store the looks and models (`FluidData`).
 use horizon_assets::item_model::FluidAppearance;
 use horizon_mod_package::content::{FluidLook, FluidModel, namespaced_id};
 use std::collections::HashMap;
@@ -130,11 +130,15 @@ pub enum FluidTint {
 /// A mod fluid's model, with every sprite named.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResolvedFluidModel {
+    /// The fluid's id.
     pub fluid: String,
+    /// Its still sprite.
     pub still: String,
+    /// Its flowing sprite.
     pub flowing: String,
     /// What it draws on sides against glass and leaves, as water's overlay.
     pub overlay: Option<String>,
+    /// Its tint.
     pub tint: FluidTint,
 }
 
@@ -222,7 +226,7 @@ pub const WATER_ITEM_TINT: i32 = 0xFF3F_76E4_u32 as i32;
 ///
 /// Vanilla's fluids come from the world renderer's own table ([`crate::block_sprites::fluid_faces`]),
 /// a mod's fluid from its world model, or its look alone when only a tank holds it (see
-/// [`FluidData::reindex`]). `None` for `minecraft:empty` and every fluid no model knows: the
+/// `FluidData::reindex`). `None` for `minecraft:empty` and every fluid no model knows: the
 /// item resolver then draws the missing model's sprite (`FluidStateModelSet.get`'s
 /// `missingModel`), or nothing for empty.
 ///

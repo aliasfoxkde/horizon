@@ -370,6 +370,7 @@ impl Arena {
         // A page a draw names holds a range; wgpu refuses an empty slice.
         p.buffer.slice(..end.max(GRAIN) * self.stride)
     }
+    /// Whether `page` is a live arena page.
     pub fn has_page(&self, page: u32) -> bool {
         self.pages.get(page as usize).is_some_and(Option::is_some)
     }
@@ -378,6 +379,7 @@ impl Arena {
         let pages = self.pages.iter().enumerate();
         pages.filter_map(|(i, p)| Some((i as u32, &p.as_ref()?.buffer)))
     }
+    /// `page`'s vertex buffer.
     pub fn buffer(&self, page: u32) -> &wgpu::Buffer {
         &self.pages[page as usize]
             .as_ref()
@@ -385,6 +387,7 @@ impl Arena {
             .buffer
     }
 
+    /// `page`'s source buffer, when it has one.
     pub fn sources(&self, page: u32) -> Option<&wgpu::Buffer> {
         self.pages[page as usize].as_ref()?.sources.as_ref()
     }
@@ -665,6 +668,7 @@ impl Arena {
             .filter(|(i, p)| closing != Some(*i as u32) && p.as_ref().is_some_and(|p| p.host))
             .find_map(|(i, page)| Some((i as u32, page.as_mut()?.free.take(len)?)))
     }
+    /// Sets the free bytes `sparsest` needs before it empties a page.
     pub fn set_compact_min_free(&mut self, bytes: u64) {
         self.compact_min_free = bytes;
     }
@@ -782,9 +786,11 @@ impl Arena {
     pub fn close(&mut self, page: u32) {
         self.closing = Some(page);
     }
+    /// Lets placement into pages start again after `close`.
     pub fn reopen(&mut self) {
         self.closing = None;
     }
+    /// The page `close` stopped, if any.
     pub fn closing(&self) -> Option<u32> {
         self.closing
     }
@@ -835,6 +841,7 @@ impl Arena {
             }
         }
     }
+    /// Gives back `vertices` from `start` of `page` to its free ranges.
     pub fn release(&mut self, page: u32, start: u64, vertices: u64) {
         let len = Self::span(vertices).min(self.page_limit);
         self.pages[page as usize]

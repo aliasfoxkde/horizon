@@ -29,6 +29,7 @@ struct Region {
     index: FxHashMap<(i32, i32), (u64, u32)>,
 }
 
+/// The far-terrain disk cache.
 pub struct DiskCache {
     dir: PathBuf,
     key: u64,
@@ -48,6 +49,7 @@ impl DiskCache {
         }
     }
 
+    /// The saved columns of a chunk, if any.
     pub fn get(&self, x: i32, z: i32) -> Option<Columns> {
         let mut regions = self.regions.lock().ok()?;
         let region = self.region(&mut regions, x, z, false)?;

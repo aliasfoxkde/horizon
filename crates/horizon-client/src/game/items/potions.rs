@@ -2,7 +2,6 @@
 //! `Consumable`), throwing splash/lingering potions (`ThrownSplashPotion`),
 //! filling glass bottles (`BottleItem`), the per-tick effect application,
 //! effect attribute modifiers and the HUD effect icons (`Hud.extractEffects`).
-use crate::Instant;
 #[path = "potions/cloud_particle.rs"]
 mod cloud_particle;
 use super::{

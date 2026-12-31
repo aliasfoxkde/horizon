@@ -44,11 +44,14 @@ pub enum PartsMode {
 /// What `fragment_shader_invocations` counts on a device: pixels (NVIDIA) or shaded 2x2 quads (RADV).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FragmentUnit {
+    /// A pixel.
     Pixel,
+    /// A shaded 2x2 quad.
     Quad,
 }
 
 impl FragmentUnit {
+    /// Its name.
     pub fn name(self) -> &'static str {
         match self {
             Self::Pixel => "pixel",
@@ -80,8 +83,11 @@ impl FragmentUnit {
 /// What detail timing can show on this device.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DetailSupport {
+    /// How parts are timed.
     pub parts: PartsMode,
+    /// Whether encoder timestamps are available.
     pub encoder_stamps: bool,
+    /// Whether counters are available.
     pub counters: bool,
     /// What the fragment counter counts, from a calibration draw; none until it ran or when it fit neither unit.
     pub fragment_unit: Option<FragmentUnit>,
@@ -90,9 +96,13 @@ pub struct DetailSupport {
 /// What a timer shows at one moment, as plain data: the medians of its last timed frames.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Readings {
+    /// The passes' medians.
     pub passes: Vec<(String, f32)>,
+    /// Their parts'.
     pub parts: Vec<(String, Vec<(String, f32)>)>,
+    /// Their counters.
     pub counters: Vec<(String, PassCounters)>,
+    /// What detail timing shows.
     pub support: DetailSupport,
 }
 
@@ -110,20 +120,25 @@ pub struct TimedFrame {
     pub at: Instant,
     /// From its first timestamp to its last.
     pub total_ms: Option<f32>,
+    /// Its passes.
     pub passes: Vec<(String, f32)>,
+    /// Their parts.
     pub parts: Vec<(String, Vec<(String, f32)>)>,
 }
 
 /// Both timers' frames timed since they were last taken.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TimedFrames {
+    /// Horizon's own frames.
     pub own: Vec<TimedFrame>,
+    /// The pack's frames.
     pub pack: Vec<TimedFrame>,
 }
 
 /// The GPU's pass timings for a capture, with the adapter they were taken on.
 #[derive(Clone, Debug)]
 pub struct GpuReadout {
+    /// The adapter.
     pub adapter: wgpu::AdapterInfo,
     /// Horizon's own passes.
     pub own: Option<Readings>,
@@ -142,8 +157,11 @@ enum FrameKind {
 /// What a counted pass or a segment of one shaded and sent through the pipeline.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counters {
+    /// Vertices shaded.
     pub vertex_shader_invocations: u64,
+    /// Clip tests run.
     pub clipper_invocations: u64,
+    /// Primitives kept.
     pub clipper_primitives_out: u64,
     /// Pixels on NVIDIA, 2x2 quads on RADV.
     pub fragment_shader_invocations: u64,
@@ -152,8 +170,11 @@ pub struct Counters {
 /// A counted pass: its totals, the pixels of its depth attachment, and its segments when it has two or more.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PassCounters {
+    /// Its totals.
     pub total: Counters,
+    /// The depth attachment's pixels.
     pub pixels: u64,
+    /// Its segments.
     pub parts: Vec<(String, Counters)>,
 }
 
@@ -194,6 +215,7 @@ enum Stage {
     Reading(Arc<AtomicBool>, u64),
 }
 
+/// A GPU pass timer.
 pub struct PassTiming {
     queries: wgpu::QuerySet,
     resolve: wgpu::Buffer,
@@ -313,6 +335,7 @@ impl PassTiming {
         Some(timing)
     }
 
+    /// What detail timing shows on this device.
     pub fn detail_support(&self) -> DetailSupport {
         DetailSupport {
             parts: self.parts_mode,

@@ -42,6 +42,7 @@ impl DataPack {
             selection: None,
         }
     }
+    /// Its resource source.
     pub fn source(&self) -> &ResourceSource {
         &self.source
     }
@@ -65,6 +66,7 @@ impl DataPack {
     pub fn list_folder(&self, folder: &str) -> Vec<String> {
         self.list_kinds(&[folder])
     }
+    /// A file's bytes.
     pub fn read(&self, path: &str) -> Option<Vec<u8>> {
         self.source.read(path).ok()
     }
@@ -393,8 +395,8 @@ pub fn install_new_world_packs(game_dir: &Path, world: &Path) -> Result<(), Stri
 /// A new empty folder for Create World's packs
 /// (`Files.createTempDirectory("mcworld-")`).
 pub fn temp_folder() -> std::io::Result<PathBuf> {
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    let nanos = web_time::SystemTime::now()
+        .duration_since(web_time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_nanos();
     let dir = std::env::temp_dir().join(format!("mcworld-{}-{nanos}", std::process::id()));
@@ -529,18 +531,26 @@ fn copy(from: &Path, to: &Path) -> Result<(), String> {
 /// A `.mcfunction`: plain command lines and macro lines.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Function {
+    /// Its id.
     pub id: String,
+    /// Its lines.
     pub lines: Vec<FunctionLine>,
     /// Macro parameter names in order of first use.
     pub parameters: Vec<String>,
 }
 #[derive(Clone, Debug, PartialEq)]
+/// A line of a function.
 pub enum FunctionLine {
-    Command(String),
+    /// A plain command line.
+    Command(
+        /// The command.
+        String,
+    ),
     /// A `$` line: text with `$(name)` placeholders.
     Macro(String),
 }
 impl Function {
+    /// Whether it has macro parameters.
     pub fn is_macro(&self) -> bool {
         !self.parameters.is_empty()
     }
@@ -713,9 +723,11 @@ pub fn parse_function(id: &str, text: &str) -> Result<Function, String> {
 /// The data of every enabled pack: functions, function tags, predicates.
 #[derive(Default)]
 pub struct DataStore {
+    /// The functions by id.
     pub functions: BTreeMap<String, Function>,
     /// Function tag id -> entries (`ns:f`, `#ns:tag`), with `required` flags.
     pub function_tags: BTreeMap<String, Vec<TagEntryOf>>,
+    /// The predicates by id.
     pub predicates: BTreeMap<String, serde_json::Value>,
     /// `item_modifier` files, for `/item modify`.
     pub item_modifiers: BTreeMap<String, serde_json::Value>,
@@ -865,6 +877,7 @@ pub fn registry_files(
 }
 
 impl DataStore {
+    /// Loads the packs' data.
     pub fn load(packs: &[&DataPack]) -> Self {
         Self::load_impl(packs, None)
     }

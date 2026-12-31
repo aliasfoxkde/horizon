@@ -87,8 +87,11 @@ const INTRO_WIDTH: f32 = 12.0;
 /// `ChatVisiblity`: the Chat option's three values.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChatVisibility {
+    /// Everything is shown.
     Full,
+    /// Only system messages.
     System,
+    /// Nothing is shown.
     Hidden,
 }
 impl ChatVisibility {
@@ -106,9 +109,13 @@ impl ChatVisibility {
 /// derives it from the visibility alone (`ChatRestriction`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChatAbilities {
+    /// Whether messages can be sent.
     pub send_messages: bool,
+    /// Whether commands can be sent.
     pub send_commands: bool,
+    /// Whether player messages arrive.
     pub receive_player_messages: bool,
+    /// Whether system messages arrive.
     pub receive_system_messages: bool,
 }
 impl ChatAbilities {
@@ -169,20 +176,30 @@ impl Default for ChatAbilities {
 /// player messages and the server's, while the client's own always show.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChatSource {
+    /// A player's message.
     Player,
+    /// The server's.
     Server,
+    /// The client's own.
     Client,
 }
 
 /// The chat options (doubles, as vanilla keeps them).
 #[derive(Clone, Copy, Debug)]
 pub struct ChatOptions {
+    /// The text's opacity.
     pub opacity: f64,
+    /// The background's opacity.
     pub background_opacity: f64,
+    /// The scale.
     pub scale: f64,
+    /// The width, in chat units.
     pub width: f64,
+    /// The height while focused.
     pub height_focused: f64,
+    /// The height while not focused.
     pub height_unfocused: f64,
+    /// The space between lines.
     pub line_spacing: f64,
     /// Chat Colors (`chatColors`): legacy `§` codes format the text, or are
     /// left out.
@@ -207,6 +224,7 @@ impl ChatOptions {
     pub fn width_px(&self) -> i32 {
         (self.width * 280.0 + 40.0).floor() as i32
     }
+    /// The height in pixels, focused or not.
     pub fn height_px(&self, focused: bool) -> i32 {
         ((if focused {
             self.height_focused
@@ -274,9 +292,11 @@ fn local_time() -> (u8, u8) {
 /// over it, and for a modified message the icon after each line.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tag {
+    /// The bar's colour.
     pub color: u32,
     /// `GuiMessageTag.Icon.CHAT_MODIFIED`.
     pub icon: bool,
+    /// The tooltip.
     pub text: Text,
 }
 impl Tag {
@@ -325,6 +345,7 @@ fn time_alpha(ticks: f32, added: u64) -> f32 {
     t * t
 }
 #[derive(Default)]
+/// The chat's messages, their wrapped lines and options.
 pub struct Chat {
     messages: VecDeque<Message>,
     /// Wrapped lines, newest first.
@@ -341,6 +362,7 @@ pub struct Chat {
     /// `ChatComponent`'s delayed queue size (`ChatListener.queueSize`): the
     /// `chat.queue` row under the messages, while Chat Delay holds some.
     pub queue: usize,
+    /// The options.
     pub options: ChatOptions,
     /// The smooth chat extra: a new line slides in from the left while it
     /// fades in, instead of appearing whole.
@@ -401,6 +423,7 @@ impl Chat {
             .unwrap_or(DEFAULT_HISTORY_CAPACITY as usize)
     }
 
+    /// How many lines fit on a page.
     pub fn lines_per_page(&self, focused: bool) -> usize {
         (self.options.height_px(focused) / self.options.line_height().max(1)) as usize
     }
@@ -658,6 +681,7 @@ impl Chat {
             self.rewrap(font);
         }
     }
+    /// Whether a search is on.
     pub fn searching(&self) -> bool {
         self.search.is_some()
     }
@@ -695,6 +719,7 @@ impl Chat {
     pub fn shows(&self, source: ChatSource) -> bool {
         self.abilities.shows(source)
     }
+    /// Clears every message.
     pub fn clear(&mut self) {
         self.messages.clear();
         self.lines.clear();
@@ -798,10 +823,12 @@ impl Chat {
             }
         }
     }
+    /// Scrolls back to the newest line.
     pub fn reset_scroll(&mut self) {
         self.scroll = 0;
         self.new_since_scroll = false;
     }
+    /// Scrolls `dir` lines.
     pub fn scroll_by(&mut self, dir: i32, focused: bool) {
         self.scroll_by_len(dir, self.lines.len(), focused);
     }
@@ -1327,6 +1354,7 @@ impl SuggestionList {
 /// What a key did on the chat screen.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ChatAction {
+    /// Nothing happened.
     None,
     /// Escape: the screen closes.
     Close,
@@ -1336,7 +1364,9 @@ pub enum ChatAction {
 
 /// The dispatcher and registries the suggestions come from.
 pub struct Commands<'a> {
+    /// The command dispatcher.
     pub dispatcher: &'a Dispatcher,
+    /// The registries.
     pub registries: &'a Registries,
 }
 
@@ -1383,6 +1413,7 @@ pub struct SuggestionCompletion {
     pub original: String,
     /// The replaced range in `original`, as Java UTF-16 start/end offsets.
     pub range: (usize, usize),
+    /// The completed text.
     pub text: String,
     /// The resulting input, after the text field's length limit.
     pub input: String,
@@ -1392,6 +1423,7 @@ pub struct SuggestionCompletion {
 /// `CommandSuggestions` (argument colouring, usage lines, parse errors,
 /// the suggestion list, Tab completion, history).
 pub struct ChatScreen {
+    /// The text box.
     pub input: TextField,
     /// `ChatScreen.isDraft`: the box opened with the draft saved last time and
     /// has not been edited since. A draft draws grey italic, and the first
@@ -1419,9 +1451,11 @@ pub struct ChatScreen {
     usage_width: i32,
     allow_suggestions: bool,
     keep_suggestions: bool,
+    /// Whether suggestions come automatically.
     pub auto_suggestions: bool,
     /// `CommandSuggestions.setRestrictions`: what the Chat option allows.
     pub abilities: ChatAbilities,
+    /// Where the list is laid out.
     pub layout: SuggestLayout,
     /// `MouseHandler.lastClick`: a click within 250 ms of the last one on
     /// this screen is a double click.
@@ -1607,6 +1641,7 @@ impl ChatScreen {
         s.update_command_info(m, c);
         s
     }
+    /// The box's text.
     pub fn value(&self) -> &str {
         &self.input.value
     }
@@ -2387,6 +2422,7 @@ impl ChatScreen {
             .join(" ");
         collapsed.chars().take(256).collect()
     }
+    /// Whether the suggestion list shows.
     pub fn suggestions_visible(&self) -> bool {
         self.suggestions.is_some()
     }

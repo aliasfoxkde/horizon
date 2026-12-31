@@ -19,10 +19,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// `SectionMesh::sort_solid` (`HORIZON_MESH_SHADER=1` on a mesh-shader-capable device).
 static PACK_MESHLETS: AtomicBool = AtomicBool::new(false);
 
+/// Turns pre-building meshlet descriptors on or off.
 pub fn pack_meshlets(on: bool) {
     PACK_MESHLETS.store(on, Ordering::Relaxed);
 }
 
+/// Whether they are pre-built.
 pub fn packing_meshlets() -> bool {
     PACK_MESHLETS.load(Ordering::Relaxed)
 }
@@ -52,8 +54,11 @@ pub struct MeshletDesc {
 }
 
 impl MeshletDesc {
+    /// The quads are cutout.
     pub const FLAG_CUTOUT: u8 = 1 << 0;
+    /// Every vertex is listed.
     pub const FLAG_FULL_VERTICES: u8 = 1 << 1;
+    /// Its bounds are empty.
     pub const FLAG_UNBOUNDED: u8 = 1 << 2;
 
     /// Creates a new meshlet descriptor.
@@ -211,6 +216,7 @@ fn quantize_hi(v: f32) -> u8 {
 pub struct SubAabbBuilder {
     min_f: [f32; 3],
     max_f: [f32; 3],
+    /// Whether no bounds were accumulated.
     pub unbounded: bool,
 }
 

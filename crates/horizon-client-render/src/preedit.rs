@@ -14,19 +14,19 @@ use crate::{
     text::{Style, Text},
     ui::nine_slice,
 };
-use std::{
-    sync::Mutex,
-    time::{Duration},
-};
+use std::{sync::Mutex, time::Duration};
 
 /// `PreeditEvent`: the composition, its caret and the blocks of text the
 /// input method set apart (the one being converted is `focused_block`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PreeditEvent {
+    /// The composition text.
     pub full_text: String,
     /// Byte offset of the caret in `full_text` (vanilla's UTF-16 offset).
     pub caret_position: usize,
+    /// The blocks of text set apart.
     pub blocks: Vec<String>,
+    /// The block being converted.
     pub focused_block: usize,
 }
 

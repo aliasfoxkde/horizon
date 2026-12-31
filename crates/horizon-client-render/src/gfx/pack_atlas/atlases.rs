@@ -14,6 +14,7 @@ use crate::gfx::frame_targets::{Kind, made};
 pub(in crate::gfx) struct Sprites<'a> {
     /// The block sprite arrays, `split` layers each.
     pub arrays: &'a [wgpu::Texture],
+    /// Layers per sprite array.
     pub split: u32,
     /// Each layer's side before the arrays scaled it up ([`PackAtlas::stitched`]).
     pub native: &'a [u32],
@@ -23,11 +24,13 @@ pub(in crate::gfx) struct Sprites<'a> {
     pub flat: bool,
     /// The Mipmap Levels option and the anisotropy bit, which set a stitched atlas's padding.
     pub mip_option: u32,
+    /// The anisotropy bit a stitched atlas's padding was made for.
     pub anisotropy_bit: u32,
 }
 
 #[derive(Default)]
 pub(in crate::gfx) struct Atlases {
+    /// The colour atlas, when a pack reads it.
     pub colour: Option<PackAtlas>,
     /// The normal and specular maps, in the colour atlas's layout.
     pub materials: Option<[PackAtlas; 2]>,

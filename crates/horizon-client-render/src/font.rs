@@ -6,13 +6,13 @@
 //! ab_glyph). Glyphs drawn at run time go into a reserved atlas region.
 //! Vanilla glyph metrics (ascent, oversampling, advances, bold/shadow
 //! offsets), styled drawing and StringSplitter-style line wrapping.
+#[cfg(not(target_arch = "wasm32"))]
+use crate::zip::Zip;
 use crate::{
     hud::Rect,
     resource_source::ResourceSource,
     text::{Span, Style, Text, legacy_format},
 };
-#[cfg(not(target_arch = "wasm32"))]
-use crate::zip::Zip;
 use ab_glyph::{Font as _, ScaleFont as _};
 use std::{
     borrow::Cow,
@@ -45,11 +45,17 @@ pub const DEFAULT: &str = "minecraft:default";
 /// position (GlyphBitmap left/top/right/bottom), in GUI pixels.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Glyph {
+    /// Its atlas region, if any.
     pub rect: Option<Rect>,
+    /// Its left edge, relative to the pen.
     pub left: f32,
+    /// Its top.
     pub top: f32,
+    /// Its right.
     pub right: f32,
+    /// Its bottom.
     pub bottom: f32,
+    /// How far the pen moves.
     pub advance: f32,
     /// Shadow and bold offset (1 for bitmap and TrueType glyphs, 0.5 for unihex).
     pub offset: f32,
@@ -57,10 +63,15 @@ pub struct Glyph {
 /// Pixels to copy into the shared atlas before the next HUD draw.
 #[derive(Clone, Debug)]
 pub struct Patch {
+    /// The atlas x.
     pub x: u32,
+    /// The atlas y.
     pub y: u32,
+    /// Its width.
     pub width: u32,
+    /// Its height.
     pub height: u32,
+    /// Its RGBA pixels.
     pub rgba: Vec<u8>,
 }
 #[derive(Clone, Copy)]
@@ -445,6 +456,7 @@ struct Cache {
     /// `Font.random`: picks obfuscated glyphs.
     random: horizon_core::random::LegacyRandom,
 }
+/// A font set: its glyph providers and the shared atlas.
 pub struct Font {
     /// The atlas rects of every texture, by resource name: a bitmap provider's
     /// `file` may name any texture, not only one under `textures/font`.
@@ -2023,6 +2035,7 @@ impl Font {
     pub fn take_patches(&self) -> Vec<Patch> {
         std::mem::take(&mut self.cache.borrow_mut().region.pending)
     }
+    /// How far drawing `c` moves the pen.
     pub fn advance(&self, c: char, style: &Style) -> f32 {
         if c == '\u{fffc}' && style.inline_object.is_some() {
             return 8.0;
@@ -2299,6 +2312,7 @@ impl Font {
         }
         s.chars().count()
     }
+    /// The white pixel's region.
     pub fn white(&self) -> Rect {
         self.white
     }

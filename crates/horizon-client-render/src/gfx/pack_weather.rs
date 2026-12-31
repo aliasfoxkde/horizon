@@ -84,6 +84,7 @@ pub struct PackWeather {
 }
 
 impl PackWeather {
+    /// The empty weather pack.
     pub fn new(device: &wgpu::Device) -> Self {
         Self {
             vertices: Self::buffer(device, 64),

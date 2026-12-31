@@ -1016,13 +1016,21 @@ impl Graph {
 pub struct Reach<'a> {
     /// `Occlusion::generation` when it was taken.
     pub generation: u64,
+    /// The searched box's x origin.
     pub from_x: i32,
+    /// The searched box's z origin.
     pub from_z: i32,
+    /// The search's radius in sections.
     pub radius: i32,
+    /// The box's bottom in sections.
     pub y0: i32,
+    /// The searched box's height in sections.
     pub height: i32,
+    /// The level's height in sections.
     pub sections: i32,
+    /// Whether the search reached the box's top layer (the sky band above a clamped box).
     pub sky_reached: bool,
+    /// The cells' `REACHED` as bits.
     pub bits: &'a [u32],
 }
 
@@ -1124,6 +1132,8 @@ fn next_generation() -> u64 {
     NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
+/// The section visibility graph: which sections the camera can see, searched
+/// from it and updated as sections change.
 pub struct Occlusion {
     /// The render thread's copy, for partial updates (and searches when the
     /// worker is gone).
@@ -1176,6 +1186,7 @@ impl Occlusion {
             resync: false,
         }
     }
+    /// Sets a section's visibility, marking the graph dirty where it changed.
     pub fn set(&mut self, key: SectionKey, vis: u64) {
         if self.columns.set(key, vis) {
             self.changed(key, vis);
@@ -1240,6 +1251,7 @@ impl Occlusion {
             self.remove_column(x, z);
         }
     }
+    /// Empties the graph, as when another world loads.
     pub fn clear(&mut self) {
         self.columns.clear();
         self.edits.clear();

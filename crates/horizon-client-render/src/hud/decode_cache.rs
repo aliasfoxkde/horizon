@@ -6,7 +6,7 @@
 //! reads as a different key and can never answer for the old one; nothing needs invalidating.
 //! The file holds the size and the LZ4-packed pixels behind a checksum, and any file that does
 //! not check out is decoded from the PNG as without a cache. Entries not written for
-//! [`MAX_AGE`] go on the next start.
+//! `MAX_AGE` go on the next start.
 use super::decode_bytes;
 use crate::Result;
 use sha2::{Digest, Sha256};
@@ -18,7 +18,7 @@ use std::{
         OnceLock,
         atomic::{AtomicU32, Ordering},
     },
-    time::{Duration, SystemTime},
+    time::Duration,
 };
 
 const MAGIC: &[u8; 8] = b"HZIMG002";
@@ -37,7 +37,9 @@ pub fn set_cache_dir(dir: &Path) {
     if DIR.set(images.clone()).is_ok() {
         let _ = std::thread::Builder::new()
             .name("image-cache-prune".into())
-            .spawn(move || prune(&images, SystemTime::now()));
+            .spawn(move || prune(&images, std::time::SystemTime::now()));
+        #[cfg(target_arch = "wasm32")]
+        let _ = images;
     }
 }
 
@@ -119,7 +121,7 @@ fn store(
     result
 }
 
-fn prune(dir: &Path, now: SystemTime) {
+fn prune(dir: &Path, now: std::time::SystemTime) {
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };
@@ -221,9 +223,12 @@ mod tests {
         let dir = scratch("prune");
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("a.bin"), b"x").unwrap();
-        prune(&dir, SystemTime::now());
+        prune(&dir, std::time::SystemTime::now());
         assert!(dir.join("a.bin").exists());
-        prune(&dir, SystemTime::now() + MAX_AGE + Duration::from_secs(60));
+        prune(
+            &dir,
+            std::time::SystemTime::now() + MAX_AGE + Duration::from_secs(60),
+        );
         assert!(!dir.join("a.bin").exists());
         let _ = fs::remove_dir_all(&dir);
     }

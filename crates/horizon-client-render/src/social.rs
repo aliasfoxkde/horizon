@@ -38,7 +38,7 @@ use serde_json::{Value, json};
 use std::{
     collections::HashSet,
     sync::{Arc, Mutex, OnceLock},
-    time::{Duration},
+    time::Duration,
 };
 
 /// `PlayerSocialManager`'s flags.

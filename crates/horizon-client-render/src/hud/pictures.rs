@@ -6,6 +6,7 @@ use std::sync::{
     atomic::{AtomicU64, Ordering},
 };
 
+/// A menu picture.
 pub struct Picture {
     pub(super) id: u64,
     pub(super) width: u32,

@@ -44,12 +44,19 @@ fn normalise(id: &str) -> String {
 /// One uniform of a block (`UniformValue`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Uniform {
+    /// An int.
     Int(i32),
+    /// Three ints.
     IVec3([i32; 3]),
+    /// A float.
     Float(f32),
+    /// Two floats.
     Vec2([f32; 2]),
+    /// Three.
     Vec3([f32; 3]),
+    /// Four.
     Vec4([f32; 4]),
+    /// A 4x4 matrix.
     Matrix([f32; 16]),
 }
 
@@ -109,8 +116,11 @@ pub fn pack_block(values: &[Uniform]) -> Result<[u8; BLOCK_BYTES], String> {
 /// `PostChainConfig.InternalTarget`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct InternalTarget {
+    /// Its width, by default the screen's.
     pub width: Option<u32>,
+    /// Its height.
     pub height: Option<u32>,
+    /// Whether it is kept between frames.
     pub persistent: bool,
     /// `clear_color` as straight RGBA.
     pub clear: [f32; 4],
@@ -120,33 +130,51 @@ pub struct InternalTarget {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Source {
     /// A target's colour, or its depth buffer (`use_depth_buffer`).
-    Target { id: String, depth: bool },
+    Target {
+        /// The target's name.
+        id: String,
+        /// Whether it reads its depth buffer.
+        depth: bool,
+    },
     /// `textures/effect/<location>.png`.
-    Texture { location: String },
+    Texture {
+        /// The texture's location.
+        location: String,
+    },
 }
 
 /// `PostChainConfig.Input`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Input {
+    /// The sampler's name.
     pub sampler: String,
+    /// What it reads.
     pub source: Source,
+    /// Whether it samples bilinearly.
     pub bilinear: bool,
 }
 
 /// `PostChainConfig.Pass`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PassConfig {
+    /// The vertex shader.
     pub vertex: String,
+    /// The fragment shader.
     pub fragment: String,
+    /// The inputs.
     pub inputs: Vec<Input>,
+    /// The target written.
     pub output: String,
+    /// The uniforms, by name.
     pub uniforms: BTreeMap<String, Vec<Uniform>>,
 }
 
 /// `PostChainConfig`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Config {
+    /// The targets, by name.
     pub targets: BTreeMap<String, InternalTarget>,
+    /// The passes, in order.
     pub passes: Vec<PassConfig>,
 }
 
@@ -485,6 +513,7 @@ pub struct Request<'a> {
 /// declared targets (`post_targets`), kept between frames, and uniform blocks set every frame.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Extras {
+    /// The declared targets.
     pub targets: BTreeMap<String, InternalTarget>,
     /// Each block's std140 bytes, by its name (`PolyGlobals`, an expression uniform's).
     pub blocks: BTreeMap<String, Vec<u8>>,
@@ -493,12 +522,15 @@ pub struct Extras {
 /// `GlobalSettingsUniform.update`'s other values.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Globals {
+    /// The camera's block position.
     pub camera_block_pos: [i32; 3],
+    /// The glint's alpha.
     pub glint_alpha: f32,
     /// The camera's offset inside its block.
     pub camera_offset: [f32; 3],
     /// `(gameTime % 24000 + partialTick) / 24000`.
     pub game_time: f32,
+    /// Whether it uses RGSS.
     pub use_rgss: bool,
 }
 
@@ -638,6 +670,7 @@ fn read_chain(
 }
 
 impl PostEffects {
+    /// A post-effects system on the device.
     pub fn new(device: &wgpu::Device) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("Post effects"),

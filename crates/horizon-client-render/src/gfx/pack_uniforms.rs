@@ -39,35 +39,48 @@ pub struct PackInputs {
     pub day_time: i64,
     /// The interpolated rain and thunder levels, 0..1.
     pub rain: f32,
+    /// The thunder level, 0..1.
     pub thunder: f32,
     /// The fluid at the camera: 0 none, 1 water, 2 lava, 3 powder snow.
     pub eye_in: i32,
+    /// The blindness effect's strength, 0..1.
     pub blindness: f32,
     /// Block and sky light at the camera, 0..15.
     pub eye_light: [i32; 2],
+    /// Whether the HUD is hidden.
     pub hide_gui: bool,
     /// The brightness option, 0..1.
     pub brightness: f32,
     /// The biome at the camera (3.4): registry id, `CAT_*`, `PPT_*`, temperature, downfall.
     pub biome: i32,
+    /// Its category.
     pub biome_category: i32,
+    /// Its precipitation.
     pub biome_precipitation: i32,
+    /// Its temperature.
     pub temperature: f32,
+    /// Its downfall.
     pub rainfall: f32,
     /// Whether the biome at the camera is known (its chunk is loaded).
     pub biome_known: bool,
     /// `heldItemId`, `heldItemId2` (item.properties, 5.3) and `heldBlockLightValue(2)`.
     pub held_items: [i32; 2],
+    /// Block light of the held items.
     pub held_light: [i32; 2],
     /// `isRightHanded` (the Main Hand option) and `is_on_ground`.
     pub right_handed: bool,
+    /// Whether the player is on the ground.
     pub on_ground: bool,
     /// The dimension type's lowest block (`bedrockLevel`), build height (`heightLimit`),
     /// logical height, sky light and ceiling.
     pub min_y: i32,
+    /// The build height.
     pub height: i32,
+    /// The logical height.
     pub logical_height: i32,
+    /// Whether it has sky light.
     pub has_skylight: bool,
+    /// Whether it has a ceiling.
     pub has_ceiling: bool,
     /// `isElytraFlying`: the player is fall flying.
     pub elytra_flying: bool,
@@ -84,6 +97,7 @@ pub struct PackInputs {
     /// The End flash: its intensity, 0..1 (0 outside the End), and its direction from the
     /// camera in world space, of length 100 (`endFlashIntensity`, `endFlashPosition`).
     pub end_flash: f32,
+    /// The flash's direction.
     pub end_flash_direction: Vec3,
     /// The dimension type's `ambient_light` (`ambientLight`).
     pub ambient_light: f32,
@@ -112,8 +126,11 @@ pub struct PackInputs {
 /// and the seconds since the frame before (0 on frame 1).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FrameTiming {
+    /// The frame's number, from 1.
     pub counter: u32,
+    /// The seconds since frame 1.
     pub elapsed: f32,
+    /// The seconds since the frame before.
     pub delta: f32,
 }
 
@@ -155,21 +172,33 @@ pub fn lightning_bolt_position(camera: DVec3, bolts: &[super::lightning::Bolt]) 
 pub struct PlayerStatus {
     /// Survival or adventure: the vitals are -1 in creative and spectator.
     pub survival: bool,
+    /// The player's health.
     pub health: f32,
+    /// Their maximum.
     pub max_health: f32,
+    /// Their food level.
     pub food: f32,
     /// Air supply ticks, of 300.
     pub air: f32,
     /// Armor points (the `armor` attribute).
     pub armor: f32,
+    /// Whether they are a spectator.
     pub spectator: bool,
+    /// Whether they are riding.
     pub riding: bool,
+    /// Whether their feet are in water.
     pub feet_in_water: bool,
+    /// Whether they swim.
     pub swimming: bool,
+    /// Whether they burn.
     pub burning: bool,
+    /// Whether they are hurt.
     pub hurt: bool,
+    /// Whether they are invisible.
     pub invisible: bool,
+    /// Whether they sneak.
     pub sneaking: bool,
+    /// Whether they sprint.
     pub sprinting: bool,
 }
 
@@ -181,7 +210,9 @@ const MAX_ARMOR: f32 = 50.0;
 /// One uniform's value: up to 16 floats or 3 integers.
 #[derive(Clone, Copy, Debug)]
 pub enum Value {
+    /// Floats.
     F([f32; 16]),
+    /// Integers.
     I([i32; 3]),
 }
 
@@ -447,6 +478,7 @@ const GBUFFERS_CENTER_DEPTH: &str = "gbuffers.centerDepthSmooth";
 
 /// Values carried from frame to frame.
 pub struct FrameUniforms {
+    /// The values.
     pub values: Vec<Value>,
     /// The block atlas's size (`atlasSize`), 0 without one.
     pub atlas: [u32; 2],

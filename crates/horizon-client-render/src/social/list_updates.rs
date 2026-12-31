@@ -1,22 +1,30 @@
-use crate::Instant;
 use super::service::{Failure, Service, fetch_friends, session};
 use super::{FriendData, ResultCode, lock};
+use crate::Instant;
 use std::{
     sync::atomic::{AtomicBool, Ordering},
     thread,
-    time::{Duration},
+    time::Duration,
 };
 
 /// `RemoteFriendListUpdateHandler.State`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
+    /// The first read is running.
     Loading,
+    /// The client must upgrade.
     UpgradeNeeded,
+    /// A connection issue.
     ConnectionIssue,
+    /// The account may lack an active profile.
     UserMayLackActiveProfile,
+    /// Not authorized.
     Unauthorized,
+    /// Temporarily unavailable.
     TemporaryUnavailable,
+    /// Another error.
     GenericError,
+    /// The list is current.
     Success,
 }
 impl State {
@@ -77,6 +85,7 @@ impl Handler {
 }
 
 /// `RemoteFriendListUpdateHandler`'s foreground interval: the friends overlay is open.
+/// Says whether the friends overlay is open.
 pub fn set_foreground(open: bool) {
     lock().handler.foreground = open;
 }

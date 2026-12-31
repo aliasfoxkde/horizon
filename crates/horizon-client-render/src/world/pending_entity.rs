@@ -2,12 +2,16 @@
 use horizon_core::nbt::Tag;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Why an entity is pending.
 pub enum EntityLoadReason {
+    /// Loaded from the save or a packet.
     Ordinary,
+    /// Moved by a TNT portal.
     TeleportedTnt,
 }
 
 #[derive(Clone, Debug)]
+/// An entity's NBT waiting to load, with its reason.
 pub struct PendingEntity {
     tag: Tag,
     reason: EntityLoadReason,
@@ -31,6 +35,7 @@ impl PendingEntity {
         }
     }
 
+    /// Its NBT and reason.
     pub fn into_parts(self) -> (Tag, EntityLoadReason) {
         (self.tag, self.reason)
     }

@@ -549,6 +549,7 @@ pub struct RayScene {
 
 /// What a trace reads this frame (spec #15624).
 pub struct Traced<'a> {
+    /// The top-level acceleration structure.
     pub tlas: &'a wgpu::Tlas,
     /// How many of its instances are solid terrain's, the first ones: a hit on a later one is
     /// on translucent terrain.
@@ -577,12 +578,15 @@ pub struct Traced<'a> {
 pub struct TracedEntities<'a> {
     /// The stream's vertices, as far as a binding holds them.
     pub vertices: wgpu::BufferBinding<'a>,
+    /// The entity atlas.
     pub atlas: &'a wgpu::TextureView,
+    /// Its sampler.
     pub sampler: &'a wgpu::Sampler,
     /// Each of the BLAS's three geometries' first quad in `vertices`.
     pub bases: [u32; GEOMETRIES],
     /// The retained block entities' quads, and their first instance in the TLAS.
     pub retained: &'a wgpu::Buffer,
+    /// The first instance of the retained block entities.
     pub retained_instances: u32,
 }
 
@@ -1139,9 +1143,13 @@ struct Build<'a> {
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 pub(in crate::gfx) struct RtJob {
+    /// The part's first vertex in the store.
     pub base: u32,
+    /// The part's quads.
     pub quads: u32,
+    /// Where the part's vertices are written out.
     pub out: u32,
+    /// Padding to 16 bytes.
     pub pad: u32,
 }
 

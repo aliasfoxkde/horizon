@@ -60,6 +60,7 @@ impl Chunk {
     }
 }
 
+/// The staging pool of buffer uploads: chunks handed out, written and copied to the GPU.
 pub struct Uploads {
     device: wgpu::Device,
     chunk: u64,
@@ -72,6 +73,7 @@ pub struct Uploads {
 }
 
 impl Uploads {
+    /// The pool with the default chunk size.
     pub fn new(device: &wgpu::Device) -> Self {
         Self::with_chunk(device, CHUNK)
     }
