@@ -8,7 +8,9 @@ use std::{
 
 /// Resolves resource identities for the side of a synchronous boundary call.
 pub trait ResourceCodec {
+    /// Stores a value and returns its id.
     fn store(&self, value: Box<dyn Any>) -> Result<Id, WireError>;
+    /// Loads a value by id.
     fn load(&self, id: Id, view: TypeId) -> Result<Box<dyn Any>, WireError>;
     /// Reports a refused erased view; codecs may log this once per caller and handler.
     fn refused(&self, _handler: &str) {}
@@ -18,7 +20,9 @@ pub trait ResourceCodec {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 // no wire: local resource-scope diagnostics.
 pub enum ScopeError {
+    /// The scope is stale.
     Stale,
+    /// The scope belongs to another thread.
     WrongThread,
 }
 impl std::fmt::Display for ScopeError {
@@ -40,6 +44,7 @@ pub struct ScopeToken {
     thread: std::thread::ThreadId,
 }
 impl ScopeToken {
+    /// Checks the token.
     pub fn check(&self) -> Result<(), ScopeError> {
         if self.thread != std::thread::current().id() {
             return Err(ScopeError::WrongThread);
@@ -102,6 +107,7 @@ pub struct ScopeLease {
     _thread: std::marker::PhantomData<Rc<()>>,
 }
 impl ScopeLease {
+    /// Creates a new scope lease.
     pub fn new() -> Self {
         ensure_installed()
             .expect("platform resource backend must initialize before scope construction");
@@ -151,6 +157,7 @@ impl ScopeLease {
             _thread: std::marker::PhantomData,
         }
     }
+    /// Returns the token.
     pub fn token(&self) -> ScopeToken {
         self.token
     }
@@ -183,6 +190,7 @@ pub struct ResourceScope {
     _thread: std::marker::PhantomData<Rc<()>>,
 }
 impl ResourceScope {
+    /// Creates a new resource scope.
     pub fn new(codec: Rc<dyn ResourceCodec>) -> Self {
         let lease = ScopeLease::new();
         let token = lease.token();
