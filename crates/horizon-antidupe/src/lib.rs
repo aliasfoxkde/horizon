@@ -13,10 +13,12 @@ pub use config::{
 use horizon_core::provenance::{self, Loaded};
 use std::{path::Path, sync::Arc};
 
+/// Installs the anti-dupe config loader.
 pub fn install() {
     provenance::register_loader(load_from_server_toml);
 }
 
+/// Loads the anti-dupe config from a server TOML string.
 pub fn load_from_server_toml(server_toml: &str, world_dir: &Path) -> Loaded {
     let config = match parse_section(server_toml) {
         Ok(config) if config.enabled => config,
