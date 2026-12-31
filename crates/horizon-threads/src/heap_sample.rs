@@ -396,18 +396,24 @@ impl Heap {
 
 /// What a heap session recorded: `agg` counts bytes under `State::Alloc` (every sample) and `State::Live` (still allocated).
 pub struct HeapProfile {
+    /// The aggregate.
     pub agg: Aggregate,
+    /// The interval.
     pub interval: usize,
+    /// The number of samples.
     pub samples: u64,
+    /// The number of live samples.
     pub live_samples: usize,
     /// Time spent recording samples, estimated from one in 16.
     pub sample_ns: u64,
     /// Sampled bytes freed during the session.
     pub freed: u64,
+    /// The elapsed time.
     pub elapsed: Duration,
 }
 
 impl HeapProfile {
+    /// Returns the bytes for a state.
     pub fn bytes(&self, state: State) -> u64 {
         self.agg.total(state, false)
     }
@@ -486,6 +492,7 @@ impl Session {
         profile
     }
 
+    /// Stops the session.
     pub fn stop(mut self) -> Option<HeapProfile> {
         self.finish()
     }
