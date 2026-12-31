@@ -7,19 +7,23 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct RecorderConfig {
+    /// Whether the recorder is enabled.
     pub enabled: bool,
     /// Where the windows go, relative to the server's folder.
     pub dir: String,
     /// Seconds kept before a flag, and recorded after it; a flag in a window still open makes it
     /// go on, to at most `max_seconds` from its start.
     pub before_seconds: u32,
+    /// Seconds recorded after a flag.
     pub after_seconds: u32,
+    /// The maximum window length in seconds.
     pub max_seconds: u32,
     /// The share of player-minutes of clean play written too, 0 to 1.
     pub sample_rate: f64,
     /// No window is written while the disk has less free, in gigabytes, or once the day's
     /// windows reach `max_mb_per_day` megabytes.
     pub min_free_gb: f64,
+    /// The maximum megabytes per day.
     pub max_mb_per_day: f64,
     /// Windows older than this many days are deleted.
     pub retention_days: u32,
@@ -42,6 +46,7 @@ impl Default for RecorderConfig {
 }
 
 impl RecorderConfig {
+    /// Checks the configuration.
     pub fn check(&self) -> Result<(), String> {
         if !(0.0..=1.0).contains(&self.sample_rate) {
             return Err("anticheat.recorder: sample_rate is a share from 0 to 1".into());

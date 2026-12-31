@@ -34,8 +34,11 @@ mod fuzz_tests;
 /// What one check's violation level leads to.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Actions {
+    /// The setback.
     pub setback: f32,
+    /// The alert.
     pub alert: f32,
+    /// The kick.
     pub kick: f32,
     /// Violation level lost each second.
     pub decay: f32,
@@ -52,9 +55,15 @@ macro_rules! checks {
     )*) => {
         /// Every check, in the order of the players' violation levels.
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-        pub enum Check { $($Check,)* }
+        pub enum Check {
+            $(
+                #[doc = concat!("The ", stringify!($Check), " check.")]
+                $Check,
+            )*
+        }
 
         impl Check {
+            /// Every check.
             pub const ALL: &[Check] = &[$(Check::$Check,)*];
             /// Its name in `server.toml` and in alerts.
             pub fn name(self) -> &'static str {
@@ -67,11 +76,17 @@ macro_rules! checks {
             #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
             #[serde(default, deny_unknown_fields)]
             pub struct $Config {
+                /// Whether the check is enabled.
                 pub enabled: bool,
+                /// The setback.
                 pub setback: f32,
+                /// The alert.
                 pub alert: f32,
+                /// The kick.
                 pub kick: f32,
+                /// The decay.
                 pub decay: f32,
+                /// The ban after.
                 pub ban_after: u32,
                 $( $(#[$xdoc])* pub $extra: $ty, )*
             }
@@ -95,6 +110,7 @@ macro_rules! checks {
         #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
         #[serde(default, deny_unknown_fields)]
         pub struct Config {
+            /// Whether the anticheat is enabled.
             pub enabled: bool,
             /// Tell online operators of an alert in their chat (the console and the log always are).
             pub alerts: bool,
@@ -111,7 +127,7 @@ macro_rules! checks {
             /// whose vehicle rests on a happy ghast or a shulker. The reach it allows is wider than
             /// vanilla's collision, so it is off by default: the floating kick is then vanilla's.
             pub lenient_floating: bool,
-            $(pub $field: $Config,)*
+            $(#[doc = concat!("The ", stringify!($field), " check.")] pub $field: $Config,)*
             /// `[anticheat.recorder]`: windows of play around each flag, written to files.
             pub recorder: RecorderConfig,
         }
@@ -137,6 +153,7 @@ macro_rules! checks {
                 self.enabled && match check { $(Check::$Check => self.$field.enabled,)* }
             }
 
+            /// Returns the actions for a check.
             pub fn actions(&self, check: Check) -> Actions {
                 match check {
                     $(Check::$Check => {
@@ -204,8 +221,11 @@ checks! {
         /// `shadow_decay` a second; and `shadow_ticks` gross ticks within `shadow_window_s`
         /// seconds would kick too. `shadow_kick = 0` or `shadow_ticks = 0` turns that part off.
         shadow_kick: f32 = 28.0,
+        /// The shadow score decayed per second.
         shadow_decay: f32 = 0.3,
+        /// The gross ticks within `shadow_window_s` that would kick.
         shadow_ticks: u32 = 40,
+        /// The window in seconds for `shadow_ticks`.
         shadow_window_s: u32 = 600,
     }
 
@@ -327,6 +347,7 @@ pub struct Verdict {
     pub setback: bool,
     /// Tell operators and the console (at most once a second per check).
     pub alert: bool,
+    /// Kick the player.
     pub kick: bool,
 }
 
@@ -339,6 +360,7 @@ pub struct Player {
     flagged: [f64; CHECKS],
     /// When each check last alerted, in the same milliseconds.
     alerted: [Option<f64>; CHECKS],
+    /// The timer balance.
     pub timer: timer::Balance,
     /// The server tick and height where the ground last held the player.
     pub ground: Option<(u64, f64)>,

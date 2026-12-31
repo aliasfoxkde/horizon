@@ -12,8 +12,10 @@ use crate::TimerConfig;
 /// Wall-clock window between counted timer flags, in milliseconds (10 seconds).
 const FLAG_WINDOW_MS: f64 = 10_000.0;
 
+/// The timer balance.
 #[derive(Clone, Debug)]
 pub struct Balance {
+    /// The milliseconds.
     pub ms: f64,
     window_ms: f64,
 }

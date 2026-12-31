@@ -26,9 +26,11 @@ pub struct Shadow {
 pub struct WouldKick {
     /// The level, and whether it reached `shadow_kick`.
     pub level: f32,
+    /// Whether the level reached `shadow_kick`.
     pub by_level: bool,
     /// The gross ticks within the window, and whether they reached `shadow_ticks`.
     pub recent: u32,
+    /// Whether the count reached `shadow_ticks`.
     pub by_count: bool,
 }
 
