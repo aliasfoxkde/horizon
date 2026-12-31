@@ -12,8 +12,11 @@ use crate::sampler::{Loaded, loaded_modules};
 /// One function at an address; `file` is a base name only, so no home directory reaches a report.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Sym {
+    /// The function name.
     pub name: String,
+    /// The file name.
     pub file: Option<String>,
+    /// The line number.
     pub line: u32,
 }
 
@@ -25,6 +28,7 @@ pub struct Symbols {
 }
 
 impl Symbols {
+    /// Returns the frames for an address.
     pub fn frames(&self, addr: u64) -> &[Sym] {
         self.frames.get(&addr).map_or(&[], Vec::as_slice)
     }
@@ -42,6 +46,7 @@ pub enum SymbolQuality {
     Dwarf,
     /// Function names only.
     Symtab,
+    /// No symbols.
     None,
 }
 
