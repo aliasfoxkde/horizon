@@ -228,6 +228,7 @@ impl DisplayContext {
             Self::OnShelf => "on_shelf",
         }
     }
+    /// The display context whose `name` matches, if any.
     pub fn by_name(name: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|c| c.name() == name)
     }
@@ -458,11 +459,11 @@ pub enum ItemModelNode {
         /// The child models.
         models: Vec<ItemModelNode>,
         /// Optional transformation matrix.
-        /// Optional transformation matrix.
         transformation: Option<Mat4>,
     },
     /// A conditional model.
     Condition {
+        /// Optional transformation matrix.
         transformation: Option<Mat4>,
         /// The condition property.
         property: ConditionProperty,
@@ -493,6 +494,7 @@ pub enum ItemModelNode {
         /// Sorted by threshold (a stable sort, as `bake` does).
         /// The range entries.
         entries: Vec<(f32, ItemModelNode)>,
+        /// The fallback model.
         fallback: Option<Box<ItemModelNode>>,
     },
     /// A special model.
@@ -511,6 +513,7 @@ pub enum ItemModelNode {
     RegisteredSpecial {
         /// The base model identifier.
         base: String,
+        /// Optional transformation matrix.
         transformation: Option<Mat4>,
         /// The `model` object's `type`, resolved to its renderer's slot.
         slot: SpecialModelSlot,
@@ -528,6 +531,7 @@ pub enum ItemModelNode {
     Registered {
         /// The kind identifier.
         kind: String,
+        /// Optional transformation matrix.
         transformation: Option<Mat4>,
         /// The node's JSON object, converted once at load.
         config: Arc<horizon_core::nbt::Tag>,
@@ -540,6 +544,7 @@ pub enum ItemModelNode {
 pub struct SwitchCase {
     /// Property values, in their canonical JSON form.
     pub values: Vec<Value>,
+    /// The model used when a value matches.
     pub model: ItemModelNode,
 }
 
@@ -562,6 +567,7 @@ impl ItemModelNode {
             | Self::Registered { .. } => false,
         }
     }
+    /// Decodes an item model node from its JSON `value`.
     pub fn decode(v: &Value) -> Result<Self> {
         let m = object(v)?;
         let kind = ident(required(m, "type")?)?;
@@ -823,6 +829,7 @@ pub enum TintSource {
     Mod {
         /// The tint source identifier.
         id: String,
+        /// The tint source configuration.
         config: Arc<horizon_core::nbt::Tag>,
     },
 }
@@ -951,6 +958,7 @@ pub enum SelectProperty {
     /// A property a native mod registered (`register_select_properties`), read through
     /// [`ItemEnv::item_model_select_property`]; its `when` values are strings.
     Custom(String),
+    /// Custom model data select property.
     CustomModelData(i32),
     /// Main hand select property.
     MainHand,
@@ -1040,6 +1048,7 @@ impl SelectProperty {
 /// A public enumeration.
 /// A compass target.
 pub enum CompassTarget {
+    /// No target.
     None,
     /// Lodestone target.
     Lodestone,
@@ -1074,9 +1083,11 @@ pub struct Wobbler {
     pub target: f32,
 }
 impl Wobbler {
+    /// Whether the needle should advance this tick.
     pub fn should_update(&self, wobble: bool, tick: i64) -> bool {
         !wobble || self.last_update_tick != tick
     }
+    /// Advances the needle toward `target_rotation`, wobbling when enabled.
     pub fn update(&mut self, wobble: bool, factor: f32, tick: i64, target_rotation: f32) {
         if !wobble {
             self.target = target_rotation;
@@ -1088,6 +1099,7 @@ impl Wobbler {
         self.delta_rotation *= factor;
         self.rotation = positive_modulo(self.rotation + self.delta_rotation, 1.0);
     }
+    /// The needle rotation to draw, wobbling when enabled.
     pub fn value(&self, wobble: bool) -> f32 {
         if wobble { self.rotation } else { self.target }
     }
@@ -1138,16 +1150,20 @@ pub enum NumericProperty {
     },
     /// Crossbow pull property.
     CrossbowPull,
+    /// Custom model data property.
     CustomModelData(i32),
     /// Damage property.
     Damage {
+        /// Whether to normalize.
         normalize: bool,
     },
     /// Time property.
     Time {
+        /// Whether to wobble.
         wobble: bool,
         /// The time source.
         source: TimeSource,
+        /// The needle state.
         state: Arc<NeedleState>,
     },
     /// Use cycle property.
@@ -1233,12 +1249,14 @@ pub struct ComponentsView<'a> {
 }
 
 impl<'a> ComponentsView<'a> {
+    /// The patched value for `key`, falling back to the prototype.
     pub fn get(&self, key: &str) -> Option<&'a Value> {
         match self.patch.get(key) {
             Some(patched) => patched.as_ref(),
             None => self.prototype.get(key),
         }
     }
+    /// Whether `key` resolves to a value.
     pub fn contains_key(&self, key: &str) -> bool {
         self.get(key).is_some()
     }
@@ -1278,6 +1296,7 @@ pub struct StackView {
     pub bundle_selected: i32,
 }
 impl StackView {
+    /// A plain stack of `count` `item`s with no patch.
     pub fn new(item: &str, count: i32) -> Self {
         Self {
             item: item.to_owned(),
@@ -1292,44 +1311,61 @@ impl StackView {
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
 pub struct GlobalPos {
+    /// The dimension identifier.
     pub dimension: String,
+    /// The block position.
     pub pos: [i32; 3],
 }
 /// The living entity holding the item (`ItemOwner`).
 #[derive(Clone, Debug, Default)]
 /// A public structure.
 pub struct OwnerState {
+    /// The owner's position.
     pub position: [f64; 3],
+    /// The owner's visual body rotation, in degrees.
     pub visual_rotation_y_degrees: f32,
+    /// The owner's entity type identifier.
     pub entity_type: String,
+    /// Whether the owner's main arm is the left one.
     pub main_arm_left: bool,
     /// `isUsingItem() && getUseItem() == stack`.
     pub using_this_item: bool,
+    /// Ticks of use remaining on this item.
     pub use_item_remaining_ticks: i32,
     /// `stack.getUseDuration(owner)`.
     pub use_duration: i32,
     /// `CrossbowItem.getChargeDuration(stack, owner)`.
     pub crossbow_charge_duration: i32,
+    /// Whether the owner is fishing with this item.
     pub fishing_cast_with_this_item: bool,
+    /// Whether this stack is the selected hotbar slot.
     pub is_selected: bool,
+    /// Whether the owner is carrying this stack.
     pub is_carried: bool,
+    /// Whether the owner is the view entity.
     pub is_view_entity: bool,
+    /// The owner's team color, if any.
     pub team_color: Option<i32>,
     /// `ItemCooldowns.getCooldownPercent(stack, 0)`.
     pub cooldown_percent: f32,
+    /// Whether the owner is the local player.
     pub is_local_player: bool,
+    /// The owner's last death location, if any.
     pub last_death_location: Option<GlobalPos>,
 }
 /// The `ClientLevel` an item is drawn in.
 #[derive(Clone, Debug, Default)]
 /// A public structure.
 pub struct LevelState {
+    /// The dimension identifier.
     pub dimension: String,
+    /// The current game time in ticks.
     pub game_time: i64,
     /// `EnvironmentAttributes.SUN_ANGLE` at the owner, in degrees.
     pub sun_angle: f32,
     /// `EnvironmentAttributes.MOON_PHASE` index at the owner.
     pub moon_phase: i32,
+    /// The world spawn position, if any.
     pub respawn: Option<GlobalPos>,
     /// `tickRateManager().runsNormally()`.
     pub runs_normally: bool,
@@ -1338,9 +1374,13 @@ pub struct LevelState {
 #[derive(Clone, Debug)]
 /// A public structure.
 pub struct Context<'a> {
+    /// The display context being resolved.
     pub display: DisplayContext,
+    /// The owning entity, if any.
     pub owner: Option<&'a OwnerState>,
+    /// The level the item is drawn in, if any.
     pub level: Option<&'a LevelState>,
+    /// The random seed.
     pub seed: i32,
 }
 
@@ -1429,9 +1469,11 @@ pub trait ItemEnv {
     fn enchantment_in_tag(&self, _enchantment: &str, _tag: &str) -> bool {
         false
     }
+    /// Whether a keybind is currently held down.
     fn is_keybind_down(&self, _keybind: &str) -> bool {
         false
     }
+    /// Whether the shift key is currently held down.
     fn has_shift_down(&self) -> bool {
         false
     }
@@ -1455,19 +1497,27 @@ impl ItemEnv for NoEnv {}
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 /// A public enumeration.
 pub enum FoilType {
+    /// No foil.
     None,
+    /// A standard foil.
     Standard,
+    /// A special foil.
     Special,
 }
 #[derive(Clone, Debug, PartialEq)]
 /// A public enumeration.
 pub enum LayerContent {
     /// A cuboid model resource, baked by [`crate::item_bake`].
-    Model { model: String },
+    Model {
+        /// The model resource identifier.
+        model: String,
+    },
     /// One `item/generated` layer of a sprite, its pixels kept only where `mask`'s
     /// are opaque: NeoForge's `bakeItemMaskQuads`.
     Sprite {
+        /// The sprite identifier.
         sprite: String,
+        /// The mask sprite, if any.
         mask: Option<String>,
     },
     /// `MissingItemModel`.
@@ -1477,8 +1527,11 @@ pub enum LayerContent {
     /// under the layer's transform; the display transforms, particle and GUI light are `base`'s,
     /// as vanilla's `SpecialModelWrapper` takes them from its base model.
     Parts(PreparedParts),
+    /// A special model drawn from its base and argument.
     Special {
+        /// The base model identifier.
         base: String,
+        /// The special model.
         model: SpecialModel,
         /// What `extractArgument` reads from the stack.
         argument: Value,
@@ -1519,15 +1572,21 @@ pub struct SpecialPart {
 #[derive(Clone, Debug, PartialEq)]
 /// A public structure.
 pub struct Layer {
+    /// What this layer draws.
     pub content: LayerContent,
+    /// ARGB per tint index.
     pub tints: Vec<i32>,
+    /// The foil effect.
     pub foil: FoilType,
+    /// The layer transform.
     pub transform: Mat4,
 }
 #[derive(Clone, Debug, Default, PartialEq)]
 /// A public structure.
 pub struct ResolvedItem {
+    /// The resolved layers, in draw order.
     pub layers: Vec<Layer>,
+    /// Whether the item is oversized in the GUI.
     pub oversized_in_gui: bool,
 }
 
@@ -1535,7 +1594,9 @@ pub struct ResolvedItem {
 #[derive(Default)]
 /// A public structure.
 pub struct ItemModels {
+    /// The client item definitions by identifier.
     pub definitions: BTreeMap<String, ClientItem>,
+    /// The default components of every item.
     pub prototypes: Arc<BTreeMap<String, Value>>,
 }
 
