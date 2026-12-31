@@ -11,6 +11,7 @@ const OTHER: u8 = 26;
 pub struct Run {
     /// 0..=25 for `a`..`z`, 26 for any other letter.
     pub letter: u8,
+    /// The count.
     pub count: u8,
     /// Every one of its characters was punctuation read as a letter (`!` as `i`, `@` as `a`).
     pub weak: bool,
@@ -19,6 +20,7 @@ pub struct Run {
 /// A whole message, normalised.
 #[derive(Debug, Default)]
 pub struct Text {
+    /// The runs.
     pub runs: Vec<Run>,
     /// Each word's runs, `runs[start..end]`.
     pub words: Vec<(usize, usize)>,
@@ -41,6 +43,7 @@ enum Fold {
 }
 
 impl Text {
+    /// Creates a new normalised text.
     pub fn new(text: &str) -> Self {
         let mut t = Text::default();
         let mut start = 0;

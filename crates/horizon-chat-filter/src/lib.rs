@@ -25,6 +25,7 @@ pub const MUTES_FILE: &str = "chat-filter-mutes.json";
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
+    /// Whether the chat filter is enabled.
     pub enabled: bool,
     /// The hit, counted within `window_minutes`, that mutes the player; 0: never.
     pub mute_after: u32,
@@ -32,7 +33,9 @@ pub struct Config {
     pub tempban_after: u32,
     /// How long a hit counts towards the next ones (the time spent muted doesn't count).
     pub window_minutes: u32,
+    /// The mute duration in minutes.
     pub mute_minutes: u32,
+    /// The tempban duration in hours.
     pub tempban_hours: u32,
     /// The slur list, relative to the server's folder; empty: the list built into the game.
     pub words_file: String,
@@ -76,6 +79,7 @@ impl Config {
         Ok(file.chat_filter)
     }
 
+    /// Checks the configuration.
     pub fn check(&self) -> Result<(), String> {
         if self.window_minutes == 0 {
             return Err("chat_filter.window_minutes must be 1 or more".into());
@@ -163,10 +167,12 @@ impl Filter {
         Self::new(DEFAULT_WORDS)
     }
 
+    /// Returns the number of entries.
     pub fn len(&self) -> usize {
         self.entries.len()
     }
 
+    /// Returns whether the filter is empty.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
@@ -319,7 +325,9 @@ struct Strikes {
 
 /// The filter, the players' hits and the mutes.
 pub struct Guard {
+    /// The configuration.
     pub config: Config,
+    /// The filter.
     pub filter: Filter,
     strikes: HashMap<u128, Strikes>,
     mutes: HashMap<u128, Mute>,
@@ -330,6 +338,7 @@ pub struct Guard {
 const MINUTE: i64 = 60_000;
 
 impl Guard {
+    /// Creates a new guard.
     pub fn new(config: Config, filter: Filter, file: Option<PathBuf>) -> Self {
         let mut mutes = HashMap::new();
         if let Some(text) = file.as_ref().and_then(|f| std::fs::read_to_string(f).ok())
