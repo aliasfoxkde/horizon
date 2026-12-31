@@ -149,6 +149,7 @@ impl Cost {
             per_level: v["per_level_above_first"].as_i64().unwrap_or(0) as i32,
         }
     }
+    /// Calculates the cost for a given level.
     pub fn calculate(self, level: u32) -> i32 {
         self.base + self.per_level * (level as i32 - 1)
     }
@@ -197,6 +198,7 @@ pub struct ItemProps {
     pub repairable: Vec<String>,
     /// The prototype override; absence differs from an explicit false.
     pub glint: Option<bool>,
+    /// The rarity string.
     pub rarity: String,
     /// `minecraft:provides_trim_material`.
     pub trim_material: Option<String>,
