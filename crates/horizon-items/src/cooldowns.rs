@@ -12,6 +12,7 @@ use std::sync::Arc;
 /// A stack's `minecraft:use_cooldown` component.
 #[derive(Clone, Debug, PartialEq)]
 pub struct UseCooldown {
+    /// The cooldown duration in seconds.
     pub seconds: f32,
     /// `cooldown_group`: the group the entry is filed under, else the item.
     pub group: Option<Arc<str>>,
@@ -128,6 +129,7 @@ impl Cooldowns {
     pub fn remove(&mut self, group: &str) {
         self.entries.remove(group);
     }
+    /// Whether there are no active cooldowns.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
