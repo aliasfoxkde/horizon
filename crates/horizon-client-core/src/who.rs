@@ -3,7 +3,9 @@
 /// Who caused damage or is being targeted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Who {
+    /// The player.
     Player,
+    /// A mob by id.
     Mob(u32),
 }
 
@@ -33,8 +35,11 @@ impl HurtWho {
 /// A game event can originate from any entity, including non-living ones.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum EventSource {
+    /// The player.
     Player,
+    /// A mob by id.
     Mob(u32),
+    /// An entity by id.
     Entity(u32),
 }
 
