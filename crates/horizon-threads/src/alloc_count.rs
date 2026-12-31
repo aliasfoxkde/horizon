@@ -8,9 +8,13 @@ use std::{
 /// Blocks and bytes allocated and freed.
 #[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 pub struct Counts {
+    /// The number of allocations.
     pub allocs: u64,
+    /// The number of bytes allocated.
     pub bytes: u64,
+    /// The number of frees.
     pub frees: u64,
+    /// The number of bytes freed.
     pub freed: u64,
 }
 
