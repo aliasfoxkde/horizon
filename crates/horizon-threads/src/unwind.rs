@@ -6,7 +6,9 @@ pub const MAX_FRAMES: usize = 64;
 /// The address range of one thread's stack.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct StackBounds {
+    /// The low address.
     pub lo: usize,
+    /// The high address.
     pub hi: usize,
 }
 

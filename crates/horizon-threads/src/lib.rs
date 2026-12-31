@@ -907,6 +907,7 @@ pub type GameAllocator = heap_census::CensusAllocator;
 /// The game allocator.
 pub type GameAllocator = alloc_count::CountingAllocator;
 #[cfg(not(any(feature = "alloc-count", feature = "alloc-census")))]
+/// The game allocator.
 pub type GameAllocator = Allocator;
 /// The value of [`GameAllocator`].
 pub const GAME_ALLOCATOR: GameAllocator = GameAllocator {};

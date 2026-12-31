@@ -662,6 +662,7 @@ impl Session {
         }
     }
 
+    /// Returns the stats.
     pub fn stats(&self) -> Stats {
         let sum =
             |field: fn(&ThreadState) -> u64| self.threads.iter().map(|s| field(s)).sum::<u64>();
