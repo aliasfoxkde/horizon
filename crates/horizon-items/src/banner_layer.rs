@@ -31,7 +31,9 @@ impl PatternRef {
 /// `BannerPatternLayers.Layer`: a pattern and the dye name it is painted in.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct BannerLayer {
+    /// The banner pattern.
     pub pattern: PatternRef,
+    /// The dye color name.
     pub color: Arc<str>,
 }
 impl BannerLayer {
@@ -70,6 +72,7 @@ pub fn layers_to_nbt(layers: &[BannerLayer]) -> Tag {
             .collect(),
     )
 }
+/// Decodes banner pattern layers from NBT.
 pub fn layers_from_nbt(tag: Option<&Tag>) -> Vec<BannerLayer> {
     let Some(Tag::List(list)) = tag else {
         return Vec::new();
