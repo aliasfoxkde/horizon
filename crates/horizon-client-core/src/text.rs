@@ -267,6 +267,7 @@ pub enum Origin {
     Local,
 }
 
+/// A text span with style.
 #[derive(Clone, Debug)]
 pub struct Span {
     pub(crate) origin: Origin,
@@ -382,9 +383,11 @@ impl From<String> for Text {
     }
 }
 impl Text {
+    /// Creates empty text.
     pub fn empty() -> Self {
         Self::default()
     }
+    /// Creates literal text.
     pub fn literal(s: impl Into<String>) -> Self {
         let text = s.into();
         if text.is_empty() {
@@ -423,12 +426,14 @@ impl Text {
         }
         text
     }
+    /// Creates styled text.
     pub fn styled(s: impl Into<String>, style: Style) -> Self {
         // `inherit` never passes an object on, but a styled span's own style carries it.
         Self::literal(s).with_style(&style).map_styles(|own| {
             own.inline_object.clone_from(&style.inline_object);
         })
     }
+    /// Creates colored text.
     pub fn colored(s: impl Into<String>, color: u32) -> Self {
         Self::styled(s, Style::color(color))
     }
@@ -518,6 +523,7 @@ impl Text {
         let args: Vec<Text> = args.iter().map(|a| Text::literal(a.to_string())).collect();
         Self::translate(key, &args)
     }
+    /// Appends text.
     pub fn append(mut self, other: impl Into<Text>) -> Self {
         self.push(other);
         self
@@ -639,6 +645,7 @@ impl Text {
             None => std::borrow::Cow::Owned(self.component()),
         }
     }
+    /// Converts to a component value.
     pub fn component(&self) -> Value {
         let mut pending = vec![(self, false)];
         let mut done = Vec::new();
@@ -864,21 +871,25 @@ impl Text {
         }
         Self::from_spans(spans)
     }
+    /// Sets the color.
     pub fn with_color(self, color: u32) -> Self {
         self.with_style(&Style::color(color))
     }
+    /// Sets italic.
     pub fn italic(self) -> Self {
         self.with_style(&Style {
             italic: Some(true),
             ..Style::default()
         })
     }
+    /// Sets underlined.
     pub fn underlined(self) -> Self {
         self.with_style(&Style {
             underlined: Some(true),
             ..Style::default()
         })
     }
+    /// Sets bold.
     pub fn bold(self) -> Self {
         self.with_style(&Style {
             bold: Some(true),
@@ -910,6 +921,7 @@ impl Text {
         }
         target.is_empty()
     }
+    /// Whether the text is empty.
     pub fn is_empty(&self) -> bool {
         self.rendered.spans.iter().all(|s| s.text.is_empty())
     }
