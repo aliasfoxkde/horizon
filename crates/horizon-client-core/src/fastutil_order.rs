@@ -38,6 +38,7 @@ fn max_fill(n: usize, f: f32) -> usize {
     ((n as f64 * f64::from(f)).ceil() as usize).min(n - 1)
 }
 impl OpenOrder {
+    /// Creates a new open hash map order.
     pub fn new(expected: usize, load: f32) -> Self {
         let n = array_size(expected, load);
         Self {
@@ -47,15 +48,18 @@ impl OpenOrder {
             load,
         }
     }
+    /// Returns the number of keys.
     pub fn len(&self) -> usize {
         self.size
     }
+    /// Whether the map is empty.
     pub fn is_empty(&self) -> bool {
         self.size == 0
     }
     fn slot(&self, key: &str) -> usize {
         mix(java_hash(key)) & (self.keys.len() - 1)
     }
+    /// Whether the map contains a key.
     pub fn contains(&self, key: &str) -> bool {
         let mask = self.keys.len() - 1;
         let mut pos = self.slot(key);
@@ -164,12 +168,15 @@ fn spread(s: &str) -> usize {
     (h ^ (h >> 16)) as usize
 }
 impl HashSetOrder {
+    /// Returns the number of keys.
     pub fn len(&self) -> usize {
         self.size
     }
+    /// Whether the set is empty.
     pub fn is_empty(&self) -> bool {
         self.size == 0
     }
+    /// Whether the set contains a key.
     pub fn contains(&self, key: &str) -> bool {
         if self.table.is_empty() {
             return false;
@@ -177,6 +184,7 @@ impl HashSetOrder {
         let i = spread(key) & (self.table.len() - 1);
         self.table[i].iter().any(|k| k == key)
     }
+    /// Inserts a key. Returns false if it was already present.
     pub fn insert(&mut self, key: &str) -> bool {
         if self.table.is_empty() {
             self.table = vec![Vec::new(); 16];
@@ -204,6 +212,7 @@ impl HashSetOrder {
             }
         }
     }
+    /// Removes a key. Returns false if it was not present.
     pub fn remove(&mut self, key: &str) -> bool {
         if self.table.is_empty() {
             return false;
@@ -227,6 +236,7 @@ impl HashSetOrder {
                 sum.saturating_add(bucket.capacity() * std::mem::size_of::<String>())
             }))
     }
+    /// Iterates over the keys.
     pub fn iter(&self) -> impl Iterator<Item = &String> {
         self.table.iter().flatten()
     }
