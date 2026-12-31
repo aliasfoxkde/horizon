@@ -7,11 +7,13 @@ macro_rules! particle_types {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum ParticleType { $($variant),* }
         impl ParticleType {
+            /// All particle types.
             pub const ALL: &'static [ParticleType] = &[$(ParticleType::$variant),*];
             /// Registry path (`minecraft:<name>`), also the sprite-set file name.
             pub fn name(self) -> &'static str {
                 match self { $(ParticleType::$variant => $name),* }
             }
+            /// Looks up a particle type by name.
             pub fn from_name(name: &str) -> Option<Self> {
                 let name = name.strip_prefix("minecraft:").unwrap_or(name);
                 match name { $($name => Some(ParticleType::$variant),)* _ => None }
