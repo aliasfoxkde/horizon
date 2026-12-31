@@ -27,6 +27,7 @@ pub struct Luminances {
     pub reference: f32,
     /// The darkest and brightest the target display shows (`target_luminance`).
     pub target_min: f32,
+    /// The brightest the target display shows.
     pub target_max: f32,
     /// The red, green and blue the target display shows, CIE 1931 xy (`target_primaries`);
     /// `None` where the compositor doesn't send them.

@@ -15,6 +15,7 @@ use std::path::Path;
 /// The server list's hooks, for `horizon_platform::hooks::register`.
 pub static HOOKS: OfficialServers = OfficialServers;
 
+/// The official servers hooks.
 pub struct OfficialServers;
 
 impl Hooks for OfficialServers {

@@ -28,6 +28,7 @@ const MAX_WAIT: Duration = Duration::from_secs(600);
 /// The ping's hooks, for `horizon_platform::hooks::register`.
 pub static HOOKS: Heartbeat = Heartbeat;
 
+/// The heartbeat hooks.
 pub struct Heartbeat;
 
 impl Hooks for Heartbeat {
