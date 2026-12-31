@@ -15,9 +15,12 @@ use {
     horizon_world::{DATA_VERSION, compression::Compression},
 };
 
+/// A game rule value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Value {
+    /// A boolean value.
     Bool(bool),
+    /// An integer value.
     Int(i32),
 }
 impl std::fmt::Display for Value {
@@ -28,12 +31,18 @@ impl std::fmt::Display for Value {
         }
     }
 }
+/// A game rule definition.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Rule {
+    /// The rule name.
     pub name: String,
+    /// The rule category.
     pub category: String,
+    /// The default value.
     pub default: Value,
+    /// The minimum value (for integer rules).
     pub min: i32,
+    /// The maximum value (for integer rules).
     pub max: i32,
 }
 impl Rule {
@@ -164,6 +173,7 @@ const RULES: &[VanillaRule] = &[
 ];
 /// GameRules.MAX_MINECART_SPEED (26.3), available with minecart improvements.
 const MAX_MINECART_SPEED: VanillaRule = i("max_minecart_speed", "misc", 8, 1, 1000);
+/// The minecart improvements experimental feature.
 pub const MINECART_IMPROVEMENTS: &str = "minecraft:minecart_improvements";
 
 /// Immutable, ordered rule definitions shared by game-rule consumers.
