@@ -11,9 +11,13 @@ pub mod tooltip_display;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ItemRarity {
+    /// Common rarity.
     Common,
+    /// Uncommon rarity.
     Uncommon,
+    /// Rare rarity.
     Rare,
+    /// Epic rarity.
     Epic,
 }
 
@@ -27,6 +31,7 @@ impl ItemRarity {
             _ => Self::Common,
         }
     }
+    /// The rarity as a string.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Common => "common",
@@ -41,7 +46,9 @@ impl ItemRarity {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 // exhaustive: a plain drawing value, also constructed by the bundle calculation.
 pub struct ItemBar {
+    /// The bar width in pixels.
     pub width: i32,
+    /// The bar color as ARGB.
     pub color: u32,
 }
 
@@ -132,7 +139,9 @@ pub fn component_float(value: &Tag) -> Option<f32> {
 /// `Weapon.CODEC`: optional nonnegative attack damage and finite blocking duration.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Weapon {
+    /// The item damage per attack.
     pub item_damage_per_attack: i32,
+    /// The blocking disable duration in seconds.
     pub disable_blocking_for_seconds: f32,
 }
 
