@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 /// before its `[...]` options.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SelectorToken {
+    /// The token name.
     pub name: String,
     /// The completion's tooltip, a translation key.
     pub tooltip: String,
@@ -27,6 +28,7 @@ pub struct CommandSender {
     /// Their account name.
     pub name: String,
 }
+/// Registry contents and source state used to validate and complete arguments.
 #[derive(Clone, Debug, Default)]
 pub struct Registries {
     /// Permission level of the command source.
@@ -35,60 +37,92 @@ pub struct Registries {
     /// text; `None` for the console and for a client completing its own commands
     /// before its profile is known.
     pub sender: Option<CommandSender>,
+    /// Item ids.
     pub items: Vec<String>,
+    /// Item tag ids.
     pub item_tags: Vec<String>,
     /// Block id -> (property, allowed values).
     pub blocks: BTreeMap<String, Vec<(String, Vec<String>)>>,
+    /// Block tag ids.
     pub block_tags: Vec<String>,
     /// Entity types that `summon` can create.
     pub summonable: Vec<String>,
     /// Every entity type (selector `type=`).
     pub entity_types: Vec<String>,
+    /// Effect ids.
     pub effects: Vec<String>,
+    /// Enchantment ids.
     pub enchantments: Vec<String>,
+    /// Structure ids.
     pub structures: Vec<String>,
+    /// Biome ids.
     pub biomes: Vec<String>,
+    /// Dimension ids.
     pub dimensions: Vec<String>,
+    /// Clock ids.
     pub clocks: Vec<String>,
+    /// Timeline ids.
     pub timelines: Vec<String>,
+    /// Time marker ids.
     pub time_markers: Vec<String>,
+    /// Advancement ids.
     pub advancements: Vec<String>,
     /// Game rule name -> integer-valued.
     pub game_rules: Vec<(String, bool)>,
+    /// Player names.
     pub players: Vec<String>,
     /// A dedicated server's lists, for the completions of `/op`, `/deop`, `/pardon`, `/pardon-ip` and
     /// `/whitelist`: the operators' names, the banned names and addresses, the whitelisted names.
     pub ops: Vec<String>,
+    /// Banned player names.
     pub banned_players: Vec<String>,
+    /// Banned IP addresses.
     pub banned_ips: Vec<String>,
+    /// Whitelisted player names.
     pub whitelisted: Vec<String>,
     /// `ClientSuggestionProvider.customCompletionSuggestions`: the extra chat
     /// completions the server sent (ClientboundCustomChatCompletionsPacket),
     /// each once.
     pub custom_completions: std::collections::BTreeSet<String>,
-    /// Scoreboard objective names, team names and tracked score holders.
+    /// Scoreboard objective names.
     pub objectives: Vec<String>,
+    /// Team names.
     pub teams: Vec<String>,
+    /// Tracked score holders.
     pub tracked: Vec<String>,
     /// Loaded datapack functions (`ns:path`) and function tags (`ns:path`).
     pub functions: Vec<String>,
     /// `/data ... storage` ids.
     pub storages: Vec<String>,
-    /// Boss bar ids and datapack predicate ids.
+    /// Boss bar ids.
     pub bossbars: Vec<String>,
+    /// Predicate ids.
     pub predicates: Vec<String>,
+    /// Item modifier ids.
     pub item_modifiers: Vec<String>,
+    /// Schedule ids.
     pub schedules: Vec<String>,
+    /// Stopwatch ids.
     pub stopwatches: Vec<String>,
+    /// Recipe ids.
     pub recipes: Vec<String>,
+    /// Sound ids.
     pub sounds: Vec<String>,
+    /// Damage type ids.
     pub damage_types: Vec<String>,
+    /// Attribute ids.
     pub attributes: Vec<String>,
+    /// Loot table ids.
     pub loot_tables: Vec<String>,
+    /// Template ids.
     pub templates: Vec<String>,
+    /// Random sequence ids.
     pub random_sequences: Vec<String>,
+    /// Enabled datapack ids.
     pub datapacks_enabled: Vec<String>,
+    /// Disabled datapack ids.
     pub datapacks_disabled: Vec<String>,
+    /// Function tag ids.
     pub function_tags: Vec<String>,
     /// The block the source is looking at (relevant coordinates).
     pub target_block: Option<[i32; 3]>,
@@ -131,11 +165,13 @@ pub struct InlineFeatureCheck(
     std::sync::Arc<dyn Fn(&horizon_core::nbt::Tag) -> Result<(), String> + Send + Sync>,
 );
 impl InlineFeatureCheck {
+    /// Creates a new check from a closure.
     pub fn new(
         check: impl Fn(&horizon_core::nbt::Tag) -> Result<(), String> + Send + Sync + 'static,
     ) -> Self {
         Self(std::sync::Arc::new(check))
     }
+    /// Runs the check.
     pub fn check(&self, value: &horizon_core::nbt::Tag) -> Result<(), String> {
         (self.0)(value)
     }
@@ -148,15 +184,20 @@ impl std::fmt::Debug for InlineFeatureCheck {
 /// The ids and tag ids of one registry.
 #[derive(Clone, Debug, Default)]
 pub struct RegistryIds {
+    /// The registry ids.
     pub ids: Vec<String>,
+    /// The tag ids.
     pub tags: Vec<String>,
 }
 const EMPTY: &[String] = &[];
 /// ClientboundCustomChatCompletionsPacket.Action.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CustomCompletionAction {
+    /// Add entries.
     Add,
+    /// Remove entries.
     Remove,
+    /// Replace all entries.
     Set,
 }
 impl CustomCompletionAction {
