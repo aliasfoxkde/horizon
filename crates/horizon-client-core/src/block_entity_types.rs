@@ -16,6 +16,7 @@ struct BlockMembership {
     valid: BTreeSet<String>,
 }
 
+/// The block entity types table.
 #[derive(Debug, PartialEq, Eq)]
 pub struct BlockEntityTypes {
     blocks: BTreeMap<String, BlockMembership>,
@@ -205,6 +206,7 @@ pub fn factory_block(block: &str) -> &str {
         .unwrap_or(block)
 }
 
+/// Returns the current block entity types table.
 pub fn current() -> Option<&'static BlockEntityTypes> {
     TYPES.get()
 }
