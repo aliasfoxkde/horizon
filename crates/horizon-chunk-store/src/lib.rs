@@ -17,21 +17,31 @@ mod tests;
 /// The record kinds vanilla keeps per chunk, one region folder each. Stores that are not
 /// bound to region folders accept any kind; kinds from [`KIND_PART`] up are free for
 /// sub-chunk records (sections).
+/// The chunk record kind.
 pub const KIND_CHUNK: u8 = 0;
+/// The entities record kind.
 pub const KIND_ENTITIES: u8 = 1;
+/// The POI record kind.
 pub const KIND_POI: u8 = 2;
+/// The sub-chunk (section) record kind.
 pub const KIND_PART: u8 = 16;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+/// A record's identity: kind and chunk position.
 pub struct Key {
+    /// The record kind.
     pub kind: u8,
+    /// The chunk's X coordinate.
     pub x: i32,
+    /// The chunk's Z coordinate.
     pub z: i32,
 }
 impl Key {
+    /// Builds a key for `kind` at (`x`, `z`).
     pub const fn new(kind: u8, x: i32, z: i32) -> Self {
         Self { kind, x, z }
     }
+    /// Builds a chunk key at (`x`, `z`).
     pub const fn chunk(x: i32, z: i32) -> Self {
         Self::new(KIND_CHUNK, x, z)
     }
@@ -78,6 +88,7 @@ pub trait RecordStore: Send + Sync {
     fn sync(&self) -> io::Result<()>;
     /// The keys of `kind` the store holds.
     fn keys(&self, kind: u8) -> io::Result<Vec<Key>>;
+    /// The store's current statistics.
     fn stats(&self) -> io::Result<StoreStats>;
     /// Background maintenance (compaction, defragmentation), bounded to about
     /// `budget_bytes` of rewriting. Returns the bytes it rewrote; 0 when there is nothing

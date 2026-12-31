@@ -14,11 +14,17 @@ use std::{
 #[derive(Clone, Copy, Debug)]
 #[repr(usize)]
 pub enum WriteClass {
+    /// Sector payload bytes.
     SectorPayload,
+    /// Sector padding bytes.
     SectorPadding,
+    /// Sector relocation bytes.
     SectorRelocation,
+    /// Sector index bytes.
     SectorIndex,
+    /// Sector root bytes.
     SectorRoot,
+    /// Sector commit bytes.
     SectorCommit,
 }
 
@@ -31,6 +37,7 @@ const WRITE_CLASSES: [WriteClass; 6] = [
     WriteClass::SectorCommit,
 ];
 
+/// A file handle for positional reads and writes.
 pub trait VFile: Send + Sync {
     /// Read at `offset` until `buf` is full or the file ends; returns the bytes read.
     fn read_at(&self, buf: &mut [u8], offset: u64) -> io::Result<usize>;
@@ -47,20 +54,26 @@ pub trait VFile: Send + Sync {
     ) -> io::Result<()> {
         self.write_at(buf, offset)
     }
+    /// The file's length in bytes.
     fn len(&self) -> io::Result<u64>;
+    /// Whether the file is empty.
     fn is_empty(&self) -> io::Result<bool> {
         Ok(self.len()? == 0)
     }
+    /// Sets the file's length, truncating or extending as needed.
     fn set_len(&self, len: u64) -> io::Result<()>;
     /// Make the file's contents and length durable.
     fn sync(&self) -> io::Result<()>;
 }
 
+/// A virtual filesystem for store file operations.
 pub trait Vfs: Send + Sync {
     /// Open for reading and writing. `create` makes a missing file; otherwise a missing
     /// file is `NotFound`.
     fn open(&self, path: &Path, create: bool) -> io::Result<Arc<dyn VFile>>;
+    /// Whether `path` exists.
     fn exists(&self, path: &Path) -> bool;
+    /// Removes `path`.
     fn remove(&self, path: &Path) -> io::Result<()>;
     /// Replace `to` with `from` in the same directory, atomically with respect to a
     /// crash. A cross-directory rename returns `InvalidInput`.
@@ -158,30 +171,45 @@ pub enum SyncMode {
 /// budgets.
 #[derive(Default, Debug)]
 pub struct IoCounters {
+    /// The number of reads.
     pub reads: AtomicU64,
+    /// The number of bytes read.
     pub read_bytes: AtomicU64,
+    /// The number of writes.
     pub writes: AtomicU64,
+    /// The number of bytes written.
     pub written_bytes: AtomicU64,
+    /// The number of syncs.
     pub syncs: AtomicU64,
+    /// The number of opens.
     pub opens: AtomicU64,
     classified_bytes: [AtomicU64; WRITE_CLASSES.len()],
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// A point-in-time copy of [`IoCounters`].
 pub struct IoSnapshot {
+    /// The number of reads.
     pub reads: u64,
+    /// The number of bytes read.
     pub read_bytes: u64,
+    /// The number of writes.
     pub writes: u64,
+    /// The number of bytes written.
     pub written_bytes: u64,
+    /// The number of syncs.
     pub syncs: u64,
+    /// The number of opens.
     pub opens: u64,
     classified_bytes: [u64; WRITE_CLASSES.len()],
 }
 impl IoSnapshot {
+    /// The classified bytes by write class.
     pub fn classified_bytes(&self) -> impl Iterator<Item = (WriteClass, u64)> + '_ {
         WRITE_CLASSES.into_iter().zip(self.classified_bytes)
     }
 }
 impl IoCounters {
+    /// Takes a point-in-time snapshot.
     pub fn snapshot(&self) -> IoSnapshot {
         IoSnapshot {
             reads: self.reads.load(Ordering::Relaxed),
@@ -217,6 +245,7 @@ impl std::ops::Sub for IoSnapshot {
 /// Directory sync is a no-op on Windows.
 pub struct RealVfs {
     mode: SyncMode,
+    /// The I/O counters.
     pub counters: Arc<IoCounters>,
     #[cfg(all(test, unix))]
     fail_dir_sync: Option<PathBuf>,
@@ -239,6 +268,7 @@ fn canonical_entry(path: &Path) -> io::Result<PathBuf> {
 }
 
 impl RealVfs {
+    /// Builds a real filesystem VFS with `mode`.
     pub fn new(mode: SyncMode) -> Self {
         Self {
             mode,
