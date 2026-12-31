@@ -61,12 +61,14 @@ pub enum Class {
 /// A job's place in the pool's order: lower runs first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Rank {
+    /// The class.
     pub class: Class,
     /// The source's own order within the class (a column's distance).
     pub key: i64,
 }
 
 impl Rank {
+    /// Creates a new rank.
     pub const fn new(class: Class, key: i64) -> Self {
         Self { class, key }
     }
@@ -124,6 +126,7 @@ pub struct PerWorker<T> {
 }
 
 impl<T> PerWorker<T> {
+    /// Creates a new per-worker state.
     pub fn new(workers: usize) -> Self {
         Self {
             slots: (0..workers.max(1)).map(|_| Mutex::new(None)).collect(),
@@ -266,11 +269,14 @@ pub struct PoolStats {
     pub target: usize,
     /// Workers with a thread now, and the most there were.
     pub live: usize,
+    /// The peak number of live workers.
     pub peak_live: usize,
     /// Workers asleep now.
     pub sleeping: usize,
     /// Threads started and ended since the pool began.
+    /// The number of started threads.
     pub started: u64,
+    /// The number of ended threads.
     pub ended: u64,
     /// Time the workers spent in jobs.
     pub busy: Duration,
@@ -719,6 +725,7 @@ impl Registration {
     pub fn notify(&self) {
         self.inner.notify(false);
     }
+    /// Wake all workers.
     pub fn notify_all(&self) {
         self.inner.notify(true);
     }
