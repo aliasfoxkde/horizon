@@ -4,14 +4,20 @@
 /// FireworkExplosion.Shape.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Hash)]
 pub enum FireworkShape {
+    /// A small ball explosion.
     #[default]
     SmallBall,
+    /// A large ball explosion.
     LargeBall,
+    /// A star explosion.
     Star,
+    /// A creeper-shaped explosion.
     Creeper,
+    /// A burst explosion.
     Burst,
 }
 impl FireworkShape {
+    /// Parses a shape from its name.
     pub fn from_name(name: &str) -> Self {
         match name {
             "large_ball" => Self::LargeBall,
@@ -21,6 +27,7 @@ impl FireworkShape {
             _ => Self::SmallBall,
         }
     }
+    /// The shape's name.
     pub fn name(self) -> &'static str {
         match self {
             Self::SmallBall => "small_ball",
@@ -53,9 +60,14 @@ pub const DYE_FIREWORK_COLORS: [(&str, u32); 16] = [
 /// The `firework_explosion` component.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct FireworkExplosion {
+    /// The explosion shape.
     pub shape: FireworkShape,
+    /// The explosion colors.
     pub colors: Vec<u32>,
+    /// The fade colors.
     pub fade: Vec<u32>,
+    /// Whether the explosion has a trail.
     pub trail: bool,
+    /// Whether the explosion twinkles.
     pub twinkle: bool,
 }
