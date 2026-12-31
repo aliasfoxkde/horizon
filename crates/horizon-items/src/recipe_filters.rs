@@ -88,6 +88,7 @@ impl RecipeFilters {
         Self { filters }
     }
 
+    /// Whether there are no filters.
     pub fn is_empty(&self) -> bool {
         self.filters.is_empty()
     }
