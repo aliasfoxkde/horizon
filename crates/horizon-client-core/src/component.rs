@@ -568,10 +568,24 @@ pub fn inline_object(
 
 /// Decode object identity/defaults without rendering its recursive fallback.
 /// Structured component capture retains the fallback as a component instead.
+/// Inline object fields.
 pub enum InlineObjectFields<'a> {
-    Player { profile: &'a Value, hat: bool },
-    Atlas { atlas: &'a str, sprite: &'a str },
+    /// A player object.
+    Player {
+        /// The player profile.
+        profile: &'a Value,
+        /// Whether the hat is shown.
+        hat: bool,
+    },
+    /// An atlas object.
+    Atlas {
+        /// The atlas name.
+        atlas: &'a str,
+        /// The sprite name.
+        sprite: &'a str,
+    },
 }
+/// Decodes inline object fields.
 pub fn inline_object_fields(
     object: &serde_json::Map<String, Value>,
 ) -> Option<InlineObjectFields<'_>> {
