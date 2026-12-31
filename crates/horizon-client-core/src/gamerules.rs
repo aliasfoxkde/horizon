@@ -188,7 +188,12 @@ pub enum RuleRegistryError {
     /// A rule identifier was declared twice.
     Duplicate(String),
     /// A referenced category does not exist.
-    UnknownCategory { rule: String, category: String },
+    UnknownCategory {
+        /// The rule name.
+        rule: String,
+        /// The category name.
+        category: String,
+    },
     /// An integer rule's default is outside its `min..=max`.
     InvalidRange(String),
 }
