@@ -14,9 +14,11 @@ use std::collections::BTreeMap;
 /// A text component in its JSON form (what `ComponentSerialization` holds).
 pub type Comp = Value;
 
+/// Creates a literal text component.
 pub fn literal(s: &str) -> Comp {
     Value::String(s.to_owned())
 }
+/// Converts a text component to its `Text` representation.
 pub fn comp_text(c: &Comp) -> Text {
     component::to_text(c, &mut |s| Text::literal(s))
 }
@@ -33,6 +35,7 @@ fn hover_name(text: Text, name: &str) -> Text {
 
 // ---- NBT <-> JSON ------------------------------------------------------
 
+/// Converts a JSON value to an NBT tag.
 pub fn json_to_tag(v: &Value) -> Tag {
     match v {
         Value::Null => Tag::String("".into()),
@@ -50,6 +53,7 @@ pub fn json_to_tag(v: &Value) -> Tag {
         ),
     }
 }
+/// Converts an NBT tag to a JSON value.
 pub fn tag_to_json(t: &Tag) -> Value {
     match t {
         Tag::End => Value::Null,
@@ -97,7 +101,9 @@ fn int_of(t: Option<&Tag>) -> Option<i32> {
 /// `NumberFormat`: how a score value is shown.
 #[derive(Clone, Debug, PartialEq)]
 pub enum NumberFormat {
+    /// No display.
     Blank,
+    /// A fixed text component.
     Fixed(Comp),
     /// A style object (`{color: "red", bold: true}`).
     Styled(Comp),
@@ -120,12 +126,15 @@ pub fn style_from_json(v: &Value) -> Style {
     s
 }
 impl NumberFormat {
+    /// The default sidebar format (red).
     pub fn sidebar_default() -> Self {
         NumberFormat::Styled(serde_json::json!({"color": "red"}))
     }
+    /// The default player list format (yellow).
     pub fn player_list_default() -> Self {
         NumberFormat::Styled(serde_json::json!({"color": "yellow"}))
     }
+    /// Formats a score value according to this format.
     pub fn format(&self, value: i32) -> Text {
         match self {
             NumberFormat::Blank => Text::empty(),
@@ -167,11 +176,13 @@ impl NumberFormat {
             _ => None,
         }
     }
+    /// Converts this format to an NBT tag.
     pub fn to_tag(&self) -> Tag {
         let mut tag = json_to_tag(&self.to_json());
         entity_uuids(&mut tag);
         tag
     }
+    /// Parses this format from an NBT tag.
     pub fn from_tag(t: &Tag) -> Option<Self> {
         Self::from_json(&tag_to_json(t))
     }
@@ -179,18 +190,23 @@ impl NumberFormat {
 
 // ---- criteria ------------------------------------------------------------
 
+/// How an objective's scores are rendered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RenderType {
+    /// Rendered as an integer.
     Integer,
+    /// Rendered as hearts.
     Hearts,
 }
 impl RenderType {
+    /// The registry id for this render type.
     pub fn id(self) -> &'static str {
         match self {
             RenderType::Integer => "integer",
             RenderType::Hearts => "hearts",
         }
     }
+    /// Looks up a render type by its registry id.
     pub fn by_id(id: &str) -> Self {
         if id == "hearts" {
             RenderType::Hearts
@@ -199,16 +215,27 @@ impl RenderType {
         }
     }
 }
+/// The `dummy` criteria.
 pub const CRITERIA_DUMMY: &str = "dummy";
+/// The `trigger` criteria.
 pub const CRITERIA_TRIGGER: &str = "trigger";
+/// The `deathCount` criteria.
 pub const CRITERIA_DEATH_COUNT: &str = "deathCount";
+/// The `playerKillCount` criteria.
 pub const CRITERIA_PLAYER_KILLS: &str = "playerKillCount";
+/// The `totalKillCount` criteria.
 pub const CRITERIA_TOTAL_KILLS: &str = "totalKillCount";
+/// The `health` criteria.
 pub const CRITERIA_HEALTH: &str = "health";
+/// The `food` criteria.
 pub const CRITERIA_FOOD: &str = "food";
+/// The `air` criteria.
 pub const CRITERIA_AIR: &str = "air";
+/// The `armor` criteria.
 pub const CRITERIA_ARMOR: &str = "armor";
+/// The `xp` criteria.
 pub const CRITERIA_XP: &str = "xp";
+/// The `level` criteria.
 pub const CRITERIA_LEVEL: &str = "level";
 /// `ObjectiveCriteria.getCustomCriteriaNames` (without the per-colour ones).
 pub const CUSTOM_CRITERIA: [&str; 11] = [
@@ -305,6 +332,7 @@ pub const CUSTOM_STATS: &[&str] = &[
     "target_hit",
     "interact_with_smithing_table",
 ];
+/// The statistic types (`Stat.Type`).
 pub const STAT_TYPES: &[&str] = &[
     "mined",
     "crafted",
@@ -318,9 +346,11 @@ pub const STAT_TYPES: &[&str] = &[
 ];
 
 /// The 16 team colours (`TeamColor`).
+/// Iterates over the 16 team colours.
 pub fn team_colors() -> impl Iterator<Item = &'static str> {
     text::COLORS.iter().map(|c| c.1)
 }
+/// Looks up a team colour's RGB value by name.
 pub fn team_color_rgb(name: &str) -> Option<u32> {
     text::named_color(name)
 }
@@ -402,6 +432,7 @@ pub fn criteria_read_only(name: &str) -> bool {
             | CRITERIA_LEVEL
     )
 }
+/// Returns the render type for a criteria.
 pub fn criteria_render_type(name: &str) -> RenderType {
     if name == CRITERIA_HEALTH {
         RenderType::Hearts
@@ -420,8 +451,11 @@ pub fn stat_criteria(stat_type: &str, key: &str) -> String {
 
 // ---- display slots -----------------------------------------------------
 
+/// The `list` display slot.
 pub const SLOT_LIST: &str = "list";
+/// The `sidebar` display slot.
 pub const SLOT_SIDEBAR: &str = "sidebar";
+/// The `below_name` display slot.
 pub const SLOT_BELOW_NAME: &str = "below_name";
 /// Every `DisplaySlot` name, in id order.
 pub fn display_slots() -> Vec<String> {
@@ -432,26 +466,34 @@ pub fn display_slots() -> Vec<String> {
     v.extend(team_colors().map(|c| format!("sidebar.team.{c}")));
     v
 }
+/// Whether a display slot name is valid.
 pub fn display_slot_valid(name: &str) -> bool {
     display_slots().iter().any(|s| s == name)
 }
 
 // ---- teams ---------------------------------------------------------------
 
+/// Team visibility rules.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Visibility {
+    /// Always visible.
     Always,
+    /// Never visible.
     Never,
+    /// Hidden for other teams.
     HideForOtherTeams,
+    /// Hidden for own team.
     HideForOwnTeam,
 }
 impl Visibility {
+    /// All visibility rules.
     pub const ALL: [Visibility; 4] = [
         Visibility::Always,
         Visibility::Never,
         Visibility::HideForOtherTeams,
         Visibility::HideForOwnTeam,
     ];
+    /// The name of this visibility rule.
     pub fn name(self) -> &'static str {
         match self {
             Visibility::Always => "always",
@@ -460,27 +502,36 @@ impl Visibility {
             Visibility::HideForOwnTeam => "hideForOwnTeam",
         }
     }
+    /// Looks up a visibility rule by name.
     pub fn by_name(n: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|v| v.name() == n)
     }
+    /// The display name for this visibility rule.
     pub fn display_name(self) -> Text {
         Text::translate(&format!("team.visibility.{}", self.name()), &[])
     }
 }
+/// Team collision rules.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CollisionRule {
+    /// Always collide.
     Always,
+    /// Never collide.
     Never,
+    /// Push other teams.
     PushOtherTeams,
+    /// Push own team.
     PushOwnTeam,
 }
 impl CollisionRule {
+    /// All collision rules.
     pub const ALL: [CollisionRule; 4] = [
         CollisionRule::Always,
         CollisionRule::Never,
         CollisionRule::PushOtherTeams,
         CollisionRule::PushOwnTeam,
     ];
+    /// The name of this collision rule.
     pub fn name(self) -> &'static str {
         match self {
             CollisionRule::Always => "always",
@@ -489,25 +540,38 @@ impl CollisionRule {
             CollisionRule::PushOwnTeam => "pushOwnTeam",
         }
     }
+    /// Looks up a collision rule by name.
     pub fn by_name(n: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|v| v.name() == n)
     }
+    /// The display name for this collision rule.
     pub fn display_name(self) -> Text {
         Text::translate(&format!("team.collision.{}", self.name()), &[])
     }
 }
 
+/// A player team (`PlayerTeam`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Team {
+    /// The team name.
     pub name: String,
+    /// The display name component.
     pub display_name: Comp,
+    /// The team color, if any.
     pub color: Option<String>,
+    /// Whether friendly fire is allowed.
     pub allow_friendly_fire: bool,
+    /// Whether friendly invisibles are seen.
     pub see_friendly_invisibles: bool,
+    /// The prefix component.
     pub prefix: Comp,
+    /// The suffix component.
     pub suffix: Comp,
+    /// The nametag visibility rule.
     pub nametag_visibility: Visibility,
+    /// The death message visibility rule.
     pub death_message_visibility: Visibility,
+    /// The collision rule.
     pub collision_rule: CollisionRule,
     /// `Sets.newHashSet()`, in its iteration order.
     pub players: HashSetOrder,
@@ -655,6 +719,7 @@ pub fn team_shows_name(
 pub struct NameView {
     /// Crouching (`isDiscrete`): its name hides beyond 32 blocks.
     pub discrete: bool,
+    /// The squared distance to the viewer.
     pub distance_sqr: f64,
     /// `isInvisibleTo(viewer)`.
     pub invisible_to_viewer: bool,
@@ -697,13 +762,20 @@ pub fn death_message_reaches(board: &Scoreboard, dying: &str, other: &str) -> bo
 
 // ---- objectives and scores ---------------------------------------------
 
+/// A scoreboard objective (`Objective`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Objective {
+    /// The objective name.
     pub name: String,
+    /// The criteria name.
     pub criteria: String,
+    /// The display name component.
     pub display_name: Comp,
+    /// How scores are rendered.
     pub render_type: RenderType,
+    /// Whether the display name auto-updates.
     pub display_auto_update: bool,
+    /// The number format, if any.
     pub number_format: Option<NumberFormat>,
 }
 impl Objective {
@@ -711,18 +783,25 @@ impl Objective {
     pub fn formatted_display_name(&self) -> Text {
         bracketed(hover_name(comp_text(&self.display_name), &self.name))
     }
+    /// The display name as text.
     pub fn display_text(&self) -> Text {
         comp_text(&self.display_name)
     }
+    /// The number format, or the default if none is set.
     pub fn format_or_default(&self, default: NumberFormat) -> NumberFormat {
         self.number_format.clone().unwrap_or(default)
     }
 }
+/// A score entry (`Score`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Score {
+    /// The score value.
     pub value: i32,
+    /// Whether the score is locked.
     pub locked: bool,
+    /// The display component, if any.
     pub display: Option<Comp>,
+    /// The number format, if any.
     pub number_format: Option<NumberFormat>,
 }
 impl Default for Score {
@@ -738,21 +817,28 @@ impl Default for Score {
 /// One row of an objective (`PlayerScoreEntry`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ScoreEntry {
+    /// The owner name.
     pub owner: String,
+    /// The score value.
     pub value: i32,
+    /// The display component, if any.
     pub display: Option<Comp>,
+    /// The number format, if any.
     pub number_format: Option<NumberFormat>,
 }
 impl ScoreEntry {
+    /// Whether this entry is hidden (starts with `#`).
     pub fn is_hidden(&self) -> bool {
         self.owner.starts_with('#')
     }
+    /// The owner name as text.
     pub fn owner_name(&self) -> Text {
         match &self.display {
             Some(d) => comp_text(d),
             None => Text::untrusted(self.owner.clone()),
         }
     }
+    /// Formats the score value.
     pub fn format_value(&self, default: &NumberFormat) -> Text {
         self.number_format
             .as_ref()
