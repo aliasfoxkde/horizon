@@ -21,23 +21,31 @@ pub mod test_support;
 pub(crate) use eh::{Loaded, StackUnwinder, loaded_modules};
 use linux as os;
 
+/// The default sampling rate.
 pub const DEFAULT_HZ: u32 = 250;
 const TIME_EVERY: u32 = 64;
 
 /// What the thread was doing when a sample hit, written with plain stores where the work changes hands.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Context {
+    /// The tick.
     pub tick: u64,
+    /// The span.
     pub span: u16,
+    /// The entity type.
     pub entity_type: u16,
+    /// The chunk.
     pub chunk: (i32, i32),
+    /// The block.
     pub block: u16,
+    /// The dimension.
     pub dim: u8,
 }
 
 #[repr(u8)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+    /// A CPU sample.
     Cpu = 0,
     /// End of a tick or frame: `value` is its duration in nanoseconds, `ctx.tick` its number.
     Tick = 1,
@@ -48,10 +56,15 @@ pub enum Kind {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Record {
+    /// The kind.
     pub kind: Kind,
+    /// The depth.
     pub depth: u8,
+    /// The context.
     pub ctx: Context,
+    /// The value.
     pub value: u64,
+    /// The frames.
     pub frames: [usize; MAX_FRAMES],
 }
 
@@ -80,6 +93,7 @@ thread_local! {
 
 macro_rules! setter {
     ($name:ident, $field:ident, $t:ty) => {
+        /// Sets the field.
         pub fn $name(v: $t) {
             CTX.with(|c| c.$field.store(v, Relaxed))
         }
