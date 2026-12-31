@@ -7,7 +7,9 @@ use horizon_core::nbt::{Compound, JavaString, Tag, parse_snbt};
 /// An error carrying the translation key and its arguments.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PathError {
+    /// The translation key.
     pub key: &'static str,
+    /// The translation arguments.
     pub args: Vec<String>,
     /// Byte offset in the path text (parse errors).
     pub cursor: usize,
@@ -33,6 +35,7 @@ enum Node {
     /// `{pattern}` at the start.
     MatchRoot(Tag),
 }
+/// A parsed NBT path.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NbtPath {
     original: String,
@@ -158,6 +161,7 @@ impl NbtPath {
             i,
         ))
     }
+    /// Parses an NBT path.
     pub fn parse(text: &str) -> Result<NbtPath, PathError> {
         let (p, used) = Self::parse_prefix(text)?;
         if used != text.len() {
@@ -169,9 +173,11 @@ impl NbtPath {
         }
         Ok(p)
     }
+    /// Returns the original path string.
     pub fn as_str(&self) -> &str {
         &self.original
     }
+    /// Whether the path is empty.
     pub fn is_empty(&self) -> bool {
         self.nodes.is_empty()
     }
@@ -438,8 +444,10 @@ impl NbtPath {
         }
     }
 }
+/// An error during collection.
 #[derive(Clone, Debug, PartialEq)]
 pub enum CollectionError {
+    /// A path error.
     Path(PathError),
     /// `commands.data.modify.expected_list` with the offending tag.
     ExpectedList(String),
