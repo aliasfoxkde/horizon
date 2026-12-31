@@ -49,30 +49,45 @@ pub fn fire_starter_pitch(fire_charge: bool, random: &mut impl RandomSource) -> 
 }
 
 #[derive(Clone, Debug)]
+/// A tool's mining rule for a set of blocks.
 pub struct ToolRule {
+    /// The block ids this rule applies to.
     pub blocks: Vec<String>,
+    /// The mining speed multiplier, if any.
     pub speed: Option<f32>,
+    /// Whether the tool is correct for the block, if specified.
     pub correct: Option<bool>,
 }
 #[derive(Clone, Debug, PartialEq)]
+/// One `MobEffectInstance` of an `apply_effects` consume effect.
 pub struct ConsumeEffectSpec {
+    /// The effect id.
     pub id: String,
+    /// The duration in ticks.
     pub duration: i32,
+    /// The amplifier level.
     pub amplifier: i32,
     /// `MobEffectInstance`'s `ambient` (default false) and `show_particles` (default true).
     pub ambient: bool,
+    /// Whether to show particles.
     pub show_particles: bool,
     /// `show_icon`, which defaults to `show_particles`.
     pub show_icon: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
+/// A consume effect from `on_consume_effects`.
 pub enum ConsumeEffect {
+    /// Apply mob effects.
     ApplyEffects {
+        /// The effects to apply.
         effects: Vec<ConsumeEffectSpec>,
+        /// The probability of applying.
         probability: f32,
     },
+    /// Clear all effects.
     ClearAllEffects,
+    /// Remove specific effects.
     RemoveEffects(Vec<String>),
     /// `TeleportRandomlyConsumeEffect`.
     TeleportRandomly(horizon_world::teleport_consume::TeleportConsume),
@@ -195,21 +210,30 @@ pub fn parse_consume_effect(effect: &serde_json::Value) -> Option<ConsumeEffect>
 }
 
 #[derive(Clone, Debug, Default)]
+/// An item's definition: stack limits, tool rules, food, and components.
 pub struct ItemInfo {
+    /// The item id.
     pub id: Arc<str>,
+    /// The maximum stack size.
     pub max_stack: u32,
+    /// The maximum damage (durability), 0 for unbreakable.
     pub max_damage: u32,
     /// Prototype damage, cached when default components are loaded.
     pub damage: i32,
+    /// The block this item places, if any.
     pub block: Option<BlockStateId>,
+    /// The tool mining rules.
     pub tool: Vec<ToolRule>,
+    /// The default mining speed for tools.
     pub tool_default_speed: f32,
     /// The `tool` component's `damage_per_block`, when the item has the
     /// component (a mace or trident has one without rules).
     pub tool_damage_per_block: Option<u32>,
     /// `tool.can_destroy_blocks_in_creative` (defaults to true).
     pub can_destroy_blocks_in_creative: bool,
+    /// Food nutrition and saturation, if edible.
     pub food: Option<(u32, f32)>,
+    /// Whether the item can always be eaten.
     pub can_always_eat: bool,
     /// `consumable`: its timing, sound, particles and `on_consume_effects`.
     pub consumable: Option<horizon_world::consumable::Consumable<String, ConsumeEffect>>,
@@ -221,9 +245,11 @@ pub struct ItemInfo {
     pub use_remainder: Option<String>,
     /// `use_cooldown`: the cooldown a use starts (`UseCooldown`).
     pub use_cooldown: Option<crate::cooldowns::UseCooldown>,
+    /// The model identifier.
     pub model: String,
     /// Main-hand `attack_damage` / `attack_speed` modifier amounts.
     pub attack_damage: f32,
+    /// The attack speed modifier.
     pub attack_speed: f32,
     /// `cooking_fuel`: burn-time and speed-multiplier provider references.
     pub fuel: Option<(Value, Value)>,
@@ -326,24 +352,33 @@ pub const MOD_ITEM_ARM_POSES: &str = "horizon-mod-item-arm-poses.json";
 pub const MOD_ITEM_BLOCKS: &str = "horizon-mod-item-blocks.json";
 /// A reduction of `blocks_attacks.damage_reductions`.
 #[derive(Clone, Debug)]
+/// A reduction of `blocks_attacks.damage_reductions`.
 pub struct BlockReduction {
+    /// The horizontal angle in degrees.
     pub horizontal_angle: f32,
     /// Damage type ids or `#tags`; None blocks every type.
     pub types: Option<Vec<String>>,
+    /// The base reduction.
     pub base: f32,
+    /// The reduction factor.
     pub factor: f32,
 }
 /// The `blocks_attacks` component.
 #[derive(Clone, Debug)]
 pub struct BlocksAttacks {
+    /// The delay between attacks in seconds.
     pub delay_seconds: f32,
+    /// The disable scale.
     pub disable_scale: f32,
+    /// The damage reductions.
     pub reductions: Vec<BlockReduction>,
     /// item_damage: (threshold, base, factor)
     pub item_damage: (f32, f32, f32),
     /// `bypassed_by`: damage type ids and `#tags`, as `RegistryCodecs.holderSet` takes them.
     pub bypassed_by: Option<Vec<String>>,
+    /// The sound when blocking a hit.
     pub block_sound: Option<String>,
+    /// The sound when the attack is disabled.
     pub disabled_sound: Option<String>,
 }
 /// A holder set's JSON forms: one id (or `#tag`), or a list of them
@@ -444,9 +479,13 @@ impl BlocksAttacks {
     }
 }
 #[derive(Clone)]
+/// A stack of items: id, count, damage, and components.
 pub struct ItemStack {
+    /// The item id.
     pub item: Arc<str>,
+    /// The stack count.
     pub count: u32,
+    /// The damage (durability used), 0 for unbroken.
     pub damage: u32,
     /// Components beyond count and damage (see `item_data`); None when default. Shared between a stack and its
     /// clones until one of them is written (`data_mut`, `Arc::make_mut`): a clone costs a count, and a stack
@@ -548,6 +587,7 @@ fn custom_data_tags(value: &Value) -> Option<Vec<horizon_core::nbt::Tag>> {
 }
 
 #[derive(Clone)]
+/// The items engine: definitions, tags, and loot tables.
 pub struct Items {
     /// Immutable item definitions shared by local and server tag views.
     pub items: Arc<HashMap<Arc<str>, ItemInfo>>,
@@ -560,12 +600,14 @@ pub struct Items {
     /// Default `minecraft:mob_visibility` by item id, with the `equippable`
     /// slot it applies in (`LivingEntity.getVisibilityPercent`).
     mob_visibility: HashMap<Arc<str>, (String, MobVisibility)>,
+    /// The items in load order.
     pub order: Vec<Arc<str>>,
     /// The same items in item registry (network id) order, as vanilla lists
     /// them; sorted by name when the registry export is missing.
     pub registry_order: Vec<Arc<str>>,
     /// Block tag name (without '#') -> member block names.
     pub block_tags: HashMap<String, HashSet<String>>,
+    /// Item tag name (without '#') -> member item names.
     pub item_tags: HashMap<String, HashSet<String>>,
     /// Fluid tag name -> member fluid names (`minecraft:water` holds `minecraft:water` and
     /// `minecraft:flowing_water`).
@@ -638,9 +680,13 @@ impl Items {
 /// A `JukeboxSong`.
 #[derive(Clone, Debug)]
 pub struct Song {
+    /// The sound event id.
     pub sound: String,
+    /// The length in ticks.
     pub length_ticks: i64,
+    /// The comparator output value.
     pub comparator: i32,
+    /// The description component.
     pub description: Value,
 }
 impl Song {
@@ -652,6 +698,7 @@ impl Song {
 /// An `Instrument`: what a goat horn plays.
 #[derive(Clone, Debug)]
 pub struct Instrument {
+    /// The sound event id.
     pub sound: String,
     /// Seconds the horn stays up, and its cooldown.
     pub use_duration: f32,
@@ -749,6 +796,7 @@ fn load_songs(root: &Path, overlay: &PackOverlay) -> HashMap<String, Song> {
         })
         .collect()
 }
+/// Loads the tags of `kind` from `root` and `overlay`.
 pub fn load_tags(
     root: &Path,
     kind: &str,
@@ -768,8 +816,11 @@ pub fn fluid_tag_list(root: &Path, overlay: &PackOverlay) -> Result<HashMap<Stri
 /// The registries whose tags a mod can list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TagRegistry {
+    /// Block tags.
     Block,
+    /// Item tags.
     Item,
+    /// Fluid tags.
     Fluid,
 }
 /// Every tag's contents in `TagLoader.tryBuildTag` order (a `LinkedHashSet`).
@@ -907,7 +958,9 @@ fn entity_spec(tags: &HashMap<String, HashSet<String>>, spec: &str) -> HashSet<S
 /// factor `LivingEntity.getVisibilityPercent` multiplies by.
 #[derive(Clone, Debug)]
 pub struct MobVisibility {
+    /// The entity types this hides the wearer from.
     pub targeting: HashSet<String>,
+    /// The visibility factor.
     pub visibility: f32,
 }
 /// `minecraft:mob_visibility` (`targeting_entity_types` is one id, a `#tag`,
@@ -1335,6 +1388,7 @@ impl Items {
         self.loot = tables;
     }
 
+    /// The item definition for `id`, if present.
     pub fn get(&self, id: &str) -> Option<&ItemInfo> {
         self.items.get(id)
     }
@@ -2127,6 +2181,7 @@ impl Items {
         };
         ctx.evaluate_named_root(table, random, id)
     }
+    /// The items an entity drops when killed.
     pub fn entity_drops<R: RandomSource>(
         &self,
         entity: &str,
