@@ -21,6 +21,7 @@ pub static HOOKS: OwnNameTag = OwnNameTag {
     seats: Mutex::new(Vec::new()),
 };
 
+/// The own name tag setting.
 pub struct OwnNameTag {
     seats: Mutex<Vec<bool>>,
 }
@@ -54,6 +55,7 @@ impl Hooks for OwnNameTag {
 /// saves it on the player's turn, so it is that seat's.
 pub static SETTING: Setting = Setting;
 
+/// The own name tag setting store.
 pub struct Setting;
 
 impl Store for Setting {
@@ -82,6 +84,7 @@ impl Store for Setting {
 /// Its row on the Extras page, in the Third person group it always had.
 pub static SECTION: Section = Section;
 
+/// The own name tag settings section.
 pub struct Section;
 
 impl Page for Section {

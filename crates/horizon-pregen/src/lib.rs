@@ -21,6 +21,7 @@ pub static HOOKS: Pregen = Pregen {
     seats: Mutex::new(Vec::new()),
 };
 
+/// The pregeneration setting.
 pub struct Pregen {
     seats: Mutex<Vec<bool>>,
 }
@@ -54,6 +55,7 @@ impl Hooks for Pregen {
 /// saves it on the player's turn, so it is that seat's.
 pub static SETTING: Setting = Setting;
 
+/// The pregeneration setting store.
 pub struct Setting;
 
 impl Store for Setting {
@@ -82,6 +84,7 @@ impl Store for Setting {
 /// Its row on the Extras page, in the World group it always had.
 pub static SECTION: Section = Section;
 
+/// The pregeneration settings section.
 pub struct Section;
 
 impl Page for Section {

@@ -7,14 +7,22 @@ use std::sync::OnceLock;
 
 /// Platform callbacks. All boundary values belong to the engine vocabulary.
 pub struct Platform {
+    /// Installs the mod packages.
     pub install_packages: fn(&[PackageInfo], &[PackageInfo]),
+    /// Installs the registration data.
     pub install_registration_data: fn(RegistrationData),
+    /// Installs the mod parts.
     pub install_parts:
         fn(&[ModEntry], &RuleSchema<'_>, fn(&DimensionSettings) -> bool) -> Result<(), Vec<String>>,
+    /// Whether the profiler is enabled.
     pub profiler_is_enabled: fn() -> bool,
+    /// Starts the profiler.
     pub profiler_start: fn() -> bool,
+    /// Stops the profiler.
     pub profiler_stop: fn(),
+    /// The profiler's summary.
     pub profiler_summary: fn() -> String,
+    /// The profiler's Firefox profile.
     pub profiler_firefox_profile: fn() -> Result<Vec<u8>, String>,
     /// Ends the mod profiler session and returns its calls by (mod, hook) with the count dropped
     /// for want of room, then starts the next session when asked.
@@ -31,7 +39,9 @@ pub type ProfilerCall = (String, String, u64, u64);
 /// A platform socket access or installation refusal.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PlatformRefusal {
+    /// The platform socket is not installed.
     NotInstalled,
+    /// The platform socket is already installed.
     AlreadyInstalled,
 }
 impl std::fmt::Display for PlatformRefusal {

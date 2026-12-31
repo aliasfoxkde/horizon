@@ -70,8 +70,11 @@ pub fn mark_untrusted(result: &mut Value) {
 /// One server: who it says it is, and what an agent reads before its first call.
 #[derive(Clone, Copy)]
 pub struct Server<'a> {
+    /// The server's name.
     pub name: &'a str,
+    /// The server's version.
     pub version: &'a str,
+    /// The server's instructions.
     pub instructions: &'a str,
 }
 
@@ -115,6 +118,7 @@ pub fn negotiate_legacy(params: &Value) -> &'static str {
 }
 
 impl<'a> Server<'a> {
+    /// A new server.
     pub const fn new(name: &'a str, version: &'a str, instructions: &'a str) -> Self {
         Server {
             name,

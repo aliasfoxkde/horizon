@@ -8,7 +8,9 @@ static LIFECYCLE: Lifecycle = Lifecycle::new();
 /// A refused load-time change to the engine's registration boundary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refusal {
+    /// The registration boundary is sealed.
     Sealed,
+    /// The registration is already installed.
     AlreadyInstalled,
 }
 impl std::fmt::Display for Refusal {
