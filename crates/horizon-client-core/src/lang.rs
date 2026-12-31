@@ -629,6 +629,7 @@ impl Language {
             map,
         }
     }
+    /// Gets a translation by key.
     pub fn get(&self, key: &str) -> Option<&str> {
         self.map.get(key).map(String::as_str)
     }
@@ -637,9 +638,11 @@ impl Language {
     pub fn map(&self) -> &HashMap<String, String> {
         &self.map
     }
+    /// Returns the number of translations.
     pub fn len(&self) -> usize {
         self.map.len()
     }
+    /// Whether the language has no translations.
     pub fn is_empty(&self) -> bool {
         self.map.is_empty()
     }
@@ -739,6 +742,7 @@ fn isolated_reload_publications_are_mutable_nested_and_thread_local() {
     });
 }
 
+/// Sets the current language.
 pub fn set(language: Language) {
     #[cfg(feature = "test-language-publication")]
     let language = match PUBLICATION.with(|slot| {
@@ -760,6 +764,7 @@ pub fn set(language: Language) {
     *CURRENT.write().unwrap_or_else(|e| e.into_inner()) = Some(Arc::new(language));
     GENERATION.fetch_add(1, Ordering::Relaxed);
 }
+/// Returns the current language.
 pub fn current() -> Option<Arc<Language>> {
     if let Some(language) = SCOPE.with(|s| s.borrow().as_ref().map(|s| s.language.clone())) {
         return Some(language);
@@ -819,6 +824,7 @@ pub fn bidirectional() -> bool {
     }
     BIDIRECTIONAL.load(Ordering::Relaxed)
 }
+/// Returns the current language code.
 pub fn code() -> String {
     current().map_or_else(|| DEFAULT.to_owned(), |l| l.code.clone())
 }
@@ -840,6 +846,7 @@ pub fn get_or(key: &str, fallback: &str) -> String {
             fallback.to_owned()
         })
 }
+/// Whether the current language has a translation for the key.
 pub fn has(key: &str) -> bool {
     current().is_some_and(|l| l.get(key).is_some())
 }
